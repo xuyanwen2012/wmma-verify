@@ -1,0 +1,4 @@
+# check 3 differences of perturbation t18 (two image reads (fetch): data swapped) (case uearly32: wg: [category] ...)
+# 2 differences
+wg [0, 0, 0]: [image read data] interval 0 inv 0 t_in [0, 0, 0] read 0: SPIR-V ["in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"], ISA ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)"]
+wg [0, 0, 0]: [image read data] interval 0 inv 0 t_in [0, 0, 1] read 0: SPIR-V ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)"], ISA ["in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"]

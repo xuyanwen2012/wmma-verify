@@ -1,0 +1,3 @@
+# check 3 differences of perturbation t31 (a copy of the first image store (imst) logged by a subgroup inserted after it) (case uearly32: wg: [category] ...)
+# 1 differences
+wg [0, 0, 0]: [tv log] event 3555 (imst of Sg(0), interval 3): agent Sg(0)

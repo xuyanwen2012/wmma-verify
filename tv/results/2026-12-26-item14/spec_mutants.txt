@@ -1,0 +1,542 @@
+base-revk  ACCEPT  (revk, glsl: unchanged base)
+  module sha256 f88ee45db3870a3271c02ee4892a6bd60fdd67de83dd65cfd9fa9fc0fb5eb9b5
+  shapes: 76 run, 0 REJECT, 76 ACCEPT, 0 UNKNOWN; caught by -
+base-scalar  ACCEPT  (scalar, glsl: unchanged base)
+  module sha256 0f6d287e3e24004de82d282d9ade7feb09240f3667a5585b7ae753d59359f093
+  shapes: 76 run, 0 REJECT, 76 ACCEPT, 0 UNKNOWN; caught by -
+base-single_amd  ACCEPT  (single_amd, glsl: unchanged base)
+  module sha256 ba6acafcde668f2c9bf92de1bc90c3d69ec1a6ef0e55b8280cbf18bddcca95c1
+  shapes: 76 run, 0 REJECT, 76 ACCEPT, 0 UNKNOWN; caught by -
+base-splitk  ACCEPT  (splitk, glsl: unchanged base)
+  module sha256 c39cc88a4ce2eda593ffb1ed434e709c8620f90cc61b8ff929bf14da47f6162e
+  shapes: 76 run, 0 REJECT, 76 ACCEPT, 0 UNKNOWN; caught by -
+base-vAmd  ACCEPT  (vAmd, glsl: unchanged base)
+  module sha256 0b0d65e3635a507165627bd52332a5ee6c4af741c3e4492fc219157406695bb6
+  shapes: 76 run, 0 REJECT, 76 ACCEPT, 0 UNKNOWN; caught by -
+base-vAmdU  ACCEPT  (vAmdU, glsl: unchanged base)
+  module sha256 7b745a9905716ea17b5d198a8eece455ccd5e977503a1bb047e3d71224dfefc2
+  shapes: 47 run, 0 REJECT, 47 ACCEPT, 0 UNKNOWN; caught by -
+base-vXe2  ACCEPT  (vXe2, glsl: unchanged base)
+  module sha256 cb478b605b3982d88a41c759fa36f17bf66fe7a608f28fe2f01349ef3a4a53a9
+  shapes: 48 run, 0 REJECT, 48 ACCEPT, 0 UNKNOWN; caught by -
+base-pack  ACCEPT  (vAmd, pack: unchanged pack shader)
+  module sha256 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55
+  shapes: 76 run, 0 REJECT, 76 ACCEPT, 0 UNKNOWN; caught by -
+base-spv  ACCEPT  (vXe2, spv: disassembled and assembled again)
+  module sha256 14b59f83a6fa8f173ffe4256b6435d11cd3ec6208e1fe5804830b150e5d45675
+  shapes: 48 run, 0 REJECT, 48 ACCEPT, 0 UNKNOWN; caught by -
+tail-pixel  REJECT  (vAmd, glsl: last output pixel not stored)
+  module sha256 beb7d2de90895c9a44d2fcf3991410b7e4afbf17e294b5b90084a6bd32881b2b
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by ownership:76
+  first, shape basic:
+      [ownership] output texel [3, 3, 0] (x 3, y 3, channels 0 to 3) is never written; 2 of 32 texels are missing
+tail-channel  REJECT  (vAmd, glsl: last output channel texel not stored)
+  module sha256 346d210e5222234b59cb01fa876aca5cee5d815455116182cc6eaca2d339e469
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by ownership:76
+  first, shape basic:
+      [ownership] output texel [0, 0, 1] (x 0, y 0, channels 4 to 7) is never written; 16 of 32 texels are missing
+tail-k  REJECT  (vAmd, glsl: last partial K tile missing)
+  module sha256 b779b04754a2d25d1f17afe79931b3c7b1af0e3bd8c3d8ee1b9d8ab906a3dbba
+  shapes: 76 run, 27 REJECT, 49 ACCEPT, 0 UNKNOWN; caught by value:27
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(1,1,0)*w(0,0,8), in(1,1,1)*w(0,1,8), in(1,1,2)*w(0,2,8), ... (4 in total); e.g. with small integer data the shader gives 2, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(1,1,0)*w(1,0,8), in(1,1,1)*w(1,1,8), in(1,1,2)*w(1,2,8), ... (4 in total); e.g. with small integer data the shader gives -30, the definition -26
+left-out  REJECT  (vAmd, glsl: first texel of the tile not stored)
+  module sha256 5b77338d6f72841685ea25c5c41b6abe59ea4429e7e9c739ff944dd2652a7fd5
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by ownership:76
+  first, shape basic:
+      [ownership] output texel [0, 0, 0] (x 0, y 0, channels 0 to 3) is never written; 1 of 32 texels are missing
+twice-group  REJECT  (vAmd, glsl: two work groups compute the same pixel tile)
+  module sha256 b4200b2ee6bc1b1837159c9ebcf2d025fd1766d9b8b11897d822e748ff3349e9
+  shapes: 76 run, 5 REJECT, 71 ACCEPT, 0 UNKNOWN; caught by ownership:5
+  first, shape farpad:
+      [ownership] output texel [10, 2, 0] is written twice: by invocation 0 of work group [0, 1, 0] and by invocation 0 of work group [0, 0, 1]
+twice-inv  REJECT  (vAmd, glsl: channel texels past the end clamped to the last one: stored several times)
+  module sha256 6a24a15013bb91a3535ddba1bd5ce7a0f58c1d051e9e4bb9061eafac8db756df
+  shapes: 76 run, 75 REJECT, 1 ACCEPT, 0 UNKNOWN; caught by ownership:75
+  first, shape basic:
+      [ownership] output texel [0, 0, 1] is written twice: by invocation 1 of work group [0, 0, 0] and by invocation 2 of work group [0, 0, 0]
+store-outside  REJECT  (vAmd, glsl: store guard <= instead of <)
+  module sha256 57755823901cd39554722bde6500d6ce9967adf370eb8e2e004e362b023f15c0
+  shapes: 76 run, 75 REJECT, 1 ACCEPT, 0 UNKNOWN; caught by bounds:75
+  first, shape basic:
+      [bounds] work group [0, 0, 0]: invocation 2: OpImageFetch at word 6070 reads t_bias at [2, 0], outside its size [2, 1]
+      [bounds] work group [0, 0, 0]: invocation 2: OpImageWrite at word 6701 writes t_out at [0, 0, 2], outside its size [4, 4, 2]
+no-bar-loop  REJECT  (vAmd, glsl: barrier in the K loop dropped)
+  module sha256 523cfe73127876a5c1627eab3a975512b0ebd3798c7f5fe3c217febb718e8782
+  shapes: 76 run, 41 REJECT, 35 ACCEPT, 0 UNKNOWN; caught by race:41
+  first, shape basic:
+      [race] work group [0, 0, 0]: race on %639[0].x: invocation 0 (OpStore at word 3249) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 5120, cooperative access 1) reads it, in the same barrier interval (interval 0)
+no-bar-last  REJECT  (vAmd, glsl: barrier before the last MMA dropped)
+  module sha256 c60450ed70d9c74954a06b3d986762560959fad8baf39040dfe75ed069a2bb03
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:76
+  first, shape basic:
+      [race] work group [0, 0, 0]: race on %639[160].x: invocation 0 (OpStore at word 5394) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 5542, cooperative access 9) reads it, in the same barrier interval (interval 1)
+no-bar-cstore  REJECT  (vAmd, glsl: barrier before coopMatStore dropped (A/B pool reused for C))
+  module sha256 9f0922e4ca59279b8836da30f1d63774e0b5528f28300234ea0af97a1ec198c7
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:76
+  first, shape basic:
+      [race] work group [0, 0, 0]: race on %639[160].x: subgroup 0 (OpCooperativeMatrixLoadKHR at word 5549, cooperative access 9) reads it, subgroup 0 (OpCooperativeMatrixStoreKHR at word 5811, cooperative access 17) writes it, in the same barrier interval (interval 2)
+no-bar-drain  REJECT  (vAmd, glsl: barrier between coopMatStore and drain dropped)
+  module sha256 18acf694aa4d7c18f3c3bb20067eaac657088cbaec800cfdde150136433568ac
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:76
+  first, shape basic:
+      [race] work group [0, 0, 0]: race on %639[0].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 5818, cooperative access 17) writes it, invocation 0 (OpLoad at word 6036) reads it, in the same barrier interval (interval 3)
+mem-only  REJECT  (vXe2, glsl: memory barrier kept, control barrier dropped)
+  module sha256 7044783e8ee76c58f07ee8722a34da1ce06202113781a00b7c61f5a7820ebf84
+  shapes: 48 run, 48 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:48
+  first, shape basic32:
+      [race] work group [0, 0, 0]: race on %580[0].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 2534, cooperative access 55) writes it, invocation 0 (OpLoad at word 2711) reads it, in the same barrier interval (interval 19)
+bar-subgroup  REJECT  (vXe2, glsl: barrier with execution scope Subgroup)
+  module sha256 4962333fbc4785eeaf2c9c7aa3ed0a54de70f8604ca3cb0377703683445a0c3d
+  shapes: 48 run, 48 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:48
+  first, shape basic32:
+      [race] work group [0, 0, 0]: race on %580[16].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 2534, cooperative access 55) writes it, invocation 16 (OpLoad at word 2712) reads it, with only a barrier between them that does not order shared memory (interval 20)
+bar-image-only  REJECT  (vAmd, glsl: barrier without shared-memory semantics)
+  module sha256 47486e0bb8fb7a19928082f1ff38744875405af1e728e84af769806b10907dc1
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:76
+  first, shape basic:
+      [race] work group [0, 0, 0]: race on %639[0].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 5822, cooperative access 17) writes it, invocation 0 (OpLoad at word 6044) reads it, with only a barrier between them that does not order shared memory (interval 4)
+bar-mem-subgroup  REJECT  (vAmd, glsl: barrier with memory scope Subgroup)
+  module sha256 611d12be8f5f800c637a23989f3ad17a0d19fc19382cd68389340a3fcfa5eefe
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:76
+  first, shape basic:
+      [race] work group [0, 0, 0]: race on %639[32].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 5818, cooperative access 17) writes it, invocation 32 (OpLoad at word 6040) reads it, with only a barrier between them that does not order shared memory (interval 4)
+bar-divergent  REJECT  (vAmd, glsl: one invocation skips a barrier)
+  module sha256 d6ed83f6b35dfe19521141ee8a6752b41151be19c343c12f124331e083ed921a
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by uniformity:32 race:44
+  first, shape basic:
+      [uniformity] work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 5915 while invocation 5 has returned
+war-single  REJECT  (single_amd, glsl: single slice: next K tile written while the MMA reads)
+  module sha256 21772f006a9a7e4b7268c29c06cf20fba6b13c0ae6bd625ef05baddc5ebbed12
+  shapes: 76 run, 41 REJECT, 35 ACCEPT, 0 UNKNOWN; caught by race:41
+  first, shape basic:
+      [race] work group [0, 0, 0]: race on %639[0].x: subgroup 0 (OpCooperativeMatrixLoadKHR at word 3483, cooperative access 1) reads it, invocation 0 (OpStore at word 3331) writes it, in the same barrier interval (interval 1)
+slice-same  REJECT  (vAmd, glsl: next K tile staged into the slice being multiplied)
+  module sha256 032669f4c8d4192726b1b508a82be437df2e19c6f7e62bdc7444c1488d24a813
+  shapes: 76 run, 41 REJECT, 35 ACCEPT, 0 UNKNOWN; caught by race:41
+  first, shape basic:
+      [race] work group [0, 0, 0]: race on %639[0].x: subgroup 0 (OpCooperativeMatrixLoadKHR at word 5127, cooperative access 1) reads it, invocation 0 (OpStore at word 5384) writes it, in the same barrier interval (interval 1)
+sg-ignored  REJECT  (vAmd, glsl: both subgroups store C to the same place)
+  module sha256 d7f01ff233ed528623e9505e4b1a85de11e5156245a0f455fdce34177ae226ad
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:76
+  first, shape basic:
+      [race] work group [0, 0, 0]: race on %639[0].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 5813, cooperative access 17) writes it, subgroup 1 (OpCooperativeMatrixStoreKHR at word 5813, cooperative access 17) writes it, in the same barrier interval (interval 3)
+nop-bar-spv  REJECT  (vXe2, spv: SPIR-V: the second OpControlBarrier removed)
+  module sha256 c18aff33077e1dd746c018652b30629adb4577bd4926abb4083d35be82e58560
+  shapes: 48 run, 48 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:48
+  first, shape basic32:
+      [race] work group [0, 0, 0]: race on %580[64].x: invocation 0 (OpStore at word 2317) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 2407, cooperative access 52) reads it, in the same barrier interval (interval 17)
+private-load-spv  REJECT  (vAmdU, spv: SPIR-V: drain load of shared memory without NonPrivatePointer / MakePointerVisible)
+  module sha256 40055a40c6aa332ea503e86d5a6d2c2ec43170c44293723dd166590a6ab60b5b
+  shapes: 47 run, 47 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:47
+  first, shape basic32:
+      [race] work group [0, 0, 0]: race on %583[0].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 4335, cooperative access 73) writes it, invocation 0 (OpLoad at word 4560) reads it, and one of them is private or not made available / visible to the work group (interval 11)
+swap-xy  REJECT  (vAmd, glsl: input position with x and y swapped)
+  module sha256 e70370d0acc950d4df35d2756835f1e46ec4924c738024b3c515c083e5bfc46e
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 1, channel 0), written by invocation 0: missing in(0,0,0)*w(0,0,1), in(1,0,0)*w(0,0,2), in(0,1,0)*w(0,0,4), ... (24 in total); extra in(0,0,0)*w(0,0,3), in(1,0,0)*w(0,0,4), in(2,0,0)*w(0,0,5), ... (24 in total); e.g. with small integer data the shader gives 31, the definition 55
+      [value] work group [0, 0, 0]: output element (x 0, y 1, channel 1), written by invocation 0: missing in(0,0,0)*w(1,0,1), in(1,0,0)*w(1,0,2), in(0,1,0)*w(1,0,4), ... (24 in total); extra in(0,0,0)*w(1,0,3), in(1,0,0)*w(1,0,4), in(2,0,0)*w(1,0,5), ... (24 in total); e.g. with small integer data the shader gives 27, the definition -10
+swap-stride  REJECT  (vAmd, glsl: strides swapped)
+  module sha256 bc715f7b99864f8c41632cdb2280d1d8fa4f058c4563c80bbcdc9096a23daf81
+  shapes: 76 run, 10 REJECT, 66 ACCEPT, 0 UNKNOWN; caught by value:10
+  first, shape strided:
+      [value] work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: missing in(10,1,0)*w(0,0,2), in(11,1,0)*w(0,0,3), in(10,3,0)*w(0,0,4), ... (20 in total); extra in(6,1,0)*w(0,0,2), in(7,1,0)*w(0,0,3), in(6,3,0)*w(0,0,4), ... (20 in total); e.g. with small integer data the shader gives 2, the definition 29
+      [value] work group [0, 0, 0]: output element (x 4, y 0, channel 1), written by invocation 0: missing in(10,1,0)*w(1,0,2), in(11,1,0)*w(1,0,3), in(10,3,0)*w(1,0,4), ... (20 in total); extra in(6,1,0)*w(1,0,2), in(7,1,0)*w(1,0,3), in(6,3,0)*w(1,0,4), ... (20 in total); e.g. with small integer data the shader gives -3, the definition -30
+swap-dilation  REJECT  (vAmd, glsl: dilations swapped)
+  module sha256 a8c0d922a3fcb68971dee5a04bb3a3eeab0e4a6b8976c77e2b6689c2793aa380
+  shapes: 76 run, 5 REJECT, 71 ACCEPT, 0 UNKNOWN; caught by value:5
+  first, shape strided:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra in(0,0,0)*w(0,0,3), in(0,1,0)*w(0,0,5), in(0,0,1)*w(0,1,3), ... (10 in total); e.g. with small integer data the shader gives 33, the definition 3
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: extra in(0,0,0)*w(1,0,3), in(0,1,0)*w(1,0,5), in(0,0,1)*w(1,1,3), ... (10 in total); e.g. with small integer data the shader gives -26, the definition -1
+swap-pad  REJECT  (vXe2, glsl: paddings swapped)
+  module sha256 347038b90c56b4b9b411ebba74b88c717ce12e294a84935669d8420ad1ff6520
+  shapes: 48 run, 4 REJECT, 44 ACCEPT, 0 UNKNOWN; caught by value:4
+  first, shape strided32:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra in(0,0,0)*w(0,0,3), in(0,2,0)*w(0,0,5), in(0,0,1)*w(0,1,3), ... (64 in total); e.g. with small integer data the shader gives 29, the definition 3
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: extra in(0,0,0)*w(1,0,3), in(0,2,0)*w(1,0,5), in(0,0,1)*w(1,1,3), ... (64 in total); e.g. with small integer data the shader gives -28, the definition -1
+pad-sign  REJECT  (vAmdU, glsl: padding added instead of subtracted)
+  module sha256 d3476d0edff09955480d81b5c951f09ce2b3b77b43e0408f3cc6152b249fc89b
+  shapes: 47 run, 11 REJECT, 36 ACCEPT, 0 UNKNOWN; caught by value:11
+  first, shape basic32:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(0,0,0)*w(0,0,4), in(1,0,0)*w(0,0,5), in(0,1,0)*w(0,0,7), ... (128 in total); extra in(1,1,0)*w(0,0,0), in(2,1,0)*w(0,0,1), in(3,1,0)*w(0,0,2), ... (288 in total); e.g. with small integer data the shader gives 89, the definition 28
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(0,0,0)*w(1,0,4), in(1,0,0)*w(1,0,5), in(0,1,0)*w(1,0,7), ... (128 in total); extra in(1,1,0)*w(1,0,0), in(2,1,0)*w(1,0,1), in(3,1,0)*w(1,0,2), ... (288 in total); e.g. with small integer data the shader gives 89, the definition -43
+kernel-hw  REJECT  (vAmd, glsl: tap row computed with kernel_h)
+  module sha256 9174be7dc20b0b77ac49ea7b41a570a7ab4ebcee4406efb9084f8087539c75fe
+  shapes: 76 run, 11 REJECT, 65 ACCEPT, 0 UNKNOWN; caught by value:11
+  first, shape strided:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra in(0,1,0)*w(0,0,4), in(1,1,0)*w(0,0,5), in(0,1,1)*w(0,1,4), ... (10 in total); e.g. with small integer data the shader gives 9, the definition 3
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: extra in(0,1,0)*w(1,0,4), in(1,1,0)*w(1,0,5), in(0,1,1)*w(1,1,4), ... (10 in total); e.g. with small integer data the shader gives 2, the definition -1
+swap-sg  REJECT  (vXe2, glsl: B columns of one subgroup numbering, C columns of another)
+  module sha256 e418658e1816ef73e119d10fd95070fd891383efd5b328057e92921052a9a617
+  shapes: 48 run, 40 REJECT, 8 ACCEPT, 0 UNKNOWN; caught by value:40
+  first, shape strided32:
+      [value] work group [0, 0, 0]: output element (x 5, y 1, channel 0), written by invocation 0: missing in(13,1,0)*w(0,0,0), in(14,1,0)*w(0,0,1), in(13,3,0)*w(0,0,2), ... (192 in total); extra in(13,1,0)*w(16,0,0), in(14,1,0)*w(16,0,1), in(13,3,0)*w(16,0,2), ... (192 in total); e.g. with small integer data the shader gives 45, the definition 8
+      [value] work group [0, 0, 0]: output element (x 5, y 1, channel 1), written by invocation 0: missing in(13,1,0)*w(1,0,0), in(14,1,0)*w(1,0,1), in(13,3,0)*w(1,0,2), ... (192 in total); extra in(13,1,0)*w(17,0,0), in(14,1,0)*w(17,0,1), in(13,3,0)*w(17,0,2), ... (192 in total); e.g. with small integer data the shader gives 19, the definition -43
+a-stride  REJECT  (vAmd, glsl: coopMatLoad of A with a wrong stride)
+  module sha256 61f5c92319ef05a9bda140e991b1ae7a7a785643847284aef0affcd43180de40
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 1, channel 0), written by invocation 0: shared memory that no invocation wrote
+      [value] work group [0, 0, 0]: output element (x 0, y 1, channel 1), written by invocation 0: shared memory that no invocation wrote
+layout-b  REJECT  (vAmd, glsl: coopMatLoad of B column-major)
+  module sha256 4d6f7f60604b6b9befb1220648e6808ce4afc0ded1f4bd4729499b0af2bc3d93
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(1,0,0)*w(0,0,5), in(0,1,0)*w(0,0,7), in(0,0,1)*w(0,1,4), ... (14 in total); extra in(1,0,0)*w(4,0,4), in(0,1,0)*w(4,0,4), in(0,0,1)*w(1,0,4), ... (14 in total); e.g. with small integer data the shader gives 25, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(0,0,0)*w(1,0,4), in(1,0,0)*w(1,0,5), in(0,1,0)*w(1,0,7), ... (14 in total); extra in(0,0,0)*w(0,1,4), in(1,0,0)*w(4,1,4), in(0,1,0)*w(4,1,4), ... (14 in total); e.g. with small integer data the shader gives 6, the definition -26
+slice-last  REJECT  (vAmd, glsl: last MMA on the other slice)
+  module sha256 0f758bcb8005ebd30e9f251111f6bbc1b0e36ebb38a794fc23d1ca461df60e5c
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(1,1,0)*w(0,0,8), in(1,1,1)*w(0,1,8), in(1,1,2)*w(0,2,8), ... (4 in total); in(0,0,0)*w(0,0,4) 2 times instead of 1, in(1,0,0)*w(0,0,5) 2 times instead of 1, in(0,1,0)*w(0,0,7) 2 times instead of 1, ... (12 in total); e.g. with small integer data the shader gives 1, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(1,1,0)*w(1,0,8), in(1,1,1)*w(1,1,8), in(1,1,2)*w(1,2,8), ... (4 in total); in(0,0,0)*w(1,0,4) 2 times instead of 1, in(1,0,0)*w(1,0,5) 2 times instead of 1, in(0,1,0)*w(1,0,7) 2 times instead of 1, ... (12 in total); e.g. with small integer data the shader gives -59, the definition -26
+c4-swap  REJECT  (vAmdU, glsl: two input channel texels swapped)
+  module sha256 7753fd71f3a609e3556a4612da284b32dcfe1379855a4be3d64ec46f19f4741f
+  shapes: 47 run, 47 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:47
+  first, shape basic32:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(0,0,0)*w(0,0,4), in(1,0,0)*w(0,0,5), in(0,1,0)*w(0,0,7), ... (128 in total); extra in(0,0,0)*w(0,4,4), in(1,0,0)*w(0,4,5), in(0,1,0)*w(0,4,7), ... (128 in total); e.g. with small integer data the shader gives -64, the definition 28
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(0,0,0)*w(1,0,4), in(1,0,0)*w(1,0,5), in(0,1,0)*w(1,0,7), ... (128 in total); extra in(0,0,0)*w(1,4,4), in(1,0,0)*w(1,4,5), in(0,1,0)*w(1,4,7), ... (128 in total); e.g. with small integer data the shader gives 125, the definition -43
+coop-pointer  REJECT  (vAmd, glsl: shared pool as uint[], everything one word further: matrix pointers not aligned to 16 bytes)
+  module sha256 1b6af0c7308ba842339848b4f001beb0b56a916857b7207bd6f667486fcc78f2
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by alignment:76
+  first, shape basic:
+      [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5459 at byte 4 of %278 with a stride of 80 bytes; both must be multiples of 16
+coop-stride  REJECT  (vAmd, glsl: shared pool as uint[], A rows one word longer: matrix stride not a multiple of 16 bytes)
+  module sha256 c7adcabeb7ee2b9a350781eb2f06f9abb2649a3d624f469b9dc773e1508fc1d1
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by alignment:76
+  first, shape basic:
+      [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5448 at byte 0 of %278 with a stride of 84 bytes; both must be multiples of 16
+coop-overlap  REJECT  (vAmd, glsl: last row of every accumulator read from a coopMatStore with stride 0, whose rows overwrite each other)
+  module sha256 3c25f675487122427e153bdff49d8600067040f2b13f7fe4bfde25a5c71006d8
+  shapes: 76 run, 60 REJECT, 16 ACCEPT, 0 UNKNOWN; caught by value:60
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 3, y 3, channel 0), written by invocation 48: shared memory where rows of one coopMatStore overlap
+      [value] work group [0, 0, 0]: output element (x 3, y 3, channel 1), written by invocation 48: shared memory where rows of one coopMatStore overlap
+weight-twice  REJECT  (vAmd, glsl: weights of channels 0 and 2 read twice, 1 and 3 never)
+  module sha256 cfac74d96cdde895a0c5203a5c6c18dd72a7dea53952b6d228307443f4071728
+  shapes: 76 run, 72 REJECT, 4 ACCEPT, 0 UNKNOWN; caught by value:72
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(0,0,1)*w(0,1,4), in(1,0,1)*w(0,1,5), in(0,1,1)*w(0,1,7), ... (8 in total); extra in(0,0,1)*w(0,0,4), in(1,0,1)*w(0,0,5), in(0,1,1)*w(0,0,7), ... (8 in total); e.g. with small integer data the shader gives 2, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(0,0,1)*w(1,1,4), in(1,0,1)*w(1,1,5), in(0,1,1)*w(1,1,7), ... (8 in total); extra in(0,0,1)*w(1,0,4), in(1,0,1)*w(1,0,5), in(0,1,1)*w(1,0,7), ... (8 in total); e.g. with small integer data the shader gives -20, the definition -26
+product-missing  REJECT  (vAmd, glsl: products of the last input channel missing)
+  module sha256 9e48d603110e4eafc13cdd2e60710cd51793ee04fab9dfe92f23f9638e5bfb45
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(0,0,3)*w(0,3,4), in(1,0,3)*w(0,3,5), in(0,1,3)*w(0,3,7), ... (4 in total); e.g. with small integer data the shader gives 9, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(0,0,3)*w(1,3,4), in(1,0,3)*w(1,3,5), in(0,1,3)*w(1,3,7), ... (4 in total); e.g. with small integer data the shader gives -20, the definition -26
+product-missing-xe2  REJECT  (vXe2, glsl: one subgroup of the second channel tile skips its MMA)
+  module sha256 b4d078d374332b55592db646e8b318968a2ec57b6537285bfebccba80434ccc3
+  shapes: 48 run, 2 REJECT, 46 ACCEPT, 0 UNKNOWN; caught by value:2
+  first, shape wide:
+      [value] work group [1, 0, 0]: output element (x 7, y 1, channel 112), written by invocation 12: missing in(7,1,0)*w(112,0,0), in(7,1,1)*w(112,1,0), in(7,1,2)*w(112,2,0), ... (32 in total); e.g. with small integer data the shader gives -3, the definition -8
+      [value] work group [1, 0, 0]: output element (x 7, y 1, channel 113), written by invocation 12: missing in(7,1,0)*w(113,0,0), in(7,1,1)*w(113,1,0), in(7,1,2)*w(113,2,0), ... (32 in total); e.g. with small integer data the shader gives 1, the definition -15
+mma-twice  REJECT  (vAmd, glsl: last K tile accumulated twice)
+  module sha256 4b0a7826c929ac80d87ef06f7d59f3dac3fea20622cc54b14c803c6879b47d5d
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: in(1,1,0)*w(0,0,8) 2 times instead of 1, in(1,1,1)*w(0,1,8) 2 times instead of 1, in(1,1,2)*w(0,2,8) 2 times instead of 1, ... (4 in total); e.g. with small integer data the shader gives 12, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: in(1,1,0)*w(1,0,8) 2 times instead of 1, in(1,1,1)*w(1,1,8) 2 times instead of 1, in(1,1,2)*w(1,2,8) 2 times instead of 1, ... (4 in total); e.g. with small integer data the shader gives -22, the definition -26
+acc-lost  REJECT  (vAmd, glsl: accumulator overwritten)
+  module sha256 df674ff4f844b017a2661a6dc3f71d5146086470e700e26e4f7affbccb0c30a0
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(0,0,0)*w(0,0,4), in(1,0,0)*w(0,0,5), in(0,1,0)*w(0,0,7), ... (16 in total); e.g. with small integer data the shader gives 3, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(0,0,0)*w(1,0,4), in(1,0,0)*w(1,0,5), in(0,1,0)*w(1,0,7), ... (16 in total); e.g. with small integer data the shader gives -1, the definition -26
+acc-undef  REJECT  (vAmd, glsl: accumulator starts at 1)
+  module sha256 0e7fd3da4256e6f0470960730aad15e2f813e950cc9401c2f546a219122c6a03
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra 1; e.g. with small integer data the shader gives 8, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: extra 1; e.g. with small integer data the shader gives -25, the definition -26
+split-lost  REJECT  (splitk, glsl: even K tiles added twice, odd ones lost)
+  module sha256 24fe95ec7babcc3540f8160ff84fdf464f8c8047b8bc01dc3443bab9ca0ddd52
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(1,1,0)*w(0,0,8), in(1,1,1)*w(0,1,8), in(1,1,2)*w(0,2,8), ... (4 in total); in(0,0,0)*w(0,0,4) 2 times instead of 1, in(1,0,0)*w(0,0,5) 2 times instead of 1, in(0,1,0)*w(0,0,7) 2 times instead of 1, ... (12 in total); e.g. with small integer data the shader gives 1, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(1,1,0)*w(1,0,8), in(1,1,1)*w(1,1,8), in(1,1,2)*w(1,2,8), ... (4 in total); in(0,0,0)*w(1,0,4) 2 times instead of 1, in(1,0,0)*w(1,0,5) 2 times instead of 1, in(0,1,0)*w(1,0,7) 2 times instead of 1, ... (12 in total); e.g. with small integer data the shader gives -59, the definition -26
+rev-skip  REJECT  (revk, glsl: first K tile never multiplied)
+  module sha256 966ca9035d15365719edd0bc9d91db10299d8a9f976b0eee3517f496f3339537
+  shapes: 76 run, 41 REJECT, 35 ACCEPT, 0 UNKNOWN; caught by value:41
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(0,0,0)*w(0,0,4), in(1,0,0)*w(0,0,5), in(0,1,0)*w(0,0,7), ... (12 in total); e.g. with small integer data the shader gives 8, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(0,0,0)*w(1,0,4), in(1,0,0)*w(1,0,5), in(0,1,0)*w(1,0,7), ... (12 in total); e.g. with small integer data the shader gives 3, the definition -26
+scalar-break  REJECT  (scalar, glsl: row left at the first tap outside the input)
+  module sha256 6420455900a28102e2d3004a45779456ce3c11d47c913b252293cc20093b2f66
+  shapes: 76 run, 33 REJECT, 43 ACCEPT, 0 UNKNOWN; caught by value:33
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(0,0,0)*w(0,0,4), in(1,0,0)*w(0,0,5), in(0,1,0)*w(0,0,7), ... (16 in total); e.g. with small integer data the shader gives 3, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(0,0,0)*w(1,0,4), in(1,0,0)*w(1,0,5), in(0,1,0)*w(1,0,7), ... (16 in total); e.g. with small integer data the shader gives -1, the definition -26
+pad-value  REJECT  (vAmd, glsl: taps outside the input read texel (0,0) instead of 0)
+  module sha256 8c4e7128214b4732da95cc65d5b2e262084acece416b8a30fed6bd89444b8104
+  shapes: 76 run, 37 REJECT, 39 ACCEPT, 0 UNKNOWN; caught by value:37
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra in(0,0,0)*w(0,0,0), in(0,0,0)*w(0,0,1), in(0,0,0)*w(0,0,2), ... (20 in total); e.g. with small integer data the shader gives 31, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: extra in(0,0,0)*w(1,0,0), in(0,0,0)*w(1,0,1), in(0,0,0)*w(1,0,2), ... (20 in total); e.g. with small integer data the shader gives 7, the definition -26
+pad-replicate  REJECT  (vAmdU, glsl: replicate padding instead of zero padding)
+  module sha256 44e3e610eac4fdcf37a1cab4a8682bb4c88c5cc041ac49673c2eca78170db18c
+  shapes: 47 run, 11 REJECT, 36 ACCEPT, 0 UNKNOWN; caught by value:11
+  first, shape basic32:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra in(0,0,0)*w(0,0,0), in(0,0,0)*w(0,0,1), in(0,0,0)*w(0,0,3), ... (160 in total); e.g. with small integer data the shader gives -89, the definition 28
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: extra in(0,0,0)*w(1,0,0), in(0,0,0)*w(1,0,1), in(0,0,0)*w(1,0,3), ... (160 in total); e.g. with small integer data the shader gives 67, the definition -43
+lane-mask  ACCEPT  (vAmd, glsl: channels past C_in of the last input texel not masked)
+  module sha256 b2981c7a4161f2e5dfde347890b47004a49f6be3f44bd312aaa6acc1d8f08b7f
+  shapes: 76 run, 0 REJECT, 76 ACCEPT, 0 UNKNOWN; caught by -
+past-weight  REJECT  (vAmd, glsl: weight row read past its end)
+  module sha256 1a9ec601941aa3b6b63a9a1f637a1ed980e1f433b7c3408364fdbc0d82758d7b
+  shapes: 76 run, 75 REJECT, 1 ACCEPT, 0 UNKNOWN; caught by bounds:75
+  first, shape basic:
+      [bounds] work group [0, 0, 0]: invocation 8: OpLoad at word 4946 reads t_weight_packed at byte 1024, past its end
+      [bounds] work group [0, 0, 0]: invocation 8: OpLoad at word 4946 reads t_weight_packed at byte 1026, past its end
+past-input  REJECT  (vAmd, glsl: input read one past the edge)
+  module sha256 63d3d4c02eaa8f714f146ffbbe5d308af1912f3093425f3cb623d3aa44406c17
+  shapes: 76 run, 18 REJECT, 58 ACCEPT, 0 UNKNOWN; caught by bounds:18 value:18
+  first, shape basic:
+      [bounds] work group [0, 0, 0]: invocation 3: OpImageFetch at word 2585 reads t_in at [4, 0, 0], outside its size [4, 4, 1]
+      [bounds] work group [0, 0, 0]: invocation 7: OpImageFetch at word 2585 reads t_in at [4, 1, 0], outside its size [4, 4, 1]
+past-shared  REJECT  (vAmd, glsl: shared array two elements short)
+  module sha256 628dbf7eadf055f641665de486568394b47bfbc1b3e73db9bf05f1ac1b81be69
+  shapes: 76 run, 41 REJECT, 35 ACCEPT, 0 UNKNOWN; caught by bounds:41 value:8
+  first, shape basic:
+      [bounds] work group [0, 0, 0]: invocation 63: OpAccessChain at word 5479: index 894 of %639 (size 894)
+      [bounds] work group [0, 0, 0]: subgroup 1: OpCooperativeMatrixLoadKHR at word 5771 accesses %639 at scalar 3576, past its end (3576) (matrix element (15, 8))
+past-bias  REJECT  (scalar, glsl: one channel texel too many)
+  module sha256 886701d95455da4e1f9787b9cfe129c823a162f35f636ecbd4694b7f97180052
+  shapes: 76 run, 74 REJECT, 2 ACCEPT, 0 UNKNOWN; caught by bounds:74
+  first, shape basic:
+      [bounds] work group [0, 0, 0]: invocation 2: OpImageFetch at word 958 reads t_bias at [2, 0], outside its size [2, 1]
+      [bounds] work group [0, 0, 0]: invocation 2: OpLoad at word 1391 reads t_weight_packed at byte 576, past its end
+no-bias  REJECT  (vAmd, glsl: bias missing)
+  module sha256 a021d71fb08a330ec614210c8ac97c6568fadbe42765269d72854e79f77690c0
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing bias(0); e.g. with small integer data the shader gives 4, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing bias(1); e.g. with small integer data the shader gives -25, the definition -26
+bias-lane  REJECT  (vAmd, glsl: bias lanes 0 and 1 swapped)
+  module sha256 f17462ceb1f522f412d6f06cb55a2fa51eb5efe2361d8d016acc69096c04ff63
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing bias(0); extra bias(1); e.g. with small integer data the shader gives 3, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing bias(1); extra bias(0); e.g. with small integer data the shader gives -22, the definition -26
+no-scale  REJECT  (vAmd, glsl: residual scale ignored)
+  module sha256 55d485be5b4eb5eb316240bc321748d221c4af72d83585d681bc435bb26eb328
+  shapes: 76 run, 16 REJECT, 60 ACCEPT, 0 UNKNOWN; caught by value:16
+  first, shape leaky:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: inside the epilogue: missing residual(0,0,0)*scale(0)*residual_alpha; extra residual(0,0,0)*residual_alpha; e.g. with small integer data the shader gives 30, the definition 22
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: inside the epilogue: missing residual(0,0,1)*scale(1)*residual_alpha; extra residual(0,0,1)*residual_alpha; e.g. with small integer data the shader gives 47000, the definition 35000
+no-epilogue  REJECT  (vXe2, glsl: epilogue not applied)
+  module sha256 fdb5e4d088fbd3c24add33093986f66c024a3629978dd2ca7a982c7fa463794b
+  shapes: 48 run, 37 REJECT, 11 ACCEPT, 0 UNKNOWN; caught by value:37
+  first, shape leaky:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing Sel(..); extra bias(0), in(0,0,0)*w(0,0,4), in(1,0,0)*w(0,0,5), ... (129 in total); e.g. with small integer data the shader gives 28, the definition 22
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing Sel(..); extra bias(1), in(0,0,0)*w(1,0,4), in(1,0,0)*w(1,0,5), ... (129 in total); e.g. with small integer data the shader gives -43, the definition 35000
+res-channel  REJECT  (vAmd, glsl: residual read at the channel texel within the tile)
+  module sha256 b155aeb4c992f6a054720c2f09b768921c80b1333d8afae654c20cf1e4f41b77
+  shapes: 76 run, 27 REJECT, 49 ACCEPT, 0 UNKNOWN; caught by value:27
+  first, shape epiA:
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 64), written by invocation 0: inside the epilogue: missing residual(0,0,64)*scale(64)*residual_alpha; extra residual(0,0,0)*scale(64)*residual_alpha; e.g. with small integer data the shader gives 15, the definition 120
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 65), written by invocation 0: inside the epilogue: missing residual(0,0,65)*scale(65)*residual_alpha; extra residual(0,0,1)*scale(65)*residual_alpha; e.g. with small integer data the shader gives 9, the definition 7000
+res-channel-xe2  REJECT  (vXe2, glsl: the same)
+  module sha256 0c41401a7632d274bddaae2b2fee2f376d8ee7134d70025a63d9e88a57c564ed
+  shapes: 48 run, 27 REJECT, 21 ACCEPT, 0 UNKNOWN; caught by value:27
+  first, shape epiA:
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 64), written by invocation 0: inside the epilogue: missing residual(0,0,64)*scale(64)*residual_alpha; extra residual(0,0,0)*scale(64)*residual_alpha; e.g. with small integer data the shader gives 15, the definition 120
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 65), written by invocation 0: inside the epilogue: missing residual(0,0,65)*scale(65)*residual_alpha; extra residual(0,0,1)*scale(65)*residual_alpha; e.g. with small integer data the shader gives 9, the definition 7000
+res-channel-scalar  REJECT  (scalar, glsl: the same)
+  module sha256 6d72a8d40cac20feacc818f738508c63c0a647e60cf623e77464bf74c2ee3acf
+  shapes: 76 run, 27 REJECT, 49 ACCEPT, 0 UNKNOWN; caught by value:27
+  first, shape epiA:
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 16), written by invocation 0: inside the epilogue: missing residual(0,0,16)*scale(16)*residual_alpha; extra residual(0,0,0)*scale(16)*residual_alpha; e.g. with small integer data the shader gives 3000, the definition 1
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 17), written by invocation 0: inside the epilogue: missing residual(0,0,17)*scale(17)*residual_alpha; extra residual(0,0,1)*scale(17)*residual_alpha; e.g. with small integer data the shader gives 17, the definition 11
+res-pixel  REJECT  (vAmd, glsl: residual read at the pixel within the tile)
+  module sha256 09166948fc245dea665e4c412c5af46dca7fc62f311eb86286c65765e73c261c
+  shapes: 76 run, 27 REJECT, 49 ACCEPT, 0 UNKNOWN; caught by value:27
+  first, shape epiA:
+      [value] work group [0, 1, 0]: output element (x 10, y 2, channel 0), written by invocation 0: inside the epilogue: missing residual(10,2,0)*scale(0)*residual_alpha; extra residual(0,0,0)*scale(0)*residual_alpha; e.g. with small integer data the shader gives 41000, the definition 29000
+      [value] work group [0, 1, 0]: output element (x 10, y 2, channel 1), written by invocation 0: inside the epilogue: missing residual(10,2,1)*scale(1)*residual_alpha; extra residual(0,0,1)*scale(1)*residual_alpha; e.g. with small integer data the shader gives 43, the definition 39
+res-pixel-row  REJECT  (vAmd, glsl: residual read at the row of the accumulator tile)
+  module sha256 15a2d4a3bb5b392fc5529c7ce5d6f67ef186b02e926266639cccfb98a154c932
+  shapes: 76 run, 27 REJECT, 49 ACCEPT, 0 UNKNOWN; caught by value:27
+  first, shape epiA:
+      [value] work group [0, 1, 0]: output element (x 10, y 2, channel 0), written by invocation 0: inside the epilogue: missing residual(10,2,0)*scale(0)*residual_alpha; extra residual(0,0,0)*scale(0)*residual_alpha; e.g. with small integer data the shader gives 41000, the definition 29000
+      [value] work group [0, 1, 0]: output element (x 10, y 2, channel 1), written by invocation 0: inside the epilogue: missing residual(10,2,1)*scale(1)*residual_alpha; extra residual(0,0,1)*scale(1)*residual_alpha; e.g. with small integer data the shader gives 43, the definition 39
+scale-channel  REJECT  (vAmd, glsl: scale read at the channel texel within the tile)
+  module sha256 5877d1c144ad13659ba449187c46fc6d6f05a754fc0e37ea28a185e46cd6e0e7
+  shapes: 76 run, 14 REJECT, 62 ACCEPT, 0 UNKNOWN; caught by value:14
+  first, shape epiA:
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 64), written by invocation 0: inside the epilogue: missing residual(0,0,64)*scale(64)*residual_alpha; extra residual(0,0,64)*scale(0)*residual_alpha; e.g. with small integer data the shader gives 9000, the definition 3
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 65), written by invocation 0: inside the epilogue: missing residual(0,0,65)*scale(65)*residual_alpha; extra residual(0,0,65)*scale(1)*residual_alpha; e.g. with small integer data the shader gives 5000, the definition 9000
+scale-channel-xe2  REJECT  (vXe2, glsl: the same)
+  module sha256 5e77bfe4e2139e1b5ec78e12b7d0ccc9ab1e251b4c4f25b4bde6eec6a9e4adf7
+  shapes: 48 run, 14 REJECT, 34 ACCEPT, 0 UNKNOWN; caught by value:14
+  first, shape epiA:
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 64), written by invocation 0: inside the epilogue: missing residual(0,0,64)*scale(64)*residual_alpha; extra residual(0,0,64)*scale(0)*residual_alpha; e.g. with small integer data the shader gives 9000, the definition 3
+      [value] work group [1, 0, 0]: output element (x 0, y 0, channel 65), written by invocation 0: inside the epilogue: missing residual(0,0,65)*scale(65)*residual_alpha; extra residual(0,0,65)*scale(1)*residual_alpha; e.g. with small integer data the shader gives 5000, the definition 9000
+res-needs-act  REJECT  (vAmd, glsl: residual applied only with an activation)
+  module sha256 b2a7bfda48ab714b3fac5fe011be697131f2a89760b02a07d6c9b13b3c72d99f
+  shapes: 76 run, 7 REJECT, 69 ACCEPT, 0 UNKNOWN; caught by value:7
+  first, shape epiC:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing -1*residual(0,0,0)*residual_alpha; e.g. with small integer data the shader gives 32, the definition 30
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing -1*residual(0,0,1)*residual_alpha; e.g. with small integer data the shader gives -64, the definition -68
+scale-lost-sub  REJECT  (vAmd, glsl: scale dropped for a subtracted residual)
+  module sha256 f0bae1919e4522e89a0f818fd60908b316e0df37316bc52397330dba28686107
+  shapes: 76 run, 4 REJECT, 72 ACCEPT, 0 UNKNOWN; caught by value:4
+  first, shape none-sub-s:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing -1*residual(0,0,0)*scale(0)*residual_alpha; extra -1*residual(0,0,0)*residual_alpha; e.g. with small integer data the shader gives 19, the definition 27
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing -1*residual(0,0,1)*scale(1)*residual_alpha; extra -1*residual(0,0,1)*residual_alpha; e.g. with small integer data the shader gives -6, the definition -24
+no-dilation-u  REJECT  (vAmdU, glsl: horizontal dilation missing)
+  module sha256 a87450f2b8944f5c69a6d910e5a386c41220da8757fe0644aa3cc331d08f86ab
+  shapes: 47 run, 1 REJECT, 46 ACCEPT, 0 UNKNOWN; caught by value:1
+  first, shape dilw96:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(1,0,0)*w(0,0,4), in(4,0,0)*w(0,0,5), in(1,0,1)*w(0,1,4), ... (192 in total); extra in(0,0,0)*w(0,0,5), in(0,0,1)*w(0,1,5), in(0,0,2)*w(0,2,5), ... (96 in total); e.g. with small integer data the shader gives 79, the definition 81
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(1,0,0)*w(1,0,4), in(4,0,0)*w(1,0,5), in(1,0,1)*w(1,1,4), ... (192 in total); extra in(0,0,0)*w(1,0,5), in(0,0,1)*w(1,1,5), in(0,0,2)*w(1,2,5), ... (96 in total); e.g. with small integer data the shader gives -22, the definition 2
+c4-mask-u  REJECT  (vAmdU, glsl: channel texel of the K step masked as if their number were a power of two)
+  module sha256 6397f9f4d012df15f18ca7b0197a6e3539d394038bae88dc4fbf532e047f5d83
+  shapes: 47 run, 1 REJECT, 46 ACCEPT, 0 UNKNOWN; caught by value:1
+  first, shape dilw96:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(4,0,0)*w(0,0,5), in(4,0,1)*w(0,1,5), in(4,0,2)*w(0,2,5), ... (128 in total); extra in(1,0,0)*w(0,32,4), in(4,0,0)*w(0,32,5), in(4,0,0)*w(0,64,5), ... (128 in total); e.g. with small integer data the shader gives 1, the definition 81
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(4,0,0)*w(1,0,5), in(4,0,1)*w(1,1,5), in(4,0,2)*w(1,2,5), ... (128 in total); extra in(1,0,0)*w(1,32,4), in(4,0,0)*w(1,32,5), in(4,0,0)*w(1,64,5), ... (128 in total); e.g. with small integer data the shader gives -102, the definition 2
+c4-mask-xe2  REJECT  (vXe2, glsl: the same)
+  module sha256 0d6412b497c17df4c433c5f5bbcbec09d5defb11323a072cc29c4815f035304f
+  shapes: 48 run, 1 REJECT, 47 ACCEPT, 0 UNKNOWN; caught by value:1
+  first, shape dilw96:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(4,0,0)*w(0,0,5), in(4,0,1)*w(0,1,5), in(4,0,2)*w(0,2,5), ... (128 in total); extra in(1,0,0)*w(0,32,4), in(4,0,0)*w(0,32,5), in(4,0,0)*w(0,64,5), ... (128 in total); e.g. with small integer data the shader gives 1, the definition 81
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(4,0,0)*w(1,0,5), in(4,0,1)*w(1,1,5), in(4,0,2)*w(1,2,5), ... (128 in total); extra in(1,0,0)*w(1,32,4), in(4,0,0)*w(1,32,5), in(4,0,0)*w(1,64,5), ... (128 in total); e.g. with small integer data the shader gives -102, the definition 2
+group-flat  REJECT  (vAmd, glsl: pixel tile numbered as if the channel tiles counted too)
+  module sha256 1e27c25f610f56e07ca90bf19a21b1b7106a5d0ba64fa484da905ce11b1ac98f
+  shapes: 76 run, 1 REJECT, 75 ACCEPT, 0 UNKNOWN; caught by ownership:1
+  first, shape gridz:
+      [ownership] output texel [1, 7, 0] (x 1, y 7, channels 0 to 3) is never written; 1120 of 3168 texels are missing
+pack-transposed  REJECT  (vAmd, pack: weight read transposed)
+  module sha256 6d18debcdcfa437aa7ac1461bb5f6a77ab0796f25498be0aae7985b0e9c12f2d
+  shapes: 76 run, 71 REJECT, 5 ACCEPT, 0 UNKNOWN; caught by value:71
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(0,0,1)*w(0,1,4), in(1,0,1)*w(0,1,5), in(0,1,1)*w(0,1,7), ... (12 in total); extra in(0,0,1)*w(2,0,4), in(1,0,1)*w(2,0,5), in(0,1,1)*w(2,0,7), ... (12 in total); e.g. with small integer data the shader gives -1, the definition 7
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: missing in(0,0,0)*w(1,0,4), in(1,0,0)*w(1,0,5), in(0,1,0)*w(1,0,7), ... (16 in total); extra in(0,0,0)*w(0,1,4), in(1,0,0)*w(0,1,5), in(0,1,0)*w(0,1,7), ... (16 in total); e.g. with small integer data the shader gives -11, the definition -26
+pack-tail  REJECT  (vAmd, pack: no zero for input channels past C_in)
+  module sha256 13bb502a54029042ec943703d20dc3a65b5d01fd59d830fd048d988c46dbd92f
+  shapes: 76 run, 22 REJECT, 54 ACCEPT, 0 UNKNOWN; caught by bounds:22
+  first, shape strided:
+      [bounds] pack shader, work group [2, 0, 0]: invocation 9: OpLoad at word 1350 reads t_weight_src at byte 4200, past its end
+      [bounds] pack shader, work group [2, 0, 0]: invocation 9: OpLoad at word 1924 reads t_weight_src at byte 4212, past its end
+pack-left-out  REJECT  (vAmd, pack: last output channel texel never packed)
+  module sha256 b461a6f3b7930dbd6a046488a207d6fb690106edb601cb526383a599d16f441b
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by value:76
+  first, shape basic:
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 4), written by invocation 1: an element of the packed weight that the pack shader did not write
+      [value] work group [0, 0, 0]: output element (x 0, y 0, channel 5), written by invocation 1: an element of the packed weight that the pack shader did not write
+pack-overlap  REJECT  (vAmd, pack: rows of the packed weight overlap)
+  module sha256 c82b002dab25ccdc2cccca1caffc03b68f6370c69d261fdb60a15b2cf85566b4
+  shapes: 76 run, 76 REJECT, 0 ACCEPT, 0 UNKNOWN; caught by race:76
+  first, shape basic:
+      [race] pack shader: f16 element 16 of t_weight_packed is written by invocation 1 of work group [0, 0, 0] and by invocation 8 of work group [0, 0, 0]
+pack-dims  REJECT  (vAmd, pack: K_h * K_w written as K_w * K_w)
+  module sha256 055b562369206238cf708dbbce59d3e14c792b684c06a0a9d792e07457301f63
+  shapes: 76 run, 11 REJECT, 65 ACCEPT, 0 UNKNOWN; caught by value:5 bounds:6
+  first, shape strided:
+      [value] work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: missing in(10,1,1)*w(0,1,2), in(11,1,1)*w(0,1,3), in(10,3,1)*w(0,1,4), ... (16 in total); extra in(10,1,1)*w(0,1,0), in(11,1,1)*w(0,1,1), in(10,3,1)*w(0,1,2), ... (16 in total); e.g. with small integer data the shader gives 9, the definition 29
+      [value] work group [0, 0, 0]: output element (x 4, y 0, channel 1), written by invocation 0: missing in(10,1,0)*w(1,0,2), in(11,1,0)*w(1,0,3), in(10,3,0)*w(1,0,4), ... (20 in total); extra in(10,1,0)*w(0,3,4), in(11,1,0)*w(0,3,5), in(10,3,0)*w(0,4,0), ... (20 in total); e.g. with small integer data the shader gives 0, the definition -30
+eq-membar  ACCEPT  (vAmd, glsl: every memoryBarrierShared() dropped, barrier() kept)
+  module sha256 4c35ef09ea019eea44654a5e9f9fdeb1e25a1a315d9046f817739bcd443a8755
+  shapes: 76 run, 0 REJECT, 76 ACCEPT, 0 UNKNOWN; caught by -
+eq-word-pool  UNKNOWN  (vAmd, glsl: shared pool as uint[] instead of uvec4[], same addresses)
+  module sha256 932af0b9a3f53e91bcda73613cac169789f0a904bbce7c14da3b4126fd61e9f8
+  shapes: 76 run, 0 REJECT, 0 ACCEPT, 76 UNKNOWN; caught by -
+  first, shape basic:
+      OpCooperativeMatrixLoadKHR at word 5424: pointer and stride have to be multiples of 16 bytes, and %278 is only known to start at a multiple of 4 bytes
+eq-early  ACCEPT  (vAmd, glsl: early return > instead of >=)
+  module sha256 43860ab37e62832acf80f418e6ea140fbb46867bf88509c0b2c5ca22bcab4554
+  shapes: 76 run, 0 REJECT, 76 ACCEPT, 0 UNKNOWN; caught by -
+eq-mask-last  ACCEPT  (vAmdU, glsl: TAP_UNIFORM: taps past the kernel not masked)
+  module sha256 9235ec27ef6e6644a1eb85e526d0a6b78981910baf9c7aae9a7cbd5f383b7cec
+  shapes: 47 run, 0 REJECT, 47 ACCEPT, 0 UNKNOWN; caught by -
+
+summary (name, verdict, shapes with REJECT / shapes run, part of the check: shapes it reported on)
+base-revk            ACCEPT    0/76  
+base-scalar          ACCEPT    0/76  
+base-single_amd      ACCEPT    0/76  
+base-splitk          ACCEPT    0/76  
+base-vAmd            ACCEPT    0/76  
+base-vAmdU           ACCEPT    0/47  
+base-vXe2            ACCEPT    0/48  
+base-pack            ACCEPT    0/76  
+base-spv             ACCEPT    0/48  
+tail-pixel           REJECT   76/76  ownership:76
+tail-channel         REJECT   76/76  ownership:76
+tail-k               REJECT   27/76  value:27
+left-out             REJECT   76/76  ownership:76
+twice-group          REJECT    5/76  ownership:5
+twice-inv            REJECT   75/76  ownership:75
+store-outside        REJECT   75/76  bounds:75
+no-bar-loop          REJECT   41/76  race:41
+no-bar-last          REJECT   76/76  race:76
+no-bar-cstore        REJECT   76/76  race:76
+no-bar-drain         REJECT   76/76  race:76
+mem-only             REJECT   48/48  race:48
+bar-subgroup         REJECT   48/48  race:48
+bar-image-only       REJECT   76/76  race:76
+bar-mem-subgroup     REJECT   76/76  race:76
+bar-divergent        REJECT   76/76  uniformity:32 race:44
+war-single           REJECT   41/76  race:41
+slice-same           REJECT   41/76  race:41
+sg-ignored           REJECT   76/76  race:76
+nop-bar-spv          REJECT   48/48  race:48
+private-load-spv     REJECT   47/47  race:47
+swap-xy              REJECT   76/76  value:76
+swap-stride          REJECT   10/76  value:10
+swap-dilation        REJECT    5/76  value:5
+swap-pad             REJECT    4/48  value:4
+pad-sign             REJECT   11/47  value:11
+kernel-hw            REJECT   11/76  value:11
+swap-sg              REJECT   40/48  value:40
+a-stride             REJECT   76/76  value:76
+layout-b             REJECT   76/76  value:76
+slice-last           REJECT   76/76  value:76
+c4-swap              REJECT   47/47  value:47
+coop-pointer         REJECT   76/76  alignment:76
+coop-stride          REJECT   76/76  alignment:76
+coop-overlap         REJECT   60/76  value:60
+weight-twice         REJECT   72/76  value:72
+product-missing      REJECT   76/76  value:76
+product-missing-xe2  REJECT    2/48  value:2
+mma-twice            REJECT   76/76  value:76
+acc-lost             REJECT   76/76  value:76
+acc-undef            REJECT   76/76  value:76
+split-lost           REJECT   76/76  value:76
+rev-skip             REJECT   41/76  value:41
+scalar-break         REJECT   33/76  value:33
+pad-value            REJECT   37/76  value:37
+pad-replicate        REJECT   11/47  value:11
+lane-mask            ACCEPT    0/76  
+past-weight          REJECT   75/76  bounds:75
+past-input           REJECT   18/76  bounds:18 value:18
+past-shared          REJECT   41/76  bounds:41 value:8
+past-bias            REJECT   74/76  bounds:74
+no-bias              REJECT   76/76  value:76
+bias-lane            REJECT   76/76  value:76
+no-scale             REJECT   16/76  value:16
+no-epilogue          REJECT   37/48  value:37
+res-channel          REJECT   27/76  value:27
+res-channel-xe2      REJECT   27/48  value:27
+res-channel-scalar   REJECT   27/76  value:27
+res-pixel            REJECT   27/76  value:27
+res-pixel-row        REJECT   27/76  value:27
+scale-channel        REJECT   14/76  value:14
+scale-channel-xe2    REJECT   14/48  value:14
+res-needs-act        REJECT    7/76  value:7
+scale-lost-sub       REJECT    4/76  value:4
+no-dilation-u        REJECT    1/47  value:1
+c4-mask-u            REJECT    1/47  value:1
+c4-mask-xe2          REJECT    1/48  value:1
+group-flat           REJECT    1/76  ownership:1
+pack-transposed      REJECT   71/76  value:71
+pack-tail            REJECT   22/76  bounds:22
+pack-left-out        REJECT   76/76  value:76
+pack-overlap         REJECT   76/76  race:76
+pack-dims            REJECT   11/76  value:5 bounds:6
+eq-membar            ACCEPT    0/76  
+eq-word-pool         UNKNOWN   0/76  
+eq-early             ACCEPT    0/76  
+eq-mask-last         ACCEPT    0/47  
+total: base ACCEPT 9, mutant ACCEPT 4, mutant REJECT 72, mutant UNKNOWN 1

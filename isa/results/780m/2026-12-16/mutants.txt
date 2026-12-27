@@ -1,0 +1,608 @@
+# item 9 / 6: ISA mutants (isa/mutants.txt) through checks 3, 4 and 5; tv log perturbations through check 3
+# check 3: isa check on the named case (tv's SPIR-V log vs the interpreted mutant); check 4: isa kmatch on the named case (emulator lanes, device digest);
+# check 5: isa static on the mutated text (a = barriers, b = counters, c = WMMA, d = LDS bounds); FAIL n = number of failures reported; ERROR = hard error (run stopped)
+
+# table: mutant | class | ISA line | check 3 | check 4 | check 5 | 5 by check | caught by
+m01 | drop s_waitcnt (vmcnt before LDS store of a global load) | 1cfd5c4b8414abf5 284 | ERROR | ERROR | FAIL 10 ((a) ds_store line 285: stores data of the global load of line 206 before it is waited for; (b) line 330: overwrites v44.h pending from the load at line 206) | (a) 2 (b) 8 | 3 4 5
+m02 | weaken s_waitcnt (vmcnt) | 1cfd5c4b8414abf5 270 | ERROR | ERROR | FAIL 4 ((b) line 271: reads v8.h pending from the load at line 114) | (b) 4 | 3 4 5
+m03 | weaken s_waitcnt (lgkmcnt before WMMA) | 1cfd5c4b8414abf5 368 | ERROR | ERROR | FAIL 8 ((b) line 369: reads v30.h pending from the load at line 309) | (b) 8 | 3 4 5
+m04 | drop s_waitcnt (LDS stores before s_barrier) | 1cfd5c4b8414abf5 286 | ERROR | ERROR | FAIL 6 ((a) s_barrier line 287: LDS operation of line 276 may be outstanding) | (a) 6 | 3 4 5
+m05 | remove s_barrier (after LDS fill) | 1cfd5c4b8414abf5 287 | ERROR | ERROR | FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2...) | (a) 2 | 3 4 5
+m06 | remove s_barrier (between K steps) | 1cfd5c4b8414abf5 372 | ERROR | ERROR | FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2...) | (a) 2 | 3 4 5
+m07 | swap WMMA A/B | 1cfd5c4b8414abf5 369 | FAIL 168 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 17827595349822794453 12452895722241518323) | FAIL 12 (k02: texel (0,0,0) lane 1: ISA 3a43, emulator bab0; texel (0,0,0) lane 2: ISA c013, emulator bdec; texel (0,0,0) lane 3: ISA 3ea7, emulator 4086; texel (1,0,0) lane 0: ISA b9d3, emulator 3b20; texel (1,0,0) lane 2: ISA b8dd, emulator bf73; texel (1,0,0) lane 3: ISA 3c7f, emulator 3c93; texel (2,0,0) lane...) | FAIL 2 ((c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (32 of 64 operand slots differ): MulAdd 1 (WMMA line 369): A VGPR 0 bits 15:0 (K = 0):...) | (c) 2 | 3 4 5
+m08 | wrong accumulator (other tile's C) | 1cfd5c4b8414abf5 375 | FAIL 168 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 11980126362403661157 5566557844923203915) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 3bfb, emulator 3bf6; texel (0,0,0) lane 1: ISA 3a30, emulator bab0; texel (0,0,0) lane 2: ISA c00a, emulator bdec; texel (0,0,0) lane 3: ISA 3f31, emulator 4086; texel (1,0,0) lane 0: ISA 3b2c, emulator 3b20; texel (1,0,0) lane 1: ISA b867, emulator 3efd; texel (1,0,0) lane...) | FAIL 38 ((c) wave 0: word s2 s3 s4: chain of line 369 (1 WMMAs) matches no SPIR-V accumulator: SPIR-V accumulator 1 has 2 MulAdds) | (c) 38 | 3 4 5
+m09 | accumulator chain broken (C = 0) | 1cfd5c4b8414abf5 375 | FAIL 168 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 13092320768833508117 10009745670795123415) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 3bfb, emulator 3bf6; texel (0,0,0) lane 1: ISA 3a4c, emulator bab0; texel (0,0,0) lane 2: ISA c00e, emulator bdec; texel (0,0,0) lane 3: ISA 3f2e, emulator 4086; texel (1,0,0) lane 0: ISA 3b29, emulator 3b20; texel (1,0,0) lane 1: ISA b87c, emulator 3efd; texel (1,0,0) lane...) | FAIL 22 ((c) wave 0: word s2 s3 s4: 5 accumulator chains on this path, the SPIR-V subgroup has 4 accumulators) | (c) 22 | 3 4 5
+m10 | drop a WMMA | 1cfd5c4b8414abf5 376 | FAIL 168 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 256: SPIR-V res 8774349651301433045 resp 5916008104003624155, ISA 12342774411017337893 6968759885857311179) | FAIL 12 (k02: texel (0,2,0) lane 0: ISA 3b1c, emulator bc72; texel (0,2,0) lane 1: ISA b7cd, emulator c033; texel (0,2,0) lane 2: ISA b8f1, emulator c654; texel (0,2,0) lane 3: ISA 3c0b, emulator 3ff3; texel (1,2,0) lane 0: ISA 3b1f, emulator 3d48; texel (1,2,0) lane 1: ISA b76a, emulator 3e45; texel (1,2,0) lane...) | FAIL 2 ((c) wave 0: word s2 s3 s4: chain of line 370 (1 WMMAs) matches no SPIR-V accumulator: SPIR-V accumulator 3 has 2 MulAdds) | (c) 2 | 3 4 5
+m11 | LDS store offset (B tile) | 1cfd5c4b8414abf5 279 | FAIL 897 (uearly32: wg [0, 0, 0]: [LDS layout] LDS layout base 0 stride 16 contradicted by 64 of 384 write pairs) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA c71f, emulator 3bf6; texel (0,0,0) lane 1: ISA c759, emulator bab0; texel (0,0,0) lane 2: ISA c8f7, emulator bdec; texel (0,0,0) lane 3: ISA c653, emulator 4086; texel (1,0,0) lane 0: ISA 383f, emulator 3b20; texel (1,0,0) lane 1: ISA bae1, emulator 3efd; texel (1,0,0) lane...) | pass (a b c d ok) | - | 3 4
+m12 | LDS load offset (A fragment) | 1cfd5c4b8414abf5 289 | FAIL 186 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 8275175152039324941 8230630177301868559) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 3d30, emulator 3bf6; texel (0,0,0) lane 1: ISA baaf, emulator bab0; texel (0,0,0) lane 2: ISA bdb5, emulator bdec; texel (0,0,0) lane 3: ISA 4085, emulator 4086; texel (1,0,0) lane 0: ISA 3932, emulator 3b20; texel (1,0,0) lane 2: ISA bf93, emulator bf73; texel (1,0,0) lane...) | FAIL 4 ((c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (4 of 64 operand slots differ): MulAdd 1 (WMMA line 369): A VGPR 2 bits 15:0 (K = 4): ...) | (c) 4 | 3 4 5
+m13 | accumulator store: two elements swapped | 1cfd5c4b8414abf5 380 | FAIL 60 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 5811181577296615669 10409420472436391031) | FAIL 12 (k02: texel (4,0,0) lane 0: ISA 372f, emulator 39ad; texel (4,0,0) lane 1: ISA bce9, emulator bece; texel (4,0,0) lane 2: ISA b9d4, emulator ba3f; texel (4,0,0) lane 3: ISA 3c02, emulator b47b; texel (5,0,0) lane 0: ISA 3d5c, emulator 3d21; texel (5,0,0) lane 1: ISA c3f8, emulator b077; texel (5,0,0) lane...) | FAIL 6 ((c) wave 0: word s2 s3 s4: chain of line 369: part 2, lane 0 (row 4, column 0 of SPIR-V accumulator 1) is not at LDS byte 1024 at the end of the path: overwritten by line 380) | (c) 6 | 3 4 5
+m14 | buffer load offset (packed weights) | 1cfd5c4b8414abf5 158 | FAIL 5078 (uearly32: wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 0: SPIR-V reads in intervals [0, 0], ISA in [0]) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 3f38, emulator 3bf6; texel (0,0,0) lane 1: ISA 3b91, emulator bab0; texel (0,0,0) lane 2: ISA bf3a, emulator bdec; texel (0,0,0) lane 3: ISA 3f2d, emulator 4086; texel (1,0,0) lane 0: ISA b158, emulator 3b20; texel (1,0,0) lane 1: ISA b7f4, emulator 3efd; texel (1,0,0) lane...) | pass (a b c d ok) | - | 3 4
+m15 | image coordinate (x and y swapped) | 1cfd5c4b8414abf5 73 | FAIL 2488 (uearly32: wg [0, 0, 0]: [image reads] inv 1 t_in [0, 1, 0]: SPIR-V reads in intervals [], ISA in [0]) | FAIL 12 (k02: texel (1,0,0) lane 0: ISA b51b, emulator 3b20; texel (1,0,0) lane 1: ISA b564, emulator 3efd; texel (1,0,0) lane 2: ISA be19, emulator bf73; texel (1,0,0) lane 3: ISA 3ad3, emulator 3c93; texel (2,0,0) lane 0: ISA 3b3a, emulator 3b23; texel (2,0,0) lane 1: ISA bc8e, emulator bc59; texel (2,0,0) lane...) | pass (a b c d ok) | - | 3 4
+m17 | flip branch (work-group range test) | 1cfd5c4b8414abf5 16 | FAIL 13218 (uearly32: wg [0, 0, 0]: [LDS layout] no LDS data writes to derive the layout from) | FAIL 2 (k02: 0 texels stored, the work groups' tiles have 1024; digest 208295519ee92731 != saved device digest Some("ee39df2cb3fb2bff")) | FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] |...) | (a) 2 | 3 4 5
+m18 | EXEC op (epilogue bounds mask) | 1cfd5c4b8414abf5 419 | ERROR | pass (k02) | FAIL 2 ((d) line 429 (ds_load_b64): LDS bytes [0, 4294967303) not proven inside [0, 14336)) | (d) 2 | 3 5
+m19 | EXEC op (drain loop bound) | 1cfd5c4b8414abf5 399 | FAIL 126 (uearly32: wg [0, 0, 0]: [image reads] inv 0 t_bias [0, 0]: SPIR-V reads in intervals [3, 3, 3, 3, 3, 3, 3, 3], ISA in [3, 3, 3, 3]) | FAIL 2 (k02: 512 texels stored, the work groups' tiles have 1024; digest 9c47ae34e204a982 != saved device digest Some("ee39df2cb3fb2bff")) | pass (a b c d ok) | - | 3 4
+m20 | image store coordinate (x and y swapped) | 1cfd5c4b8414abf5 567 | ERROR | FAIL 12 (k02: texel (1,0,0) lane 0: ISA b65b, emulator 3b20; texel (1,0,0) lane 1: ISA b713, emulator 3efd; texel (1,0,0) lane 2: ISA bd86, emulator bf73; texel (1,0,0) lane 3: ISA 3d20, emulator 3c93; texel (2,0,0) lane 0: ISA bc72, emulator 3b23; texel (2,0,0) lane 1: ISA c033, emulator bc59; texel (2,0,0) lane...) | pass (a b c d ok) | - | 3 4
+m21 | drop an LDS store (A tile) | 1cfd5c4b8414abf5 277 | FAIL 3813 (uearly32: wg [0, 0, 0]: [LDS layout] no LDS data writes to derive the layout from) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 39a2, emulator 3bf6; texel (0,0,0) lane 1: ISA bde9, emulator bab0; texel (0,0,0) lane 2: ISA 3859, emulator bdec; texel (0,0,0) lane 3: ISA 3ce8, emulator 4086; texel (1,0,0) lane 0: ISA 399d, emulator 3b20; texel (1,0,0) lane 1: ISA 40e8, emulator 3efd; texel (1,0,0) lane...) | pass (a b c d ok) | - | 3 4
+m22 | d16_hi load into the low half (B fragment) | 1cfd5c4b8414abf5 297 | FAIL 324 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 6775988254286030325 4526259445151471549) | ERROR | FAIL 4 ((c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (2 of 64 operand slots differ): MulAdd 1 (WMMA line 369): B VGPR 0 bits 15:0 (K = 0): ...) | (c) 4 | 3 4 5
+m23 | B fragment halves swapped (v_pack) | 25c86de5ebd3303e 805 | FAIL 8 (ubasic: wg [0, 0, 0]: [accumulator stores] interval 10 sg 0 cmst at 4: SPIR-V res 1220225375784381501 resp 17482306818414864327, ISA 14402910831093913805 5687841281057769671) | FAIL 12 (k31: texel (0,1,4) lane 0: ISA 9f21, emulator 282f; texel (0,1,4) lane 1: ISA b63a, emulator b2a3; texel (0,1,4) lane 2: ISA 3826, emulator 38c5; texel (0,1,4) lane 3: ISA ba2b, emulator bb1c; texel (1,1,4) lane 0: ISA 327a, emulator 3031; texel (1,1,4) lane 1: ISA 3f95, emulator 3e46; texel (1,1,4) lane...) | FAIL 4 ((c) wave 0: word s1^8 s2 s3 s4: chain of line 542 (18 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 2 (2 of 576 operand slots differ): MulAdd 4 (WMMA line 837): B VGPR 1 bits 15:0 (K...) | (c) 4 | 3 4 5
+m24 | B fragment half from the wrong source (v_mov_b16) | 25c86de5ebd3303e 680 | FAIL 8 (ubasic: wg [0, 0, 0]: [accumulator stores] interval 10 sg 0 cmst at 4: SPIR-V res 1220225375784381501 resp 17482306818414864327, ISA 8639013917611992469 11201961187402482651) | FAIL 12 (k31: texel (0,1,4) lane 0: ISA a9a2, emulator 282f; texel (0,1,4) lane 1: ISA b878, emulator b2a3; texel (0,1,4) lane 2: ISA 3723, emulator 38c5; texel (0,1,4) lane 3: ISA b94a, emulator bb1c; texel (2,1,4) lane 0: ISA b3d7, emulator b2a0; texel (2,1,4) lane 1: ISA beb4, emulator be02; texel (2,1,4) lane...) | FAIL 4 ((c) wave 0: word s1^8 s2 s3 s4: chain of line 542 (18 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 2 (1 of 576 operand slots differ): MulAdd 4 (WMMA line 837): B VGPR 1 bits 31:16 (...) | (c) 4 | 3 4 5
+m25 | flip branch (K loop back edge) | 3c2396c415165a5a 496 | FAIL 56460 (udeepk: wg [0, 0, 0]: [image reads] inv 0 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 2, 4, 6, 8, 12], ISA in [0]) | FAIL 12 (k36: texel (0,0,0) lane 0: ISA 2c41, emulator 28ae; texel (0,0,0) lane 1: ISA 3d31, emulator 3937; texel (0,0,0) lane 2: ISA a62e, emulator b33d; texel (0,0,0) lane 3: ISA bb27, emulator bc00; texel (1,0,0) lane 0: ISA 2c41, emulator 35ea; texel (1,0,0) lane 1: ISA 3d31, emulator 3cc3; texel (1,0,0) lane...) | FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1...) | (a) 2 | 3 4 5
+m26 | K loop trip count | 3c2396c415165a5a 467 | FAIL 3952 (udeepk: wg [0, 0, 0]: [image reads] inv 0 t_in [1, 1, 12]: SPIR-V reads in intervals [17], ISA in []) | FAIL 12 (k36: texel (0,0,0) lane 0: ISA d462, emulator 28ae; texel (0,0,0) lane 1: ISA d0d5, emulator 3937; texel (0,0,0) lane 2: ISA d912, emulator b33d; texel (0,0,0) lane 3: ISA 4e01, emulator bc00; texel (1,0,0) lane 0: ISA d602, emulator 35ea; texel (1,0,0) lane 1: ISA 543c, emulator 3cc3; texel (1,0,0) lane...) | FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^16 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo...) | (a) 2 | 3 4 5
+m27 | drop s_waitcnt (LDS stores before the loop's s_barrier) | 3c2396c415165a5a 361 | ERROR | ERROR | FAIL 12 ((a) s_barrier line 362: LDS operation of line 235 may be outstanding) | (a) 12 | 3 4 5
+m28 | remove s_barrier (in the K loop) | 3c2396c415165a5a 362 | ERROR | ERROR | FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] |...) | (a) 2 | 3 4 5
+m29 | weaken s_waitcnt (lgkmcnt in the K loop) | 3c2396c415165a5a 493 | ERROR | ERROR | FAIL 8 ((b) line 494: reads v182.h pending from the load at line 450) | (b) 8 | 3 4 5
+m16 | drop padding select (input coordinates) | d0ff06fc123d3106 96 | FAIL 26 (abasic: wg [0, 0, 0]: [diagnostics] SPIR-V [], ISA ["out-of-bounds fetch of t_in at [-1, 0, 0] (extent [4, 4, 1])", "out-of-bounds fetch of t_in at [-1, 1, 0] (extent [4, 4, 1])", "out-of-bounds fetch of t_in at [-1, 2, 0] (extent [4, 4, 1])"]) | n/a | pass (a b c d ok) | - | 3
+m30 | swap WMMA A/B | d0ff06fc123d3106 546 | FAIL 4 (abasic: wg [0, 0, 0]: [accumulator stores] interval 3 sg 0 cmst at 260: SPIR-V res 14148785045182089461 resp 15160062348568142727, ISA 2151832820970405349 18127960816456998631) | n/a | FAIL 2 ((c) wave 0: word s1 s2 s3 s4: chain of line 546 (4 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 4 (32 of 128 operand slots differ): MulAdd 1 (WMMA line 546): A VGPR 0 bits 15:0 (K =...) | (c) 2 | 3 5
+m31 | LDS store outside the shared variables | d0ff06fc123d3106 432 | ERROR | n/a | FAIL 2 ((d) line 432 (ds_store_b128): LDS bytes [14336, 14896) not proven inside [0, 14336)) | (d) 2 | 3 5
+m32 | drop s_waitcnt (pack, before the store) | f0278b313369084f 166 | ERROR | n/a | FAIL 44 ((b) line 167: reads v2.l pending from the load at line 81) | (b) 44 | 3 5
+m33 | EXEC op (pack bounds mask) | f0278b313369084f 90 | FAIL 1340 (uearly32: pack x [0,8): [pack reads] G(0, 0) t_weight_src byte 64: SPIR-V reads in intervals [0], ISA in []) | n/a | pass (a b c d ok) | - | 3
+m34 | buffer store offset (pack) | b3db34b6e2124cf4 268 | n/a | FAIL 12 (k02: pack: 512 halves of the packed buffer not written, 512 written more than once; texel (0,0,0) lane 0: ISA 3a3f, emulator 3bf6; texel (0,0,0) lane 1: ISA bccb, emulator bab0; texel (0,0,0) lane 2: ISA be58, emulator bdec; texel (0,0,0) lane 3: ISA 3ed0, emulator 4086; texel (1,0,0) lane 0: ISA 3b13, e...) | pass (a b c d ok) | - | 4
+m35 | drop padding select (input data mask) | d0ff06fc123d3106 390 | FAIL 98 (abasic: wg [0, 0, 0]: [coopMatLoad data] interval 1 wave 0 LDS byte 12: SPIR-V element 0, ISA lanes read {"in(0,0,2)"}) | n/a | pass (a b c d ok) | - | 3
+m36 | epilogue bias add -> mul (aepi1) | e021c177448ffdc1 766 | FAIL 32 (aepi1: wg [0, 0, 0]: [image store values] interval 4 inv 0 t_out [0, 0, 0]: channel 2: SPIR-V permits 4eb1|4eb2, ISA 5042) | n/a | pass (a b c d ok) | - | 3
+m37 | epilogue ReLU max -> min (aepi2) | 1cdc23cbb0a0c837 808 | FAIL 32 (aepi2: wg [0, 0, 0]: [image store values] interval 4 inv 0 t_out [0, 0, 0]: channel 0: SPIR-V permits 4e6d|4e6e, ISA 0000; channel 1: SPIR-V permits 4e76|4e77, ISA 0000) | n/a | pass (a b c d ok) | - | 3
+m38 | drop the K-loop back edge (udeepk) | 3c2396c415165a5a 496 | FAIL 56460 (udeepk: wg [0, 0, 0]: [image reads] inv 0 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 2, 4, 6, 8, 12], ISA in [0]) | FAIL 12 (k36: texel (0,0,0) lane 0: ISA 2c41, emulator 28ae; texel (0,0,0) lane 1: ISA 3d31, emulator 3937; texel (0,0,0) lane 2: ISA a62e, emulator b33d; texel (0,0,0) lane 3: ISA bb27, emulator bc00; texel (1,0,0) lane 0: ISA 2c41, emulator 35ea; texel (1,0,0) lane 1: ISA 3d31, emulator 3cc3; texel (1,0,0) lane...) | FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1...) | (a) 2 | 3 4 5
+m39 | WMMA A fragment of the other row block | 1cfd5c4b8414abf5 375 | FAIL 168 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 13897974015392308101 14326996603130878035) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA bc74, emulator 3bf6; texel (0,0,0) lane 1: ISA c36b, emulator bab0; texel (0,0,0) lane 2: ISA c5ca, emulator bdec; texel (0,0,0) lane 3: ISA 40e7, emulator 4086; texel (1,0,0) lane 0: ISA 3d42, emulator 3b20; texel (1,0,0) lane 1: ISA 43bb, emulator 3efd; texel (1,0,0) lane...) | FAIL 2 ((c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (16 of 64 operand slots differ): MulAdd 2 (WMMA line 375): A VGPR 0 bits 15:0 (K = 0):...) | (c) 2 | 3 4 5
+m40 | WMMA D redirected (the stale accumulator is stored) | 1cfd5c4b8414abf5 378 | FAIL 12 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 260: SPIR-V res 8774349651301433045 resp 5916008104003624155, ISA 12342774411017337893 6968759885857311179) | FAIL 12 (k02: texel (0,2,4) lane 0: ISA bf9e, emulator beca; texel (0,2,4) lane 1: ISA bd23, emulator b192; texel (0,2,4) lane 2: ISA b91c, emulator c612; texel (0,2,4) lane 3: ISA 1b2b, emulator 3a9c; texel (1,2,4) lane 0: ISA bfae, emulator bfab; texel (1,2,4) lane 1: ISA bd5a, emulator c2d7; texel (1,2,4) lane...) | FAIL 26 ((c) wave 0: word s2 s3 s4: chain of line 374: part 0 of the final version stored 0 times on this path (once expected)) | (c) 26 | 3 4 5
+m41 | WMMA C of the other accumulator (crossed chains) | 1cfd5c4b8414abf5 375 | FAIL 168 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 11980126362403661157 5566557844923203915) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 3bfb, emulator 3bf6; texel (0,0,0) lane 1: ISA 3a30, emulator bab0; texel (0,0,0) lane 2: ISA c00a, emulator bdec; texel (0,0,0) lane 3: ISA 3f31, emulator 4086; texel (1,0,0) lane 0: ISA 3b2c, emulator 3b20; texel (1,0,0) lane 1: ISA b867, emulator 3efd; texel (1,0,0) lane...) | FAIL 38 ((c) wave 0: word s2 s3 s4: chain of line 369 (1 WMMAs) matches no SPIR-V accumulator: SPIR-V accumulator 1 has 2 MulAdds) | (c) 38 | 3 4 5
+m42 | WMMA B fragment of the other column block | 1cfd5c4b8414abf5 375 | pass (uearly32) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 3b5a, emulator 3bf6; texel (0,0,0) lane 1: ISA c2c1, emulator bab0; texel (0,0,0) lane 2: ISA 301b, emulator bdec; texel (0,0,0) lane 3: ISA 2435, emulator 4086; texel (1,0,0) lane 0: ISA 3bf4, emulator 3b20; texel (1,0,0) lane 1: ISA 3e8f, emulator 3efd; texel (1,0,0) lane...) | FAIL 2 ((c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (16 of 64 operand slots differ): MulAdd 2 (WMMA line 375): B VGPR 0 bits 15:0 (K = 0):...) | (c) 2 | 4 5
+m43 | one K-loop iteration too many (k04) | 0433aedd3479637d 733 | ERROR | ERROR | FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^11 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo...) | (a) 2 | 3 4 5
+m44 | two A fragment loads exchanged (same byte hull) | 1cfd5c4b8414abf5 289 | FAIL 142 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 758068863807297285 4139247781748113283) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 3d2d, emulator 3bf6; texel (0,0,0) lane 1: ISA ba89, emulator bab0; texel (0,0,0) lane 2: ISA be8f, emulator bdec; texel (1,0,0) lane 0: ISA 3931, emulator 3b20; texel (1,0,0) lane 1: ISA 3eb4, emulator 3efd; texel (1,0,0) lane 2: ISA beb4, emulator bf73; texel (1,0,0) lane...) | FAIL 4 ((c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (8 of 64 operand slots differ): MulAdd 1 (WMMA line 369): A VGPR 2 bits 15:0 (K = 4): ...) | (c) 4 | 3 4 5
+m45 | final accumulator parts 0 and 1 exchanged in their store | 1cfd5c4b8414abf5 379 | FAIL 60 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 8418841364562669109 1429735998515209011) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 3b23, emulator 3bf6; texel (0,0,0) lane 1: ISA bc59, emulator bab0; texel (0,0,0) lane 2: ISA b601, emulator bdec; texel (0,0,0) lane 3: ISA 3ab4, emulator 4086; texel (1,0,0) lane 0: ISA 39e1, emulator 3b20; texel (1,0,0) lane 1: ISA b92c, emulator 3efd; texel (1,0,0) lane...) | FAIL 6 ((c) wave 0: word s2 s3 s4: chain of line 369: part 0, lane 0 (row 0, column 0 of SPIR-V accumulator 1) is not at LDS byte 0 at the end of the path: overwritten by line 379) | (c) 6 | 3 4 5
+m46 | two accumulator parts stored to one address (inside the footprint) | 1cfd5c4b8414abf5 380 | FAIL 66 (uearly32: wg [0, 0, 0]: [LDS write footprint] interval 2 wave 0: bytes only in SPIR-V [1536,1600) [1792,1856); only in ISA ) | FAIL 12 (k02: texel (4,0,0) lane 0: ISA 372f, emulator 39ad; texel (4,0,0) lane 1: ISA bce9, emulator bece; texel (4,0,0) lane 2: ISA b9d4, emulator ba3f; texel (4,0,0) lane 3: ISA 3c02, emulator b47b; texel (5,0,0) lane 0: ISA 3d5c, emulator 3d21; texel (5,0,0) lane 1: ISA c3f8, emulator b077; texel (5,0,0) lane...) | FAIL 4 ((c) wave 0: word s2 s3 s4: chain of line 369: part 2, lane 0 (row 4, column 0 of SPIR-V accumulator 1) is not at LDS byte 1024 at the end of the path: overwritten by line 380) | (c) 4 | 3 4 5
+m47 | A fragment read from a hole inside the A footprint | 1cfd5c4b8414abf5 289 | FAIL 186 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 7987122399546422741 5534712878401100355) | FAIL 12 (k02: texel (0,0,0) lane 0: ISA 3b5b, emulator 3bf6; texel (0,0,0) lane 2: ISA bdfb, emulator bdec; texel (0,0,0) lane 3: ISA 4089, emulator 4086; texel (1,0,0) lane 0: ISA 3b50, emulator 3b20; texel (1,0,0) lane 2: ISA bf6f, emulator bf73; texel (1,0,0) lane 3: ISA 3c98, emulator 3c93; texel (2,0,0) lane...) | FAIL 4 ((c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (4 of 64 operand slots differ): MulAdd 1 (WMMA line 369): A VGPR 2 bits 15:0 (K = 4): ...) | (c) 4 | 3 4 5
+m48 | EXEC = 0 before the first WMMAs (line inserted) | 1cfd5c4b8414abf5 368 | ERROR | ERROR | FAIL 128 ((c) wave 0: line 370: WMMA with EXEC not all ones on some path) | (c) 128 | 3 4 5
+m49 | EXEC = 0, then a branch into a loop that never ends | 1cfd5c4b8414abf5 3 | ERROR | ERROR | FAIL 4 ((a) wave 0: line 581: more than 4096 iterations of barrier-free loops on some path (termination not proven)) | (a) 4 | 3 4 5
+m50 | final accumulator part overwritten with 0 before the barrier | 1cfd5c4b8414abf5 394 | FAIL 204 (uearly32: wg [0, 0, 0]: [LDS data writes] interval 2 inv 0: bytes only in SPIR-V ; only in ISA [7232,7236) [7744,7748)) | FAIL 12 (k02: texel (4,3,4) lane 0: ISA bfb7, emulator c0bb; texel (4,3,4) lane 1: ISA bcdb, emulator 447f; texel (4,3,4) lane 2: ISA b965, emulator b5ec; texel (4,3,4) lane 3: ISA 0000, emulator bb2f; texel (5,3,4) lane 0: ISA bfb7, emulator 33a3; texel (5,3,4) lane 1: ISA bcdb, emulator bf2a; texel (5,3,4) lane...) | FAIL 2 ((c) wave 0: word s2 s3 s4: chain of line 374: part 6, lane 0 (row 12, column 0 of SPIR-V accumulator 4) is not at LDS byte 7232 at the end of the path: overwritten by line 396) | (c) 2 | 3 4 5
+m51 | drain loop: EXEC set to all lanes by a 64-bit move (bounds mask bypassed) | 1cfd5c4b8414abf5 404 | pass (uearly32) | pass (k02) | FAIL 4 ((d) line 430 (ds_load_b64): LDS bytes [0, 16391) not proven inside [0, 14336)) | (d) 4 | 5
+m52 | final accumulator parts partly overwritten with zeros by an unaligned store (2 bytes over) | 1cfd5c4b8414abf5 394 | ERROR | ERROR | FAIL 6 ((c) wave 0: word s2 s3 s4: chain of line 374: part 6, lane 0 (row 12, column 0 of SPIR-V accumulator 4) is not at LDS byte 7232 at the end of the path: possibly or partly overwritten by line 397; (d) wave 0: line 397: LDS address not proven a multiple of the access size on some path) | (c) 4 (d) 2 | 3 4 5
+m53 | DS atomic add on a final accumulator part before the barrier | 1cfd5c4b8414abf5 394 | ERROR | ERROR | FAIL 12 ((c) wave 0: word s2 s3 s4: chain of line 369: part 0, lane 0 (row 0, column 0 of SPIR-V accumulator 1) is not at LDS byte 0 at the end of the path: possibly or partly overwritten by line 395; (d) line 395 (ds_add_u32): LDS bytes [0, 1099511627776) not proven inside [0, 14336); (u) line 395: ds_add_u32: no semantics (not an instruction of the interpreter)) | (c) 10 (d) 1 (u) 1 | 3 4 5
+m54 | two final accumulator parts stored after the barrier that publishes them | 1cfd5c4b8414abf5 379 | ERROR | ERROR | FAIL 2 ((c) wave 0: word s2 s3 s4: line 397: stores accumulator data in barrier interval 3, the SPIR-V's coopMatStores are in interval 2) | (c) 2 | 3 4 5
+m55 | EXEC = the high half of its 64-bit copy (0), then a branch into a loop that never ends | 1cfd5c4b8414abf5 3 | ERROR | ERROR | FAIL 2 ((a) wave 0: line 581: more than 4096 iterations of barrier-free loops on some path (termination not proven)) | (a) 2 | 3 4 5
+m56 | pack: s_endpgm replaced by a loop that never ends | f0278b313369084f 445 | ERROR | n/a | FAIL 1 ((a) line 446: branch back to line 446 closes a loop (termination not proven)) | (a) 1 | 3 5
+m57 | untested branch: EXEC = 0 as the second destination of an add with carry out | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 1 ((u) line 381: v_add_co_u32_e64: no semantics (not an instruction of the interpreter)) | (u) 1 | 5
+m58 | untested branch: a final accumulator part replaced by v_swap_b32 (it is the second register written) | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 1 ((u) line 381: v_swap_b32: no semantics (not an instruction of the interpreter)) | (u) 1 | 5
+m59 | untested branch: the halves of a final accumulator part exchanged | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 6 ((c) wave 0: word s2 s3 s4: chain of line 369: part 0 of the final version stored 0 times on this path (once expected)) | (c) 6 | 5
+m60 | untested branch: a B element negated by a source modifier | 1cfd5c4b8414abf5 369 | pass (uearly32) | pass (k02) | FAIL 4 ((c) wave 0: word s2 s3 s4: chain of line 373 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (2 of 64 operand slots differ): MulAdd 1 (WMMA line 373): B VGPR 0 bits 15:0 (K = 0): ...) | (c) 4 | 5
+m61 | untested branch: EXEC = null (0) after a write to null | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 46 ((a) wave 0: line 576: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 384: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 434: LDS address not proven a multiple of the access size on some path) | (a) 2 (c) 40 (d) 4 | 5
+m62 | untested branch: EXEC = EXEC_HI after a 64-bit write of EXEC = 0 | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 46 ((a) wave 0: line 577: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 385: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 435: LDS address not proven a multiple of the access size on some path) | (a) 2 (c) 40 (d) 4 | 5
+m63 | untested branch: WMMA with a negated operand (neg_lo) | 1cfd5c4b8414abf5 375 | pass (uearly32) | pass (k02) | FAIL 1 ((u) line 377: v_wmma_f32_16x16x16_f16: modifier neg_lo not modelled) | (u) 1 | 5
+m64 | untested branch: LDS read outside the shared variables, address from v_readfirstlane_b32 under EXEC = 0 | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 3 ((d) line 390 (ds_load_b64): LDS bytes [0, 4294967303) not proven inside [0, 14336)) | (d) 3 | 5
+m65 | untested branch: LDS read outside the shared variables, address from a saturating add | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 3 ((d) line 383 (ds_load_b64): LDS bytes [0, 4294967303) not proven inside [0, 14336)) | (d) 3 | 5
+m66 | untested branch: EXEC = null (0) after a copy of the full EXEC to null | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 46 ((a) wave 0: line 576: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 384: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 434: LDS address not proven a multiple of the access size on some path) | (a) 2 (c) 40 (d) 4 | 5
+m67 | untested branch: EXEC = 0 copied to itself after a copy of the full EXEC to itself | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 46 ((a) wave 0: line 577: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 385: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 435: LDS address not proven a multiple of the access size on some path) | (a) 2 (c) 40 (d) 4 | 5
+m68 | untested branch: EXEC = EXEC_HI (0) after a copy of the full EXEC to EXEC_HI | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 46 ((a) wave 0: line 577: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 385: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 435: LDS address not proven a multiple of the access size on some path) | (a) 2 (c) 40 (d) 4 | 5
+m69 | untested branch: EXEC = null (0) after s_and_saveexec_b32 with destination null | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 46 ((a) wave 0: line 576: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 384: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 434: LDS address not proven a multiple of the access size on some path) | (a) 2 (c) 40 (d) 4 | 5
+m70 | untested branch: the VGPRs deallocated before the final accumulator parts are stored | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 1 ((u) line 381: s_sendmsg MSG_DEALLOC_VGPRS is not followed by s_endpgm (the VGPRs are gone after it)) | (u) 1 | 5
+m71 | untested branch: a WMMA whose D overlaps its A (second review of the close-out) | 1cfd5c4b8414abf5 378 | pass (uearly32) | pass (k02) | FAIL 1 ((u) line 380: WMMA D overlaps A or B (7.9)) | (u) 1 | 5
+m72 | untested branch: both halves of a VOPD write a final accumulator part | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 1 ((u) line 381: VOPD halves must be v_dual_* writes of two different VGPRs (7.6)) | (u) 1 | 5
+m73 | untested branch: A elements loaded by a misaligned 8-byte LDS read | 1cfd5c4b8414abf5 369 | pass (uearly32) | pass (k02) | FAIL 2 ((d) wave 0: line 372: LDS address not proven a multiple of the access size on some path) | (d) 2 | 5
+m74 | v_dual_cndmask_b32 reads VCC before the s_waitcnt of the load that writes it | 1cfd5c4b8414abf5 23 | ERROR | ERROR | FAIL 1 ((b) line 24: reads s106 pending from the load at line 23) | (b) 1 | 3 4 5
+m75 | untested branch: a VALU instruction under an EXEC that a scalar load still writes | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | FAIL 1 ((u) line 383: scalar load into something else than aligned SGPRs or VCC (8.1)) | (u) 1 | 5
+m76 | a VOPD in a wave64 shader (skipped by the hardware) | b3db34b6e2124cf4 40 | n/a | ERROR | FAIL 1 ((u) line 40: VOPD in a wave64 (7.6: skipped)) | (u) 1 | 4 5
+m77 | scalar load with an SGPR and an immediate offset (uniform buffer) | 1cfd5c4b8414abf5 22 | ERROR | ERROR | FAIL 1 ((u) line 23: s_buffer_load_b64: modifier offset not modelled) | (u) 1 | 3 4 5
+m78 | scalar load with an SGPR and an immediate offset (the extents that decide the early return) | 1cfd5c4b8414abf5 7 | ERROR | ERROR | FAIL 1 ((u) line 8: s_buffer_load_b128: modifier offset not modelled) | (u) 1 | 3 4 5
+m79 | scalar load with an SGPR and an immediate offset (descriptors) | 1cfd5c4b8414abf5 19 | ERROR | ERROR | FAIL 1 ((u) line 20: s_load_b256: modifier offset not modelled) | (u) 1 | 3 4 5
+m80 | image load without unorm | 1cfd5c4b8414abf5 73 | ERROR | ERROR | FAIL 1 ((u) line 73: image_load without unorm not modelled) | (u) 1 | 3 4 5
+m81 | image store without unorm | 1cfd5c4b8414abf5 567 | ERROR | ERROR | FAIL 1 ((u) line 567: image_store without unorm not modelled) | (u) 1 | 3 4 5
+m82 | op_sel destination bit set on a 32-bit result (v_pack_b32_f16) | b3db34b6e2124cf4 172 | n/a | ERROR | FAIL 1 ((u) line 172: v_pack_b32_f16: op_sel:[0, 1, 1]: must be two sources and a destination bit of 0 (7.2)) | (u) 1 | 4 5
+m83 | op_sel = 1 for a constant source (v_pk_max_f16) | 1cdc23cbb0a0c837 808 | ERROR | n/a | FAIL 1 ((u) line 808: v_pk_max_f16: op_sel must be 0 for the constant source 1 (7.5)) | (u) 1 | 3 5
+m84 | op_sel_hi missing (all ones) with a constant source (v_pk_max_f16) | 1cdc23cbb0a0c837 808 | ERROR | n/a | FAIL 1 ((u) line 808: v_pk_max_f16: op_sel_hi must be 0 for the constant source 1 (7.5)) | (u) 1 | 3 5
+# 84 mutants, caught 84
+
+# table: perturbation of tv's log (shipped ISA; case uearly32 unless named) | expected | check 3 | as expected
+t01 LDS data write (shst) moved to the next interval | fail | FAIL 5 (uearly32: wg [0, 0, 0]: [LDS write footprint] interval 0 wave 0: bytes only in SPIR-V ; only in ISA [0,16); wg [0, 0, 0]: tv's log perturbed: shst event 41 moved from interval 0 to 1) | yes
+t02 LDS data read (shld) moved to the next interval | fail | FAIL 4 (uearly32: wg [0, 0, 0]: [LDS read footprint] interval 3 wave 0: bytes only in SPIR-V ; only in ISA [0,16); wg [0, 0, 0]: tv's log perturbed: shld event 3552 moved from interval 3 to 4) | yes
+t03 cooperative-matrix load (cmld) moved to the previous interval | fail | FAIL 3 (uearly32: wg [0, 0, 0]: [facts] no cmld of A1.0; wg [0, 0, 0]: tv's log perturbed: cmld event 3328 moved from interval 1 to 0) | yes
+t04 accumulator store (cmst) moved to the next interval | fail | FAIL 3 (uearly32: wg [0, 0, 0]: [LDS write footprint] interval 2 wave 0: bytes only in SPIR-V ; only in ISA [0,64) [256,320) [512,576) [768,832) [1024,1088) [1280,1344) [1536,1600) [1792,1856) [2048,2112) [2304,2368) [2560,2624) [2816,2880) [3072,3136) [3328,3392) [3584,3648) [3840,3904); wg [0, 0, 0]: tv's log perturbed: cmst event 3536 moved from interval 2 to 3) | yes
+t05 image store (imst) moved to the previous interval | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [image stores] interval 2 inv 0: SPIR-V ["t_out [0, 0, 0] [\"acc(0,0,0,0)#16963299120201574259+bias(0,0,0)\", \"acc(0,0,0,1)#9884264009479153531+bias(0,0,1)\", \"acc(0,0,0,2)#7182754023490553671+bias(0,0,2)\", \"acc(0,0,0,3)#15634480202740406759+bias(0,0,3)\"]"], ISA []; wg [0, 0, 0]: tv's log perturbed: imst event 3554 moved from interval 3 to 2) | yes
+t06 barrier (bar) moved to the next interval | fail | FAIL 32 (uearly32: wg [0, 0, 0]: [barriers] invocations of wave 0 disagree on their barriers (inv 1); wg [0, 0, 0]: tv's log perturbed: bar event 48 moved from interval 0 to 1) | yes
+t07 image read (fetch) moved to the previous interval | fail | FAIL 1 (uearly32: wg [0, 0, 0]: [image reads] inv 0 t_bias [0, 0]: ISA read in interval 3, after the SPIR-V read in 2; wg [0, 0, 0]: tv's log perturbed: fetch event 3553 moved from interval 3 to 2) | yes
+t08 buffer read (bufld): element index + 1 | fail | FAIL 20 (uearly32: wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 0: SPIR-V reads in intervals [0], ISA in [0, 0]; wg [0, 0, 0]: tv's log perturbed: bufld event 33: index 0 -> 1) | yes
+t09 control: image read (fetch) moved to a later interval (rule H admits an ISA read earlier than the SPIR-V read) | admitted (rule H) | pass (uearly32; wg [0, 0, 0]: tv's log perturbed: fetch event 28 moved from interval 0 to 1) | yes
+t10 two LDS data writes (shst): values swapped | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [LDS data values] interval 0 inv 0 sh[0]: SPIR-V ["in(0,0,16)", "in(0,0,17)", "in(0,0,18)", "in(0,0,19)", "in(0,0,20)", "in(0,0,21)", "in(0,0,22)", "in(0,0,23)"], ISA ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)", "in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"]; wg [0, 0, 0]: tv's log perturbed: shst val swapped between events 41 and 42 (interval 0)) | yes
+t11 two image stores (imst): values swapped | fail | FAIL 1 (uearly32: wg [0, 0, 0]: [image stores] interval 3 inv 0: SPIR-V ["t_out [0, 0, 0] [\"acc(0,0,4,0)#5928663547211284219+bias(0,0,0)\", \"acc(0,0,4,1)#217013271441706179+bias(0,0,1)\", \"acc(0,0,4,2)#18402585284337794023+bias(0,0,2)\", \"acc(0,0,4,3)#2286615036230845887+bias(0,0,3)\"]", "t_out [0, 2, 0] [\"acc(0...; wg [0, 0, 0]: tv's log perturbed: imst val swapped between events 3554 and 3557 (interval 3)) | yes
+t12 two accumulator stores (cmst): result digests swapped | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 8774349651301433045 resp 5916008104003624155, ISA 14664745702500558005 12945692433025105795; wg [0, 0, 0]: tv's log perturbed: cmst res/resp swapped between events 3536 and 3538 (interval 2)) | yes
+t13 two LDS data reads (shld): values swapped | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [LDS read values] interval 3 inv 0 sh[0]: SPIR-V ["acc(0,0,4,0)#5928663547211284219", "acc(0,0,4,1)#217013271441706179", "acc(0,0,4,2)#18402585284337794023", "acc(0,0,4,3)#2286615036230845887"], ISA ["acc(0,0,0,0)#16963299120201574259", "acc(0,0,0,1)#9884264009479153531", "acc(0,0,0,2)...; wg [0, 0, 0]: tv's log perturbed: shld val swapped between events 3552 and 3555 (interval 3)) | yes
+t14 image read (fetch): x coordinate + 1 | fail | FAIL 3 (uearly32: wg [0, 0, 0]: [image reads] inv 0 t_in [0, 0, 0]: SPIR-V reads in intervals [], ISA in [0]; wg [0, 0, 0]: tv's log perturbed: fetch event 28: coordinate [1, 0, 0]) | yes
+t15 image store (imst): x coordinate + 1 | fail | FAIL 1 (uearly32: wg [0, 0, 0]: [image stores] interval 3 inv 0: SPIR-V ["t_out [0, 2, 0] [\"acc(0,256,4,0)#10705061529694168459+bias(0,0,0)\", \"acc(0,256,4,1)#1115454755062119527+bias(0,0,1)\", \"acc(0,256,4,2)#10576742115482001399+bias(0,0,2)\", \"acc(0,256,4,3)#3490455165737949331+bias(0,0,3)\"]", "t_out [1, 0, 0...; wg [0, 0, 0]: tv's log perturbed: imst event 3554: coordinate [1, 0, 0]) | yes
+t16 buffer read (bufld) removed | fail | FAIL 12 (uearly32: wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 0: SPIR-V reads in intervals [0], ISA in [0, 0]; wg [0, 0, 0]: tv's log perturbed: bufld event 33 removed) | yes
+t18 two image reads (fetch): data swapped | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [image read data] interval 0 inv 0 t_in [0, 0, 0] read 0: SPIR-V ["in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"], ISA ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)"]; wg [0, 0, 0]: tv's log perturbed: fetch data swapped between events 28 and 29 (interval 0)) | yes
+t19 two buffer reads (bufld): data swapped | fail | FAIL 8 (uearly32: wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 0 read 0: SPIR-V w(0,8,0), ISA w(0,0,0); wg [0, 0, 0]: tv's log perturbed: bufld data swapped between events 33 and 35 (interval 0)) | yes
+t20 two cooperative-matrix loads (cmld): data swapped | fail | FAIL 512 (uearly32: wg [0, 0, 0]: [coopMatLoad data] interval 1 wave 0 LDS byte 0: SPIR-V element in(6,1,0), ISA lanes read {"in(0,0,0)"}; wg [0, 0, 0]: tv's log perturbed: cmld data swapped between events 3328 and 3329 (interval 1)) | yes
+t21 two image stores (imst): numeric values swapped | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [image store values] interval 3 inv 0 t_out [0, 0, 0]: channel 0: SPIR-V permits 50e6, ISA 50d9; channel 1: SPIR-V permits 50eb, ISA 50de; channel 2: SPIR-V permits 50ef, ISA 50e3; channel 3: SPIR-V permits 50f4, ISA 50e7; wg [0, 0, 0]: tv's log perturbed: imst num swapped between events 3554 and 3557 (interval 3)) | yes
+t22 two accumulator stores (cmst): numeric values swapped | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [accumulator values] interval 2 sg 0 cmst at 0: 256 elements differ: (0,0) SPIR-V 4225eb97 ISA 421fa617, (0,1) SPIR-V 422689bd ISA 42203e3d, (0,2) SPIR-V 422727df ISA 4220d65f, (0,3) SPIR-V 4227c605 ISA 42216e85, (0,4) SPIR-V 4225eb97 ISA 421fa617, (0,5) SPIR-V 422689bd ISA 42203e3d, (...; wg [0, 0, 0]: tv's log perturbed: cmst num swapped between events 3536 and 3538 (interval 2)) | yes
+t23 two LDS data reads (shld): numeric values swapped | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [LDS read numbers] interval 3 inv 0 sh[0]: SPIR-V [42213777, 4221d11d, 42226abf, 42230465], ISA [421fa617, 42203e3d, 4220d65f, 42216e85]; wg [0, 0, 0]: tv's log perturbed: shld num swapped between events 3552 and 3555 (interval 3)) | yes
+t24 a conflicting copy of the first coopMatLoad (first element relabelled) inserted before it | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [coopMatLoad data] interval 1 sg 0 LDS byte 0: overlapping coopMatLoads log wrong-value and in(0,0,0); wg [0, 0, 0]: tv's log perturbed: cmld event 3328: copy with data[0] = wrong-value inserted before it) | yes
+t25 the first accumulator store (cmst): numeric values emptied | fail | FAIL 1 (uearly32: wg [0, 0, 0]: [accumulator values] interval 2 sg 0 cmst at 0: 0 numeric values (16x16 expected, none empty); wg [0, 0, 0]: tv's log perturbed: cmst event 3536: num = []) | yes
+t26 a conflicting copy of the first LDS data write (shst, first half relabelled) inserted before it | fail | FAIL 1 (uearly32: wg [0, 0, 0]: [LDS data values] interval 0 inv 0 sh[0]: SPIR-V ["wrong-value", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)", "in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"], ISA ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)", "in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"]; wg [0, 0, 0]: tv's log perturbed: shst event 41: copy with val[0] = wrong-value inserted before it) | yes
+t27 the first t_scale fetch (dead, admitted by rule D): data removed (aepi4) | fail | FAIL 1 (aepi4: wg [0, 0, 0]: [image read data] interval 4 inv 0 t_scale [0, 0]: fetch: no data in tv's log; wg [0, 0, 0]: tv's log perturbed: fetch event 5682 (t_scale): data removed) | yes
+t28 the first pack read (bufld): data emptied | fail | FAIL 2 (uearly32: pack x [0,8): [pack read data] interval 0 G(0, 0) at 0: 0 data labels (1 expected); pack x in [0,8): tv's log perturbed: pack bufld event 16: data = []) | yes
+t29 the first coopMatLoad (cmld): data not a list of labels | fail | FAIL 1 (uearly32: wg [0, 0, 0]: [coopMatLoad data] interval 1 sg 0 at 0: data is not a list of labels (16x16 elements); wg [0, 0, 0]: tv's log perturbed: cmld event 3328: data = [0]) | yes
+t30 the first LDS data read (shld): val removed | fail | FAIL 2 (uearly32: wg [0, 0, 0]: [tv log] event 3552 (shld of Inv(0), interval 3): no list of labels "val"; wg [0, 0, 0]: tv's log perturbed: shld event 3552: val removed) | yes
+t31 a copy of the first image store (imst) logged by a subgroup inserted after it | fail | FAIL 1 (uearly32: wg [0, 0, 0]: [tv log] event 3555 (imst of Sg(0), interval 3): agent Sg(0); wg [0, 0, 0]: tv's log perturbed: imst event 3554: copy with agent sg 0 inserted after it) | yes
+t17 barrier (bar) removed | fail | FAIL 33 (uearly32: wg [0, 0, 0]: [facts] interval without its barrier; wg [0, 0, 0]: tv's log perturbed: bar event 48 removed) | yes
+# 31 perturbations, not as expected: 0
+
+# details
+
+m01 (drop s_waitcnt (vmcnt before LDS store of a global load)): line 284 `s_waitcnt vmcnt(0)` -> `s_nop 0`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 285: ds_store_b128 v50, v[44:47] offset:5120: read of v44.l before an s_waitcnt covering the load at line 206
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 285: ds_store_b128 v50, v[44:47] offset:5120: read of v44.l before an s_waitcnt covering the load at line 206
+  check 5: (a) ds_store line 285: stores data of the global load of line 206 before it is waited for; (b) line 330: overwrites v44.h pending from the load at line 206
+
+m02 (weaken s_waitcnt (vmcnt)): line 270 `s_waitcnt vmcnt(9)` -> `s_waitcnt vmcnt(10)`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 271: v_cndmask_b32_e64 v4, 0, v8, s9: read of v8.l before an s_waitcnt covering the load at line 114
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 271: v_cndmask_b32_e64 v4, 0, v8, s9: read of v8.l before an s_waitcnt covering the load at line 114
+  check 5: (b) line 271: reads v8.h pending from the load at line 114
+
+m03 (weaken s_waitcnt (lgkmcnt before WMMA)): line 368 `s_waitcnt lgkmcnt(56)` -> `s_waitcnt lgkmcnt(60)`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 369: v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0: read of v30.l before an s_waitcnt covering the load at line 308
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 369: v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0: read of v30.l before an s_waitcnt covering the load at line 308
+  check 5: (b) line 369: reads v30.h pending from the load at line 309
+
+m04 (drop s_waitcnt (LDS stores before s_barrier)): line 286 `s_waitcnt lgkmcnt(0)` -> `s_nop 0`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 287: s_barrier: s_barrier with outstanding LDS operations (issued at lines [276, 277, 279, 281, 283, 285]) not waited for
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 287: s_barrier: s_barrier with outstanding LDS operations (issued at lines [276, 277, 279, 281, 283, 285]) not waited for
+  check 5: (a) s_barrier line 287: LDS operation of line 276 may be outstanding
+
+m05 (remove s_barrier (after LDS fill)): line 287 `s_barrier` -> `s_nop 0`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 276: ds_store_b128 v2, v[12:15]: lane 0: LDS race in interval 0: byte 16 written by wave 1, read by another wave in the same interval
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 276: ds_store_b128 v2, v[12:15]: lane 0: LDS race in interval 0: byte 16 written by wave 1, read by another wave in the same interval
+  check 5: (a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2...
+
+m06 (remove s_barrier (between K steps)): line 372 `s_barrier` -> `s_nop 0`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 288: ds_load_b64 v[8:9], v58: lane 0: LDS race in interval 1: byte 0 read by wave 1, written by another wave in the same interval
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 288: ds_load_b64 v[8:9], v58: lane 0: LDS race in interval 1: byte 0 read by wave 1, written by another wave in the same interval
+  check 5: (a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2...
+
+m07 (swap WMMA A/B): line 369 `v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0` -> `v_wmma_f32_16x16x16_f16 v[88:95], v[24:31], v[8:15], 0`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 17827595349822794453 12452895722241518323
+  check 4 on k02: k02: texel (0,0,0) lane 1: ISA 3a43, emulator bab0; texel (0,0,0) lane 2: ISA c013, emulator bdec; texel (0,0,0) lane 3: ISA 3ea7, emulator 4086; texel (1,0,0) lane 0: ISA b9d3, emulator 3b20; texel (1,0,0) lane 2: ISA b8dd, emulator bf73; texel (1,0,0) lane 3: ISA 3c7f, emulator 3c93; texel (2,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (32 of 64 operand slots differ): MulAdd 1 (WMMA line 369): A VGPR 0 bits 15:0 (K = 0):...
+
+m08 (wrong accumulator (other tile's C)): line 375 `v[88:95], v[40:47], v[72:79], v[88:95]` -> `v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[96:103]`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 11980126362403661157 5566557844923203915
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 3bfb, emulator 3bf6; texel (0,0,0) lane 1: ISA 3a30, emulator bab0; texel (0,0,0) lane 2: ISA c00a, emulator bdec; texel (0,0,0) lane 3: ISA 3f31, emulator 4086; texel (1,0,0) lane 0: ISA 3b2c, emulator 3b20; texel (1,0,0) lane 1: ISA b867, emulator 3efd; texel (1,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369 (1 WMMAs) matches no SPIR-V accumulator: SPIR-V accumulator 1 has 2 MulAdds
+
+m09 (accumulator chain broken (C = 0)): line 375 `v[88:95], v[40:47], v[72:79], v[88:95]` -> `v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], 0`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 13092320768833508117 10009745670795123415
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 3bfb, emulator 3bf6; texel (0,0,0) lane 1: ISA 3a4c, emulator bab0; texel (0,0,0) lane 2: ISA c00e, emulator bdec; texel (0,0,0) lane 3: ISA 3f2e, emulator 4086; texel (1,0,0) lane 0: ISA 3b29, emulator 3b20; texel (1,0,0) lane 1: ISA b87c, emulator 3efd; texel (1,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: 5 accumulator chains on this path, the SPIR-V subgroup has 4 accumulators
+
+m10 (drop a WMMA): line 376 `v[96:103], v[48:55], v[72:79], v[96:103]` -> `s_nop 0`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 256: SPIR-V res 8774349651301433045 resp 5916008104003624155, ISA 12342774411017337893 6968759885857311179
+  check 4 on k02: k02: texel (0,2,0) lane 0: ISA 3b1c, emulator bc72; texel (0,2,0) lane 1: ISA b7cd, emulator c033; texel (0,2,0) lane 2: ISA b8f1, emulator c654; texel (0,2,0) lane 3: ISA 3c0b, emulator 3ff3; texel (1,2,0) lane 0: ISA 3b1f, emulator 3d48; texel (1,2,0) lane 1: ISA b76a, emulator 3e45; texel (1,2,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 370 (1 WMMAs) matches no SPIR-V accumulator: SPIR-V accumulator 3 has 2 MulAdds
+
+m11 (LDS store offset (B tile)): line 279 `ds_store_b128 v30, v[20:23] offset:5120` -> `ds_store_b128 v30, v[20:23] offset:5136`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [LDS layout] LDS layout base 0 stride 16 contradicted by 64 of 384 write pairs
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA c71f, emulator 3bf6; texel (0,0,0) lane 1: ISA c759, emulator bab0; texel (0,0,0) lane 2: ISA c8f7, emulator bdec; texel (0,0,0) lane 3: ISA c653, emulator 4086; texel (1,0,0) lane 0: ISA 383f, emulator 3b20; texel (1,0,0) lane 1: ISA bae1, emulator 3efd; texel (1,0,0) lane...
+  check 5: pass (a b c d ok)
+
+m12 (LDS load offset (A fragment)): line 289 `ds_load_b64 v[10:11], v58 offset:8` -> `ds_load_b64 v[10:11], v58 offset:16`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 8275175152039324941 8230630177301868559
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 3d30, emulator 3bf6; texel (0,0,0) lane 1: ISA baaf, emulator bab0; texel (0,0,0) lane 2: ISA bdb5, emulator bdec; texel (0,0,0) lane 3: ISA 4085, emulator 4086; texel (1,0,0) lane 0: ISA 3932, emulator 3b20; texel (1,0,0) lane 2: ISA bf93, emulator bf73; texel (1,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (4 of 64 operand slots differ): MulAdd 1 (WMMA line 369): A VGPR 2 bits 15:0 (K = 4): ...
+
+m13 (accumulator store: two elements swapped): line 380 `ds_store_2addr_stride64_b32 v63, v90, v91 offset0:4 offset1:6` -> `ds_store_2addr_stride64_b32 v63, v91, v90 offset0:4 offset1:6`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 5811181577296615669 10409420472436391031
+  check 4 on k02: k02: texel (4,0,0) lane 0: ISA 372f, emulator 39ad; texel (4,0,0) lane 1: ISA bce9, emulator bece; texel (4,0,0) lane 2: ISA b9d4, emulator ba3f; texel (4,0,0) lane 3: ISA 3c02, emulator b47b; texel (5,0,0) lane 0: ISA 3d5c, emulator 3d21; texel (5,0,0) lane 1: ISA c3f8, emulator b077; texel (5,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369: part 2, lane 0 (row 4, column 0 of SPIR-V accumulator 1) is not at LDS byte 1024 at the end of the path: overwritten by line 380
+
+m14 (buffer load offset (packed weights)): line 158 `buffer_load_b64 v[20:21], v34, s[24:27], 0 offen` -> `buffer_load_b64 v[20:21], v34, s[24:27], 0 offen offset:8`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 0: SPIR-V reads in intervals [0, 0], ISA in [0]
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 3f38, emulator 3bf6; texel (0,0,0) lane 1: ISA 3b91, emulator bab0; texel (0,0,0) lane 2: ISA bf3a, emulator bdec; texel (0,0,0) lane 3: ISA 3f2d, emulator 4086; texel (1,0,0) lane 0: ISA b158, emulator 3b20; texel (1,0,0) lane 1: ISA b7f4, emulator 3efd; texel (1,0,0) lane...
+  check 5: pass (a b c d ok)
+
+m15 (image coordinate (x and y swapped)): line 73 `image_load v[4:5], v[11:13], s[32:39]` -> `image_load v[4:5], [v12, v11, v13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm d16`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [image reads] inv 1 t_in [0, 1, 0]: SPIR-V reads in intervals [], ISA in [0]
+  check 4 on k02: k02: texel (1,0,0) lane 0: ISA b51b, emulator 3b20; texel (1,0,0) lane 1: ISA b564, emulator 3efd; texel (1,0,0) lane 2: ISA be19, emulator bf73; texel (1,0,0) lane 3: ISA 3ad3, emulator 3c93; texel (2,0,0) lane 0: ISA 3b3a, emulator 3b23; texel (2,0,0) lane 1: ISA bc8e, emulator bc59; texel (2,0,0) lane...
+  check 5: pass (a b c d ok)
+
+m17 (flip branch (work-group range test)): line 16 `s_cbranch_scc0 BB16` -> `s_cbranch_scc1 BB16`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [LDS layout] no LDS data writes to derive the layout from
+  check 4 on k02: k02: 0 texels stored, the work groups' tiles have 1024; digest 208295519ee92731 != saved device digest Some("ee39df2cb3fb2bff")
+  check 5: (a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] |...
+
+m18 (EXEC op (epilogue bounds mask)): line 419 `s_and_b32 exec_lo, s1, exec_lo` -> `s_or_b32 exec_lo, s1, exec_lo`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 567: image_store v[8:11], [v3, v1, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm: image store to t_out at [0, 0, 1] outside [10, 16, 1]
+  check 4 on k02: pass (k02)
+  check 5: (d) line 429 (ds_load_b64): LDS bytes [0, 4294967303) not proven inside [0, 14336)
+
+m19 (EXEC op (drain loop bound)): line 399 `v_cmpx_le_u32_e32 0x200, v0` -> `v_cmpx_le_u32_e32 0x100, v0`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [image reads] inv 0 t_bias [0, 0]: SPIR-V reads in intervals [3, 3, 3, 3, 3, 3, 3, 3], ISA in [3, 3, 3, 3]
+  check 4 on k02: k02: 512 texels stored, the work groups' tiles have 1024; digest 9c47ae34e204a982 != saved device digest Some("ee39df2cb3fb2bff")
+  check 5: pass (a b c d ok)
+
+m20 (image store coordinate (x and y swapped)): line 567 `image_store v[8:11], [v3, v1, v6], s[32:39]` -> `image_store v[8:11], [v1, v3, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 2]: ISA: line 567: image_store v[8:11], [v1, v3, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm: image store to t_out at [12, 8, 0] outside [10, 16, 1]
+  check 4 on k02: k02: texel (1,0,0) lane 0: ISA b65b, emulator 3b20; texel (1,0,0) lane 1: ISA b713, emulator 3efd; texel (1,0,0) lane 2: ISA bd86, emulator bf73; texel (1,0,0) lane 3: ISA 3d20, emulator 3c93; texel (2,0,0) lane 0: ISA bc72, emulator 3b23; texel (2,0,0) lane 1: ISA c033, emulator bc59; texel (2,0,0) lane...
+  check 5: pass (a b c d ok)
+
+m21 (drop an LDS store (A tile)): line 277 `ds_store_b128 v17, v[4:7]` -> `s_nop 0`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [LDS layout] no LDS data writes to derive the layout from
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 39a2, emulator 3bf6; texel (0,0,0) lane 1: ISA bde9, emulator bab0; texel (0,0,0) lane 2: ISA 3859, emulator bdec; texel (0,0,0) lane 3: ISA 3ce8, emulator 4086; texel (1,0,0) lane 0: ISA 399d, emulator 3b20; texel (1,0,0) lane 1: ISA 40e8, emulator 3efd; texel (1,0,0) lane...
+  check 5: pass (a b c d ok)
+
+m22 (d16_hi load into the low half (B fragment)): line 297 `ds_load_u16_d16_hi v24, v60 offset:5264` -> `ds_load_u16_d16 v24, v60 offset:5264`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 6775988254286030325 4526259445151471549
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 369: v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0: WMMA A/B lanes 16-31 do not replicate lanes 0-15 (v8 / v24, lane 0)
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (2 of 64 operand slots differ): MulAdd 1 (WMMA line 369): B VGPR 0 bits 15:0 (K = 0): ...
+
+m23 (B fragment halves swapped (v_pack)): line 805 `v_pack_b32_f16 v225, v31.l, v33.l` -> `v_pack_b32_f16 v225, v33.l, v31.l`
+  check 3 on ubasic: ubasic: wg [0, 0, 0]: [accumulator stores] interval 10 sg 0 cmst at 4: SPIR-V res 1220225375784381501 resp 17482306818414864327, ISA 14402910831093913805 5687841281057769671
+  check 4 on k31: k31: texel (0,1,4) lane 0: ISA 9f21, emulator 282f; texel (0,1,4) lane 1: ISA b63a, emulator b2a3; texel (0,1,4) lane 2: ISA 3826, emulator 38c5; texel (0,1,4) lane 3: ISA ba2b, emulator bb1c; texel (1,1,4) lane 0: ISA 327a, emulator 3031; texel (1,1,4) lane 1: ISA 3f95, emulator 3e46; texel (1,1,4) lane...
+  check 5: (c) wave 0: word s1^8 s2 s3 s4: chain of line 542 (18 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 2 (2 of 576 operand slots differ): MulAdd 4 (WMMA line 837): B VGPR 1 bits 15:0 (K...
+
+m24 (B fragment half from the wrong source (v_mov_b16)): line 680 `v_mov_b16_e32 v33.l, v12.h` -> `v_mov_b16_e32 v33.l, v12.l`
+  check 3 on ubasic: ubasic: wg [0, 0, 0]: [accumulator stores] interval 10 sg 0 cmst at 4: SPIR-V res 1220225375784381501 resp 17482306818414864327, ISA 8639013917611992469 11201961187402482651
+  check 4 on k31: k31: texel (0,1,4) lane 0: ISA a9a2, emulator 282f; texel (0,1,4) lane 1: ISA b878, emulator b2a3; texel (0,1,4) lane 2: ISA 3723, emulator 38c5; texel (0,1,4) lane 3: ISA b94a, emulator bb1c; texel (2,1,4) lane 0: ISA b3d7, emulator b2a0; texel (2,1,4) lane 1: ISA beb4, emulator be02; texel (2,1,4) lane...
+  check 5: (c) wave 0: word s1^8 s2 s3 s4: chain of line 542 (18 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 2 (1 of 576 operand slots differ): MulAdd 4 (WMMA line 837): B VGPR 1 bits 31:16 (...
+
+m25 (flip branch (K loop back edge)): line 496 `s_cbranch_scc0 BB4` -> `s_cbranch_scc1 BB4`
+  check 3 on udeepk: udeepk: wg [0, 0, 0]: [image reads] inv 0 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 2, 4, 6, 8, 12], ISA in [0]
+  check 4 on k36: k36: texel (0,0,0) lane 0: ISA 2c41, emulator 28ae; texel (0,0,0) lane 1: ISA 3d31, emulator 3937; texel (0,0,0) lane 2: ISA a62e, emulator b33d; texel (0,0,0) lane 3: ISA bb27, emulator bc00; texel (1,0,0) lane 0: ISA 2c41, emulator 35ea; texel (1,0,0) lane 1: ISA 3d31, emulator 3cc3; texel (1,0,0) lane...
+  check 5: (a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1...
+
+m26 (K loop trip count): line 467 `s_cmp_ge_u32 s44, 18` -> `s_cmp_ge_u32 s44, 17`
+  check 3 on udeepk: udeepk: wg [0, 0, 0]: [image reads] inv 0 t_in [1, 1, 12]: SPIR-V reads in intervals [17], ISA in []
+  check 4 on k36: k36: texel (0,0,0) lane 0: ISA d462, emulator 28ae; texel (0,0,0) lane 1: ISA d0d5, emulator 3937; texel (0,0,0) lane 2: ISA d912, emulator b33d; texel (0,0,0) lane 3: ISA 4e01, emulator bc00; texel (1,0,0) lane 0: ISA d602, emulator 35ea; texel (1,0,0) lane 1: ISA 543c, emulator 3cc3; texel (1,0,0) lane...
+  check 5: (a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^16 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo...
+
+m27 (drop s_waitcnt (LDS stores before the loop's s_barrier)): line 361 `s_waitcnt lgkmcnt(0)` -> `s_nop 0`
+  check 3 on udeepk: udeepk: case udeepk wg [0, 0, 0]: ISA: line 362: s_barrier: s_barrier with outstanding LDS operations (issued at lines [235, 242, 244, 246, 248, 250]) not waited for
+  check 4 on k36: k36: k36 wg [0, 0, 0]: line 362: s_barrier: s_barrier with outstanding LDS operations (issued at lines [235, 242, 244, 246, 248, 250]) not waited for
+  check 5: (a) s_barrier line 362: LDS operation of line 235 may be outstanding
+
+m28 (remove s_barrier (in the K loop)): line 362 `s_barrier` -> `s_nop 0`
+  check 3 on udeepk: udeepk: case udeepk wg [0, 0, 0]: ISA: line 235: ds_store_b128 v76, v[88:91]: lane 0: LDS race in interval 0: byte 16 written by wave 1, read by another wave in the same interval
+  check 4 on k36: k36: k36 wg [0, 0, 0]: line 235: ds_store_b128 v76, v[88:91]: lane 0: LDS race in interval 0: byte 16 written by wave 1, read by another wave in the same interval
+  check 5: (a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] |...
+
+m29 (weaken s_waitcnt (lgkmcnt in the K loop)): line 493 `s_waitcnt lgkmcnt(6)` -> `s_waitcnt lgkmcnt(10)`
+  check 3 on udeepk: udeepk: case udeepk wg [0, 0, 0]: ISA: line 494: v_wmma_f32_16x16x16_f16 v[96:103], v[152:159], v[176:183], v[96:103]: read of v182.l before an s_waitcnt covering the load at line 449
+  check 4 on k36: k36: k36 wg [0, 0, 0]: line 494: v_wmma_f32_16x16x16_f16 v[96:103], v[152:159], v[176:183], v[96:103]: read of v182.l before an s_waitcnt covering the load at line 449
+  check 5: (b) line 494: reads v182.h pending from the load at line 450
+
+m16 (drop padding select (input coordinates)): line 96 `v_dual_cndmask_b32 v20, 0, v20 :: v_dual_cndmask_b32 v21, 0, v21` -> `v_dual_mov_b32 v20, v20 :: v_dual_mov_b32 v21, v21`
+  check 3 on abasic: abasic: wg [0, 0, 0]: [diagnostics] SPIR-V [], ISA ["out-of-bounds fetch of t_in at [-1, 0, 0] (extent [4, 4, 1])", "out-of-bounds fetch of t_in at [-1, 1, 0] (extent [4, 4, 1])", "out-of-bounds fetch of t_in at [-1, 2, 0] (extent [4, 4, 1])"]
+  check 4 on -: n/a
+  check 5: pass (a b c d ok)
+
+m30 (swap WMMA A/B): line 546 `v_wmma_f32_16x16x16_f16 v[120:127], v[128:135], v[144:151], 0` -> `v_wmma_f32_16x16x16_f16 v[120:127], v[144:151], v[128:135], 0`
+  check 3 on abasic: abasic: wg [0, 0, 0]: [accumulator stores] interval 3 sg 0 cmst at 260: SPIR-V res 14148785045182089461 resp 15160062348568142727, ISA 2151832820970405349 18127960816456998631
+  check 4 on -: n/a
+  check 5: (c) wave 0: word s1 s2 s3 s4: chain of line 546 (4 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 4 (32 of 128 operand slots differ): MulAdd 1 (WMMA line 546): A VGPR 0 bits 15:0 (K =...
+
+m31 (LDS store outside the shared variables): line 432 `ds_store_b128 v41, v[28:31] offset:5120` -> `ds_store_b128 v41, v[28:31] offset:14336`
+  check 3 on abasic: abasic: case abasic wg [0, 0, 0]: ISA: line 432: ds_store_b128 v41, v[28:31] offset:14336: lane 0: LDS access [14336, 14352) outside the allocation of 14336 bytes
+  check 4 on -: n/a
+  check 5: (d) line 432 (ds_store_b128): LDS bytes [14336, 14896) not proven inside [0, 14336)
+
+m32 (drop s_waitcnt (pack, before the store)): line 166 `s_waitcnt vmcnt(0)` -> `s_nop 0`
+  check 3 on uearly32: uearly32: case uearly32: ISA pack wg (0,0): line 167: v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,0]: read of v2.l before an s_waitcnt covering the load at line 81
+  check 4 on -: n/a
+  check 5: (b) line 167: reads v2.l pending from the load at line 81
+
+m33 (EXEC op (pack bounds mask)): line 90 `s_and_b32 exec_lo, s1, exec_lo` -> `s_or_b32 exec_lo, s1, exec_lo`
+  check 3 on uearly32: uearly32: pack x [0,8): [pack reads] G(0, 0) t_weight_src byte 64: SPIR-V reads in intervals [0], ISA in []
+  check 4 on -: n/a
+  check 5: pass (a b c d ok)
+
+m34 (buffer store offset (pack)): line 268 `buffer_store_b64 v[8:9], v0, s[20:23], 0 offen offset:8` -> `buffer_store_b64 v[8:9], v0, s[20:23], 0 offen offset:16`
+  check 3 on -: n/a
+  check 4 on k02: k02: pack: 512 halves of the packed buffer not written, 512 written more than once; texel (0,0,0) lane 0: ISA 3a3f, emulator 3bf6; texel (0,0,0) lane 1: ISA bccb, emulator bab0; texel (0,0,0) lane 2: ISA be58, emulator bdec; texel (0,0,0) lane 3: ISA 3ed0, emulator 4086; texel (1,0,0) lane 0: ISA 3b13, e...
+  check 5: pass (a b c d ok)
+
+m35 (drop padding select (input data mask)): line 390 `v_and_b32_e32 v79, v9, v22` -> `v_mov_b32_e32 v79, v9`
+  check 3 on abasic: abasic: wg [0, 0, 0]: [coopMatLoad data] interval 1 wave 0 LDS byte 12: SPIR-V element 0, ISA lanes read {"in(0,0,2)"}
+  check 4 on -: n/a
+  check 5: pass (a b c d ok)
+
+m36 (epilogue bias add -> mul (aepi1)): line 766 `v_dual_add_f32 v8, v8, v14 :: v_dual_and_b32 v21, s6, v21` -> `v_dual_mul_f32 v8, v8, v14 :: v_dual_and_b32 v21, s6, v21`
+  check 3 on aepi1: aepi1: wg [0, 0, 0]: [image store values] interval 4 inv 0 t_out [0, 0, 0]: channel 2: SPIR-V permits 4eb1|4eb2, ISA 5042
+  check 4 on -: n/a
+  check 5: pass (a b c d ok)
+
+m37 (epilogue ReLU max -> min (aepi2)): line 808 `v_pk_max_f16 v10, v10, 0 op_sel_hi:[1,0]` -> `v_pk_min_f16 v10, v10, 0 op_sel_hi:[1,0]`
+  check 3 on aepi2: aepi2: wg [0, 0, 0]: [image store values] interval 4 inv 0 t_out [0, 0, 0]: channel 0: SPIR-V permits 4e6d|4e6e, ISA 0000; channel 1: SPIR-V permits 4e76|4e77, ISA 0000
+  check 4 on -: n/a
+  check 5: pass (a b c d ok)
+
+m38 (drop the K-loop back edge (udeepk)): line 496 `s_cbranch_scc0 BB4` -> `s_nop 0`
+  check 3 on udeepk: udeepk: wg [0, 0, 0]: [image reads] inv 0 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 2, 4, 6, 8, 12], ISA in [0]
+  check 4 on k36: k36: texel (0,0,0) lane 0: ISA 2c41, emulator 28ae; texel (0,0,0) lane 1: ISA 3d31, emulator 3937; texel (0,0,0) lane 2: ISA a62e, emulator b33d; texel (0,0,0) lane 3: ISA bb27, emulator bc00; texel (1,0,0) lane 0: ISA 2c41, emulator 35ea; texel (1,0,0) lane 1: ISA 3d31, emulator 3cc3; texel (1,0,0) lane...
+  check 5: (a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1...
+
+m39 (WMMA A fragment of the other row block): line 375 `v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95]` -> `v_wmma_f32_16x16x16_f16 v[88:95], v[48:55], v[72:79], v[88:95]`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 13897974015392308101 14326996603130878035
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA bc74, emulator 3bf6; texel (0,0,0) lane 1: ISA c36b, emulator bab0; texel (0,0,0) lane 2: ISA c5ca, emulator bdec; texel (0,0,0) lane 3: ISA 40e7, emulator 4086; texel (1,0,0) lane 0: ISA 3d42, emulator 3b20; texel (1,0,0) lane 1: ISA 43bb, emulator 3efd; texel (1,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (16 of 64 operand slots differ): MulAdd 2 (WMMA line 375): A VGPR 0 bits 15:0 (K = 0):...
+
+m40 (WMMA D redirected (the stale accumulator is stored)): line 378 `v_wmma_f32_16x16x16_f16 v[8:15], v[48:55], v[80:87], v[8:15]` -> `v_wmma_f32_16x16x16_f16 v[72:79], v[48:55], v[80:87], v[8:15]`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 260: SPIR-V res 8774349651301433045 resp 5916008104003624155, ISA 12342774411017337893 6968759885857311179
+  check 4 on k02: k02: texel (0,2,4) lane 0: ISA bf9e, emulator beca; texel (0,2,4) lane 1: ISA bd23, emulator b192; texel (0,2,4) lane 2: ISA b91c, emulator c612; texel (0,2,4) lane 3: ISA 1b2b, emulator 3a9c; texel (1,2,4) lane 0: ISA bfae, emulator bfab; texel (1,2,4) lane 1: ISA bd5a, emulator c2d7; texel (1,2,4) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 374: part 0 of the final version stored 0 times on this path (once expected)
+
+m41 (WMMA C of the other accumulator (crossed chains)): line 375 `v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95]` -> `v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[96:103]`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 11980126362403661157 5566557844923203915
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 3bfb, emulator 3bf6; texel (0,0,0) lane 1: ISA 3a30, emulator bab0; texel (0,0,0) lane 2: ISA c00a, emulator bdec; texel (0,0,0) lane 3: ISA 3f31, emulator 4086; texel (1,0,0) lane 0: ISA 3b2c, emulator 3b20; texel (1,0,0) lane 1: ISA b867, emulator 3efd; texel (1,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369 (1 WMMAs) matches no SPIR-V accumulator: SPIR-V accumulator 1 has 2 MulAdds
+
+m42 (WMMA B fragment of the other column block): line 375 `v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95]` -> `v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[80:87], v[88:95]`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 3b5a, emulator 3bf6; texel (0,0,0) lane 1: ISA c2c1, emulator bab0; texel (0,0,0) lane 2: ISA 301b, emulator bdec; texel (0,0,0) lane 3: ISA 2435, emulator 4086; texel (1,0,0) lane 0: ISA 3bf4, emulator 3b20; texel (1,0,0) lane 1: ISA 3e8f, emulator 3efd; texel (1,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (16 of 64 operand slots differ): MulAdd 2 (WMMA line 375): B VGPR 0 bits 15:0 (K = 0):...
+
+m43 (one K-loop iteration too many (k04)): line 733 `s_cmp_ge_u32 s0, 11` -> `s_cmp_ge_u32 s0, 12`
+  check 3 on k04: k04: case k04 wg [0, 0, 0]: ISA: line 577: buffer_load_b64 v[44:45], v109, s[24:27], 0 offen: buffer t_weight_packed access [2816, 2824) past its 2816 bytes (lane 0)
+  check 4 on k04: k04: k04 wg [0, 0, 0]: line 577: buffer_load_b64 v[44:45], v109, s[24:27], 0 offen: buffer t_weight_packed access [50688, 50696) past its 50688 bytes (lane 0)
+  check 5: (a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^11 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] differ from the SPIR-V's () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo...
+
+m44 (two A fragment loads exchanged (same byte hull)): line 289 `ds_load_b64 v[10:11], v58 offset:8 ;; ds_load_b64 v[12:13], v58 offset:16` -> `ds_load_b64 v[10:11], v58 offset:16 ;; ds_load_b64 v[12:13], v58 offset:8`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 758068863807297285 4139247781748113283
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 3d2d, emulator 3bf6; texel (0,0,0) lane 1: ISA ba89, emulator bab0; texel (0,0,0) lane 2: ISA be8f, emulator bdec; texel (1,0,0) lane 0: ISA 3931, emulator 3b20; texel (1,0,0) lane 1: ISA 3eb4, emulator 3efd; texel (1,0,0) lane 2: ISA beb4, emulator bf73; texel (1,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (8 of 64 operand slots differ): MulAdd 1 (WMMA line 369): A VGPR 2 bits 15:0 (K = 4): ...
+
+m45 (final accumulator parts 0 and 1 exchanged in their store): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `ds_store_2addr_stride64_b32 v61, v89, v88 offset1:2`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 8418841364562669109 1429735998515209011
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 3b23, emulator 3bf6; texel (0,0,0) lane 1: ISA bc59, emulator bab0; texel (0,0,0) lane 2: ISA b601, emulator bdec; texel (0,0,0) lane 3: ISA 3ab4, emulator 4086; texel (1,0,0) lane 0: ISA 39e1, emulator 3b20; texel (1,0,0) lane 1: ISA b92c, emulator 3efd; texel (1,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369: part 0, lane 0 (row 0, column 0 of SPIR-V accumulator 1) is not at LDS byte 0 at the end of the path: overwritten by line 379
+
+m46 (two accumulator parts stored to one address (inside the footprint)): line 380 `ds_store_2addr_stride64_b32 v63, v90, v91 offset0:4 offset1:6` -> `ds_store_2addr_stride64_b32 v63, v90, v91 offset0:4 offset1:4`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [LDS write footprint] interval 2 wave 0: bytes only in SPIR-V [1536,1600) [1792,1856); only in ISA 
+  check 4 on k02: k02: texel (4,0,0) lane 0: ISA 372f, emulator 39ad; texel (4,0,0) lane 1: ISA bce9, emulator bece; texel (4,0,0) lane 2: ISA b9d4, emulator ba3f; texel (4,0,0) lane 3: ISA 3c02, emulator b47b; texel (5,0,0) lane 0: ISA 3d5c, emulator 3d21; texel (5,0,0) lane 1: ISA c3f8, emulator b077; texel (5,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369: part 2, lane 0 (row 4, column 0 of SPIR-V accumulator 1) is not at LDS byte 1024 at the end of the path: overwritten by line 380
+
+m47 (A fragment read from a hole inside the A footprint): line 289 `ds_load_b64 v[10:11], v58 offset:8` -> `ds_load_b64 v[10:11], v58 offset:40`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 7987122399546422741 5534712878401100355
+  check 4 on k02: k02: texel (0,0,0) lane 0: ISA 3b5b, emulator 3bf6; texel (0,0,0) lane 2: ISA bdfb, emulator bdec; texel (0,0,0) lane 3: ISA 4089, emulator 4086; texel (1,0,0) lane 0: ISA 3b50, emulator 3b20; texel (1,0,0) lane 2: ISA bf6f, emulator bf73; texel (1,0,0) lane 3: ISA 3c98, emulator 3c93; texel (2,0,0) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (4 of 64 operand slots differ): MulAdd 1 (WMMA line 369): A VGPR 2 bits 15:0 (K = 4): ...
+
+m48 (EXEC = 0 before the first WMMAs (line inserted)): line 368 `s_waitcnt lgkmcnt(56)` -> `s_waitcnt lgkmcnt(56) && s_mov_b32 exec_lo, 0`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 370: v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0: WMMA with EXEC not all ones not modelled
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 370: v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0: WMMA with EXEC not all ones not modelled
+  check 5: (c) wave 0: line 370: WMMA with EXEC not all ones on some path
+
+m49 (EXEC = 0, then a branch into a loop that never ends): line 3 `s_mov_b32 s0, s3 ;; s_endpgm` -> `s_mov_b32 s0, exec_lo && s_mov_b32 exec_lo, 0 && s_cbranch_execz BB9999 && s_mov_b32 exec_lo, s0 && s_mov_b32 s0, s3 ;; s_endpgm && BB9999: && s_branch BB9999`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: instruction budget exhausted (no termination)
+  check 4 on k02: k02: k02 wg [0, 0, 0]: instruction budget exhausted (no termination)
+  check 5: (a) wave 0: line 581: more than 4096 iterations of barrier-free loops on some path (termination not proven)
+
+m50 (final accumulator part overwritten with 0 before the barrier): line 394 `ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14` -> `ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14 && v_mov_b32_e32 v14, 0 && ds_store_2addr_stride64_b32 v62, v14, v14 offset0:12 offset1:14`
+  check 3 on uearly32: uearly32: wg [0, 0, 0]: [LDS data writes] interval 2 inv 0: bytes only in SPIR-V ; only in ISA [7232,7236) [7744,7748)
+  check 4 on k02: k02: texel (4,3,4) lane 0: ISA bfb7, emulator c0bb; texel (4,3,4) lane 1: ISA bcdb, emulator 447f; texel (4,3,4) lane 2: ISA b965, emulator b5ec; texel (4,3,4) lane 3: ISA 0000, emulator bb2f; texel (5,3,4) lane 0: ISA bfb7, emulator 33a3; texel (5,3,4) lane 1: ISA bcdb, emulator bf2a; texel (5,3,4) lane...
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 374: part 6, lane 0 (row 12, column 0 of SPIR-V accumulator 4) is not at LDS byte 7232 at the end of the path: overwritten by line 396
+
+m51 (drain loop: EXEC set to all lanes by a 64-bit move (bounds mask bypassed)): line 404 `s_mov_b32 exec_lo, s0` -> `s_mov_b32 exec_lo, s0 && s_mov_b64 exec, -1`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (d) line 430 (ds_load_b64): LDS bytes [0, 16391) not proven inside [0, 14336)
+
+m52 (final accumulator parts partly overwritten with zeros by an unaligned store (2 bytes over)): line 394 `ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14` -> `ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14 && v_add_nc_u32_e32 v20, 2, v62 && v_mov_b32_e32 v21, 0 && ds_store_2addr_stride64_b32 v20, v21, v21 offset0:12 offset1:14`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 397: ds_store_2addr_stride64_b32 v20, v21, v21 offset0:12 offset1:14: misaligned LDS access of 4 bytes at 7234 (alignment modes not modelled)
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 397: ds_store_2addr_stride64_b32 v20, v21, v21 offset0:12 offset1:14: misaligned LDS access of 4 bytes at 7234 (alignment modes not modelled)
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 374: part 6, lane 0 (row 12, column 0 of SPIR-V accumulator 4) is not at LDS byte 7232 at the end of the path: possibly or partly overwritten by line 397; (d) wave 0: line 397: LDS address not proven a multiple of the access size on some path
+
+m53 (DS atomic add on a final accumulator part before the barrier): line 394 `ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14` -> `ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14 && ds_add_u32 v62, v14 offset:3072`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 395: ds_add_u32 v62, v14 offset:3072: instruction ds_add_u32 has no implemented semantics
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 395: ds_add_u32 v62, v14 offset:3072: instruction ds_add_u32 has no implemented semantics
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369: part 0, lane 0 (row 0, column 0 of SPIR-V accumulator 1) is not at LDS byte 0 at the end of the path: possibly or partly overwritten by line 395; (d) line 395 (ds_add_u32): LDS bytes [0, 1099511627776) not proven inside [0, 14336); (u) line 395: ds_add_u32: no semantics (not an instruction of the interpreter)
+
+m54 (two final accumulator parts stored after the barrier that publishes them): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 ;; s_barrier` -> `s_nop 0 ;; s_barrier && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 && s_waitcnt lgkmcnt(0)`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 431: ds_load_b64 v[4:5], v1: lane 0: LDS race in interval 3: byte 512 read by wave 1, written by another wave in the same interval
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 397: ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2: lane 0: LDS race in interval 3: byte 128 written by wave 1, read by another wave in the same interval
+  check 5: (c) wave 0: word s2 s3 s4: line 397: stores accumulator data in barrier interval 3, the SPIR-V's coopMatStores are in interval 2
+
+m55 (EXEC = the high half of its 64-bit copy (0), then a branch into a loop that never ends): line 3 `s_mov_b32 s0, s3 ;; s_endpgm` -> `s_mov_b64 s[20:21], exec && s_mov_b32 exec_lo, s21 && s_cbranch_execz BB9999 && s_mov_b32 exec_lo, s20 && s_mov_b32 s0, s3 ;; s_endpgm && BB9999: && s_branch BB9999`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: instruction budget exhausted (no termination)
+  check 4 on k02: k02: k02 wg [0, 0, 0]: instruction budget exhausted (no termination)
+  check 5: (a) wave 0: line 581: more than 4096 iterations of barrier-free loops on some path (termination not proven)
+
+m56 (pack: s_endpgm replaced by a loop that never ends): line 445 `s_endpgm` -> `BB9999: && s_branch BB9999`
+  check 3 on uearly32: uearly32: case uearly32: ISA pack wg (0,0): instruction budget exhausted (no termination)
+  check 4 on -: n/a
+  check 5: (a) line 446: branch back to line 446 closes a loop (termination not proven)
+
+m57 (untested branch: EXEC = 0 as the second destination of an add with carry out): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_add_co_u32_e64 v255, exec_lo, v0, v0 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (u) line 381: v_add_co_u32_e64: no semantics (not an instruction of the interpreter)
+
+m58 (untested branch: a final accumulator part replaced by v_swap_b32 (it is the second register written)): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_swap_b32 v255, v88 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (u) line 381: v_swap_b32: no semantics (not an instruction of the interpreter)
+
+m59 (untested branch: the halves of a final accumulator part exchanged): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_pack_b32_f16 v88, v88.h, v88.l && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 369: part 0 of the final version stored 0 times on this path (once expected)
+
+m60 (untested branch: a B element negated by a source modifier): line 369 `v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_pack_b32_f16 v24, -v24.l, v24.h && BB9999: && v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (c) wave 0: word s2 s3 s4: chain of line 373 (2 WMMAs) matches no SPIR-V accumulator: closest is SPIR-V accumulator 1 (2 of 64 operand slots differ): MulAdd 1 (WMMA line 373): B VGPR 0 bits 15:0 (K = 0): ...
+
+m61 (untested branch: EXEC = null (0) after a write to null): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 null, -1 && s_mov_b32 exec_lo, null && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (a) wave 0: line 576: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 384: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 434: LDS address not proven a multiple of the access size on some path
+
+m62 (untested branch: EXEC = EXEC_HI after a 64-bit write of EXEC = 0): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 exec_hi, -1 && s_mov_b64 exec, 0 && s_mov_b32 exec_lo, exec_hi && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (a) wave 0: line 577: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 385: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 435: LDS address not proven a multiple of the access size on some path
+
+m63 (untested branch: WMMA with a negated operand (neg_lo)): line 375 `v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95]` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9998 && v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] neg_lo:[1,0,0] && s_branch BB9999 && BB9998: && v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] && BB9999:`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (u) line 377: v_wmma_f32_16x16x16_f16: modifier neg_lo not modelled
+
+m64 (untested branch: LDS read outside the shared variables, address from v_readfirstlane_b32 under EXEC = 0): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 s90, exec_lo && v_mov_b32_e32 v250, s10 && v_cmpx_le_u32_e32 0x200, v250 && s_and_not1_b32 s90, s90, exec_lo && s_mov_b32 exec_lo, s90 && v_readfirstlane_b32 s91, v250 && s_mov_b32 exec_lo, -1 && v_mov_b32_e32 v251, s91 && v_lshlrev_b32_e32 v251, 4, v251 && ds_load_b64 v[252:253], v251 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (d) line 390 (ds_load_b64): LDS bytes [0, 4294967303) not proven inside [0, 14336)
+
+m65 (untested branch: LDS read outside the shared variables, address from a saturating add): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_mov_b32_e32 v250, -64 && v_add_nc_u32_e64 v250, v250, 64 clamp && ds_load_b64 v[252:253], v250 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (d) line 383 (ds_load_b64): LDS bytes [0, 4294967303) not proven inside [0, 14336)
+
+m66 (untested branch: EXEC = null (0) after a copy of the full EXEC to null): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 null, exec_lo && s_mov_b32 exec_lo, null && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (a) wave 0: line 576: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 384: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 434: LDS address not proven a multiple of the access size on some path
+
+m67 (untested branch: EXEC = 0 copied to itself after a copy of the full EXEC to itself): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 exec_lo, exec_lo && s_mov_b32 exec_lo, 0 && s_mov_b32 exec_lo, exec_lo && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (a) wave 0: line 577: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 385: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 435: LDS address not proven a multiple of the access size on some path
+
+m68 (untested branch: EXEC = EXEC_HI (0) after a copy of the full EXEC to EXEC_HI): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 exec_hi, exec_lo && s_mov_b64 exec, 0 && s_mov_b32 exec_lo, exec_hi && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (a) wave 0: line 577: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 385: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 435: LDS address not proven a multiple of the access size on some path
+
+m69 (untested branch: EXEC = null (0) after s_and_saveexec_b32 with destination null): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_and_saveexec_b32 null, 0 && s_mov_b32 exec_lo, null && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (a) wave 0: line 576: more than 4096 iterations of barrier-free loops on some path (termination not proven); (c) wave 0: line 384: LDS store of accumulator data with EXEC not all ones on some path; (d) wave 0: line 434: LDS address not proven a multiple of the access size on some path
+
+m70 (untested branch: the VGPRs deallocated before the final accumulator parts are stored): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_sendmsg sendmsg(MSG_DEALLOC_VGPRS) && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (u) line 381: s_sendmsg MSG_DEALLOC_VGPRS is not followed by s_endpgm (the VGPRs are gone after it)
+
+m71 (untested branch: a WMMA whose D overlaps its A (second review of the close-out)): line 378 `v_wmma_f32_16x16x16_f16 v[8:15], v[48:55], v[80:87], v[8:15]` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9998 && v_wmma_f32_16x16x16_f16 v[48:55], v[48:55], v[80:87], v[8:15] && v_mov_b32_e32 v8, v48 && v_mov_b32_e32 v9, v49 && v_mov_b32_e32 v10, v50 && v_mov_b32_e32 v11, v51 && v_mov_b32_e32 v12, v52 && v_mov_b32_e32 v13, v53 && v_mov_b32_e32 v14, v54 && v_mov_b32_e32 v15, v55 && s_branch BB9999 && BB9998: && v_wmma_f32_16x16x16_f16 v[8:15], v[48:55], v[80:87], v[8:15] && BB9999:`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (u) line 380: WMMA D overlaps A or B (7.9)
+
+m72 (untested branch: both halves of a VOPD write a final accumulator part): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_dual_mov_b32 v88, 0 :: v_dual_mov_b32 v88, v88 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (u) line 381: VOPD halves must be v_dual_* writes of two different VGPRs (7.6)
+
+m73 (untested branch: A elements loaded by a misaligned 8-byte LDS read): line 369 `v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_waitcnt lgkmcnt(0) && ds_load_b64 v[252:253], v58 offset:4 && s_waitcnt lgkmcnt(0) && v_mov_b32_e32 v10, v253 && BB9999: && v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (d) wave 0: line 372: LDS address not proven a multiple of the access size on some path
+
+m74 (v_dual_cndmask_b32 reads VCC before the s_waitcnt of the load that writes it): line 23 `v_min_u32_e32 v1, 0x7f, v0` -> `s_buffer_load_b64 vcc, s[28:31], null && v_dual_cndmask_b32 v250, v0, v0 :: v_dual_mov_b32 v251, 0 && s_waitcnt lgkmcnt(0) && v_min_u32_e32 v1, 0x7f, v0`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 24: v_dual_cndmask_b32 v250, v0, v0 :: v_dual_mov_b32 v251, 0: read of vcc_lo before an s_waitcnt covering the load at line 23
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 24: v_dual_cndmask_b32 v250, v0, v0 :: v_dual_mov_b32 v251, 0: read of vcc_lo before an s_waitcnt covering the load at line 23
+  check 5: (b) line 24: reads s106 pending from the load at line 23
+
+m75 (untested branch: a VALU instruction under an EXEC that a scalar load still writes): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_load_b128 s[92:95], s[2:3], 0x130 && s_waitcnt lgkmcnt(0) && s_buffer_load_b64 exec, s[92:95], 0 && v_mov_b32_e32 v250, 0 && s_waitcnt lgkmcnt(0) && s_mov_b32 exec_lo, -1 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: (u) line 383: scalar load into something else than aligned SGPRs or VCC (8.1)
+
+m76 (a VOPD in a wave64 shader (skipped by the hardware)): line 40 `v_lshlrev_b32_e32 v12, 2, v1` -> `v_dual_mov_b32 v251, 0 :: v_dual_lshlrev_b32 v12, 2, v1`
+  check 3 on -: n/a
+  check 4 on k02: k02: k02: pack wg (0,0): line 40: v_dual_mov_b32 v251, 0 :: v_dual_lshlrev_b32 v12, 2, v1: VOPD in a wave64 (7.6: skipped)
+  check 5: (u) line 40: VOPD in a wave64 (7.6: skipped)
+
+m77 (scalar load with an SGPR and an immediate offset (uniform buffer)): line 22 `s_buffer_load_b64 s[8:9], s[28:31], null` -> `s_mov_b32 s8, 0 && s_buffer_load_b64 s[8:9], s[28:31], s8 offset:0x8`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 23: s_buffer_load_b64 s[8:9], s[28:31], s8 offset:0x8: s_buffer_load_b64: modifier offset not modelled
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 23: s_buffer_load_b64 s[8:9], s[28:31], s8 offset:0x8: s_buffer_load_b64: modifier offset not modelled
+  check 5: (u) line 23: s_buffer_load_b64: modifier offset not modelled
+
+m78 (scalar load with an SGPR and an immediate offset (the extents that decide the early return)): line 7 `s_buffer_load_b128 s[16:19], s[16:19], null` -> `s_mov_b32 s20, 0 && s_buffer_load_b128 s[16:19], s[16:19], s20 offset:0x4`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 8: s_buffer_load_b128 s[16:19], s[16:19], s20 offset:0x4: s_buffer_load_b128: modifier offset not modelled
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 8: s_buffer_load_b128 s[16:19], s[16:19], s20 offset:0x4: s_buffer_load_b128: modifier offset not modelled
+  check 5: (u) line 8: s_buffer_load_b128: modifier offset not modelled
+
+m79 (scalar load with an SGPR and an immediate offset (descriptors)): line 19 `s_load_b256 s[24:31], s[2:3], 0x120` -> `s_movk_i32 s24, 0x120 && s_load_b256 s[24:31], s[2:3], s24 offset:0x20`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 20: s_load_b256 s[24:31], s[2:3], s24 offset:0x20: s_load_b256: modifier offset not modelled
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 20: s_load_b256 s[24:31], s[2:3], s24 offset:0x20: s_load_b256: modifier offset not modelled
+  check 5: (u) line 20: s_load_b256: modifier offset not modelled
+
+m80 (image load without unorm): line 73 `image_load v[4:5], v[11:13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm d16` -> `image_load v[4:5], v[11:13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D d16`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 73: image_load v[4:5], v[11:13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D d16: image_load without unorm not modelled
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 73: image_load v[4:5], v[11:13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D d16: image_load without unorm not modelled
+  check 5: (u) line 73: image_load without unorm not modelled
+
+m81 (image store without unorm): line 567 `image_store v[8:11], [v3, v1, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm` -> `image_store v[8:11], [v3, v1, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D`
+  check 3 on uearly32: uearly32: case uearly32 wg [0, 0, 0]: ISA: line 567: image_store v[8:11], [v3, v1, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D: image_store without unorm not modelled
+  check 4 on k02: k02: k02 wg [0, 0, 0]: line 567: image_store v[8:11], [v3, v1, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D: image_store without unorm not modelled
+  check 5: (u) line 567: image_store without unorm not modelled
+
+m82 (op_sel destination bit set on a 32-bit result (v_pack_b32_f16)): line 172 `v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,0]` -> `v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,1]`
+  check 3 on -: n/a
+  check 4 on k02: k02: k02: pack wg (0,0): line 172: v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,1]: v_pack_b32_f16: op_sel:[0, 1, 1]: must be two sources and a destination bit of 0 (7.2)
+  check 5: (u) line 172: v_pack_b32_f16: op_sel:[0, 1, 1]: must be two sources and a destination bit of 0 (7.2)
+
+m83 (op_sel = 1 for a constant source (v_pk_max_f16)): line 808 `v_pk_max_f16 v10, v10, 0 op_sel_hi:[1,0]` -> `v_pk_max_f16 v10, v10, 0 op_sel:[0,1] op_sel_hi:[1,0]`
+  check 3 on aepi2: aepi2: case aepi2 wg [0, 0, 0]: ISA: line 808: v_pk_max_f16 v10, v10, 0 op_sel:[0,1] op_sel_hi:[1,0]: v_pk_max_f16: op_sel must be 0 for the constant source 1 (7.5)
+  check 4 on -: n/a
+  check 5: (u) line 808: v_pk_max_f16: op_sel must be 0 for the constant source 1 (7.5)
+
+m84 (op_sel_hi missing (all ones) with a constant source (v_pk_max_f16)): line 808 `v_pk_max_f16 v10, v10, 0 op_sel_hi:[1,0]` -> `v_pk_max_f16 v10, v10, 0`
+  check 3 on aepi2: aepi2: case aepi2 wg [0, 0, 0]: ISA: line 808: v_pk_max_f16 v10, v10, 0: v_pk_max_f16: op_sel_hi must be 0 for the constant source 1 (7.5)
+  check 4 on -: n/a
+  check 5: (u) line 808: v_pk_max_f16: op_sel_hi must be 0 for the constant source 1 (7.5)
+
+t01 (LDS data write (shst) moved to the next interval): uearly32: wg [0, 0, 0]: [LDS write footprint] interval 0 wave 0: bytes only in SPIR-V ; only in ISA [0,16); wg [0, 0, 0]: tv's log perturbed: shst event 41 moved from interval 0 to 1
+
+t02 (LDS data read (shld) moved to the next interval): uearly32: wg [0, 0, 0]: [LDS read footprint] interval 3 wave 0: bytes only in SPIR-V ; only in ISA [0,16); wg [0, 0, 0]: tv's log perturbed: shld event 3552 moved from interval 3 to 4
+
+t03 (cooperative-matrix load (cmld) moved to the previous interval): uearly32: wg [0, 0, 0]: [facts] no cmld of A1.0; wg [0, 0, 0]: tv's log perturbed: cmld event 3328 moved from interval 1 to 0
+
+t04 (accumulator store (cmst) moved to the next interval): uearly32: wg [0, 0, 0]: [LDS write footprint] interval 2 wave 0: bytes only in SPIR-V ; only in ISA [0,64) [256,320) [512,576) [768,832) [1024,1088) [1280,1344) [1536,1600) [1792,1856) [2048,2112) [2304,2368) [2560,2624) [2816,2880) [3072,3136) [3328,3392) [3584,3648) [3840,3904); wg [0, 0, 0]: tv's log perturbed: cmst event 3536 moved from interval 2 to 3
+
+t05 (image store (imst) moved to the previous interval): uearly32: wg [0, 0, 0]: [image stores] interval 2 inv 0: SPIR-V ["t_out [0, 0, 0] [\"acc(0,0,0,0)#16963299120201574259+bias(0,0,0)\", \"acc(0,0,0,1)#9884264009479153531+bias(0,0,1)\", \"acc(0,0,0,2)#7182754023490553671+bias(0,0,2)\", \"acc(0,0,0,3)#15634480202740406759+bias(0,0,3)\"]"], ISA []; wg [0, 0, 0]: tv's log perturbed: imst event 3554 moved from interval 3 to 2
+
+t06 (barrier (bar) moved to the next interval): uearly32: wg [0, 0, 0]: [barriers] invocations of wave 0 disagree on their barriers (inv 1); wg [0, 0, 0]: tv's log perturbed: bar event 48 moved from interval 0 to 1
+
+t07 (image read (fetch) moved to the previous interval): uearly32: wg [0, 0, 0]: [image reads] inv 0 t_bias [0, 0]: ISA read in interval 3, after the SPIR-V read in 2; wg [0, 0, 0]: tv's log perturbed: fetch event 3553 moved from interval 3 to 2
+
+t08 (buffer read (bufld): element index + 1): uearly32: wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 0: SPIR-V reads in intervals [0], ISA in [0, 0]; wg [0, 0, 0]: tv's log perturbed: bufld event 33: index 0 -> 1
+
+t09 (control: image read (fetch) moved to a later interval (rule H admits an ISA read earlier than the SPIR-V read)): pass (uearly32; wg [0, 0, 0]: tv's log perturbed: fetch event 28 moved from interval 0 to 1)
+
+t10 (two LDS data writes (shst): values swapped): uearly32: wg [0, 0, 0]: [LDS data values] interval 0 inv 0 sh[0]: SPIR-V ["in(0,0,16)", "in(0,0,17)", "in(0,0,18)", "in(0,0,19)", "in(0,0,20)", "in(0,0,21)", "in(0,0,22)", "in(0,0,23)"], ISA ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)", "in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"]; wg [0, 0, 0]: tv's log perturbed: shst val swapped between events 41 and 42 (interval 0)
+
+t11 (two image stores (imst): values swapped): uearly32: wg [0, 0, 0]: [image stores] interval 3 inv 0: SPIR-V ["t_out [0, 0, 0] [\"acc(0,0,4,0)#5928663547211284219+bias(0,0,0)\", \"acc(0,0,4,1)#217013271441706179+bias(0,0,1)\", \"acc(0,0,4,2)#18402585284337794023+bias(0,0,2)\", \"acc(0,0,4,3)#2286615036230845887+bias(0,0,3)\"]", "t_out [0, 2, 0] [\"acc(0...; wg [0, 0, 0]: tv's log perturbed: imst val swapped between events 3554 and 3557 (interval 3)
+
+t12 (two accumulator stores (cmst): result digests swapped): uearly32: wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 8774349651301433045 resp 5916008104003624155, ISA 14664745702500558005 12945692433025105795; wg [0, 0, 0]: tv's log perturbed: cmst res/resp swapped between events 3536 and 3538 (interval 2)
+
+t13 (two LDS data reads (shld): values swapped): uearly32: wg [0, 0, 0]: [LDS read values] interval 3 inv 0 sh[0]: SPIR-V ["acc(0,0,4,0)#5928663547211284219", "acc(0,0,4,1)#217013271441706179", "acc(0,0,4,2)#18402585284337794023", "acc(0,0,4,3)#2286615036230845887"], ISA ["acc(0,0,0,0)#16963299120201574259", "acc(0,0,0,1)#9884264009479153531", "acc(0,0,0,2)...; wg [0, 0, 0]: tv's log perturbed: shld val swapped between events 3552 and 3555 (interval 3)
+
+t14 (image read (fetch): x coordinate + 1): uearly32: wg [0, 0, 0]: [image reads] inv 0 t_in [0, 0, 0]: SPIR-V reads in intervals [], ISA in [0]; wg [0, 0, 0]: tv's log perturbed: fetch event 28: coordinate [1, 0, 0]
+
+t15 (image store (imst): x coordinate + 1): uearly32: wg [0, 0, 0]: [image stores] interval 3 inv 0: SPIR-V ["t_out [0, 2, 0] [\"acc(0,256,4,0)#10705061529694168459+bias(0,0,0)\", \"acc(0,256,4,1)#1115454755062119527+bias(0,0,1)\", \"acc(0,256,4,2)#10576742115482001399+bias(0,0,2)\", \"acc(0,256,4,3)#3490455165737949331+bias(0,0,3)\"]", "t_out [1, 0, 0...; wg [0, 0, 0]: tv's log perturbed: imst event 3554: coordinate [1, 0, 0]
+
+t16 (buffer read (bufld) removed): uearly32: wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 0: SPIR-V reads in intervals [0], ISA in [0, 0]; wg [0, 0, 0]: tv's log perturbed: bufld event 33 removed
+
+t18 (two image reads (fetch): data swapped): uearly32: wg [0, 0, 0]: [image read data] interval 0 inv 0 t_in [0, 0, 0] read 0: SPIR-V ["in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"], ISA ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)"]; wg [0, 0, 0]: tv's log perturbed: fetch data swapped between events 28 and 29 (interval 0)
+
+t19 (two buffer reads (bufld): data swapped): uearly32: wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 0 read 0: SPIR-V w(0,8,0), ISA w(0,0,0); wg [0, 0, 0]: tv's log perturbed: bufld data swapped between events 33 and 35 (interval 0)
+
+t20 (two cooperative-matrix loads (cmld): data swapped): uearly32: wg [0, 0, 0]: [coopMatLoad data] interval 1 wave 0 LDS byte 0: SPIR-V element in(6,1,0), ISA lanes read {"in(0,0,0)"}; wg [0, 0, 0]: tv's log perturbed: cmld data swapped between events 3328 and 3329 (interval 1)
+
+t21 (two image stores (imst): numeric values swapped): uearly32: wg [0, 0, 0]: [image store values] interval 3 inv 0 t_out [0, 0, 0]: channel 0: SPIR-V permits 50e6, ISA 50d9; channel 1: SPIR-V permits 50eb, ISA 50de; channel 2: SPIR-V permits 50ef, ISA 50e3; channel 3: SPIR-V permits 50f4, ISA 50e7; wg [0, 0, 0]: tv's log perturbed: imst num swapped between events 3554 and 3557 (interval 3)
+
+t22 (two accumulator stores (cmst): numeric values swapped): uearly32: wg [0, 0, 0]: [accumulator values] interval 2 sg 0 cmst at 0: 256 elements differ: (0,0) SPIR-V 4225eb97 ISA 421fa617, (0,1) SPIR-V 422689bd ISA 42203e3d, (0,2) SPIR-V 422727df ISA 4220d65f, (0,3) SPIR-V 4227c605 ISA 42216e85, (0,4) SPIR-V 4225eb97 ISA 421fa617, (0,5) SPIR-V 422689bd ISA 42203e3d, (...; wg [0, 0, 0]: tv's log perturbed: cmst num swapped between events 3536 and 3538 (interval 2)
+
+t23 (two LDS data reads (shld): numeric values swapped): uearly32: wg [0, 0, 0]: [LDS read numbers] interval 3 inv 0 sh[0]: SPIR-V [42213777, 4221d11d, 42226abf, 42230465], ISA [421fa617, 42203e3d, 4220d65f, 42216e85]; wg [0, 0, 0]: tv's log perturbed: shld num swapped between events 3552 and 3555 (interval 3)
+
+t24 (a conflicting copy of the first coopMatLoad (first element relabelled) inserted before it): uearly32: wg [0, 0, 0]: [coopMatLoad data] interval 1 sg 0 LDS byte 0: overlapping coopMatLoads log wrong-value and in(0,0,0); wg [0, 0, 0]: tv's log perturbed: cmld event 3328: copy with data[0] = wrong-value inserted before it
+
+t25 (the first accumulator store (cmst): numeric values emptied): uearly32: wg [0, 0, 0]: [accumulator values] interval 2 sg 0 cmst at 0: 0 numeric values (16x16 expected, none empty); wg [0, 0, 0]: tv's log perturbed: cmst event 3536: num = []
+
+t26 (a conflicting copy of the first LDS data write (shst, first half relabelled) inserted before it): uearly32: wg [0, 0, 0]: [LDS data values] interval 0 inv 0 sh[0]: SPIR-V ["wrong-value", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)", "in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"], ISA ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)", "in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"]; wg [0, 0, 0]: tv's log perturbed: shst event 41: copy with val[0] = wrong-value inserted before it
+
+t27 (the first t_scale fetch (dead, admitted by rule D): data removed): aepi4: wg [0, 0, 0]: [image read data] interval 4 inv 0 t_scale [0, 0]: fetch: no data in tv's log; wg [0, 0, 0]: tv's log perturbed: fetch event 5682 (t_scale): data removed
+
+t28 (the first pack read (bufld): data emptied): uearly32: pack x [0,8): [pack read data] interval 0 G(0, 0) at 0: 0 data labels (1 expected); pack x in [0,8): tv's log perturbed: pack bufld event 16: data = []
+
+t29 (the first coopMatLoad (cmld): data not a list of labels): uearly32: wg [0, 0, 0]: [coopMatLoad data] interval 1 sg 0 at 0: data is not a list of labels (16x16 elements); wg [0, 0, 0]: tv's log perturbed: cmld event 3328: data = [0]
+
+t30 (the first LDS data read (shld): val removed): uearly32: wg [0, 0, 0]: [tv log] event 3552 (shld of Inv(0), interval 3): no list of labels "val"; wg [0, 0, 0]: tv's log perturbed: shld event 3552: val removed
+
+t31 (a copy of the first image store (imst) logged by a subgroup inserted after it): uearly32: wg [0, 0, 0]: [tv log] event 3555 (imst of Sg(0), interval 3): agent Sg(0); wg [0, 0, 0]: tv's log perturbed: imst event 3554: copy with agent sg 0 inserted after it
+
+t17 (barrier (bar) removed): uearly32: wg [0, 0, 0]: [facts] interval without its barrier; wg [0, 0, 0]: tv's log perturbed: bar event 48 removed

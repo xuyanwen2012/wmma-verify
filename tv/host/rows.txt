@@ -1,0 +1,269 @@
+# written by tv/host/gen_cases.py rows
+row0 nvidia_t16x32_f16_alc 1008 192 1 1 1 1 0 0 1 1 14 14 0 none 0 0 mul 1 1
+row1 amd_t16x32_f16_alc 1024 128 1 1 1 1 0 0 1 1 17 17 1 clamp -0.1 0.7 sub 0.3 1
+row2 nvidia_t16x32_f16_alc 1024 192 1 1 1 1 0 0 1 1 17 17 0 none 0 0 add 0.3 0
+# 1024 2048 1 1 1 1 0 0 1 1 28 28 replaced
+row3_small amd_t128x64_f32_alc_af_sd 64 128 1 1 1 1 0 0 1 1 24 6 1 relu 0 0 mul 1 1
+row4 amd_t16x32_f16_alc 1024 256 1 1 1 1 0 0 1 1 14 14 0 leaky 0.1 0 sub 0.3 0
+row5 amd_t64x64_f32_alc_af_sd 1024 256 1 1 1 1 0 0 1 1 17 17 1 relu 0 0 add 0.3 0
+# 1024 256 1 1 1 1 0 0 1 1 28 28 replaced
+row6_small amd_t64x64_f32_alc_af_sd 64 256 1 1 1 1 0 0 1 1 20 4 0 clamp -0.1 0.7 mul 1 0
+# 1024 384 1 1 1 1 0 0 1 1 17 17 replaced
+row7_small amd_t32x64_f32_alc_af_sd 64 128 1 1 1 1 0 0 1 1 11 3 1 none 0 0 sub 0.3 0
+# 1024 512 1 1 1 1 0 0 1 1 14 14 replaced
+row8_small amd_t32x64_f32_alc_af_sd 64 128 1 1 1 1 0 0 1 1 12 3 0 clamp -0.1 0.7 none 1 0
+# 1024 512 1 1 1 1 0 0 1 1 28 28 replaced
+row9_small amd_t64x64_f32_alc_af_sd 64 128 1 1 1 1 0 0 1 1 20 4 1 leaky 0.1 0 mul 1 0
+row10 amd_t16x32_f16_alc 1056 192 1 1 1 1 0 0 1 1 14 14 0 relu 0 0 add 0.3 1
+row11 amd_t16x32_f16_alc 1056 192 1 1 1 1 0 0 1 1 7 7 1 leaky 0.1 0 none 1 0
+row12 nvidia_t16x32_f16_alc 1104 192 1 1 1 1 0 0 1 1 14 14 0 none 0 0 sub 0.3 1
+row13 nvidia_t16x32_f16_alc 1104 192 1 1 1 1 0 0 1 1 7 7 1 clamp -0.1 0.7 add 0.3 1
+row14 amd_t16x32_f16_alc 1152 192 1 1 1 1 0 0 1 1 14 14 0 leaky 0.1 0 mul 1 1
+row15 amd_t16x32_f16_alc 1152 192 1 1 1 1 0 0 1 1 7 7 1 relu 0 0 sub 0.3 1
+row16 amd_t16x32_f16_alc_af_dg 120 32 1 1 1 1 0 0 1 1 1 1 0 leaky 0.1 0 add 0.3 0
+row17 amd_t16x32_f16_alc_af_dg 120 48 1 1 1 1 0 0 1 1 14 14 1 none 0 0 mul 1 1
+row18 nvidia_t16x32_f16_alc 1200 192 1 1 1 1 0 0 1 1 14 14 0 clamp -0.1 0.7 sub 0.3 0
+row19 nvidia_t16x32_f16_alc 1200 192 1 1 1 1 0 0 1 1 7 7 1 none 0 0 add 0.3 0
+row20 amd_t16x32_f16_alc 1248 192 1 1 1 1 0 0 1 1 14 14 0 relu 0 0 mul 1 0
+row21 amd_t16x32_f16_alc 1248 192 1 1 1 1 0 0 1 1 7 7 1 leaky 0.1 0 sub 0.3 0
+row22 amd_t32x64_f32_alc_af_sd_bt_wr 128 512 1 1 1 1 0 0 1 1 28 28 0 relu 0 0 none 1 0
+row23 amd_t16x32_f16_alc 1280 192 1 1 1 1 0 0 1 1 5 5 1 clamp -0.1 0.7 mul 1 0
+# 1280 256 1 1 1 1 0 0 1 1 28 28 replaced
+row24_small amd_t64x64_f32_alc_af_sd 64 256 1 1 1 1 0 0 1 1 20 4 0 none 0 0 add 0.3 1
+row25 amd_t16x32_f16_alc 1280 320 1 1 1 1 0 0 1 1 5 5 1 clamp -0.1 0.7 none 1 0
+row26 amd_t16x32_f16_alc 1280 384 1 1 1 1 0 0 1 1 5 5 0 leaky 0.1 0 sub 0.3 1
+row27 amd_t16x32_f16_alc 1280 448 1 1 1 1 0 0 1 1 5 5 1 relu 0 0 add 0.3 1
+row28 nvidia_t16x32_f16_alc 1296 192 1 1 1 1 0 0 1 1 14 14 0 clamp -0.1 0.7 mul 1 1
+row29 nvidia_t16x32_f16_alc 1296 192 1 1 1 1 0 0 1 1 7 7 1 none 0 0 sub 0.3 1
+row30 amd_t16x32_f16_alc 1344 192 1 1 1 1 0 0 1 1 14 14 0 clamp -0.1 0.7 add 0.3 0
+row31 amd_t16x32_f16_alc 1344 192 1 1 1 1 0 0 1 1 7 7 1 leaky 0.1 0 mul 1 1
+row32 nvidia_t16x32_f16_alc 1392 192 1 1 1 1 0 0 1 1 14 14 0 relu 0 0 sub 0.3 0
+row33 nvidia_t16x32_f16_alc 1392 192 1 1 1 1 0 0 1 1 7 7 1 leaky 0.1 0 add 0.3 0
+row34 nvidia_t16x32_f16_alc 144 48 1 1 1 1 0 0 1 1 14 14 0 none 0 0 mul 1 0
+row35 nvidia_t16x32_f16_alc_af_dg 144 576 1 1 1 1 0 0 1 1 1 1 1 clamp -0.1 0.7 sub 0.3 0
+row36 amd_t32x64_f32_alc_af_sd_bt_wr 1440 192 1 1 1 1 0 0 1 1 14 14 0 none 0 0 none 1 0
+row37 amd_t16x32_f16_alc 1440 192 1 1 1 1 0 0 1 1 7 7 1 relu 0 0 mul 1 0
+row38 amd_t32x64_f32_alc_af_sd_mk_bt_wr 1488 192 1 1 1 1 0 0 1 1 14 14 0 leaky 0.1 0 add 0.3 1
+row39 nvidia_t16x32_f16_alc 1488 192 1 1 1 1 0 0 1 1 7 7 1 relu 0 0 none 1 0
+row40 amd_t32x64_f32_alc_af_sd_bt_wr 1536 192 1 1 1 1 0 0 1 1 14 14 0 clamp -0.1 0.7 sub 0.3 1
+row41 amd_t16x32_f16_alc 1536 192 1 1 1 1 0 0 1 1 7 7 1 none 0 0 add 0.3 1
+row42 amd_t16x32_f16_alc 1536 256 1 1 1 1 0 0 1 1 8 8 0 relu 0 0 mul 1 1
+row43 amd_t16x32_f16_alc 1536 384 1 1 1 1 0 0 1 1 8 8 1 leaky 0.1 0 sub 0.3 1
+row44 amd_t32x64_f32_alc_af_sd_mk_bt_wr 1584 192 1 1 1 1 0 0 1 1 14 14 0 relu 0 0 add 0.3 0
+row45 nvidia_t16x32_f16_alc 1584 192 1 1 1 1 0 0 1 1 7 7 1 clamp -0.1 0.7 mul 1 1
+row46 nvidia_t16x32_f16_alc_af_dg 160 64 1 1 1 1 0 0 1 1 73 73 0 none 0 0 sub 0.3 0
+row47 amd_t32x64_f32_alc_af_sd_bt_wr 1632 192 1 1 1 1 0 0 1 1 14 14 1 clamp -0.1 0.7 add 0.3 0
+row48 amd_t16x32_f16_alc 1632 192 1 1 1 1 0 0 1 1 7 7 0 leaky 0.1 0 mul 1 0
+row49 amd_t32x64_f32_alc_af_sd_mk_bt_wr 1680 192 1 1 1 1 0 0 1 1 14 14 1 relu 0 0 sub 0.3 0
+row50 nvidia_t16x32_f16_alc 1680 192 1 1 1 1 0 0 1 1 7 7 0 leaky 0.1 0 none 1 0
+row51 amd_t32x64_f32_alc_af_sd_bt_wr 1728 192 1 1 1 1 0 0 1 1 14 14 1 none 0 0 mul 1 0
+row52 amd_t16x32_f16_alc 1728 192 1 1 1 1 0 0 1 1 7 7 0 clamp -0.1 0.7 add 0.3 1
+row53 amd_t32x64_f32_alc_af_sd_mk_bt_wr 1776 192 1 1 1 1 0 0 1 1 14 14 1 none 0 0 none 1 0
+row54 nvidia_t16x32_f16_alc 1776 192 1 1 1 1 0 0 1 1 7 7 0 relu 0 0 sub 0.3 1
+row55 amd_t32x64_f32_alc_af_sd_bt_wr 1824 192 1 1 1 1 0 0 1 1 14 14 1 leaky 0.1 0 add 0.3 1
+row56 amd_t16x32_f16_alc 1824 192 1 1 1 1 0 0 1 1 7 7 0 none 0 0 mul 1 1
+row57 amd_t32x64_f32_alc_af_sd_mk_bt_wr 1872 192 1 1 1 1 0 0 1 1 14 14 1 clamp -0.1 0.7 sub 0.3 1
+row58 nvidia_t16x32_f16_alc 1872 192 1 1 1 1 0 0 1 1 7 7 0 none 0 0 add 0.3 0
+row59 amd_t32x64_f32_alc_af_sd_bt_wr 1920 192 1 1 1 1 0 0 1 1 14 14 1 relu 0 0 mul 1 1
+row60 amd_t16x32_f16_alc 1920 192 1 1 1 1 0 0 1 1 7 7 0 leaky 0.1 0 sub 0.3 0
+row61 amd_t32x64_f32_alc_af_sd_mk_bt_wr 1968 192 1 1 1 1 0 0 1 1 14 14 1 relu 0 0 add 0.3 0
+row62 nvidia_t16x32_f16_alc 1968 192 1 1 1 1 0 0 1 1 7 7 0 clamp -0.1 0.7 mul 1 0
+row63 amd_t32x64_f32_alc_af_sd_bt_wr 2016 192 1 1 1 1 0 0 1 1 14 14 1 none 0 0 sub 0.3 0
+row64 amd_t16x32_f16_alc 2016 192 1 1 1 1 0 0 1 1 7 7 0 clamp -0.1 0.7 none 1 0
+row65 amd_t16x32_f16_alc 2048 192 1 1 1 1 0 0 1 1 5 5 1 leaky 0.1 0 mul 1 0
+row66 amd_t16x32_f16_alc_af_sk2_dg 2048 256 1 1 1 1 0 0 1 1 1 1 0 relu 0 0 add 0.3 1
+# 2048 256 1 1 1 1 0 0 1 1 28 28 replaced
+row67_small amd_t64x64_f32_alc_af_sd 64 256 1 1 1 1 0 0 1 1 20 4 1 leaky 0.1 0 none 1 0
+row68 amd_t16x32_f16_alc 2048 320 1 1 1 1 0 0 1 1 5 5 0 none 0 0 sub 0.3 1
+row69 amd_t16x32_f16_alc 2048 384 1 1 1 1 0 0 1 1 5 5 1 clamp -0.1 0.7 add 0.3 1
+row70 amd_t16x32_f16_alc 2048 448 1 1 1 1 0 0 1 1 5 5 0 leaky 0.1 0 mul 1 1
+# 2048 512 1 1 1 1 0 0 1 1 28 28 replaced
+row71_small amd_t96x128_f32_alc_af_ps 64 512 1 1 1 1 0 0 1 1 28 4 1 relu 0 0 sub 0.3 1
+row72 amd_t16x32_f16_alc 2048 512 1 1 1 1 0 0 1 1 7 7 0 leaky 0.1 0 add 0.3 0
+row73 amd_t32x64_f32_alc_af_sd_mk_bt_wr 2064 192 1 1 1 1 0 0 1 1 14 14 1 none 0 0 mul 1 1
+row74 nvidia_t16x32_f16_alc 2064 192 1 1 1 1 0 0 1 1 7 7 0 clamp -0.1 0.7 sub 0.3 0
+# 2112 1056 1 1 1 1 0 0 1 1 14 14 replaced
+row75_small amd_t128x64_f32_alc_af 64 160 1 1 1 1 0 0 1 1 14 14 1 none 0 0 add 0.3 0
+row76 amd_t16x32_f16_alc 2112 192 1 1 1 1 0 0 1 1 7 7 0 relu 0 0 mul 1 0
+row77 nvidia_t16x32_f16_alc 2160 192 1 1 1 1 0 0 1 1 7 7 1 leaky 0.1 0 sub 0.3 0
+row78 amd_t16x32_f16_alc_af_dg_ti 240 64 1 1 1 1 0 0 1 1 1 1 0 relu 0 0 none 1 0
+row79 amd_t64x128_f32_alc_af_sd_bt 256 1024 1 1 1 1 0 0 1 1 14 14 1 clamp -0.1 0.7 mul 1 0
+# 256 1024 1 1 1 1 0 0 1 1 28 28 replaced
+row80_small amd_t96x128_f32_alc_af_ps_sd 64 256 1 1 1 1 0 0 1 1 28 4 0 none 0 0 add 0.3 1
+# 256 128 1 1 1 1 0 0 1 1 56 56 replaced
+row81_small nvidia_t16x32_f16_alc_af_dg 32 128 1 1 1 1 0 0 1 1 32 1 1 clamp -0.1 0.7 none 1 0
+row82 amd_t64x64_f32_alc_af 256 64 1 1 1 1 0 0 1 1 25 25 0 leaky 0.1 0 sub 0.3 1
+row83 nvidia_t16x32_f16_alc_af_dg 256 64 1 1 1 1 0 0 1 1 56 56 1 relu 0 0 add 0.3 1
+row84 nvidia_t16x32_f16_alc 288 48 1 1 1 1 0 0 1 1 25 25 0 clamp -0.1 0.7 mul 1 1
+row85 amd_t16x32_f16_alc 288 64 1 1 1 1 0 0 1 1 25 25 1 none 0 0 sub 0.3 1
+row86 amd_t16x32_f16_alc_af_dg_tu 288 72 1 1 1 1 0 0 1 1 1 1 0 clamp -0.1 0.7 add 0.3 0
+row87 amd_t16x32_f16_alc 288 96 1 1 1 1 0 0 1 1 7 7 1 leaky 0.1 0 mul 1 1
+row88 nvidia_t16x32_f16_alc 320 1280 1 1 1 1 0 0 1 1 7 7 0 relu 0 0 sub 0.3 0
+# 336 192 1 1 1 1 0 0 1 1 56 56 replaced
+row89_small amd_t64x64_f32_alc_af_sd_dg 80 192 1 1 1 1 0 0 1 1 32 4 1 leaky 0.1 0 add 0.3 0
+row90 amd_t64x64_f32_alc_af_sd 384 192 1 1 1 1 0 0 1 1 35 35 0 none 0 0 mul 1 0
+# 384 192 1 1 1 1 0 0 1 1 56 56 replaced
+row91_small amd_t32x64_f32_alc_af_sd_bt_wr 64 192 1 1 1 1 0 0 1 1 32 2 1 clamp -0.1 0.7 sub 0.3 0
+row92 amd_t16x32_f16_alc 384 64 1 1 1 1 0 0 1 1 14 14 0 none 0 0 none 1 0
+row93 amd_t16x32_f16_alc 384 64 1 1 1 1 0 0 1 1 35 35 1 relu 0 0 mul 1 0
+row94 amd_t16x32_f16_alc 384 96 1 1 1 1 0 0 1 1 14 14 0 leaky 0.1 0 add 0.3 1
+row95 amd_t16x32_f16_alc 384 96 1 1 1 1 0 0 1 1 35 35 1 relu 0 0 none 1 0
+row96 amd_t32x64_f32_alc_af_sd_mk_bt_wr 432 192 1 1 1 1 0 0 1 1 28 28 0 clamp -0.1 0.7 sub 0.3 1
+row97 amd_t32x64_f32_alc_af_sd 480 192 1 1 1 1 0 0 1 1 28 28 1 none 0 0 add 0.3 1
+# 512 1024 1 1 1 1 0 0 1 1 28 28 replaced
+row98_small amd_t64x64_f32_alc_af_sd 64 128 1 1 1 1 0 0 1 1 20 4 0 relu 0 0 mul 1 1
+row99 amd_t16x32_f16_alc 512 128 1 1 1 1 0 0 1 1 28 28 1 leaky 0.1 0 sub 0.3 1
+row100 amd_t64x64_f32_alc_af_sd 512 2048 1 1 1 1 0 0 1 1 7 7 0 relu 0 0 add 0.3 0
+# 512 256 1 1 1 1 0 0 1 1 28 28 replaced
+row101_small amd_t64x64_f32_alc_af_sd 64 256 1 1 1 1 0 0 1 1 20 4 1 clamp -0.1 0.7 mul 1 1
+row102 amd_t32x64_f32_alc_af_sd_mk_bt_wr 528 192 1 1 1 1 0 0 1 1 28 28 0 none 0 0 sub 0.3 0
+row103 amd_t16x32_f16_alc_af_dg_tu 576 144 1 1 1 1 0 0 1 1 1 1 1 clamp -0.1 0.7 add 0.3 0
+row104 amd_t16x32_f16_alc 576 160 1 1 1 1 0 0 1 1 7 7 0 leaky 0.1 0 mul 1 0
+row105 amd_t16x32_f16_alc 576 192 1 1 1 1 0 0 1 1 14 14 1 relu 0 0 sub 0.3 0
+row106 amd_t32x64_f32_alc_af_sd 576 192 1 1 1 1 0 0 1 1 28 28 0 leaky 0.1 0 none 1 0
+row107 amd_t16x32_f16_alc 576 96 1 1 1 1 0 0 1 1 14 14 1 none 0 0 mul 1 0
+row108 amd_t16x32_f16_alc 576 96 1 1 1 1 0 0 1 1 7 7 0 clamp -0.1 0.7 add 0.3 1
+row109 nvidia_t16x32_f16_alc 624 192 1 1 1 1 0 0 1 1 14 14 1 none 0 0 none 1 0
+row110 amd_t32x64_f32_alc_af_sd_mk_bt_wr 624 192 1 1 1 1 0 0 1 1 28 28 0 relu 0 0 sub 0.3 1
+row111 amd_t16x32_f16_alc_af_dg 64 240 1 1 1 1 0 0 1 1 1 1 1 leaky 0.1 0 add 0.3 1
+row112 amd_t64x128_f32_alc_af_sd_dg 64 256 1 1 1 1 0 0 1 1 56 56 0 none 0 0 mul 1 1
+row113 amd_t16x32_f16_alc 672 192 1 1 1 1 0 0 1 1 14 14 1 clamp -0.1 0.7 sub 0.3 1
+# 672 192 1 1 1 1 0 0 1 1 28 28 replaced
+row114_small amd_t32x64_f32_alc_af_sd 96 192 1 1 1 1 0 0 1 1 24 2 0 none 0 0 add 0.3 0
+row115 nvidia_t16x32_f16_alc 720 192 1 1 1 1 0 0 1 1 14 14 1 relu 0 0 mul 1 1
+# 720 192 1 1 1 1 0 0 1 1 28 28 replaced
+row116_small amd_t32x64_f32_alc_af_sd_mk_bt_wr 80 192 1 1 1 1 0 0 1 1 24 2 0 leaky 0.1 0 sub 0.3 0
+row117 amd_t16x32_f16_alc 768 128 1 1 1 1 0 0 1 1 12 12 1 relu 0 0 add 0.3 0
+row118 amd_t16x32_f16_alc 768 160 1 1 1 1 0 0 1 1 12 12 0 clamp -0.1 0.7 mul 1 0
+row119 amd_t16x32_f16_alc 768 192 1 1 1 1 0 0 1 1 12 12 1 none 0 0 sub 0.3 0
+row120 amd_t16x32_f16_alc 768 192 1 1 1 1 0 0 1 1 14 14 0 clamp -0.1 0.7 none 1 0
+# 768 384 1 1 1 1 0 0 1 1 28 28 replaced
+row121_small amd_t64x64_f32_alc_af_sd 64 128 1 1 1 1 0 0 1 1 20 4 1 leaky 0.1 0 mul 1 0
+row122 nvidia_t16x32_f16_alc 816 192 1 1 1 1 0 0 1 1 14 14 0 relu 0 0 add 0.3 1
+row123 amd_t16x32_f16_alc 864 192 1 1 1 1 0 0 1 1 14 14 1 leaky 0.1 0 none 1 0
+row124 nvidia_t16x32_f16_alc 912 192 1 1 1 1 0 0 1 1 14 14 0 none 0 0 sub 0.3 1
+row125 amd_t16x32_f16_alc 96 40 1 1 1 1 0 0 1 1 14 14 1 clamp -0.1 0.7 add 0.3 1
+row126 amd_t32x64_f32_alc_af_sd_bt_wr 96 576 1 1 1 1 0 0 1 1 14 14 0 leaky 0.1 0 mul 1 1
+row127 amd_t16x32_f16_alc 960 160 1 1 1 1 0 0 1 1 7 7 1 relu 0 0 sub 0.3 1
+row128 amd_t16x32_f16_alc 960 192 1 1 1 1 0 0 1 1 14 14 0 leaky 0.1 0 add 0.3 0
+row129 amd_t16x32_f16_alc 960 320 1 1 1 1 0 0 1 1 7 7 1 none 0 0 mul 1 1
+# 1024 2048 1 1 2 2 0 0 1 1 14 14 replaced
+row130_small amd_t64x64_f32_alc_af_sd_dg 64 128 1 1 2 2 0 0 1 1 14 14 0 clamp -0.1 0.7 sub 0.3 0
+# 256 512 1 1 2 2 0 0 1 1 56 56 replaced
+row131_small nvidia_t16x32_f16_alc_af_dg 32 64 1 1 2 2 0 0 1 1 32 4 1 none 0 0 add 0.3 0
+# 512 1024 1 1 2 2 0 0 1 1 28 28 replaced
+row132_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 64 128 1 1 2 2 0 0 1 1 24 6 0 relu 0 0 mul 1 0
+row133 amd_t16x32_f16_alc_af_dg_tu_bt 384 256 1 3 1 1 0 1 1 1 8 8 1 leaky 0.1 0 sub 0.3 0
+row134 amd_t16x32_f16_alc_af_dg_tu_bt 384 384 1 3 1 1 0 1 1 1 5 5 0 relu 0 0 none 1 0
+row135 amd_t16x32_f16_alc_af_dg_tu_bt 448 512 1 3 1 1 0 1 1 1 8 8 1 clamp -0.1 0.7 mul 1 0
+row136 amd_t16x32_f16_alc_af_dg_tu_bt 512 256 1 3 1 1 0 1 1 1 8 8 0 none 0 0 add 0.3 1
+row137 amd_t32x64_f32_alc_af_sd_dg_tu_bt 128 128 1 7 1 1 0 3 1 1 12 12 1 clamp -0.1 0.7 none 1 0
+row138 amd_t16x32_f16_alc_af_dg_tu_bt 128 192 1 7 1 1 0 3 1 1 12 12 0 leaky 0.1 0 sub 0.3 1
+row139 amd_t16x32_f16_alc_af_dg_tu_bt 160 160 1 7 1 1 0 3 1 1 12 12 1 relu 0 0 add 0.3 1
+row140 amd_t16x32_f16_alc_af_dg_tu_bt 160 192 1 7 1 1 0 3 1 1 12 12 0 clamp -0.1 0.7 mul 1 1
+row141 amd_t16x32_f16_alc_af_dg_tu_bt 192 192 1 7 1 1 0 3 1 1 12 12 1 none 0 0 sub 0.3 1
+row142 amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 192 224 1 7 1 1 0 3 1 1 17 17 0 clamp -0.1 0.7 add 0.3 0
+# 224 256 1 7 1 1 0 3 1 1 17 17 replaced
+row143_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 96 256 1 7 1 1 0 3 1 1 3 11 1 leaky 0.1 0 mul 1 1
+# 256 256 1 7 1 1 0 3 1 1 17 17 replaced
+row144_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 64 256 1 7 1 1 0 3 1 1 3 11 0 relu 0 0 sub 0.3 0
+# 64 64 1 7 1 1 0 3 1 1 73 73 replaced
+row145_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 64 64 1 7 1 1 0 3 1 1 7 7 1 leaky 0.1 0 add 0.3 0
+row146 amd_t16x32_f16_alc_af_dg_tu_bt 384 256 3 1 1 1 1 0 1 1 8 8 0 none 0 0 mul 1 0
+row147 amd_t16x32_f16_alc_af_dg_tu_bt 384 384 3 1 1 1 1 0 1 1 5 5 1 clamp -0.1 0.7 sub 0.3 0
+row148 amd_t16x32_f16_alc_af_dg_tu_bt 384 448 3 1 1 1 1 0 1 1 8 8 0 none 0 0 none 1 0
+row149 amd_t32x64_f32_alc_af_sd_dg_tu_bt 512 256 3 1 1 1 1 0 1 1 8 8 1 relu 0 0 mul 1 0
+# 32 32 3 3 1 1 0 0 1 1 111 111 replaced
+row150_small amd_t16x32_f16_alc_af_dg_tu_bt 32 32 3 3 1 1 0 0 1 1 27 3 0 leaky 0.1 0 add 0.3 1
+# 32 32 3 3 1 1 0 0 1 1 149 149 replaced
+row151_small amd_t16x32_f16_alc_af_dg_tu_bt 32 32 3 3 1 1 0 0 1 1 27 3 1 relu 0 0 none 1 0
+# 64 96 3 3 1 1 0 0 1 1 73 73 replaced
+row152_small amd_t16x32_f16_alc_af_dg_tu_bt 64 96 3 3 1 1 0 0 1 1 19 3 0 clamp -0.1 0.7 sub 0.3 1
+# 80 192 3 3 1 1 0 0 1 1 54 54 replaced
+row153_small amd_t64x64_f32_alc_af_sd_dg_ti 80 192 3 3 1 1 0 0 1 1 42 4 1 none 0 0 add 0.3 1
+# 2048 256 3 3 1 1 12 12 12 12 28 28 replaced
+row154_small amd_t64x64_f32_alc_af_dg_tu_bt 64 256 3 3 1 1 12 12 12 12 16 13 0 relu 0 0 mul 1 1
+# 1024 256 3 3 1 1 1 1 1 1 28 28 replaced
+row155_small amd_t32x64_f32_alc_af_dg_tu_bt 64 256 3 3 1 1 1 1 1 1 24 2 1 leaky 0.1 0 sub 0.3 1
+# 128 128 3 3 1 1 1 1 1 1 28 28 replaced
+row156_small amd_t32x64_f32_alc_af_sd_dg_tu_bt 128 128 3 3 1 1 1 1 1 1 24 2 0 relu 0 0 add 0.3 0
+row157 amd_t16x32_f16_alc_af_dg_tu_bt 192 48 3 3 1 1 1 1 1 1 14 14 1 clamp -0.1 0.7 mul 1 1
+row158 amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 192 48 3 3 1 1 1 1 1 1 28 28 0 none 0 0 sub 0.3 0
+# 192 48 3 3 1 1 1 1 1 1 56 56 replaced
+row159_small amd_t32x64_f32_alc_af_dg_tu_bt 64 48 3 3 1 1 1 1 1 1 32 2 1 clamp -0.1 0.7 add 0.3 0
+row160 amd_t16x32_f16_alc_af_dg_tu_bt 192 48 3 3 1 1 1 1 1 1 7 7 0 leaky 0.1 0 mul 1 0
+# 256 256 3 3 1 1 1 1 1 1 14 14 replaced
+row161_small amd_t32x64_f32_alc_af_dg_tu_bt 64 256 3 3 1 1 1 1 1 1 12 3 1 relu 0 0 sub 0.3 0
+# 256 256 3 3 1 1 1 1 1 1 28 28 replaced
+row162_small amd_t32x64_f32_alc_af_sd_dg_tu_bt 64 256 3 3 1 1 1 1 1 1 24 2 0 leaky 0.1 0 none 1 0
+# 32 64 3 3 1 1 1 1 1 1 109 109 replaced
+row163_small amd_t64x64_f32_alc_af_sd_dg_tu_bt 32 64 3 3 1 1 1 1 1 1 35 3 1 none 0 0 mul 1 0
+# 32 64 3 3 1 1 1 1 1 1 147 147 replaced
+row164_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 32 64 3 3 1 1 1 1 1 1 35 3 0 clamp -0.1 0.7 add 0.3 1
+row165 amd_t16x32_f16_alc_af_sk2_dg 448 384 3 3 1 1 1 1 1 1 5 5 1 none 0 0 none 1 0
+# 512 512 3 3 1 1 1 1 1 1 7 7 replaced
+row166_small amd_t16x32_f16_alc_i2c 64 64 3 3 1 1 1 1 1 1 7 7 0 relu 0 0 sub 0.3 1
+# 64 256 3 3 1 1 1 1 1 1 224 224 replaced
+row167_small amd_t64x128_f32_alc_af_sd_dg_tu_bt 64 256 3 3 1 1 1 1 1 1 64 2 1 leaky 0.1 0 add 0.3 1
+# 64 3 3 3 1 1 1 1 1 1 448 448 replaced
+row168_small amd_t16x32_f16_alc_af_dg_tu_bt 64 3 3 3 1 1 1 1 1 1 16 2 0 none 0 0 mul 1 1
+# 64 64 3 3 1 1 1 1 1 1 224 224 replaced
+row169_small amd_t64x64_f32_alc_af_dg_tu_bt 64 64 3 3 1 1 1 1 1 1 64 2 1 clamp -0.1 0.7 sub 0.3 1
+# 64 64 3 3 1 1 1 1 1 1 56 56 replaced
+row170_small amd_t32x64_f32_alc_af_sd_dg_tu_bt 64 64 3 3 1 1 1 1 1 1 32 2 0 none 0 0 add 0.3 0
+row171 amd_t16x32_f16_alc_af_dg_tu_bt 64 96 3 3 1 1 1 1 1 1 25 25 1 relu 0 0 mul 1 1
+row172 amd_t16x32_f16_alc_af_dg_tu_bt 64 96 3 3 1 1 1 1 1 1 35 35 0 leaky 0.1 0 sub 0.3 0
+row173 amd_t16x32_f16_alc_af_dg_tu_bt 96 96 3 3 1 1 1 1 1 1 25 25 1 relu 0 0 add 0.3 0
+# 96 96 3 3 1 1 1 1 1 1 35 35 replaced
+row174_small amd_t16x32_f16_alc_af_dg_tu_bt 96 96 3 3 1 1 1 1 1 1 5 5 0 clamp -0.1 0.7 mul 1 0
+# 256 256 3 3 1 1 2 2 2 2 28 28 replaced
+row175_small amd_t32x64_f32_alc_af_sd_dg_tu_bt 64 256 3 3 1 1 2 2 2 2 16 3 1 none 0 0 sub 0.3 0
+# 512 512 3 3 1 1 2 2 2 2 28 28 replaced
+row176_small amd_t64x128_f32_alc_af_sd_dg_tu_bt 64 512 3 3 1 1 2 2 2 2 20 4 0 clamp -0.1 0.7 none 1 0
+# 2048 256 3 3 1 1 36 36 36 36 28 28 replaced
+row177_small amd_t64x64_f32_alc_af_sd_dg_tu_bt 64 256 3 3 1 1 36 36 36 36 20 4 1 leaky 0.1 0 mul 1 0
+# 512 512 3 3 1 1 4 4 4 4 28 28 replaced
+row178_small amd_t64x128_f32_alc_af_sd_dg_tu_bt 64 512 3 3 1 1 4 4 4 4 16 5 0 relu 0 0 add 0.3 1
+row179 amd_t16x32_f16_alc_sk2_i2c 192 192 3 3 2 2 0 0 1 1 12 12 1 leaky 0.1 0 none 1 0
+row180 amd_t16x32_f16_alc_af_dg_tu_bt 192 192 3 3 2 2 0 0 1 1 17 17 0 none 0 0 sub 0.3 1
+# 192 192 3 3 2 2 0 0 1 1 71 71 replaced
+row181_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 64 192 3 3 2 2 0 0 1 1 71 7 1 clamp -0.1 0.7 add 0.3 1
+row182 amd_t16x32_f16_alc_af_dg_tu_bt 192 320 3 3 2 2 0 0 1 1 12 12 0 leaky 0.1 0 mul 1 1
+# 224 256 3 3 2 2 0 0 1 1 35 35 replaced
+row183_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 96 256 3 3 2 2 0 0 1 1 23 7 1 relu 0 0 sub 0.3 1
+# 288 384 3 3 2 2 0 0 1 1 25 25 replaced
+row184_small amd_t32x64_f32_alc_af_sd_dg_tu_bt 96 128 3 3 2 2 0 0 1 1 25 9 0 leaky 0.1 0 add 0.3 0
+row185 amd_t16x32_f16_alc_af_dg_tu_bt 320 320 3 3 2 2 0 0 1 1 17 17 1 none 0 0 mul 1 1
+# 384 384 3 3 2 2 0 0 1 1 35 35 replaced
+row186_small amd_t64x64_f32_alc_af_sd_dg_tu 64 128 3 3 2 2 0 0 1 1 31 31 0 clamp -0.1 0.7 sub 0.3 0
+# 64 96 3 3 2 2 0 0 1 1 147 147 replaced
+row187_small amd_t64x128_f32_alc_af_dg 64 96 3 3 2 2 0 0 1 1 55 7 1 none 0 0 add 0.3 0
+row188 amd_t16x32_f16_alc_af_dg_tu_bt 96 96 3 3 2 2 0 0 1 1 25 25 0 relu 0 0 mul 1 0
+# 128 128 3 3 2 2 1 1 1 1 56 56 replaced
+row189_small amd_t32x64_f32_alc_af_sd_dg_tu_bt 128 128 3 3 2 2 1 1 1 1 48 4 1 leaky 0.1 0 sub 0.3 0
+row190 amd_t32x64_f32_alc_af_dg_tu_bt 128 256 3 3 2 2 1 1 1 1 28 28 0 relu 0 0 none 1 0
+# 256 256 3 3 2 2 1 1 1 1 28 28 replaced
+row191_small amd_t32x64_f32_alc_af_dg_tu_bt 64 256 3 3 2 2 1 1 1 1 24 6 1 clamp -0.1 0.7 mul 1 0
+row192 amd_t16x32_f16_alc_i2c 256 512 3 3 2 2 1 1 1 1 14 14 0 none 0 0 add 0.3 1
+# 512 512 3 3 2 2 1 1 1 1 14 14 replaced
+row193_small amd_t16x32_f16_alc_af_dg_tu_bt 64 64 3 3 2 2 1 1 1 1 14 14 1 clamp -0.1 0.7 none 1 0
+row194 amd_t32x64_f32_alc_af_sd_dg_tu_bt 64 128 3 3 2 2 1 1 1 1 56 56 0 leaky 0.1 0 sub 0.3 1
+row195 amd_t32x64_f32_alc_af_sd_dg_ti 48 64 5 5 1 1 2 2 1 1 25 25 1 relu 0 0 add 0.3 1
+row196 amd_t16x32_f16_alc_af_dg 128 128 7 1 1 1 3 0 1 1 12 12 0 clamp -0.1 0.7 mul 1 1
+row197 amd_t16x32_f16_alc_af_dg_tu_bt 128 192 7 1 1 1 3 0 1 1 12 12 1 none 0 0 sub 0.3 1
+row198 amd_t16x32_f16_alc_af_dg_tu_bt 160 160 7 1 1 1 3 0 1 1 12 12 0 clamp -0.1 0.7 add 0.3 0
+row199 amd_t16x32_f16_alc_af_dg_tu_bt 160 192 7 1 1 1 3 0 1 1 12 12 1 leaky 0.1 0 mul 1 1
+row200 amd_t16x32_f16_alc_af_dg_tu_bt 192 192 7 1 1 1 3 0 1 1 12 12 0 relu 0 0 sub 0.3 0
+row201 amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 192 192 7 1 1 1 3 0 1 1 17 17 1 leaky 0.1 0 add 0.3 0
+# 224 224 7 1 1 1 3 0 1 1 17 17 replaced
+row202_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 96 224 7 1 1 1 3 0 1 1 11 3 0 none 0 0 mul 1 0
+# 224 256 7 1 1 1 3 0 1 1 17 17 replaced
+row203_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 96 256 7 1 1 1 3 0 1 1 11 3 1 clamp -0.1 0.7 sub 0.3 0
+# 256 320 7 1 1 1 3 0 1 1 17 17 replaced
+row204_small amd_t32x64_f32_alc_af_sd_dg_tu_bt 64 192 7 1 1 1 3 0 1 1 11 3 0 none 0 0 none 1 0
+# 64 64 7 1 1 1 3 0 1 1 73 73 replaced
+row205_small amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 64 64 7 1 1 1 3 0 1 1 49 1 1 relu 0 0 mul 1 0
+# 3 64 7 7 2 2 3 3 1 1 224 224 replaced
+row206_small amd_t64x64_f32_alc_af_sd_dg 3 64 7 7 2 2 3 3 1 1 64 8 0 leaky 0.1 0 add 0.3 1
+# 3 96 7 7 2 2 3 3 1 1 224 224 replaced
+row207_small nvidia_t16x32_f16_alc_af_dg 3 96 7 7 2 2 3 3 1 1 16 8 1 relu 0 0 none 1 0

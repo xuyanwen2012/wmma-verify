@@ -1,0 +1,934 @@
+# The exam of item 14: errors that real projects made or test for, each made again as a small change
+# of a shader the tools check. `expect` was written before any case was run (see README.md).
+#
+# id       name of the case; the prefix is the source: sw SentryWard, vvl Khronos validation layers,
+#          et ExecuTorch, own items 9 to 13 of this project; r- in front: a right shader
+# tool     conv (tv spec, table form) | host (tv spec --jobs) | attn | linear | isa
+# base     conv: kernel name of tv/spec_mutants.py; host: variant; attn: shader version; linear: short
+#          module name of run.py; isa: name of the .s file
+# file     which source of the base is changed (run.py: sources())
+# edits    [old, new] or [old, new, which]: which = "all", or the number of the occurrence from 0;
+#          without it `old` must occur exactly once
+# source   kernel, test, commit or file:name in the project the prefix names
+# No text of SentryWard or of the validation layers is in this file: their cases are the same mistake
+# made again in our shaders. The changed shaders come from ExecuTorch (BSD, ref/).
+
+# ------------------------------------------------------------------------------------------------
+# SentryWard (Apache-2.0, arXiv 2612.38337, github.com/gpu-verifier/sentryward 787247f)
+# ------------------------------------------------------------------------------------------------
+[[case]]
+id = "sw-store-twice"
+kind = "race"
+source = "cutlass86_blackwell_mixed_dtype_gemm (conflicting_accesses_unordered)"
+what = "the store loop steps by half a work group, so two invocations store every output texel"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["       t += WG_SIZE) {", "       t += WG_SIZE / 2u) {"]]
+
+[[case]]
+id = "sw-stage-overwritten"
+kind = "race"
+source = "flashinfer__cake_selective_state_update__stp_bf16_direct (conflicting_accesses_unordered)"
+what = "one shared tile instead of two: the next K step is stored while other subgroups still multiply this one"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["mma_step(step % 2u, sg);", "mma_step(0u, sg);", "all"], ["store_ab((step + 1u) % 2u, ", "store_ab(0u, "]]
+
+[[case]]
+id = "sw-areas-overlap"
+kind = "race"
+source = "flashinfer__xqa_standard__input_bf16_kv_bf16_page32_head128_group8_sliding0 (conflicting_accesses_unordered)"
+what = "the shared area of B starts inside the second tile of A"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["const uint BSH_BASE = 2u * ASH_SLICE;", "const uint BSH_BASE = ASH_SLICE;"]]
+
+[[case]]
+id = "sw-bands-overlap"
+kind = "race"
+source = "flashinfer__xqa_standard__input_bf16_kv_bf16_page32_head128_group8_sliding0 (conflicting_accesses_unordered)"
+what = "the subgroups of the second grid row store their accumulators over those of the first"
+tool = "conv"
+base = "vXe2"
+file = "main"
+expect = "REJECT"
+edits = [["(g * SG_GRID_Y + sg.y) * MMA_M * WG_TILE_N +", "(g * SG_GRID_Y) * MMA_M * WG_TILE_N +"]]
+
+[[case]]
+id = "sw-same-value"
+kind = "race"
+source = "pytorch__aten_Sorting_kthvalue_v2.8.0 (same_value_writes_unproven)"
+what = "the guard of the A items dropped: 64 invocations without an item store the last one again, with its value"
+tool = "conv"
+base = "vXe2"
+file = "main"
+expect = "REJECT"
+edits = [["if (A_ITEMS % WG_SIZE == 0u || map.a_row_ok[p]) {", "{"]]
+
+[[case]]
+id = "sw-tile-freed-early"
+kind = "buffer lifetime"
+source = "cutlass93_blackwell_low_latency_gqa (access_completion_before_deallocation)"
+what = "no barrier before the A and B tiles are overwritten with the result: other subgroups may still multiply"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["  // Every subgroup is done with the A and B tiles before they are\n  // overwritten.\n  memoryBarrierShared();\n  barrier();\n", ""]]
+
+[[case]]
+id = "sw-used-before-filled"
+kind = "buffer lifetime"
+source = "vllm__sm100_cutlass_mla_kernel (allocation_before_use)"
+what = "the first K step multiplies a shared tile that nobody has filled"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["  load_a(temp_a, map, 0u);\n  load_b(temp_b, map, 0u, n4_start, N4);\n  store_ab(0u, temp_a, temp_b, map);\n", ""]]
+
+[[case]]
+id = "sw-signal-early"
+kind = "missing synchronisation"
+source = "README, 'signal sent before the write it announces'; deepgemm__deepgemm_sm100_mqa_logits (previous_phase_not_ordered_before_issue)"
+what = "the row sums are stored after the barrier that should announce them, not before"
+tool = "attn"
+base = "cb889d560e"
+file = "d128"
+expect = "REJECT"
+edits = [["  Rsh[e_row * SEGS + e_seg] = row_sum;\n  SH_SYNC();\n", "  SH_SYNC();\n  Rsh[e_row * SEGS + e_seg] = row_sum;\n"]]
+
+[[case]]
+id = "sw-uneven-steps"
+kind = "missing synchronisation"
+source = "flashinfer__blackwell_msa__decode_m16_bf16_flat (not_wellsynced: threads wait a different number of times)"
+what = "every invocation runs the blocks its own row needs, so invocations of one tile reach the barriers a different number of times"
+tool = "attn"
+base = "cb889d560e"
+file = "d64"
+expect = "REJECT"
+edits = [["const uint last_row = min(s_base + WG_TILE_M, S) - 1u;", "const uint last_row = min(s_base + gl_SubgroupInvocationID % WG_TILE_M, S - 1u);"]]
+
+[[case]]
+id = "sw-matrix-address"
+kind = "undefined behaviour"
+source = "tests/test_undefined_behavior.py (tmem_address_not_uniform)"
+what = "the address of a matrix load is that of the invocation's own row, not one address for the subgroup"
+tool = "attn"
+base = "cb889d560e"
+file = "d64"
+expect = "REJECT"
+edits = [["coopMatLoad(grow_tile, Dsh, MMA * i * 4u, 4u, ROW_MAJOR);", "coopMatLoad(grow_tile, Dsh, (e_row / MMA) * MMA * 4u, 4u, ROW_MAJOR);"]]
+
+[[case]]
+id = "sw-sum-unordered"
+kind = "missing synchronisation"
+source = "flashinfer__norm__fused_add_rmsnorm_bf16 (conflicting_accesses_unordered)"
+what = "partial sums stored to shared memory and read by the reduction without a barrier between"
+tool = "linear"
+base = "QB"
+file = "main.glsl"
+expect = "REJECT"
+edits = [["  memoryBarrierShared();\n  barrier();\n\n  // Tree reduction", "  // Tree reduction"]]
+
+[[case]]
+id = "sw-staging-unordered"
+kind = "missing synchronisation"
+source = "pytorch__aten_layer_norm_kernel (conflicting_accesses_unordered)"
+what = "no barrier between filling a shared tile and multiplying it in the K loop"
+tool = "linear"
+base = "W4"
+file = "linear_q4gsw_wmma_body.glslh"
+expect = "REJECT"
+edits = [["    memoryBarrierShared();\n    barrier();\n\n    // --- prefetch chunk+1", "    // --- prefetch chunk+1"]]
+
+[[case]]
+id = "sw-scales-overwritten"
+kind = "race"
+source = "flashinfer__cake_selective_state_update__stp_bf16_direct (conflicting_accesses_unordered)"
+what = "one shared copy of the group scales instead of two: overwritten for the next group while this one is read"
+tool = "linear"
+base = "DB"
+file = "linear_dq8ca_q4gsw_wmma_body.glslh"
+expect = "REJECT"
+edits = [["const uint wbase_nxt = ((group_i + 1u) % 2u) * WG_TILE_N;", "const uint wbase_nxt = 0u;"], ["const uint wbase = (group_i % 2u) * WG_TILE_N;", "const uint wbase = 0u;"]]
+
+[[case]]
+id = "sw-barrier-repeated"
+kind = "missing synchronisation"
+source = "flash_attention__fwd_mla_dense_bf16 (cluster_barrier_arrive_repeated_without_wait)"
+what = "the barrier of the sum reduction inside the branch that only some invocations take"
+tool = "linear"
+base = "QB"
+file = "main.glsl"
+expect = "REJECT"
+edits = [["          shared_sums[group_offset][worker_id + i];\n    }\n    memoryBarrierShared();\n    barrier();\n", "          shared_sums[group_offset][worker_id + i];\n      memoryBarrierShared();\n      barrier();\n    }\n"]]
+
+[[case]]
+id = "sw-isa-signal-early"
+kind = "missing synchronisation"
+source = "README, 'signal sent before the write it announces'; cutlass77_blackwell_fmha_fp16 (issue_not_ordered_before_next_phase)"
+what = "machine code: the wait for the result stores dropped before the barrier that announces them"
+tool = "isa"
+base = "1cfd5c4b8414abf5"
+line = "395"
+expect = "REJECT"
+edits = [["s_waitcnt lgkmcnt(0)", "s_nop 0"]]
+
+[[case]]
+id = "sw-isa-no-barrier"
+kind = "missing synchronisation"
+source = "pytorch__aten_layer_norm_kernel (conflicting_accesses_unordered)"
+what = "machine code: no barrier between storing the result tile and reading it"
+tool = "isa"
+base = "1cfd5c4b8414abf5"
+line = "396"
+expect = "REJECT"
+edits = [["s_barrier", "s_nop 0"]]
+
+[[case]]
+id = "sw-isa-data-not-there"
+kind = "missing synchronisation"
+source = "deepgemm__deepgemm_sm100_mqa_logits (previous_phase_not_ordered_before_issue)"
+what = "machine code: weights stored to shared memory in the K loop before their load has finished"
+tool = "isa"
+base = "3c2396c415165a5a"
+line = "491"
+expect = "REJECT"
+edits = [["s_waitcnt vmcnt(0)", "s_waitcnt vmcnt(2)"]]
+
+[[case]]
+id = "sw-isa-tile-reused"
+kind = "buffer lifetime"
+source = "README, 'buffer reused while the tensor core is still reading it'; cutlass93_blackwell_low_latency_gqa (access_completion_before_deallocation)"
+what = "machine code: loads of the last tile still under way when the barrier lets other waves overwrite it"
+tool = "isa"
+base = "3c2396c415165a5a"
+line = "498"
+expect = "REJECT"
+edits = [["s_waitcnt lgkmcnt(0)", "s_waitcnt lgkmcnt(4)"]]
+
+# ------------------------------------------------------------------------------------------------
+# Khronos validation layers (Apache-2.0), tests/unit/gpu_av_shared_memory_data_race.cpp: wrong ones
+# ------------------------------------------------------------------------------------------------
+[[case]]
+id = "vvl-self-race"
+kind = "race"
+source = "SelfRaceSameInstruction"
+what = "the row left out of an index: all rows store their divisor to the same shared element"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "REJECT"
+edits = [["Dsh[e_row * 4u + j] = vec4(grow);", "Dsh[j] = vec4(grow);"]]
+
+[[case]]
+id = "vvl-neighbour"
+kind = "race"
+source = "TwoThreadsShareValuesThroughArray"
+what = "an invocation reads the partial sum its neighbour wrote in the round before, without a barrier between rounds"
+tool = "linear"
+base = "QB"
+file = "main.glsl"
+expect = "REJECT"
+edits = [["    memoryBarrierShared();\n    barrier();\n  }\n\n  if (worker_id == 0)", "  }\n\n  if (worker_id == 0)"]]
+
+[[case]]
+id = "vvl-two-dimensional"
+kind = "race"
+source = "TwoDimensionalArray"
+what = "the first index of a two-dimensional shared array is 0 for all groups, so they share one row"
+tool = "linear"
+base = "QB"
+file = "main.glsl"
+expect = "REJECT"
+edits = [["shared_sums[group_offset]", "shared_sums[0]", "all"]]
+
+[[case]]
+id = "vvl-store-matrix-load"
+kind = "missing synchronisation"
+source = "StoreCoopMatLoad"
+what = "no barrier between the stores of the last tile and the matrix loads that read it"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["  memoryBarrierShared();\n  barrier();\n  mma_step(step % 2u, sg);\n\n", "  mma_step(step % 2u, sg);\n\n"]]
+
+[[case]]
+id = "vvl-matrix-store-load"
+kind = "missing synchronisation"
+source = "CoopMatStoreLoad"
+what = "no barrier between the matrix stores of the result and the loads that read it back"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["  memoryBarrierShared();\n  barrier();\n\n  const uint TEXELS_PER_ROW", "  const uint TEXELS_PER_ROW"]]
+
+[[case]]
+id = "vvl-matrix-overlap"
+kind = "missing synchronisation"
+source = "CoopMatLoadCoopMatStoreOverlap"
+what = "matrix loads of one block and matrix stores of the next touch the same shared rows without a barrier"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "REJECT"
+edits = [["    av_block(kv_head + b * KV_BLOCK);\n    SH_SYNC();\n", "    av_block(kv_head + b * KV_BLOCK);\n"]]
+
+[[case]]
+id = "vvl-shared-bounds"
+kind = "bounds"
+source = "SharedMemoryIndexOutOfBounds"
+what = "the shared array has room for the result tile only, not for the two pairs of input tiles"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["shared uvec4 sh[POOL_AB > POOL_C ? POOL_AB : POOL_C];", "shared uvec4 sh[POOL_C];"]]
+
+[[case]]
+id = "vvl-across-functions"
+kind = "race"
+source = "RaceAcrossFunctions"
+what = "one function stores a shared tile, another reads it, and the caller has no barrier between them"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["    memoryBarrierShared();\n    barrier();\n    const uint k_next", "    const uint k_next"]]
+
+[[case]]
+id = "vvl-group-size"
+kind = "race"
+source = "WorkgroupSize"
+what = "staging written for 64 invocations in a work group of 128: elements stored twice, others never"
+tool = "conv"
+base = "vXe2"
+file = "main"
+expect = "REJECT"
+edits = [["const uint tid = gl_LocalInvocationID.x;", "const uint tid = gl_LocalInvocationID.x % 64u;", "all"]]
+
+[[case]]
+id = "vvl-atomic-load"
+kind = "race"
+source = "AtomicAddAndLoad"
+what = "sums collected with atomicAdd and read by a plain load without a barrier. The tools do not model atomics: UNKNOWN"
+tool = "linear"
+base = "QB"
+file = "main.glsl"
+expect = "UNKNOWN"
+edits = [["  shared_sums[group_offset][worker_id] = local_sum;\n\n  memoryBarrierShared();\n  barrier();\n", "  shared_sums[group_offset][worker_id] = ivec4(0);\n\n  memoryBarrierShared();\n  barrier();\n  for (int r = 0; r < 4; ++r) {\n    atomicAdd(shared_sums[group_offset][0][r], local_sum[r]);\n  }\n"]]
+
+# ------------------------------------------------------------------------------------------------
+# ExecuTorch, Vulkan backend (BSD), errors that a merged commit fixed
+# ------------------------------------------------------------------------------------------------
+[[case]]
+id = "et-return-before-barrier"
+kind = "missing synchronisation"
+source = "2512896cc4"
+what = "invocations whose own row is past the end return before the barriers the others wait at"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["  if (tile_m * WG_TILE_M >= M) {", "  if (tile_m * WG_TILE_M + gl_LocalInvocationID.x % WG_TILE_M >= M) {"]]
+
+[[case]]
+id = "et-sums-twice"
+kind = "wrong value"
+source = "c459886c39"
+what = "the dot product already adds the running sum, and += adds it again (groups of 256 and more)"
+tool = "linear"
+base = "Q2"
+file = "main.glsl"
+expect = "REJECT"
+edits = [["local_sum[m] = dotPacked4x8AccSatEXT(", "local_sum[m] += dotPacked4x8AccSatEXT("]]
+
+[[case]]
+id = "et-sums-stride"
+kind = "wrong value"
+source = "7535cdc8df"
+what = "weight sums read with another row stride than the one they are stored with"
+tool = "linear"
+base = "DB"
+file = "linear_dq8ca_q4gsw_wmma_body.glslh"
+expect = "REJECT"
+edits = [["t_weight_sums[g * N + n_idx]", "t_weight_sums[g * ((N + 127u) / 128u * 128u) + n_idx]"]]
+
+[[case]]
+id = "et-product-fp16"
+kind = "wrong value"
+source = "c94f9bb9c7"
+what = "the product of scale and weight sum computed in fp16 instead of fp32"
+tool = "linear"
+base = "DB"
+file = "linear_dq8ca_q4gsw_wmma_body.glslh"
+expect = "REJECT"
+edits = [["corr += float(sv[n_idx & 3u]) * float(t_weight_sums[g * N + n_idx]);", "corr += float(sv[n_idx & 3u] * float16_t(t_weight_sums[g * N + n_idx]));"]]
+
+[[case]]
+id = "et-taps-skipped"
+kind = "wrong value"
+source = "c8b72ff5a6"
+what = "a running weight index that is not advanced for the taps outside the input"
+tool = "conv"
+base = "scalar"
+file = "main"
+expect = "REJECT"
+edits = [["    for (uint ty = 0; ty < kernel_h; ++ty) {\n", "    uint k4 = c4;\n    for (uint ty = 0; ty < kernel_h; ++ty) {\n"], ["        const uint k4 = (ty * kernel_w + tx) * C4 + c4;\n", ""], ["          acc += x[dk] * vec4(t_weight_packed[(k4 * N4 + n4) * 4u + dk]);\n        }\n", "          acc += x[dk] * vec4(t_weight_packed[(k4 * N4 + n4) * 4u + dk]);\n        }\n        k4 += C4;\n"]]
+
+[[case]]
+id = "et-dims-order"
+kind = "wrong value"
+source = "abfcd96ecb"
+what = "two dimensions decoded in the wrong order: input and output channels of the weight exchanged"
+tool = "conv"
+base = "vAmd"
+file = "pack"
+expect = "REJECT"
+edits = [["#define C_OUT dims0.x\n#define C_IN dims0.y\n", "#define C_OUT dims0.y\n#define C_IN dims0.x\n"]]
+
+[[case]]
+id = "et-tile-count"
+kind = "bounds"
+source = "ef5d661d73"
+what = "rounding up written as (x + (T - 1) * T): far too many steps, which read past the end"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["(4u * K4 + WG_TILE_K - 1u) / WG_TILE_K;", "(4u * K4 + (WG_TILE_K - 1u) * WG_TILE_K) / WG_TILE_K;"]]
+
+[[case]]
+id = "et-max-from-zero"
+kind = "wrong value"
+source = "f19f35a6f6"
+what = "the running maximum of the softmax starts at 0, so it is wrong for rows with negative scores only"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "REJECT"
+edits = [["  float row_max = MIN_SCORE;", "  float row_max = 0.0;"]]
+
+[[case]]
+id = "et-softmax-naive"
+kind = "wrong value"
+source = "1bd74b39a9"
+what = "exp(score) without subtracting the maximum: overflows for large scores"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "REJECT"
+edits = [["  float row_max = MIN_SCORE;", "  float row_max = 0.0;"], ["      new_max = max(new_max, max(max(m4.x, m4.y), max(m4.z, m4.w)));\n", ""]]
+
+[[case]]
+id = "et-nibble-order"
+kind = "wrong value"
+source = "841277a2dc"
+what = "low and high half of each byte exchanged when the 4-bit weights are packed"
+tool = "linear"
+base = "PK"
+file = "gemm/tile_utils/linear_int4_weight_block.glslh"
+expect = "REJECT"
+edits = [["      ((val7 & 0xF) << 28) | ((val6 & 0xF) << 24) | ((val5 & 0xF) << 20) |\n      ((val4 & 0xF) << 16) | ((val3 & 0xF) << 12) | ((val2 & 0xF) << 8) |\n      ((val1 & 0xF) << 4) | ((val0 & 0xF)));", "      ((val6 & 0xF) << 28) | ((val7 & 0xF) << 24) | ((val4 & 0xF) << 20) |\n      ((val5 & 0xF) << 16) | ((val2 & 0xF) << 12) | ((val3 & 0xF) << 8) |\n      ((val0 & 0xF) << 4) | ((val1 & 0xF)));"]]
+
+[[case]]
+id = "et-broadcast-dim"
+kind = "wrong value"
+source = "25c5b67d77"
+what = "the zero points of the rows spread along the wrong dimension of the matrix"
+tool = "linear"
+base = "DB"
+file = "linear_dq8ca_q4gsw_wmma_body.glslh"
+expect = "REJECT"
+edits = [["izp_i, izp_sh, local_m_base, /*stride=*/0u,\n          gl_CooperativeMatrixLayoutColumnMajor);", "izp_i, izp_sh, local_m_base, /*stride=*/0u,\n          gl_CooperativeMatrixLayoutRowMajor);"]]
+
+[[case]]
+id = "et-packed-dim"
+kind = "wrong value"
+source = "df2c02bf55"
+what = "the four lanes of a packed V element taken along the width instead of from four rows"
+tool = "attn"
+base = "cb889d560e"
+file = "pack"
+expect = "REJECT"
+edits = [["        f16vec4(v[0][j], v[1][j], v[2][j], v[3][j]);", "        v[j];"]]
+
+[[case]]
+id = "et-alpha-missing"
+kind = "wrong value"
+source = "a5faf03362"
+what = "the factor alpha left out of the subtraction"
+tool = "conv"
+base = "vAmd"
+file = "conv2d_epilogue.glslh"
+expect = "REJECT"
+edits = [["return v - VEC4_T(residual_alpha) * residual;", "return v - residual;"]]
+
+[[case]]
+id = "et-sums-dimension"
+kind = "wrong value"
+source = "2e8e5a017e"
+what = "weight sums taken along the wrong dimension: groups and output channels exchanged"
+tool = "linear"
+base = "DB"
+file = "linear_dq8ca_q4gsw_wmma_body.glslh"
+expect = "REJECT"
+edits = [["t_weight_sums[g * N + n_idx]", "t_weight_sums[n_idx * num_groups + g]"]]
+
+[[case]]
+id = "et-stride-for-dilation"
+kind = "wrong value"
+source = "d2295139ce"
+what = "the taps are placed with the stride, which is right only if stride and dilation are equal"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["origin + ivec2((tap - ty * kernel_w) * dilation_w, ty * dilation_h);", "origin + ivec2((tap - ty * kernel_w) * stride_w, ty * stride_h);"]]
+
+[[case]]
+id = "et-lane-typo"
+kind = "wrong value"
+source = "ebff33c0ee"
+what = "the fourth lane written as z: the bias of every fourth channel is that of the third"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["          texelFetch(t_bias, ivec2(n4, 0), 0)));", "          texelFetch(t_bias, ivec2(n4, 0), 0).xyzz));"]]
+
+[[case]]
+id = "et-wrong-size"
+kind = "wrong value"
+source = "f7954f65ea"
+what = "the size of another tensor used to turn an index into a position: input width instead of output width"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["  const uint W_out = uint(out_sizes.x);\n", "  const uint W_out = uint(in_sizes.x);\n"]]
+
+[[case]]
+id = "et-dispatch-fold"
+kind = "wrong value"
+source = "5608c920f4"
+what = "a dispatch above the work-group limit is folded into z, which the shader ignores: tiles computed twice and left out"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["gl_WorkGroupID.y + gl_WorkGroupID.z * gl_NumWorkGroups.y;", "gl_WorkGroupID.y;"]]
+
+[[case]]
+id = "et-no-return"
+kind = "bounds"
+source = "0f0c307136"
+what = "no return for invocations past the grid, which exist when the grid is no multiple of the work-group size"
+tool = "conv"
+base = "vAmd"
+file = "pack"
+expect = "REJECT"
+args = ["--pack-local", "8,4"]
+edits = [["  if (n4 >= N4 || k4 >= PACKED_K4) {\n    return;\n  }\n", ""]]
+
+[[case]]
+id = "et-sum-fp16"
+kind = "wrong value"
+source = "dbd7d7f74b"
+what = "products summed in fp16, which overflows and rounds after every product"
+tool = "conv"
+base = "scalar"
+file = "main"
+expect = "REJECT"
+edits = [["  vec4 acc = texelFetch(t_bias, ivec2(n4, 0), 0);", "  f16vec4 acc = f16vec4(texelFetch(t_bias, ivec2(n4, 0), 0));"], ["acc += x[dk] * vec4(t_weight_packed[(k4 * N4 + n4) * 4u + dk]);", "acc += float16_t(x[dk]) * t_weight_packed[(k4 * N4 + n4) * 4u + dk];"], ["VEC4_T(round_to_f16(acc))", "VEC4_T(round_to_f16(vec4(acc)))"]]
+
+[[case]]
+id = "et-rounding"
+kind = "wrong value"
+source = "7ec8a8dbd3"
+what = "the fp32 sum converted to fp16 with the device's own rounding, which may be toward zero"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["const VEC4_T v = VEC4_T(round_to_f16(\n", "const VEC4_T v = VEC4_T((\n"]]
+
+[[case]]
+id = "et-gather-stride"
+kind = "wrong value"
+source = "3eda146793"
+what = "the gather of the input ignores the horizontal stride"
+tool = "host"
+base = "amd_t16x32_f16_alc_i2c"
+file = "conv2d_im2col_texture3d_half"
+expect = "REJECT"
+edits = [["const int iw = ow * STRIDE_W - PADDING_W", "const int iw = ow - PADDING_W"]]
+
+[[case]]
+id = "et-sums-extent"
+kind = "wrong value"
+source = "24a1865767"
+what = "the input sums laid out by the number of K blocks instead of M blocks"
+tool = "linear"
+base = "Q2"
+file = "main.glsl"
+expect = "REJECT"
+edits = [["t_int8_input_sums[group_idx * M4 + m4]", "t_int8_input_sums[group_idx * K4 + m4]"]]
+
+[[case]]
+id = "et-padding-lanes"
+kind = "bounds"
+source = "006c2bb911"
+what = "the lanes past the last output channel not zeroed: they are read from outside the weight"
+tool = "conv"
+base = "vAmd"
+file = "pack"
+expect = "REJECT"
+edits = [["  if (n >= C_OUT || ci >= C_IN ||", "  if (ci >= C_IN ||"]]
+
+[[case]]
+id = "et-clamp-65504"
+kind = "wrong value"
+source = "903cef0637"
+what = "the output limited to the fp16 range: a sum that overflows gives 65504 instead of infinity, and NaN is lost"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+# four small shapes: the tool looks for a counterexample at every output element, an hour for all 76
+args = ["--only", "basic,basic32,tail1,onestep"]
+edits = [["const VEC4_T v = VEC4_T(round_to_f16(\n", "const VEC4_T v = VEC4_T(clamp(round_to_f16(\n"], ["          texelFetch(t_bias, ivec2(n4, 0), 0)));", "          texelFetch(t_bias, ivec2(n4, 0), 0)), vec4(-65504.0), vec4(65504.0)));"]]
+
+# ------------------------------------------------------------------------------------------------
+# Wrong shaders that a tool of items 9 to 13 accepted before it was corrected
+# ------------------------------------------------------------------------------------------------
+[[case]]
+id = "own-clamp-bounds"
+kind = "undefined behaviour"
+source = "tv/regress/build.py:fclamp (item 10)"
+what = "a clamp whose lower bound is above the upper one"
+tool = "conv"
+base = "scalar"
+file = "main"
+expect = "REJECT"
+edits = [["  const vec4 scale =\n", "  acc += vec4(clamp(float(tid), 1.0, 0.0));\n  const vec4 scale =\n"]]
+
+[[case]]
+id = "own-subgroup-number"
+kind = "wrong value"
+source = "tv/regress/build.py:sg-from-lid (item 10)"
+what = "the subgroup number computed from the invocation index, which holds for one numbering only"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["uvec2(gl_SubgroupID % SG_GRID_X, gl_SubgroupID / SG_GRID_X)", "uvec2((gl_LocalInvocationIndex / 32u) % SG_GRID_X, (gl_LocalInvocationIndex / 32u) / SG_GRID_X)"]]
+
+[[case]]
+id = "own-residual-channel"
+kind = "wrong value"
+source = "tv/spec_mutants.py:res-channel (item 10)"
+what = "the residual read at the channel within the tile, not within the image"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "REJECT"
+edits = [["apply_epilogue(v, pos, scale)", "apply_epilogue(v, ivec3(pos.xy, lc4), scale)"]]
+
+[[case]]
+id = "own-negative-remainder"
+kind = "undefined behaviour"
+source = "tv/regress/build.py:smod (item 10)"
+what = "% of a negative number, which GLSL leaves undefined"
+tool = "conv"
+base = "scalar"
+file = "main"
+expect = "REJECT"
+edits = [["  const vec4 scale =\n", "  if ((opos.x - 1) % 2 != 1) return;\n  const vec4 scale =\n"]]
+
+[[case]]
+id = "own-write-input"
+kind = "race"
+source = "tv/attn_mutants.py:write-input (item 11)"
+what = "an element of Q overwritten after its last read: the next work group may still need it"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "REJECT"
+edits = [["restrict readonly t_qBuffer", "restrict t_qBuffer"], ["  // ---- normalise and store ----\n", "  if (gl_SubgroupInvocationID == 0u) { t_q[q_base] = float16_t(0.0); }\n"]]
+
+[[case]]
+id = "own-two-ids"
+kind = "race"
+source = "tv/attn_mutants.py:id-segment (item 11)"
+what = "the segment from the local id, the row from the subgroup id"
+tool = "attn"
+base = "cb889d560e"
+file = "d128"
+expect = "REJECT"
+edits = [["e_seg = gl_SubgroupInvocationID / WG_TILE_M;", "e_seg = gl_LocalInvocationID.x / WG_TILE_M;"]]
+
+[[case]]
+id = "own-division-fp16"
+kind = "wrong value"
+source = "tv/attn_mutants.py:div16 (item 11)"
+what = "the last division in fp16, where the sum before it may be too large"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "REJECT"
+edits = [["acc[i][j] = acc[i][j] / den;", "acc[i][j] = ACC_T(OUT_T(acc[i][j]) / OUT_T(den));"]]
+
+[[case]]
+id = "own-barrier-iteration"
+kind = "missing synchronisation"
+source = "tv/attn_mutants.py:sync-iteration (item 11)"
+what = "every invocation reaches the barrier in another iteration of a loop"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "REJECT"
+edits = [["    SH_SYNC();\n    [[unroll]] for (uint i = 0; i < MMAS_M; ++i) {\n      coopMatLoad(aq", "    for (uint p = 0; p < 32u; ++p) { if (p == gl_SubgroupInvocationID) { SH_SYNC(); } }\n    [[unroll]] for (uint i = 0; i < MMAS_M; ++i) {\n      coopMatLoad(aq"]]
+
+[[case]]
+id = "own-start-value"
+kind = "wrong value"
+source = "tv/attn_mutants.py:start-finite (item 11)"
+what = "the running maximum starts at -60000, above the lowest fp16 scores"
+tool = "attn"
+base = "8c3479b140"
+file = "d64 d128"
+expect = "REJECT"
+edits = [["float row_max = NEG_INF;", "float row_max = -60000.0;"]]
+
+[[case]]
+id = "own-masked-poison"
+kind = "undefined behaviour"
+source = "tv/host_mutants.py:i2c-clamp-mask (item 12)"
+what = "a clamp with bounds in the wrong order, its bits masked out afterwards"
+tool = "host"
+base = "amd_t16x32_f16_alc_i2c"
+file = "conv2d_im2col_texture3d_half"
+expect = "REJECT"
+edits = [["    out_texel = texelFetch(t_in, ivec3(iw, ih, ci_blk), 0);\n  }\n", "    out_texel = texelFetch(t_in, ivec3(iw, ih, ci_blk), 0);\n  }\n  out_texel += vec4(uintBitsToFloat(floatBitsToUint(clamp(float(ih), float(in_sizes.y - 1), 0.0)) & uint(ih >> 16)));\n"]]
+
+[[case]]
+id = "own-subgroup-number-linear"
+kind = "wrong value"
+source = "tv/linear/regress/build.py:sg-id-of-lid (item 13)"
+what = "the subgroup number computed from the invocation index"
+tool = "linear"
+base = "W4"
+file = "linear_q4gsw_wmma_body.glslh"
+expect = "REJECT"
+edits = [["gl_SubgroupID", "(gl_LocalInvocationID.x / SUBGROUP_SIZE)", "all"]]
+
+[[case]]
+id = "own-pack-subgroup"
+kind = "wrong value"
+source = "tv/linear/regress/build.py:sg-pack (item 13)"
+what = "the pack shader depends on the subgroup size, which the host does not fix for it: UNKNOWN"
+tool = "linear"
+base = "PK"
+file = "main.glsl"
+expect = "UNKNOWN"
+edits = [["#version 450 core\n", "#version 450 core\n#extension GL_KHR_shader_subgroup_basic : require\n"], ["load_block_source_data_no_checks(src_data, k8, n, K8, N);", "load_block_source_data_no_checks(src_data, k8 ^ int(gl_SubgroupSize > 1u), n, K8, N);"]]
+
+[[case]]
+id = "own-isa-loop-count"
+kind = "wrong value"
+source = "isa/mutants.txt:m43 (item 9)"
+what = "machine code: one iteration of the K loop too many"
+tool = "isa"
+base = "0433aedd3479637d"
+line = "733"
+expect = "REJECT"
+edits = [["s_cmp_ge_u32 s0, 11", "s_cmp_ge_u32 s0, 12"]]
+
+[[case]]
+id = "own-isa-late-store"
+kind = "missing synchronisation"
+source = "isa/mutants.txt:m54 (item 9)"
+what = "machine code: two parts of the result stored after the barrier that announces them"
+tool = "isa"
+base = "1cfd5c4b8414abf5"
+line = "379+396"
+expect = "REJECT"
+edits = [["ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 ;; s_barrier", "s_nop 0 ;; s_barrier && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 && s_waitcnt lgkmcnt(0)"]]
+
+[[case]]
+id = "own-isa-vcc"
+kind = "undefined behaviour"
+source = "isa/mutants.txt:m74 (item 9)"
+what = "machine code: an instruction selects by VCC while VCC is still being loaded"
+tool = "isa"
+base = "1cfd5c4b8414abf5"
+line = "23"
+expect = "REJECT"
+edits = [["v_min_u32_e32 v1, 0x7f, v0", "s_buffer_load_b64 vcc, s[28:31], null && v_dual_cndmask_b32 v250, v0, v0 :: v_dual_mov_b32 v251, 0 && s_waitcnt lgkmcnt(0) && v_min_u32_e32 v1, 0x7f, v0"]]
+
+[[case]]
+id = "own-isa-loop-edge"
+kind = "wrong value"
+source = "isa/mutants.txt:m38 (item 9)"
+what = "machine code: the K loop runs once"
+tool = "isa"
+base = "3c2396c415165a5a"
+line = "496"
+expect = "REJECT"
+edits = [["s_cbranch_scc0 BB4", "s_nop 0"]]
+
+# ------------------------------------------------------------------------------------------------
+# Right shaders: must get ACCEPT
+# ------------------------------------------------------------------------------------------------
+[[case]]
+id = "r-vvl-multi-load"
+kind = "right"
+source = "MultiLoad"
+what = "the B tile loaded once for every row block: many loads of the same shared elements, no store"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "ACCEPT"
+edits = [["      [[unroll]] for (uint i = 0; i < MMAS_PER_SG_M; ++i) {\n        result[i][j] = coopMatMulAdd(mat_a[i], mat_b, result[i][j]);", "      [[unroll]] for (uint i = 0; i < MMAS_PER_SG_M; ++i) {\n        coopMatLoad(\n            mat_b,\n            sh,\n            b_base + B_SH_IDX(k_start, col),\n            B_STRIDE_VEC4,\n            gl_CooperativeMatrixLayoutRowMajor);\n        result[i][j] = coopMatMulAdd(mat_a[i], mat_b, result[i][j]);"]]
+
+[[case]]
+id = "r-vvl-own-element"
+kind = "right"
+source = "FirstLoadThenSameInvocationStore"
+what = "an invocation reads its own shared element and stores it again without a barrier"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "ACCEPT"
+edits = [["  Rsh[e_row * SEGS + e_seg] = row_sum;\n  SH_SYNC();\n", "  Rsh[e_row * SEGS + e_seg] = row_sum;\n  row_sum = Rsh[e_row * SEGS + e_seg];\n  Rsh[e_row * SEGS + e_seg] = row_sum;\n  SH_SYNC();\n"]]
+
+[[case]]
+id = "r-vvl-subgroup-barrier"
+kind = "right"
+source = "SubgroupBarrier (issue 12813: the layers reported a race that was none)"
+what = "subgroup barriers instead of work-group barriers in a work group that is one subgroup"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "ACCEPT"
+edits = [["  memoryBarrierShared(); \\\n  barrier()\n", "  subgroupMemoryBarrierShared(); \\\n  subgroupBarrier()\n"]]
+
+[[case]]
+id = "r-vvl-runtime-stride"
+kind = "right"
+source = "StoreBarrierCoopMatLoadRuntimeStride (issue 13098: the layers reported a race that was none)"
+what = "the stride of the matrix stores computed from a uniform buffer, not a constant"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "ACCEPT"
+edits = [["  const uint q_stride = uint(q_row_stride);", "  const uint q_stride = Q_H * HEAD_DIM;"]]
+
+[[case]]
+id = "r-vvl-disjoint"
+kind = "right"
+source = "CoopMatLoadCoopMatStoreDisjoint"
+what = "the result has its own shared area, so no barrier is needed between the last matrix loads and its stores"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "ACCEPT"
+edits = [["shared uvec4 sh[POOL_AB > POOL_C ? POOL_AB : POOL_C];", "shared uvec4 sh[POOL_AB + POOL_C];"], ["  // Every subgroup is done with the A and B tiles before they are\n  // overwritten.\n  memoryBarrierShared();\n  barrier();\n", ""], ["          c_off / ACC_PER_VEC4,", "          POOL_AB + c_off / ACC_PER_VEC4,"], ["uintBitsToFloat(sh[h / ACC_PER_VEC4])", "uintBitsToFloat(sh[POOL_AB + h / ACC_PER_VEC4])"]]
+
+[[case]]
+id = "r-et-two-paths"
+kind = "right"
+source = "7464b6e6d8 (checked and unchecked copies of a loop, changed for one driver only)"
+what = "weights loaded without a bounds test in full tiles and with it in the last one"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "ACCEPT"
+edits = [["    temp[p] = pack_f16x8(fetch_w(k, n4, N4), fetch_w(k, n4 + 1u, N4));", "    if (n4_start + WG_TILE_N / 4u <= N4) {\n      const uint at = ((k >> 2u) * N4 + n4) * 4u + (k & 3u);\n      temp[p] = pack_f16x8(t_weight_packed[at], t_weight_packed[at + 4u]);\n    } else {\n      temp[p] = pack_f16x8(fetch_w(k, n4, N4), fetch_w(k, n4 + 1u, N4));\n    }"]]
+
+[[case]]
+id = "r-et-size-index"
+kind = "right"
+source = "3eba197423, d2358aa4f5 (a uniform vector indexed at run time, changed for one driver only)"
+what = "the bounds test as a loop over the dimensions of the size in the uniform buffer"
+tool = "conv"
+base = "vAmd"
+file = "main"
+expect = "ACCEPT"
+edits = [["  const bool inside =\n      all(lessThan(uvec3(tap, uvec2(pos)), uvec3(TAPS, uvec2(in_sizes.xy))));\n", "  bool inside = tap < TAPS;\n  for (int d = 0; d < 2; ++d) {\n    inside = inside && pos[d] >= 0 && pos[d] < in_sizes[d];\n  }\n"]]
+
+[[case]]
+id = "r-et-size-vector"
+kind = "right"
+source = "5db6f22fe6 (sizes read as one vector or one by one, changed for one driver only)"
+what = "the output sizes read as one vector"
+tool = "conv"
+base = "vXe2"
+file = "main"
+expect = "ACCEPT"
+edits = [["  const uint W_out = uint(out_sizes.x);\n  const uint M = W_out * uint(out_sizes.y);\n  const uint N4 = uint(div_up_4(out_sizes.z));\n", "  const uvec4 o = uvec4(out_sizes);\n  const uint W_out = o.x;\n  const uint M = o.x * o.y;\n  const uint N4 = (o.z + 3u) / 4u;\n"]]
+
+[[case]]
+id = "r-et-sums-stride"
+kind = "right"
+source = "7535cdc8df (control of et-sums-stride)"
+what = "the row stride of the weight sums rounded up to 8, which N already is a multiple of"
+tool = "linear"
+base = "DB"
+file = "linear_dq8ca_q4gsw_wmma_body.glslh"
+expect = "ACCEPT"
+edits = [["t_weight_sums[g * N + n_idx]", "t_weight_sums[g * ((N + 7u) / 8u * 8u) + n_idx]"]]
+
+[[case]]
+id = "r-sw-divisor-barrier"
+kind = "right"
+source = "README, removal of redundant synchronisation"
+what = "the barrier after the load of the divisors removed: nothing it orders is written before the next one"
+tool = "attn"
+base = "cb889d560e"
+file = "d64 d128"
+expect = "ACCEPT"
+edits = [["      SH_SYNC();\n      row_max = new_max;\n", "      row_max = new_max;\n"]]
+
+[[case]]
+id = "r-sw-prologue-barrier"
+kind = "right"
+source = "README, removal of redundant synchronisation"
+what = "the barrier after the scales and zero points removed: the K loop starts with one"
+tool = "linear"
+base = "DB"
+file = "linear_dq8ca_q4gsw_wmma_body.glslh"
+expect = "ACCEPT"
+edits = [["  memoryBarrierShared();\n  barrier();\n\n  // izp/ifs", "\n  // izp/ifs"]]
+
+[[case]]
+id = "r-own-rows-past"
+kind = "right"
+source = "tv/host_mutants.py:eq-i2c-rows (item 12)"
+what = "rows past the last output row, which nobody reads, hold input instead of 0"
+tool = "host"
+base = "amd_t16x32_f16_alc_i2c"
+file = "conv2d_im2col_texture3d_half"
+expect = "ACCEPT"
+edits = [["  if (oh < H_OUT && ih >= 0 && ih < in_sizes.y && iw >= 0 && iw < in_sizes.x) {", "  if (ih >= 0 && ih < in_sizes.y && iw >= 0 && iw < in_sizes.x) {"]]
+
+[[case]]
+id = "r-own-isa-wait"
+kind = "right"
+source = "written for the exam (item 9)"
+what = "machine code: a wait for all loads where a wait for some is enough"
+tool = "isa"
+base = "1cfd5c4b8414abf5"
+line = "270"
+expect = "ACCEPT"
+edits = [["s_waitcnt vmcnt(9)", "s_waitcnt vmcnt(0)"]]

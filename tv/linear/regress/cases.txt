@@ -1,0 +1,192 @@
+# Shaders that `tv linear` must not accept, and right ones next to them (tests/linear.rs, `regressions`).
+# Sources: build.py. Old: the answer of the tool at commit ca0f132 on the same module and layer; an
+# ACCEPT there for a module that is not a control was a hole.
+# name | module | shader it replaces | layer (as in ../shapes.txt) | expected | a part of the first reason |
+#   old | bytes of shared memory allowed beyond the kernel's own figure
+# phi-twice-matrix, -scalar and -sum were holes too, but of commit 1fc8f1e only (ACCEPT there).
+# subgroups in a shader for which the host asks for no subgroup size
+sg-pack | sg-pack | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | depends on subgroups | ACCEPT
+sg-pack-control | sg-pack-control | pack | 4w 128 128 64 32 texture3d - | REJECT | missing x[0][0]*q[0][0]*s[0][0] | REJECT
+sg-quant | sg-quant | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | depends on subgroups | ACCEPT
+sg-quant-lane | sg-quant-lane | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | depends on subgroups | ACCEPT
+sg-quant-barrier | sg-quant-barrier | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | depends on subgroups | REJECT
+# which invocations form a subgroup
+sg-id-of-lid | sg-id-of-lid | linear | 4w 129 128 96 32 texture3d - | REJECT | subgroups numbered interleaved | ACCEPT
+sg-id-of-lid-8da4w | sg-id-of-lid-8da4w | linear | 8da4w 128 64 256 64 buffer int8 | REJECT | subgroups numbered interleaved | ACCEPT
+lane-of-lid | lane-of-lid | linear | 4w 129 128 96 32 texture3d - | REJECT | subgroups numbered interleaved | ACCEPT
+lane-for-lid | lane-for-lid | linear | 4w 129 128 96 32 texture3d - | REJECT | race on | REJECT
+lane-control | lane-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+sg-barrier | sg-barrier | linear | 4w 129 128 96 32 texture3d - | REJECT | race on | REJECT
+# a buffer at an offset
+offset-scales | offset-scales | linear | 4w 129 128 96 32 texture3d - | REJECT | reads t_weight_scales at byte 768, past its end | REJECT
+offset-out | offset-out | linear | 8da4w 128 64 256 64 buffer int8 | REJECT | writes t_output at element 8192, past its end | REJECT
+offset-sizes | offset-sizes | linear | 4w 129 128 96 32 texture3d - | REJECT | reads input_sizes at byte 20, past its end | REJECT
+offset-weight | offset-weight | pack | 4w 128 128 64 32 texture3d - | REJECT | reads t_int4_weight at byte 4096, past its end | REJECT
+offset-push | offset-push | pack | 4w 128 128 64 32 texture3d - | REJECT | reads push constants at byte 24, past its end | REJECT
+offset-sums | offset-sums | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | writes t_int8_input_sums at element 512, past its end | REJECT
+offset-control | offset-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+# a work-group size that is not the host's
+size-linear | size-linear | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | does not take its work-group size from the constants | REJECT
+size-quant | size-quant | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | does not take its work-group size from the constants | REJECT
+size-pack | size-pack | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | does not take its work-group size from the constants | ACCEPT
+size-swapped | size-swapped | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | does not take its work-group size from the constants | REJECT
+size-seen | size-seen | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | whose size is not fixed by the host | ACCEPT
+lid-seen | lid-seen | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | whose size is not fixed by the host | ACCEPT
+group-seen | group-seen | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | whose size is not fixed by the host | ACCEPT
+past-grid | past-grid | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | past the grid | ACCEPT
+past-grid-write | past-grid-write | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | past the grid | ACCEPT
+# an input that is written
+input-written | input-written | linear | 4w 129 128 96 32 texture3d - | REJECT | writes t_weight_scales, which is not an output | REJECT
+input-kept | input-kept | linear | 4w 129 128 96 32 texture3d - | REJECT | writes t_weight_scales, which is not an output | REJECT
+input-written-quant | input-written-quant | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | writes t_input, which is not an output | REJECT
+input-written-coop | input-written-coop | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | a cooperative store of integers | UNKNOWN
+output-read | output-read | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | an output of the shader | UNKNOWN
+sums-added | sums-added | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | an output of the shader | UNKNOWN
+# barriers in different iterations of a loop, or not reached by all
+barrier-iteration | barrier-iteration | linear | 4w 129 128 96 32 texture3d - | REJECT | wait at different barriers or loop iterations | REJECT
+barrier-iteration-quant | barrier-iteration-quant | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | wait at different barriers or loop iterations | REJECT
+barrier-one-left | barrier-one-left | linear | 4w 129 128 96 32 texture3d - | REJECT | while invocation 77 has returned (1 of 256 have) | REJECT
+# a read past the end by one invocation, whose value does not matter
+rare-buffer | rare-buffer | linear | 4w 129 128 96 32 texture3d - | REJECT | invocation 77: OpLoad | REJECT
+rare-texel | rare-texel | linear | 4w 129 128 96 32 texture3d - | REJECT | reads t_input at [0, 129, 0], outside its size | REJECT
+rare-negative | rare-negative | linear | 4w 129 128 96 32 texture3d - | REJECT | reads t_input at [-1, 0, 0], outside its size | REJECT
+rare-level | rare-level | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | operands other than Lod 0 | UNKNOWN
+rare-shared | rare-shared | linear | 4w 129 128 96 32 texture3d - | REJECT | index 1280 of | REJECT
+rare-array | rare-array | linear | 4w 129 128 96 32 texture3d - | REJECT | index 77 of | REJECT
+rare-control | rare-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+rare-pack | rare-pack | pack | 4w 128 128 64 32 texture3d - | REJECT | reads t_int4_weight at byte 4096, past its end | REJECT
+rare-quant | rare-quant | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | reads t_input at byte 32768, past its end | REJECT
+# integer arithmetic that Vulkan or SPIR-V leaves open
+smod | smod | pack | 4w 128 128 64 32 texture3d - | REJECT | OpSMod of -2 and 2 | ACCEPT
+srem | srem | pack | 4w 128 128 64 32 texture3d - | REJECT | OpSRem of -2 and 2 | ACCEPT
+sdiv | sdiv | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | the rounding of the OpSDiv -1 / 2 | ACCEPT
+sdiv-control | sdiv-control | pack | 4w 128 128 64 32 texture3d - | ACCEPT |  | ACCEPT
+div-zero | div-zero | pack | 4w 128 128 64 32 texture3d - | REJECT | division by 0 | REJECT
+clamp-reversed | clamp-reversed | linear | 4w 129 128 96 32 texture3d - | REJECT | a clamp with minVal > maxVal | UNKNOWN
+shift-32 | shift-32 | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | form is not known | UNKNOWN
+saturated | saturated | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | may saturate | UNKNOWN
+# wrong in the first row, column or group only
+row0-in | row0-in | linear | 4w 129 128 96 32 texture3d - | REJECT | output y[0][0] | REJECT
+row0-out | row0-out | linear | 4w 129 128 96 32 texture3d - | REJECT | output y[0][0] | REJECT
+row0-missing | row0-missing | linear | 4w 129 128 96 32 texture3d - | REJECT | y[0][0] is never written; 128 of | REJECT
+row0-twice | row0-twice | pack | 4w 128 128 64 32 texture3d - | REJECT | word 0 is written by invocation 0 | REJECT
+row0-zero-point | row0-zero-point | linear | 8da4w 128 64 256 64 buffer int8 | REJECT | missing -sx[0]*zp[0] | REJECT
+row0-scale | row0-scale | linear | 8da4w 128 64 256 64 buffer int8 | REJECT | output y[0][0] | REJECT
+row0-quant | row0-quant | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | quantized with sx[0], zp[1] | REJECT
+row0-sum | row0-sum | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | sum of row 0, group 0 | REJECT
+col0-weight | col0-weight | pack | 4w 128 128 64 32 texture3d - | REJECT | missing x[0][0]*q[0][0]*s[0][0] | REJECT
+# cooperative matrices
+coop-pointer | coop-pointer | linear | 8da4w 128 64 128 32 texture3d inherit | REJECT | both must be multiples of 16 | ACCEPT | 1024
+coop-stride | coop-stride | linear | 8da4w 128 64 128 32 texture3d inherit | REJECT | both must be multiples of 16 | ACCEPT | 1024
+coop-aligned-control | coop-aligned-control | linear | 8da4w 128 64 128 32 texture3d inherit | ACCEPT |  | ACCEPT | 1024
+coop-overlap | coop-overlap | linear | 8da4w 128 64 128 32 texture3d inherit | REJECT | rows of one coopMatStore overlap | ACCEPT | 1024
+coop-phi | coop-phi | linear | 8da4w 128 64 256 64 buffer int8 | REJECT | its predecessor is not the same in all invocations | REJECT
+coop-copy | coop-copy | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | which handles a cooperative matrix, differs | ACCEPT
+coop-arith | coop-arith | linear | 8da4w 128 64 256 64 buffer int8 | REJECT | differs (instruction, loop iteration or operands) | ACCEPT
+plain-control | plain-control | linear | 8da4w 128 64 256 64 buffer int8 | ACCEPT |  | ACCEPT
+coop-fp16-sum | coop-fp16-sum | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | which the host does not look for on the device | ACCEPT
+coop-8-rows | coop-8-rows | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | a size the host does not look for on the device | ACCEPT
+# barriers of the quantize shader with less than acquire and release on shared memory (added below)
+barrier-no-semantics | barrier-no-semantics | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | race on | REJECT
+barrier-acquire | barrier-acquire | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | race on | REJECT
+barrier-release | barrier-release | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | race on | REJECT
+barrier-buffers | barrier-buffers | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | race on | REJECT
+barrier-subgroup-memory | barrier-subgroup-memory | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | depends on subgroups | REJECT
+barrier-control | barrier-control | quant | 8da4w 128 64 128 32 buffer int8 | ACCEPT |  | ACCEPT
+# numbers: rounded constants, exponents out of range, sums out of range
+round-int | round-int | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | is rounded in 32 bits | ACCEPT
+tiny | tiny | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | is not exact | ACCEPT
+half-sum | half-sum | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | too large for 16-bit floats | ACCEPT
+half-sum-32 | half-sum-32 | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | too large for 16-bit floats | ACCEPT
+half-correction | half-correction | linear | 8da4w 128 64 256 64 buffer int8 | ACCEPT |  | ACCEPT
+# (until item 14 expected ACCEPT: the product with the scale is computed in 16 bits too)
+relaxed-correction | relaxed-correction | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | in fp16, where the definition has fp32 | ACCEPT
+half-product | half-product | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | too large for 16-bit floats | ACCEPT
+half-product-control | half-product-control | linear | 8da4w 128 64 256 64 buffer int8 | ACCEPT |  | ACCEPT
+# (until item 14 the reason was: too large for 16-bit floats; the rule on fp16 sums and products sees it first)
+half-matrix-product | half-matrix-product | linear | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | in fp16, where the definition has fp32 | ACCEPT
+half-packed | half-packed | linear | 8da4w 128 64 256 64 buffer int8 | ACCEPT |  | ACCEPT
+round-half | round-half | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | is rounded in 16 bits | UNKNOWN
+# the quantization itself
+quant-floor | quant-floor | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | bytes that are not elements | UNKNOWN
+quant-clamp-first | quant-clamp-first | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | bytes that are not elements | UNKNOWN
+quant-range | quant-range | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | bytes that are not elements | UNKNOWN
+quant-unclamped | quant-unclamped | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | bytes that are not elements | UNKNOWN
+# float steps on constants, which decide a condition here (the first nine found in review)
+q-fdiv | q-fdiv | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | a quotient of float constants | ACCEPT
+fdiv | fdiv | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | a quotient of float constants | ACCEPT
+fma | fma | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | the constant 1.6785409e7 is rounded in 32 bits | ACCEPT
+dot | dot | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | the constant 1.6785409e7 is rounded in 32 bits | ACCEPT
+denorm-ubo | denorm-ubo | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | which is denormal in 32 bits | ACCEPT
+d-denorm | d-denorm | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | which is denormal in 32 bits | ACCEPT
+denorm-spec | denorm-spec | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | which is denormal in 32 bits | ACCEPT
+half-denorm | half-denorm | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | which is denormal in 16 bits | ACCEPT
+round-tie | round-tie | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | a tie, whose direction is left open | ACCEPT
+round-even-control | round-even-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+float-control | float-control | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | which a device may rearrange | ACCEPT
+float-precise-control | float-precise-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+compare-moved | compare-moved | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | which a device may rearrange | ACCEPT
+compare-moved-control | compare-moved-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+max-moved | max-moved | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | which a device may rearrange | ACCEPT
+chain | chain | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | which a device may rearrange | ACCEPT
+chain-control | chain-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+zero-sign | zero-sign | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | control flow that depends on tensor data | ACCEPT
+zero-sign-pack | zero-sign-pack | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | control flow that depends on tensor data | ACCEPT
+zero-sign-mask | zero-sign-mask | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | sign is open | ACCEPT
+zero-sign-repack | zero-sign-repack | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | control flow that depends on tensor data | ACCEPT
+infinite | infinite | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | a float step on the constant inf | ACCEPT
+fill-sum | fill-sum | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | which a device may rearrange | ACCEPT
+# a matrix element read back from shared memory (found in review)
+cmat-4096 | cmat-4096 | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | two matrices with constant elements | ACCEPT
+csc-4096 | csc-4096 | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | the constant 4.097e3 is rounded in 16 bits | ACCEPT
+cmat-f32 | cmat-f32 | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | two matrices with constant elements | ACCEPT | 1024
+csc-f32 | csc-f32 | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | the constant 1.6777217e7 is rounded in 32 bits | ACCEPT | 1024
+csc-f32-control | csc-f32-control | linear | 8da4w 128 64 128 32 texture3d int8 | ACCEPT |  | ACCEPT | 1024
+cmat-int | cmat-int | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | two matrices with constant elements | ACCEPT
+csc-4w | csc-4w | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | the constant 4.097e3 is rounded in 16 bits | ACCEPT
+csc-4w-control | csc-4w-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+zero-sign-matrix | zero-sign-matrix | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | control flow that depends on tensor data | UNKNOWN
+phi-once | phi-once | linear | 8da4w 128 64 128 32 texture3d int8 | REJECT | its predecessor is not the same in all invocations | REJECT
+phi-twice-matrix | phi-twice-matrix | linear | 8da4w 128 64 128 32 texture3d int8 | REJECT | its predecessor is not the same in all invocations | REJECT
+phi-twice-scalar | phi-twice-scalar | linear | 8da4w 128 64 128 32 texture3d int8 | REJECT | its predecessor is not the same in all invocations | REJECT
+phi-twice-sum | phi-twice-sum | linear | 8da4w 128 64 128 32 texture3d int8 | REJECT | its predecessor is not the same in all invocations | REJECT
+phi-twice-control | phi-twice-control | linear | 8da4w 128 64 128 32 texture3d int8 | ACCEPT |  | ACCEPT
+phi-twice-wrong | phi-twice-wrong | linear | 8da4w 128 64 128 32 texture3d int8 | REJECT | -2 times instead of -1 | REJECT
+mat-1024 | mat-1024 | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | in fp16, where the definition has fp32 | ACCEPT
+mat-2 | mat-2 | linear | 8da4w 128 64 128 32 texture3d int8 | ACCEPT |  | ACCEPT
+sc-1024 | sc-1024 | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | too large for 16-bit floats | ACCEPT
+sc-2 | sc-2 | linear | 8da4w 128 64 128 32 texture3d int8 | ACCEPT |  | ACCEPT
+# a specialization constant of another size than the 4 bytes the host passes (found in review)
+spec16 | spec16 | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | is set by the host with 4 bytes and has another size | ACCEPT
+spec16n | spec16n | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | is set by the host with 4 bytes and has another size | ACCEPT
+d-spec16 | d-spec16 | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | is set by the host with 4 bytes and has another size | ACCEPT
+spec-bool-control | spec-bool-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+# what the host binds
+bias-read | bias-read | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | reads t_bias, which this layer does not have | UNKNOWN
+out-format | out-format | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | type or storage class the interface of the kernel does not have | UNKNOWN
+scales-32-bit | scales-32-bit | linear | 4w 129 128 96 32 texture3d - | REJECT | reads t_weight_scales at byte 768, past its end | REJECT
+zero-point-float | zero-point-float | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | type or storage class the interface of the kernel does not have | UNKNOWN
+unsigned-zero-point | unsigned-zero-point | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | type or storage class the interface of the kernel does not have | ACCEPT
+unsigned-zero-point-texture | unsigned-zero-point-texture | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | type or storage class the interface of the kernel does not have | ACCEPT
+unsigned-zero-point-quant | unsigned-zero-point-quant | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | type or storage class the interface of the kernel does not have | ACCEPT
+unsigned-weight | unsigned-weight | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | type or storage class the interface of the kernel does not have | ACCEPT
+coop-unsigned-sum | coop-unsigned-sum | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | int8 * int8 + uint32 -> uint32, which the host does not look for on the device | ACCEPT
+layer-one | layer-one | linear | 4w 129 128 96 32 texture3d - | REJECT | reads t_input at [0, 0, 1], outside its size | REJECT
+other-set | other-set | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | descriptor set other than 0 | UNKNOWN
+alias | alias | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | two variables for binding 1 | ACCEPT
+push-beyond | push-beyond | pack | 4w 128 128 64 32 texture3d - | REJECT | reads push constants at byte 24, past its end | REJECT
+shared-too-large | shared-too-large | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | the host makes sure of 40960 | ACCEPT
+shared-unwritten | shared-unwritten | linear | 4w 129 128 96 32 texture3d - | REJECT | shared memory that no invocation wrote | REJECT
+atomic | atomic | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | unsupported opcode | UNKNOWN
+endless | endless | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | a loop that does not end? | UNKNOWN
+# decorations the module contradicts, or that allow 16 bits (added below)
+relaxed | relaxed | pack | 4w 128 128 64 32 texture3d - | ACCEPT |  | ACCEPT
+non-writable | non-writable | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | declared NonWritable | ACCEPT
+non-readable | non-readable | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | declared NonReadable | ACCEPT
+# a module of this list on a second layer
+half-sum/small | half-sum | linear | 8da4w 128 64 128 32 buffer int8 | ACCEPT |  | ACCEPT
+half-correction/large | half-correction | linear | 8da4w 128 64 16384 8192 buffer int8 | UNKNOWN | too large for 16-bit floats | ACCEPT
+relaxed-correction/large | relaxed-correction | linear | 8da4w 128 64 16384 8192 buffer int8 | UNKNOWN | too large for 16-bit floats | ACCEPT
+relaxed/large | relaxed | pack | 4w 128 512 544 32 texture3d - | UNKNOWN | does not fit in 16 bits | ACCEPT
+# item 14: a product of the definition's fp32 computed in fp16 (old: the joined tool at 8bd9b4d)
+fp16-product | fp16-product | linear | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | in fp16, where the definition has fp32 | ACCEPT

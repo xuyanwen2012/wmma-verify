@@ -1,0 +1,6 @@
+From tv/, as in ../2026-12-26-item11/commands.txt, with V="--variants $PWD/attn_variants_cb889d560e.txt" and DIR=results/2026-12-26-item11-cb889d560e.
+
+summary.txt        ./target/release/tv attn $V --out $DIR/summary.txt
+summary-seed2.txt  ./target/release/tv attn $V --seed 2 --out $DIR/summary-seed2.txt
+mutants.txt        uv run --no-project attn_mutants.py --ref cb889d560e $DIR/mutants.txt
+sweep.txt          uv run --no-project attn_sweep.py --ref cb889d560e $DIR/sweep.txt

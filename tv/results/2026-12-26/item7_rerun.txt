@@ -1,0 +1,10 @@
+tv check (item 7), run 2026-12-26 on this branch, compared with tv/results/2026-12-15:
+summary.txt: byte-identical, sha256 e43bfd5cf86ed1f1ed74672bbff377cc3f97bd8fc3be2582a274265676efed37
+coverage.txt: byte-identical, sha256 1d1c6ac210208b3465143445a1ed1a22ce1eb7f567e8d4fd68c994ee03051ec3
+total events compared: 1334070; failures: 0
+barriers.txt: byte-identical
+review round 1: tv check and tv barriers run again with the corrected tool, the same three files byte-identical
+review round 2: tv check and tv barriers run again at eebb3ce, the same three files byte-identical
+review round 3: tv check and tv barriers run again at a298e7a, the same three files byte-identical
+review round 4: tv check and tv barriers run again at 3174c5b, the same three files byte-identical
+review round 5: tv check and tv barriers run again at da0d0f4, the same three files byte-identical

@@ -1,0 +1,153 @@
+# answers of exam/run.py, binaries (sha256) tv 7eb0edf83ee4ed63, isa 54a052d6cc795d85
+sw-store-twice               REJECT  
+    sw-store-twice basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1, 1: [ownership] output texel [2, 0, 0] is written twice: by invocation 0 of work group [0, 0, 0] and by invocation 32 of work group [0, 0, 0]
+sw-stage-overwritten         REJECT  
+    sw-stage-overwritten basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1: [race] work group [0, 0, 0]: race on %639[0].x: subgroup 0 (OpCooperativeMatrixLoadKHR at word 5098, cooperative access 1) reads it, invocation 0 (OpStore at word 5320) writes it, in the same barrier interval (interval 1)
+sw-areas-overlap             REJECT  
+    sw-areas-overlap basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1,: [race] work group [0, 0, 0]: race on %639[160].x: subgroup 0 (OpCooperativeMatrixLoadKHR at word 5184, cooperative access 3) reads it, invocation 0 (OpStore at word 5390) writes it, in the same barrier interval (interval 1)
+sw-bands-overlap             REJECT  
+    sw-bands-overlap basic32 shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1,: [race] work group [0, 0, 0]: race on %580[0].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 2528, cooperative access 55) writes it, subgroup 4 (OpCooperativeMatrixStoreKHR at word 2528, cooperative access 55) writes it, in the same barrier interval (interval 19)
+sw-same-value                REJECT  
+    sw-same-value basic32 shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1,: [race] work group [0, 0, 0]: race on %569[63].x: invocation 63 (OpStore at word 1601) writes it, invocation 64 (OpStore at word 1601) writes it, in the same barrier interval (interval 0)
+sw-tile-freed-early          REJECT  
+    sw-tile-freed-early basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1,: [race] work group [0, 0, 0]: race on %639[160].x: subgroup 0 (OpCooperativeMatrixLoadKHR at word 5549, cooperative access 9) reads it, subgroup 0 (OpCooperativeMatrixStoreKHR at word 5811, cooperative access 17) writes it, in the same barrier interval (interval 2)
+sw-used-before-filled        REJECT  
+    sw-used-before-filled basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [: [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: shared memory that no invocation wrote
+sw-signal-early              REJECT  
+    d128-one-block-exact: races    REJECT order rising: prefill: shared float[32] %697 element 10 word 0: read by invocation 0 (OpLoad at word 5724) and write by invocation 7 (OpStore at word 5714) in the same barrier interval (24), work group [0, 0, 0] (and 31 more)
+sw-uneven-steps              REJECT  
+    d64-s47-pos5: races    REJECT order rising: prefill: control flow is not uniform in work group [0, 0, 0]: invocation 0 is at OpControlBarrier at word 4465, invocation 13 is at OpCooperativeMatrixLoadKHR at word 1827
+sw-matrix-address            REJECT  
+    d64-one-block-exact: races    REJECT order rising: prefill: operand %781 of OpCooperativeMatrixLoadKHR at word 3274 differs between invocations 0 and 1 of work group [0, 0, 0]
+sw-sum-unordered             REJECT  
+    d1 8da4w zpint8 buffer M=128 N=64 K=128 g=32 t128x64k32g22: [race] quantize shader, work group [0, 0, 0]: race on %371[32]: invocation 0 (OpLoad at word 1265) reads it, invocation 32 (OpStore at word 1207) writes it, in the same barrier interval (interval 0)
+sw-staging-unordered         REJECT  
+    s3 4w texture3d M=129 N=128 K=96 g=32 t128x128k32g24: [race] work group [0, 0, 0]: race on %479[0].x: invocation 0 (OpStore at word 1364) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 2581, cooperative access 1) reads it, in the same barrier interval (interval 0)
+sw-scales-overwritten        REJECT  
+    d1 8da4w zpint8 buffer M=128 N=64 K=128 g=32 t128x64k32g22: [race] work group [0, 0, 0]: race on %400[0]: invocation 0 (OpStore at word 3388) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 3434, cooperative access 13) reads it, in the same barrier interval (interval 2)
+sw-barrier-repeated          REJECT  
+    d1 8da4w zpint8 buffer M=128 N=64 K=128 g=32 t128x64k32g22: [uniformity] quantize shader, work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 1287 while invocation 32 has returned (32 of 64 have); the same in 32 of 32 work groups
+sw-isa-signal-early          REJECT  
+    check 5: FAIL 16 ((a) s_barrier line 396: LDS operation of line 379 may be outstanding)
+sw-isa-no-barrier            REJECT  
+    check 5: FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1]
+sw-isa-data-not-there        REJECT  
+    check 5: FAIL 2 ((a) ds_store line 492: stores data of the global load of line 359 before it is waited for)
+sw-isa-tile-reused           REJECT  
+    check 5: FAIL 4 ((a) s_barrier line 499: LDS operation of line 486 may be outstanding)
+vvl-self-race                REJECT  
+    d64-one-block-exact: races    REJECT order rising: prefill: shared vec4[128] %756 element 0 word 0: write by invocation 0 (OpStore at word 3228) and write by invocation 1 (OpStore at word 3228) in the same barrier interval (9), work group [0, 0, 0] (and 991 more)
+vvl-neighbour                REJECT  
+    d1 8da4w zpint8 buffer M=128 N=64 K=128 g=32 t128x64k32g22: [race] quantize shader, work group [0, 0, 0]: race on %371[4]: invocation 0 (OpLoad at word 1272) reads it, invocation 4 (OpStore at word 1281) writes it, in the same barrier interval (interval 1)
+vvl-two-dimensional          REJECT  
+    d1 8da4w zpint8 buffer M=128 N=64 K=128 g=32 t128x64k32g22: [race] quantize shader, work group [0, 0, 0]: race on %371[0]: invocation 0 (OpStore at word 1194) writes it, invocation 1 (OpStore at word 1194) writes it, in the same barrier interval (interval 0)
+vvl-store-matrix-load        REJECT  
+    vvl-store-matrix-load basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [: [race] work group [0, 0, 0]: race on %639[160].x: invocation 0 (OpStore at word 5394) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 5542, cooperative access 9) reads it, in the same barrier interval (interval 1)
+vvl-matrix-store-load        REJECT  
+    vvl-matrix-store-load basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [: [race] work group [0, 0, 0]: race on %639[0].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 5818, cooperative access 17) writes it, invocation 0 (OpLoad at word 6036) reads it, in the same barrier interval (interval 3)
+vvl-matrix-overlap           REJECT  
+    d64-one-block-cap-eq: races    REJECT order rising: prefill: shared uvec4[160] %183 element 0 word 0: read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 4083) and write by coopMatStore (OpCooperativeMatrixStoreKHR at word 2174) in the same barrier interval (12), work group [0, 0, 0] (and 1023 more)
+vvl-shared-bounds            REJECT  
+    vvl-shared-bounds basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1: [bounds] work group [0, 0, 0]: invocation 0: OpAccessChain at word 3365: index 536 of %639 (size 512)
+vvl-across-functions         REJECT  
+    vvl-across-functions basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1: [race] work group [0, 0, 0]: race on %639[0].x: invocation 0 (OpStore at word 3249) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 5120, cooperative access 1) reads it, in the same barrier interval (interval 0)
+vvl-group-size               REJECT  
+    vvl-group-size basic32 shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1: [race] work group [0, 0, 0]: race on %582[0].x: invocation 0 (OpStore at word 1620) writes it, invocation 64 (OpStore at word 1620) writes it, in the same barrier interval (interval 0)
+vvl-atomic-load              UNKNOWN 
+    total: 0 ACCEPT, 0 REJECT, 3 UNKNOWN; 0 not selected by the host
+et-return-before-barrier     REJECT  
+    et-return-before-barrier basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] group: [uniformity] work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 3451 while invocation 16 has returned
+et-sums-twice                REJECT  
+    d6 8da4w zpint8 buffer M=256 N=64 K=1024 g=256 t128x64k32g22: [value] quantize shader: sum of row 0, group 0: xq[0][0] 2 times instead of 1, xq[0][1] 2 times instead of 1, ... (128 terms); e.g. with integer data (trial 0) the shader gives -17290, the definition -11522
+et-sums-stride               REJECT  
+    d1 8da4w zpint8 buffer M=128 N=64 K=128 g=32 t128x64k32g22: [bounds] work group [0, 0, 0]: invocation 0: OpLoad at word 1617 reads t_weight_sums at byte 1024, past its end
+et-product-fp16              ACCEPT     <-- expected REJECT
+et-taps-skipped              REJECT  
+    et-taps-skipped basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1, : [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: missing in(0,0,0)*w(0,0,4), in(1,0,0)*w(0,0,5), in(0,1,0)*w(0,0,7), ... (16 in total); extra in(0,0,0)*w(0,0,0), in(1,0,0)*w(0,0,1), in(0,1,0)*w(0,0,2), ... (16 in total); e.g. with small integer
+et-dims-order                REJECT  
+    et-dims-order basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1, 1]: [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an element of the packed weight that the pack shader did not write
+et-tile-count                REJECT  
+    et-tile-count basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1, 1]: [bounds] work group [0, 0, 0]: invocation 0: OpLoad at word 4642 reads t_weight_packed at byte 1024, past its end
+et-max-from-zero             REJECT  
+    d64-one-block-exact: value    REJECT order peaks: not decided in exact arithmetic (32 comparisons that the order of the scores does not decide, the first: comparison of 0 with a score of row 21), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_peaks(row, c), V integers): [s=1][h=0][d=47] = 3.58398, expected 8.00000
+et-softmax-naive             REJECT  
+    d64-one-block-exact: value    REJECT order peaks: not decided in exact arithmetic (output [s=0][h=0][d=0] is made from the larger of two values whose order is not known (2048 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_peaks(row, c), V integers): [s=1][h=0][d=47] = 3.58398, expected 8.00000
+et-nibble-order              REJECT  
+    s1 4w texture3d M=128 N=128 K=32 g=32 t128x128k32g24: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][0]*q[0][0]*s[0][0], x[0][1]*q[0][1]*s[0][0], ... (32 terms); extra x[0][0]*q[4][0]*s[0][0], x[0][1]*q[4][1]*s[0][0], ... (32 terms); e.g. with integer data (trial 0) the shader gives -24, the definition -636
+et-broadcast-dim             REJECT  
+    d1 8da4w zpint8 buffer M=128 N=64 K=128 g=32 t128x64k32g22: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing -sx[0]*zp[0]*q[1][0]*s[1][0], -sx[0]*zp[0]*q[1][1]*s[1][0], ... (128 terms); extra -sx[0]*zp[1]*q[1][0]*s[1][0], -sx[0]*zp[1]*q[1][1]*s[1][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 56604, the definition 1036
+et-packed-dim                REJECT  
+    d64-one-block-exact: value    REJECT order rising: output [s=0][h=0][d=1] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (2032 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=22] = -8.00000, expected 6.00000
+et-alpha-missing             REJECT  
+    et-alpha-missing relusub shape [4, 4, 32, 4, 4, 7, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [1, 20, 1, 0, 1] groups [1: [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: inside the epilogue: missing -1*residual(0,0,0)*residual_alpha; extra -1*residual(0,0,0); e.g. with small integer data the shader gives 27, the definition 26
+et-sums-dimension            REJECT  
+    d1 8da4w zpint8 buffer M=128 N=64 K=128 g=32 t128x64k32g22: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing -sx[0]*zp[0]*q[0][32]*s[0][1], -sx[0]*zp[0]*q[0][33]*s[0][1], ... (96 terms); extra -sx[0]*zp[0]*q[1][0]*s[0][1], -sx[0]*zp[0]*q[1][1]*s[0][1], ... (96 terms); e.g. with integer data (trial 0) the shader gives 16804, the definition -656
+et-stride-for-dilation       REJECT  
+    et-stride-for-dilation strided shape [30, 20, 5, 11, 9, 70, 3, 2, 3, 2, 2, 1, 1, 2] epilogue [0, 0, 0, 0, 0] g: [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra in(1,1,0)*w(0,0,3), in(1,3,0)*w(0,0,5), in(1,1,1)*w(0,1,3), ... (10 in total); e.g. with small integer data the shader gives 6, the definition 3
+et-lane-typo                 REJECT  
+    et-lane-typo basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1, 1]: [value] work group [0, 0, 0]: output element (x 0, y 0, channel 3), written by invocation 0: missing bias(3); extra bias(2); e.g. with small integer data the shader gives 14, the definition 11
+et-wrong-size                REJECT  
+    et-wrong-size strided shape [30, 20, 5, 11, 9, 70, 3, 2, 3, 2, 2, 1, 1, 2] epilogue [0, 0, 0, 0, 0] groups [2,: [bounds] work group [0, 0, 0]: invocation 0: OpImageWrite at word 6701 writes t_out at [12, 0, 0], outside its size [11, 9, 18]
+et-dispatch-fold             REJECT  
+    et-dispatch-fold farpad shape [5, 6, 3, 11, 12, 4, 3, 3, 1, 1, 4, 4, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1,: [ownership] output texel [0, 0, 0] is written twice: by invocation 0 of work group [0, 0, 0] and by invocation 0 of work group [0, 0, 1]
+et-no-return                 REJECT  
+    et-no-return basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1, 1]: [bounds] pack shader, work group [0, 3, 0]: invocation 14: OpStore at word 1129 writes t_weight_packed at f16 element 512, past its end (512)
+et-sum-fp16                  ACCEPT     <-- expected REJECT
+et-rounding                  ACCEPT     <-- expected REJECT
+et-gather-stride             REJECT  
+    amd_t16x32_f16_alc_i2c s1 C 64->32 K 3x3 stride 2,2 pad 0,0 dil 1,1 in 11x15 out 5x7 bias 1 act clamp res sub : [value] work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: inside the epilogue: inside the epilogue: missing in(8,0,0)*w(0,0,0), in(9,0,0)*w(0,0,1), in(10,0,0)*w(0,0,2), ... (576 in total); extra in(4,0,0)*w(0,0,0), in(5,0,0)*w(0,0,1), in(6,0,0)*w(0,0,2)
+et-sums-extent               REJECT  
+    d4 8da4w zpint8 buffer M=128 N=192 K=256 g=128 t128x64k32g22: [bounds] quantize shader, work group [0, 0, 0]: invocation 1: OpStore at word 1352 writes t_int8_input_sums at element 256, past its end (256)
+et-padding-lanes             REJECT  
+    et-padding-lanes strided shape [30, 20, 5, 11, 9, 70, 3, 2, 3, 2, 2, 1, 1, 2] epilogue [0, 0, 0, 0, 0] groups : [bounds] pack shader, work group [2, 0, 0]: invocation 1: OpLoad at word 881 reads t_weight_src at byte 4200, past its end
+et-clamp-65504               UNKNOWN    <-- expected REJECT
+    et-clamp-65504 basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1, 1]: UNKNOWN  (1 of 1 work groups executed, 4 pack work groups, 32 texels, 128 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+own-clamp-bounds             REJECT  
+    own-clamp-bounds basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1, 1,: [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+own-subgroup-number          REJECT  
+    own-subgroup-number basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1,: [uniformity] with interleaved subgroup numbers, work group [0, 0, 0]: invocation 32: OpCooperativeMatrixLoadKHR at word 5191 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+own-residual-channel         REJECT  
+    own-residual-channel epiA shape [30, 20, 32, 11, 9, 70, 3, 2, 3, 2, 2, 1, 1, 2] epilogue [1, 15, 1, 1, 0] grou: [value] work group [1, 0, 0]: output element (x 0, y 0, channel 64), written by invocation 0: inside the epilogue: missing residual(0,0,64)*scale(64)*residual_alpha; extra residual(0,0,0)*scale(64)*residual_alpha; e.g. with small integer data the shader gives 15, the definition 120
+own-negative-remainder       REJECT  
+    own-negative-remainder basic shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] epilogue [0, 0, 0, 0, 0] groups : [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 1482 on an undefined value (OpSMod of -1 and 2 (a negative operand, without maintenance8))
+own-write-input              REJECT  
+    d64-one-block-exact: coverage REJECT order rising: prefill: t_q[0] is an input and is written, OpStore at word 4460, invocation 30 of work group [0, 0, 0]
+own-two-ids                  REJECT  
+    d128-one-block-exact: races    REJECT order rising: prefill: shared uvec4[144] %184 element 45 word 0: write by invocation 0 (OpStore at word 1492) and write by invocation 7 (OpStore at word 1492) in the same barrier interval (0), work group [0, 0, 0] (and 1135 more)
+own-division-fp16            REJECT  
+    d64-one-block-exact: numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V between 51808 and 60000 in magnitude): [s=1][h=0][d=0] = inf, expected 56416.00000
+own-barrier-iteration        REJECT  
+    d64-one-block-exact: races    REJECT order rising: prefill: control flow is not uniform in work group [0, 0, 0]: OpControlBarrier at word 1681 is reached by invocation 0 in iteration 21 and by invocation 1 in iteration 10 of the loop %514
+own-start-value              REJECT  
+    d64-one-block-exact: numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=1][h=0][d=0] = NaN, expected 1.00000
+own-masked-poison            REJECT  
+    amd_t16x32_f16_alc_i2c s0 C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 0 act none res mul sca: [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 3 > maxVal 0
+own-subgroup-number-linear   REJECT  
+    s1 4w texture3d M=128 N=128 K=32 g=32 t128x128k32g24: [uniformity] subgroups numbered interleaved: work group [0, 0, 0]: invocation 32: OpCooperativeMatrixLoadKHR at word 3973 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+own-pack-subgroup            UNKNOWN 
+    total: 0 ACCEPT, 0 REJECT, 4 UNKNOWN; 0 not selected by the host
+own-isa-loop-count           REJECT  
+    check 5: FAIL 2 ((a) wave 0: ISA barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1]
+own-isa-late-store           REJECT  
+    check 5: FAIL 2 ((c) wave 0: word s2 s3 s4: line 397: stores accumulator data in barrier interval 3, the SPIR-V's coopMatStores are in interval 2)
+own-isa-vcc                  REJECT  
+    check 5: FAIL 1 ((b) line 24: reads s106 pending from the load at line 23)
+own-isa-loop-edge            REJECT  
+    check 3: FAIL 56460 (udeepk: wg [0, 0, 0]: [image reads] inv 0 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 2, 4, 6, 8, 12], ISA in [0])
+r-vvl-multi-load             ACCEPT  
+r-vvl-own-element            ACCEPT  
+r-vvl-subgroup-barrier       ACCEPT  
+r-vvl-runtime-stride         ACCEPT  
+r-vvl-disjoint               ACCEPT  
+r-et-two-paths               ACCEPT  
+r-et-size-index              ACCEPT  
+r-et-size-vector             ACCEPT  
+r-et-sums-stride             ACCEPT  
+r-sw-divisor-barrier         ACCEPT  
+r-sw-prologue-barrier        ACCEPT  
+r-own-rows-past              ACCEPT  
+r-own-isa-wait               ACCEPT  
+
+19 unchanged shaders built and run the same way: 19 ACCEPT
+69 wrong shaders: 63 caught (REJECT), 3 missed (ACCEPT), 3 not decided (UNKNOWN)
+13 right shaders: 13 ACCEPT, 0 REJECT, 0 UNKNOWN

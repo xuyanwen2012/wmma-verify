@@ -1,0 +1,12 @@
+# sha256 of the targeted 780M case inputs (regenerate: python3 tools/cases_780m.py DIR; python3 tools/nan_cases.py DIR)
+286f8060fc831e71c07a2262eeb7c6c9052c0f5f8bb2dcfd437f35594daee15c  canc.txt
+d6605a17b89482e10fbfcd4dd22ed52b2e8f656648281a8b025d34e7ea4666de  pos.txt
+1db8dc093b1f76aa7a4b3119a90fee2811a9fc6242b5e06587b1a842d6ad7010  r16.txt
+5d4f49774769a4e371b4d8db5069121f531db48597343ae587ab4c5bde8f53c3  r1.txt
+d64301ddff9fc94608afc195a744a4546882656980d992dadcf9b01d20d392ae  nan.txt
+# sha256 of the full device outputs of the final-harness run (results/780m/2026-12-15/RUNS.txt); committed: excerpts cases_*.txt, cases_nan.txt in full
+0363e9cddc5ca3e93a70a887ef1ec7cb372c7d35012116923b63db3c08671410  r1.out
+0bb17634c182d4950b480f0fe7927cd11a9eefe91273832a22d5ccfa27b155ba  pos.out
+e462cada90b5e8eede8639c0daf6debd466959a778509d5627389eca5704defa  canc.out
+d85c45126415b98d0d5b6f51be77b9c415b00daaaed8a8e9fa2419ee13d85c76  r16.out
+3e541ab0320a3feefc4b593ebad3b0997b1a4ae40dec8e5e91e4240459fe286d  nan.out

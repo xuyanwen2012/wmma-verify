@@ -1,0 +1,29 @@
+# 4-bit linear kernels under test (item 13)
+
+Copied on 2026-12-26 from a development line of ExecuTorch, commit e21d1ed1c7. `linear_q4gsw_wmma` and `linear_dq8ca_q4gsw_wmma` are in ExecuTorch
+`main`; the variants for AMD integrated GPUs and some lines of the bodies are not proposed upstream yet. `build/` holds the generated GLSL
+and SPIR-V (`--optimize`) of the nine variants for the Radeon 780M, of the 4-bit weight pack and of the activation quantize-and-pack shaders
+with group sums (half). Rows of devices that are not under test were cut from `CoopmatFamily.*` and the two yaml files, so line numbers there
+differ from the original. Do not edit.
+
+| File | sha256 |
+|---|---|
+| linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpinherit.spv | 51f9e5c90a8fa2daa6371361b37687b880067cac6fa2530529137a587fc7ae4c |
+| linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8.spv | 94e01b1faa3e3264c1d3af9480f73b783f0345d004a09dc81c6870c00598c272 |
+| linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_half_zpinherit.spv | e46db1ac5f2531cf7ccc7910527141b03dc26b65fc0a60a55c61c5428f264234 |
+| linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_half_zpint8.spv | 0e29453dca166d5cfbb056645a35eb1b27ffbbb38318b8fea499b46f67762713 |
+| linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half.spv | cf8e89580a9d171110e217c2ce7e46f63184eb5441269b86e2bc94a9956d5562 |
+| linear_q4gsw_wmma_t128x256k32g42s32btf32c_texture3d_texture2d_half.spv | 25da00cac7c23a266dec665fcfae26a44904f366d8706b767479b457b8367123 |
+| linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_half.spv | 45c9582f62e761fd57d9fe0e3aab866cd2ed16a468a5b38687839e867766c69f |
+| linear_q4gsw_wmma_t256x128k32g24s32btf32c_texture3d_texture2d_half.spv | 17f8f61fd7f79a09e519f2ea31bf00d6949cb39f7b476cd368ec093037075998 |
+| linear_q4gsw_wmma_t256x128k32g28s32btf32c_texture3d_texture2d_half.spv | ab04337ce1782c0d412a7b667e34fd7f6ed76b288deb675a0bbba9ac783ac097 |
+| pack_q4_linear_weight_buffer.spv | f669580cb519d77546c6e628b3ad2124f472056fb1ad4f8b7519975bd1023ba1 |
+| pack_q4_linear_weight_texture2d.spv | 69bbd96c47bb94db2935669727ba43a634328bbe7e894b9ed4c4f0876c93c70f |
+| quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_half_zpinherit.spv | f645943b9f568d1bbb4b38a2c29abaa6cdf5a90548b4be1997bd9f2b534f6c89 |
+| quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_half_zpint8.spv | b056c1e76e7a3f5d066c37580d24bad0245c6de5feaf6127fb6d93ab9f5068fe |
+| quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_texture3d_half_zpinherit.spv | b9b298cce2d894828fbae2562d6585d453ccdbc5be73e780d61cab8e0ef65dbc |
+| quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_texture3d_half_zpint8.spv | d9f3aae85cdfd74136508dc3e6091af395d90a153a915004df41eb7e718aac02 |
+| quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpinherit.spv | 24ea1b61e22dcc7a5c30b83a95f0f4749cbeb5b3f99c0d4e8e34dfaef1e3f2b8 |
+| quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8.spv | 7fe16f87258147a06cf3e6eff971d2f0645ceec6d952b71d46916d364c4715fe |
+| quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_texture3d_half_zpinherit.spv | 0da04faadf252069406e13c37621f7368cb7facf2852ab9dbba84b021a140691 |
+| quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_texture3d_half_zpint8.spv | 34411936d10b50063ed86789a10c01cf3c28c7f03198bc6b50a699192c0d7abd |

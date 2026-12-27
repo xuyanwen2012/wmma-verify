@@ -1,0 +1,8 @@
+1 thread, user CPU seconds and peak MiB, best of 3, runs alternating; load average before the first run 7.8 (other jobs on the machine)
+before: tv at 702a5ee; after: tv with the alignment and overlap checks
+kernel  shape       before s   MiB   after s   MiB
+vAmd    strided32       0.28    38      0.24    37
+vXe2    strided32       0.25    40      0.29    40
+scalar  deepk64         0.42   115      0.56   115
+vAmd    c128x28         6.56    44      6.61    44
+vXe2    c128x28         7.31    48      7.03    48

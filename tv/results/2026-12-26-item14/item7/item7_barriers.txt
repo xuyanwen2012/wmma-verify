@@ -1,0 +1,137 @@
+== vAmd (conv2d_wmma_t32x64k32g21s32f32a_half.spv, sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af)
+OpMemoryModel addressing 0 memory model Vulkan
+barriers (ordinal, word offset, block, control flow):
+  m1  word  3458 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1084: work-group uniform
+  s1  word  3461 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1084: work-group uniform
+  m2  word  5542 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1085: work-group uniform
+  s2  word  5545 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1085: work-group uniform
+  m3  word  5831 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1085: work-group uniform
+  s3  word  5834 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1085: work-group uniform
+  m4  word  5941 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1085: work-group uniform
+  s4  word  5944 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1085: work-group uniform
+Workgroup-memory accesses (memory operands, control flow):
+  word  3269 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3294 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3319 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3344 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3369 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3394 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5167 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5195 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5228 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5273 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5308 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5331 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5354 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5389 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5434 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5454 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5479 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5494 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5509 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5524 OpStore Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5589 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5617 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5650 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5695 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5730 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5753 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5776 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5811 OpCooperativeMatrixLoadKHR Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5858 OpCooperativeMatrixStoreKHR Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5880 OpCooperativeMatrixStoreKHR Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5912 OpCooperativeMatrixStoreKHR Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  5934 OpCooperativeMatrixStoreKHR Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  6083 OpLoad Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+branches that control a barrier block (condition uniformity):
+  word  1084 OpBranchConditional %1022 in block %1141: condition work-group uniform
+  word  3452 OpBranchConditional %1095 in block %1083: condition work-group uniform
+static check: OK
+
+== vAmdU (conv2d_wmma_t32x64k32g21s32f32au_half.spv, sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d)
+OpMemoryModel addressing 0 memory model Vulkan
+barriers (ordinal, word offset, block, control flow):
+  m1  word  2631 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1030: work-group uniform
+  s1  word  2634 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1030: work-group uniform
+  m2  word  4019 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1031: work-group uniform
+  s2  word  4022 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1031: work-group uniform
+  m3  word  4308 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1031: work-group uniform
+  s3  word  4311 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1031: work-group uniform
+  m4  word  4418 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1031: work-group uniform
+  s4  word  4421 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1031: work-group uniform
+Workgroup-memory accesses (memory operands, control flow):
+  word  2442 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2467 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2492 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2517 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2542 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2567 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3644 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  3672 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  3705 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  3750 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  3785 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  3808 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  3831 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  3866 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  3911 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3931 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3956 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3971 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3986 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  4001 OpStore Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  4066 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4094 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4127 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4172 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4207 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4230 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4253 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4288 OpCooperativeMatrixLoadKHR Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4335 OpCooperativeMatrixStoreKHR Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4357 OpCooperativeMatrixStoreKHR Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4389 OpCooperativeMatrixStoreKHR Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4411 OpCooperativeMatrixStoreKHR Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  4560 OpLoad Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+branches that control a barrier block (condition uniformity):
+  word  1052 OpBranchConditional %968 in block %1087: condition work-group uniform
+  word  2625 OpBranchConditional %1041 in block %1029: condition work-group uniform
+static check: OK
+
+== vXe2 (conv2d_wmma_t32x64k16g42s16m8flf32au_half.spv, sha256 cb478b605b3982d88a41c759fa36f17bf66fe7a608f28fe2f01349ef3a4a53a9)
+OpMemoryModel addressing 0 memory model Vulkan
+barriers (ordinal, word offset, block, control flow):
+  m1  word  1714 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1060: work-group uniform
+  s1  word  1717 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1060: work-group uniform
+  m2  word  2364 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1061: work-group uniform
+  s2  word  2367 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1061: work-group uniform
+  m3  word  2507 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1061: work-group uniform
+  s3  word  2510 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1061: work-group uniform
+  m4  word  2573 OpMemoryBarrier memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory in block %1061: work-group uniform
+  s4  word  2576 OpControlBarrier execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory in block %1061: work-group uniform
+Workgroup-memory accesses (memory operands, control flow):
+  word  1615 OpStore Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  1664 OpStore Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2157 OpCooperativeMatrixLoadKHR Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  2185 OpCooperativeMatrixLoadKHR Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  2233 OpCooperativeMatrixLoadKHR Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  2317 OpStore Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2346 OpStore Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2411 OpCooperativeMatrixLoadKHR Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  2439 OpCooperativeMatrixLoadKHR Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  2487 OpCooperativeMatrixLoadKHR Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  2534 OpCooperativeMatrixStoreKHR Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  2566 OpCooperativeMatrixStoreKHR Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer; control flow work-group uniform, pointer and stride subgroup uniform
+  word  2715 OpLoad Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+branches that control a barrier block (condition uniformity):
+  word  1016 OpBranchConditional %998 in block %1118: condition work-group uniform
+  word  1708 OpBranchConditional %1071 in block %1059: condition work-group uniform
+static check: OK
+
+== pack (pack_conv2d_wmma_weight_half.spv, sha256 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55)
+OpMemoryModel addressing 0 memory model GLSL450
+barriers (ordinal, word offset, block, control flow):
+Workgroup-memory accesses (memory operands, control flow):
+branches that control a barrier block (condition uniformity):
+static check: OK
+

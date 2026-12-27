@@ -1,0 +1,965 @@
+shader version cb889d560e; answers: races bounds coverage value numeric, A = ACCEPT, R = REJECT, U = UNKNOWN
+
+d64: 392 changes, 34 refused by spirv-val, 295 REJECT, 36 UNKNOWN, 27 ACCEPT, 0 errors
+  ACCEPT  BuiltIn of %304 26 -> 28
+  ACCEPT  SpecId of %1106 1 -> 2
+  ACCEPT  SpecId of %1107 2 -> 1
+  ACCEPT  SpecConstant %171 bits 0x3f800000 -> 0x3f800001
+  ACCEPT  SpecConstant %171 bits 0x3f800000 -> 0x3f7fffff
+  ACCEPT  Constant %180 160 -> 161
+  ACCEPT  Constant %180 160 -> 159
+  ACCEPT  SpecConstant %386 0 -> 1
+  ACCEPT  Constant %445 bits 0x0 -> 0xffff
+  ACCEPT  SpecConstant %454 0 -> 1
+  ACCEPT  Constant %562 bits 0xc77fe000 -> 0xc77fe001
+  ACCEPT  Constant %753 128 -> 129
+  ACCEPT  SpecConstant %1105 1 -> 2
+  ACCEPT  SpecConstant %1105 1 -> 0
+  ACCEPT  SpecConstant %1106 1 -> 2
+  ACCEPT  SpecConstant %1106 1 -> 0
+  ACCEPT  SpecConstant %1107 1 -> 2
+  ACCEPT  SpecConstant %1107 1 -> 0
+  ACCEPT  ULessThan at word 911 -> opcode 178
+  ACCEPT  UGreaterThanEqual at word 964 -> opcode 172
+  ACCEPT  UGreaterThan at word 987 -> opcode 174
+  ACCEPT  UDiv at word 1081 -> opcode 137
+  ACCEPT  IAdd at word 1086 -> opcode 130
+  ACCEPT  IAdd at word 2267 -> opcode 130
+  ACCEPT  FOrdGreaterThan at word 3131 -> opcode 190
+  ACCEPT  IAdd at word 4447 -> opcode 130
+  ACCEPT  ULessThan at word 4491 -> opcode 178
+  UUUUU  ArrayStride of %95 2 -> 4
+  URURU  Offset of %96 0 -> 2
+  URURU  Offset of %96 0 -> 4
+  URURU  Offset of %96 0 -> 8
+  URURU  Offset of %96 0 -> 16
+  UUURR  Binding of %98 2 -> 3
+  UUURR  Binding of %98 2 -> 1
+  UUUUU  DescriptorSet of %98 0 -> 1
+  UUURR  SpecId of %171 3 -> 4
+  UUURR  SpecId of %171 3 -> 2
+  UUUUU  ArrayStride of %250 2 -> 4
+  ARARU  Offset of %251 0 -> 2
+  ARARU  Offset of %251 0 -> 4
+  ARARU  Offset of %251 0 -> 8
+  ARARU  Offset of %251 0 -> 16
+  UUUUU  Binding of %253 3 -> 4
+  AAARR  Binding of %253 3 -> 2
+  UUUUU  DescriptorSet of %253 0 -> 1
+  UUUUU  BuiltIn of %304 26 -> 24
+  RURUU  BuiltIn of %304 26 -> 27
+  URUUU  Offset of %310 0 -> 16
+  URUUU  Binding of %312 4 -> 5
+  UUUUU  Binding of %312 4 -> 3
+  UUUUU  DescriptorSet of %312 0 -> 1
+  URUUU  Offset of %322 0 -> 16
+  URUUU  Binding of %324 5 -> 6
+  URUUU  Binding of %324 5 -> 4
+  UUUUU  DescriptorSet of %324 0 -> 1
+  URUUU  Offset of %368 0 -> 4
+  URUUU  Offset of %368 0 -> 8
+  URUUU  Offset of %368 0 -> 16
+  UUUUU  Binding of %370 6 -> 7
+  URURU  Binding of %370 6 -> 5
+  UUUUU  DescriptorSet of %370 0 -> 1
+  UUURR  SpecId of %386 5 -> 6
+  URURU  SpecId of %386 5 -> 4
+  UUUUU  BuiltIn of %391 41 -> 29
+  UUUUU  BuiltIn of %391 41 -> 36
+  UUUUU  BuiltIn of %391 41 -> 40
+  RURRU  SpecId of %454 4 -> 5
+  UUUUU  SpecId of %454 4 -> 3
+  UUUUU  ArrayStride of %464 2 -> 4
+  URURU  Offset of %465 0 -> 2
+  URURU  Offset of %465 0 -> 4
+  URURU  Offset of %465 0 -> 8
+  URURU  Offset of %465 0 -> 16
+  URURU  Binding of %467 1 -> 2
+  UURUU  Binding of %467 1 -> 0
+  UUUUU  DescriptorSet of %467 0 -> 1
+  UUUUU  ArrayStride of %1036 2 -> 4
+  ARRRU  Offset of %1037 0 -> 2
+  ARRRU  Offset of %1037 0 -> 4
+  ARRRU  Offset of %1037 0 -> 8
+  ARRRU  Offset of %1037 0 -> 16
+  UURUU  Binding of %1039 0 -> 1
+  UUUUU  DescriptorSet of %1039 0 -> 1
+  UUUUU  SpecId of %1105 0 -> 1
+  UUUUU  SpecId of %1106 1 -> 0
+  UUUUU  SpecId of %1107 2 -> 3
+  UUUUU  Constant %56 16 -> 17
+  UUUUU  Constant %56 16 -> 15
+  UUUUA  Constant %64 bits 0x0 -> 0x1
+  AAARR  Constant %64 bits 0x0 -> 0xffffffff
+  UUUUU  Constant %70 1 -> 2
+  UUUUU  Constant %70 1 -> 0
+  URRUU  Constant %81 4 -> 5
+  URUUU  Constant %81 4 -> 3
+  URURU  Constant %104 256 -> 257
+  URURU  Constant %104 256 -> 255
+  URURU  Constant %255 64 -> 65
+  RRRUU  Constant %255 64 -> 63
+  ARRRU  Constant %344 32 -> 33
+  RRRRU  Constant %344 32 -> 31
+  UURRU  Constant %400 8 -> 9
+  UURRU  Constant %400 8 -> 7
+  UUUUA  Constant %445 bits 0x0 -> 0x1
+  UURRU  Constant %493 6 -> 7
+  UURRU  Constant %493 6 -> 5
+  UURRU  Constant %498 7 -> 8
+  UURRU  Constant %498 7 -> 6
+  UUUUU  Constant %513 264 -> 265
+  UUUUA  Constant %562 bits 0xc77fe000 -> 0xc77fdfff
+  URURU  Constant %575 2048 -> 2049
+  URURU  Constant %575 2048 -> 2047
+  AAARR  Constant %642 bits 0xff800000 -> 0xff800001
+  UUUUA  Constant %642 bits 0xff800000 -> 0xff7fffff
+  AAARR  Constant %645 2 -> 3
+  UUURR  Constant %645 2 -> 1
+  AAARR  Constant %646 3 -> 4
+  UUURR  Constant %646 3 -> 2
+  AAARR  Constant %657 4 -> 5
+  UUURR  Constant %657 4 -> 3
+  AAARR  Constant %658 5 -> 6
+  UUURR  Constant %658 5 -> 4
+  AAARR  Constant %659 6 -> 7
+  UUURR  Constant %659 6 -> 5
+  AAARR  Constant %660 7 -> 8
+  UUURR  Constant %660 7 -> 6
+  AAARA  Constant %739 bits 0x3f800000 -> 0x3f800001
+  AAAUA  Constant %739 bits 0x3f800000 -> 0x3f7fffff
+  ARAUU  Constant %753 128 -> 127
+  RUURU  Constant %3107 80 -> 81
+  RUURU  Constant %3107 80 -> 79
+  RRRRU  Constant %3108 48 -> 49
+  ARRRU  Constant %3108 48 -> 47
+  UURRU  Constant %3109 9 -> 10
+  UURRU  Constant %3109 9 -> 8
+  UURRU  Constant %3110 10 -> 11
+  UURRU  Constant %3110 10 -> 9
+  UURRU  Constant %3111 11 -> 12
+  UURRU  Constant %3111 11 -> 10
+  UURRU  Constant %3112 12 -> 13
+  UURRU  Constant %3112 12 -> 11
+  UURRU  Constant %3113 13 -> 14
+  UURRU  Constant %3113 13 -> 12
+  UURRU  Constant %3114 14 -> 15
+  UURRU  Constant %3114 14 -> 13
+  RRRRU  Constant %3115 15 -> 16
+  UURRU  Constant %3115 15 -> 14
+  URURU  Constant %3116 1024 -> 1025
+  URURU  Constant %3116 1024 -> 1023
+  URURU  Constant %3117 1280 -> 1281
+  URURU  Constant %3117 1280 -> 1279
+  URURU  Constant %3118 512 -> 513
+  URURU  Constant %3118 512 -> 511
+  URURU  Constant %3119 1536 -> 1537
+  URURU  Constant %3119 1536 -> 1535
+  URURU  Constant %3120 768 -> 769
+  URURU  Constant %3120 768 -> 767
+  URURU  Constant %3121 1792 -> 1793
+  URURU  Constant %3121 1792 -> 1791
+  RUURU  Constant %3122 82 -> 83
+  RUURU  Constant %3122 82 -> 81
+  AAARR  Constant %3123 24 -> 25
+  UUURR  Constant %3123 24 -> 23
+  URUUU  ULessThan at word 911 -> opcode 172
+  URUUU  BranchConditional at word 919: targets exchanged
+  UUUUU  UDiv at word 929 -> opcode 137
+  URUUU  UDiv at word 934 -> opcode 137
+  AARUU  IMul at word 959 -> opcode 128
+  AARUU  BranchConditional at word 972: targets exchanged
+  URUUU  IAdd at word 982 -> opcode 130
+  ARRRU  ISub at word 999 -> opcode 128
+  URURR  IAdd at word 1017 -> opcode 130
+  ARARU  UDiv at word 1022 -> opcode 137
+  URUUU  IAdd at word 1027 -> opcode 130
+  RURRU  IMul at word 1032 -> opcode 128
+  URURU  IAdd at word 1037 -> opcode 130
+  RRRRU  IMul at word 1042 -> opcode 128
+  URUUU  IMul at word 1047 -> opcode 128
+  URURU  IMul at word 1052 -> opcode 128
+  RURUU  UMod at word 1061 -> opcode 134
+  RRUUU  UDiv at word 1066 -> opcode 137
+  RRURU  IMul at word 1071 -> opcode 128
+  RUURU  IMul at word 1076 -> opcode 128
+  URURU  IAdd at word 1091 -> opcode 130
+  URUUU  ULessThan at word 1096 -> opcode 178
+  URURU  ULessThan at word 1096 -> opcode 172
+  AAARR  IAdd at word 1105 -> opcode 130
+  URUUU  ULessThan at word 1121 -> opcode 178
+  UUUUU  ULessThan at word 1121 -> opcode 172
+  UUUUU  BranchConditional at word 1130: targets exchanged
+  RUUUU  IEqual at word 1136 -> opcode 171
+  RUUUU  BranchConditional at word 1144: targets exchanged
+  URURU  BranchConditional at word 1153: targets exchanged
+  URURU  IMul at word 1159 -> opcode 128
+  URUUU  IAdd at word 1164 -> opcode 130
+  UUURR  IMul at word 1169 -> opcode 128
+  URURU  IAdd at word 1174 -> opcode 130
+  URURU  IAdd at word 1189 -> opcode 130
+  URURU  IAdd at word 1204 -> opcode 130
+  URURU  IAdd at word 1219 -> opcode 130
+  URURU  IAdd at word 1241 -> opcode 130
+  URURU  IAdd at word 1256 -> opcode 130
+  URURU  IAdd at word 1271 -> opcode 130
+  URURU  IAdd at word 1286 -> opcode 130
+  URURU  BranchConditional at word 1390: targets exchanged
+  URURU  IMul at word 1396 -> opcode 128
+  URUUU  IAdd at word 1401 -> opcode 130
+  UUURR  IMul at word 1406 -> opcode 128
+  URURU  IAdd at word 1411 -> opcode 130
+  URURU  IAdd at word 1416 -> opcode 130
+  URURU  IAdd at word 1431 -> opcode 130
+  URURU  IAdd at word 1446 -> opcode 130
+  URURU  IAdd at word 1461 -> opcode 130
+  URURU  IAdd at word 1483 -> opcode 130
+  URURU  IAdd at word 1498 -> opcode 130
+  URURU  IAdd at word 1513 -> opcode 130
+  URURU  IAdd at word 1528 -> opcode 130
+  RRUUU  IAdd at word 1568 -> opcode 130
+  UUUUU  IAdd at word 1698 -> opcode 130
+  ARAUU  ULessThan at word 1796 -> opcode 178
+  AAARR  ULessThan at word 1796 -> opcode 172
+  AAARR  BranchConditional at word 1805: targets exchanged
+  URURU  IMul at word 1811 -> opcode 128
+  URUUU  IAdd at word 1816 -> opcode 130
+  URUUU  IAdd at word 1864 -> opcode 130
+  URURU  IAdd at word 1902 -> opcode 130
+  URUUU  IAdd at word 1950 -> opcode 130
+  URURU  IAdd at word 1988 -> opcode 130
+  URUUU  IAdd at word 2036 -> opcode 130
+  URURU  IAdd at word 2074 -> opcode 130
+  URUUU  IAdd at word 2122 -> opcode 130
+  AAARR  IMul at word 2262 -> opcode 128
+  UUURR  ISub at word 2276 -> opcode 128
+  AAARR  SLessThanEqual at word 2394 -> opcode 177
+  AAARR  SLessThanEqual at word 2405 -> opcode 177
+  RUURU  IAdd at word 2471 -> opcode 130
+  UUURR  IAdd at word 2487 -> opcode 130
+  UUURR  ISub at word 2496 -> opcode 128
+  AAARR  SLessThanEqual at word 2614 -> opcode 177
+  AAARR  SLessThanEqual at word 2625 -> opcode 177
+  RRURU  IAdd at word 2691 -> opcode 130
+  UUURR  IAdd at word 2707 -> opcode 130
+  UUURR  ISub at word 2716 -> opcode 128
+  AAARR  SLessThanEqual at word 2834 -> opcode 177
+  AAARR  SLessThanEqual at word 2845 -> opcode 177
+  RRURU  IAdd at word 2911 -> opcode 130
+  UUURR  IAdd at word 2927 -> opcode 130
+  UUURR  ISub at word 2936 -> opcode 128
+  AAARR  SLessThanEqual at word 3054 -> opcode 177
+  AAARR  SLessThanEqual at word 3065 -> opcode 177
+  AAARR  FOrdGreaterThan at word 3131 -> opcode 184
+  AAAUR  GroupNonUniformAny at word 3136 -> opcode 334
+  AAARR  BranchConditional at word 3144: targets exchanged
+  AAARR  BranchConditional at word 3153: targets exchanged
+  AAARR  FSub at word 3163 -> opcode 129
+  AAARR  FDiv at word 3185 -> opcode 133
+  RRUUU  ULessThan at word 3201 -> opcode 178
+  RUUUU  ULessThan at word 3201 -> opcode 172
+  RUUUU  BranchConditional at word 3210: targets exchanged
+  RUUUU  IMul at word 3216 -> opcode 128
+  RRURU  IAdd at word 3221 -> opcode 130
+  RUUUU  IAdd at word 3243 -> opcode 130
+  AAARR  FDiv at word 3276 -> opcode 133
+  AAARR  FDiv at word 3288 -> opcode 133
+  AAARR  FDiv at word 3300 -> opcode 133
+  AAARR  FDiv at word 3312 -> opcode 133
+  AAAAR  FDiv at word 3337 -> opcode 133
+  AAAAR  FDiv at word 3349 -> opcode 133
+  AAAAR  FDiv at word 3361 -> opcode 133
+  AAAAR  FDiv at word 3373 -> opcode 133
+  AAARR  FSub at word 3412 -> opcode 129
+  AAARR  FSub at word 3423 -> opcode 129
+  AAARR  FAdd at word 3444 -> opcode 131
+  AAARR  FAdd at word 3454 -> opcode 131
+  AAARR  FAdd at word 3464 -> opcode 131
+  AAARR  FAdd at word 3469 -> opcode 131
+  AAARR  FAdd at word 3484 -> opcode 131
+  AAARR  FAdd at word 3494 -> opcode 131
+  AAARR  FAdd at word 3504 -> opcode 131
+  AAARR  FAdd at word 3509 -> opcode 131
+  AAARR  FSub at word 3578 -> opcode 129
+  AAARR  FSub at word 3589 -> opcode 129
+  AAARR  FAdd at word 3610 -> opcode 131
+  AAARR  FAdd at word 3620 -> opcode 131
+  AAARR  FAdd at word 3630 -> opcode 131
+  AAARR  FAdd at word 3635 -> opcode 131
+  AAARR  FAdd at word 3650 -> opcode 131
+  AAARR  FAdd at word 3660 -> opcode 131
+  AAARR  FAdd at word 3670 -> opcode 131
+  AAARR  FAdd at word 3675 -> opcode 131
+  AAARR  FSub at word 3744 -> opcode 129
+  AAARR  FSub at word 3755 -> opcode 129
+  AAARR  FAdd at word 3776 -> opcode 131
+  AAARR  FAdd at word 3786 -> opcode 131
+  AAARR  FAdd at word 3796 -> opcode 131
+  AAARR  FAdd at word 3801 -> opcode 131
+  AAARR  FAdd at word 3816 -> opcode 131
+  AAARR  FAdd at word 3826 -> opcode 131
+  AAARR  FAdd at word 3836 -> opcode 131
+  AAARR  FAdd at word 3841 -> opcode 131
+  AAARR  FSub at word 3910 -> opcode 129
+  AAARR  FSub at word 3921 -> opcode 129
+  AAARR  FAdd at word 3942 -> opcode 131
+  AAARR  FAdd at word 3952 -> opcode 131
+  AAARR  FAdd at word 3962 -> opcode 131
+  AAARR  FAdd at word 3967 -> opcode 131
+  AAARR  FAdd at word 3982 -> opcode 131
+  AAARR  FAdd at word 3992 -> opcode 131
+  AAARR  FAdd at word 4002 -> opcode 131
+  AAARR  FAdd at word 4007 -> opcode 131
+  AAARR  IAdd at word 4438 -> opcode 130
+  AAARR  ULessThan at word 4491 -> opcode 172
+  AAARR  BranchConditional at word 4500: targets exchanged
+  ARARU  IAdd at word 4506 -> opcode 130
+  AAARR  IAdd at word 4539 -> opcode 130
+  AAARR  FDiv at word 4572 -> opcode 133
+  AAARR  FDiv at word 4584 -> opcode 133
+  AAARR  FDiv at word 4596 -> opcode 133
+  AAARR  FDiv at word 4608 -> opcode 133
+  AAARR  FDiv at word 4633 -> opcode 133
+  AAARR  FDiv at word 4645 -> opcode 133
+  AAARR  FDiv at word 4657 -> opcode 133
+  AAARR  FDiv at word 4669 -> opcode 133
+  ARRUU  BranchConditional at word 4680: targets exchanged
+  RRRRU  IAdd at word 4714 -> opcode 130
+  ARRRU  IAdd at word 4739 -> opcode 130
+  RRRRU  IAdd at word 4764 -> opcode 130
+  RURRU  IMul at word 4789 -> opcode 128
+  ARRUU  IAdd at word 4794 -> opcode 130
+  RURRU  IAdd at word 4819 -> opcode 130
+  RURRU  IAdd at word 4844 -> opcode 130
+  RURRU  IAdd at word 4869 -> opcode 130
+  URUUU  ULessThan at word 4901 -> opcode 178
+  AARUU  ULessThan at word 4901 -> opcode 172
+  AARUU  BranchConditional at word 4910: targets exchanged
+  AARUU  IEqual at word 4970 -> opcode 171
+  ARRUU  LogicalAnd at word 4975 -> opcode 166
+  ARRUU  BranchConditional at word 4983: targets exchanged
+  ARRUU  IMul at word 5000 -> opcode 128
+  RURRU  IAdd at word 5005 -> opcode 130
+  AARRU  IMul at word 5010 -> opcode 128
+  RURRU  IAdd at word 5015 -> opcode 130
+  RURRU  IAdd at word 5043 -> opcode 130
+  RURRU  IAdd at word 5071 -> opcode 130
+  RURRU  IAdd at word 5090 -> opcode 130
+  RURRU  IAdd at word 5118 -> opcode 130
+  RURRU  IAdd at word 5137 -> opcode 130
+  RURRU  IAdd at word 5165 -> opcode 130
+  RURRU  IAdd at word 5184 -> opcode 130
+  ARAUU  IAdd at word 5203 -> opcode 130
+  RURRU  IAdd at word 5219 -> opcode 130
+  RURRU  IAdd at word 5247 -> opcode 130
+  RURRU  IAdd at word 5275 -> opcode 130
+  RURRU  IAdd at word 5294 -> opcode 130
+  RURRU  IAdd at word 5322 -> opcode 130
+  RURRU  IAdd at word 5341 -> opcode 130
+  RURRU  IAdd at word 5369 -> opcode 130
+  RURRU  IAdd at word 5388 -> opcode 130
+  AARUU  IAdd at word 5415 -> opcode 130
+
+d128: 471 changes, 34 refused by spirv-val, 376 REJECT, 36 UNKNOWN, 25 ACCEPT, 0 errors
+  ACCEPT  BuiltIn of %305 26 -> 28
+  ACCEPT  SpecId of %1107 1 -> 2
+  ACCEPT  SpecId of %1108 2 -> 1
+  ACCEPT  SpecConstant %172 bits 0x3f800000 -> 0x3f800001
+  ACCEPT  SpecConstant %172 bits 0x3f800000 -> 0x3f7fffff
+  ACCEPT  Constant %181 144 -> 145
+  ACCEPT  Constant %181 144 -> 143
+  ACCEPT  SpecConstant %387 0 -> 1
+  ACCEPT  Constant %445 bits 0x0 -> 0xffff
+  ACCEPT  SpecConstant %454 0 -> 1
+  ACCEPT  Constant %563 bits 0xc77fe000 -> 0xc77fe001
+  ACCEPT  SpecConstant %1106 1 -> 2
+  ACCEPT  SpecConstant %1106 1 -> 0
+  ACCEPT  SpecConstant %1107 1 -> 2
+  ACCEPT  SpecConstant %1107 1 -> 0
+  ACCEPT  SpecConstant %1108 1 -> 2
+  ACCEPT  SpecConstant %1108 1 -> 0
+  ACCEPT  ULessThan at word 1003 -> opcode 178
+  ACCEPT  UGreaterThanEqual at word 1056 -> opcode 172
+  ACCEPT  UGreaterThan at word 1079 -> opcode 174
+  ACCEPT  IEqual at word 1228 -> opcode 171
+  ACCEPT  BranchConditional at word 1236: targets exchanged
+  ACCEPT  FOrdGreaterThan at word 3869 -> opcode 190
+  ACCEPT  ULessThan at word 5762 -> opcode 178
+  ACCEPT  IEqual at word 6203 -> opcode 171
+  UUUUU  ArrayStride of %96 2 -> 4
+  URURU  Offset of %97 0 -> 2
+  URURU  Offset of %97 0 -> 4
+  URURU  Offset of %97 0 -> 8
+  URURU  Offset of %97 0 -> 16
+  UUURR  Binding of %99 2 -> 3
+  URURU  Binding of %99 2 -> 1
+  UUUUU  DescriptorSet of %99 0 -> 1
+  UUURR  SpecId of %172 3 -> 4
+  UUURR  SpecId of %172 3 -> 2
+  UUUUU  ArrayStride of %251 2 -> 4
+  ARARU  Offset of %252 0 -> 2
+  ARARU  Offset of %252 0 -> 4
+  ARARU  Offset of %252 0 -> 8
+  ARARU  Offset of %252 0 -> 16
+  UUUUU  Binding of %254 3 -> 4
+  AAARR  Binding of %254 3 -> 2
+  UUUUU  DescriptorSet of %254 0 -> 1
+  UUUUU  BuiltIn of %305 26 -> 24
+  RURUU  BuiltIn of %305 26 -> 27
+  URUUU  Offset of %311 0 -> 16
+  URUUU  Binding of %313 4 -> 5
+  UUUUU  Binding of %313 4 -> 3
+  UUUUU  DescriptorSet of %313 0 -> 1
+  URUUU  Offset of %323 0 -> 16
+  URUUU  Binding of %325 5 -> 6
+  URUUU  Binding of %325 5 -> 4
+  UUUUU  DescriptorSet of %325 0 -> 1
+  URUUU  Offset of %368 0 -> 4
+  URUUU  Offset of %368 0 -> 8
+  URUUU  Offset of %368 0 -> 16
+  UUUUU  Binding of %370 6 -> 7
+  URURU  Binding of %370 6 -> 5
+  UUUUU  DescriptorSet of %370 0 -> 1
+  UUURR  SpecId of %387 5 -> 6
+  URURU  SpecId of %387 5 -> 4
+  UUUUU  BuiltIn of %392 41 -> 29
+  UUUUU  BuiltIn of %392 41 -> 36
+  UUUUU  BuiltIn of %392 41 -> 40
+  RURRU  SpecId of %454 4 -> 5
+  UUUUU  SpecId of %454 4 -> 3
+  UUUUU  ArrayStride of %464 2 -> 4
+  URURU  Offset of %465 0 -> 2
+  URURU  Offset of %465 0 -> 4
+  URURU  Offset of %465 0 -> 8
+  URURU  Offset of %465 0 -> 16
+  UUURR  Binding of %467 1 -> 2
+  UURUU  Binding of %467 1 -> 0
+  UUUUU  DescriptorSet of %467 0 -> 1
+  UUUUU  ArrayStride of %1037 2 -> 4
+  ARRRU  Offset of %1038 0 -> 2
+  ARRRU  Offset of %1038 0 -> 4
+  ARRRU  Offset of %1038 0 -> 8
+  ARRRU  Offset of %1038 0 -> 16
+  UURUU  Binding of %1040 0 -> 1
+  UUUUU  DescriptorSet of %1040 0 -> 1
+  UUUUU  SpecId of %1106 0 -> 1
+  UUUUU  SpecId of %1107 1 -> 0
+  UUUUU  SpecId of %1108 2 -> 3
+  RUUUU  Constant %53 4 -> 5
+  RUUUU  Constant %53 4 -> 3
+  UUUUU  Constant %57 16 -> 17
+  UUUUU  Constant %57 16 -> 15
+  UUUUA  Constant %66 bits 0x0 -> 0x1
+  AAARR  Constant %66 bits 0x0 -> 0xffffffff
+  UUUUU  Constant %72 1 -> 2
+  UUUUU  Constant %72 1 -> 0
+  RURUU  Constant %83 8 -> 9
+  URUUU  Constant %83 8 -> 7
+  URURU  Constant %105 256 -> 257
+  URURU  Constant %105 256 -> 255
+  URURU  Constant %187 9 -> 10
+  UURRU  Constant %187 9 -> 8
+  RRRRU  Constant %256 128 -> 129
+  RRRUU  Constant %256 128 -> 127
+  ARRRU  Constant %375 64 -> 65
+  ARRRU  Constant %375 64 -> 63
+  UUUUA  Constant %445 bits 0x0 -> 0x1
+  RUUUU  Constant %494 6 -> 7
+  RUUUU  Constant %494 6 -> 5
+  URUUU  Constant %499 7 -> 8
+  UURUU  Constant %499 7 -> 6
+  UUUUU  Constant %514 264 -> 265
+  UUUUA  Constant %563 bits 0xc77fe000 -> 0xc77fdfff
+  URURU  Constant %576 8192 -> 8193
+  URURU  Constant %576 8192 -> 8191
+  AAARR  Constant %643 bits 0xff800000 -> 0xff800001
+  UUUUA  Constant %643 bits 0xff800000 -> 0xff7fffff
+  AAARR  Constant %646 2 -> 3
+  UUURR  Constant %646 2 -> 1
+  AAARR  Constant %647 3 -> 4
+  UUURR  Constant %647 3 -> 2
+  AAARR  Constant %658 4 -> 5
+  UUURR  Constant %658 4 -> 3
+  AAARR  Constant %659 5 -> 6
+  UUURR  Constant %659 5 -> 4
+  AAARR  Constant %660 6 -> 7
+  UUURR  Constant %660 6 -> 5
+  AAARR  Constant %661 7 -> 8
+  UUURR  Constant %661 7 -> 6
+  ARRRU  Constant %694 32 -> 33
+  URURU  Constant %694 32 -> 31
+  AAARA  Constant %741 bits 0x3f800000 -> 0x3f800001
+  AAAUA  Constant %741 bits 0x3f800000 -> 0x3f7fffff
+  ARRRU  Constant %4165 48 -> 49
+  ARRRU  Constant %4165 48 -> 47
+  ARRRU  Constant %4166 80 -> 81
+  ARRRU  Constant %4166 80 -> 79
+  ARRRU  Constant %4167 96 -> 97
+  ARRRU  Constant %4167 96 -> 95
+  RRRRU  Constant %4168 112 -> 113
+  ARRRU  Constant %4168 112 -> 111
+  UURRU  Constant %4169 10 -> 11
+  UURRU  Constant %4169 10 -> 9
+  UURRU  Constant %4170 11 -> 12
+  UURRU  Constant %4170 11 -> 10
+  UURRU  Constant %4171 12 -> 13
+  UURRU  Constant %4171 12 -> 11
+  UURRU  Constant %4172 13 -> 14
+  UURRU  Constant %4172 13 -> 12
+  UURRU  Constant %4173 14 -> 15
+  UURRU  Constant %4173 14 -> 13
+  RRRRU  Constant %4174 15 -> 16
+  UURRU  Constant %4174 15 -> 14
+  URURU  Constant %4175 2048 -> 2049
+  URURU  Constant %4175 2048 -> 2047
+  ARAUU  Constant %4176 4096 -> 4097
+  ARAUU  Constant %4176 4096 -> 4095
+  AAARR  Constant %4177 24 -> 25
+  UUURR  Constant %4177 24 -> 23
+  ARAUU  Constant %4178 6144 -> 6145
+  ARAUU  Constant %4178 6144 -> 6143
+  URURU  Constant %4179 2304 -> 2305
+  URURU  Constant %4179 2304 -> 2303
+  ARAUU  Constant %4181 4352 -> 4353
+  ARAUU  Constant %4181 4352 -> 4351
+  ARAUU  Constant %4183 6400 -> 6401
+  ARAUU  Constant %4183 6400 -> 6399
+  URURU  Constant %4184 512 -> 513
+  URURU  Constant %4184 512 -> 511
+  URURU  Constant %4185 2560 -> 2561
+  URURU  Constant %4185 2560 -> 2559
+  ARAUU  Constant %4187 4608 -> 4609
+  ARAUU  Constant %4187 4608 -> 4607
+  ARAUU  Constant %4189 6656 -> 6657
+  ARAUU  Constant %4189 6656 -> 6655
+  URURU  Constant %4190 768 -> 769
+  URURU  Constant %4190 768 -> 767
+  URURU  Constant %4191 2816 -> 2817
+  URURU  Constant %4191 2816 -> 2815
+  ARAUU  Constant %4193 4864 -> 4865
+  ARAUU  Constant %4193 4864 -> 4863
+  ARAUU  Constant %4195 6912 -> 6913
+  ARAUU  Constant %4195 6912 -> 6911
+  URURU  Constant %4196 1024 -> 1025
+  URURU  Constant %4196 1024 -> 1023
+  URURU  Constant %4197 3072 -> 3073
+  URURU  Constant %4197 3072 -> 3071
+  ARAUU  Constant %4199 5120 -> 5121
+  ARAUU  Constant %4199 5120 -> 5119
+  ARAUU  Constant %4201 7168 -> 7169
+  ARAUU  Constant %4201 7168 -> 7167
+  URURU  Constant %4202 1280 -> 1281
+  URURU  Constant %4202 1280 -> 1279
+  URURU  Constant %4203 3328 -> 3329
+  URURU  Constant %4203 3328 -> 3327
+  ARAUU  Constant %4205 5376 -> 5377
+  ARAUU  Constant %4205 5376 -> 5375
+  ARAUU  Constant %4207 7424 -> 7425
+  ARAUU  Constant %4207 7424 -> 7423
+  URURU  Constant %4208 1536 -> 1537
+  URURU  Constant %4208 1536 -> 1535
+  URURU  Constant %4209 3584 -> 3585
+  URURU  Constant %4209 3584 -> 3583
+  ARAUU  Constant %4211 5632 -> 5633
+  ARAUU  Constant %4211 5632 -> 5631
+  ARAUU  Constant %4213 7680 -> 7681
+  ARAUU  Constant %4213 7680 -> 7679
+  URURU  Constant %4214 1792 -> 1793
+  URURU  Constant %4214 1792 -> 1791
+  URURU  Constant %4215 3840 -> 3841
+  URURU  Constant %4215 3840 -> 3839
+  ARAUU  Constant %4217 5888 -> 5889
+  ARAUU  Constant %4217 5888 -> 5887
+  ARAUU  Constant %4219 7936 -> 7937
+  ARAUU  Constant %4219 7936 -> 7935
+  URUUU  ULessThan at word 1003 -> opcode 172
+  URUUU  BranchConditional at word 1011: targets exchanged
+  UUUUU  UDiv at word 1021 -> opcode 137
+  URUUU  UDiv at word 1026 -> opcode 137
+  AARUU  IMul at word 1051 -> opcode 128
+  AARUU  BranchConditional at word 1064: targets exchanged
+  URUUU  IAdd at word 1074 -> opcode 130
+  ARAUU  ISub at word 1091 -> opcode 128
+  URUUU  IAdd at word 1109 -> opcode 130
+  ARAUU  UDiv at word 1114 -> opcode 137
+  URUUU  IAdd at word 1119 -> opcode 130
+  RURRU  IMul at word 1124 -> opcode 128
+  URURU  IAdd at word 1129 -> opcode 130
+  RRRRU  IMul at word 1134 -> opcode 128
+  URUUU  IMul at word 1139 -> opcode 128
+  URURU  IMul at word 1144 -> opcode 128
+  RUUUU  UMod at word 1153 -> opcode 134
+  RRUUU  UDiv at word 1158 -> opcode 137
+  RUURU  IMul at word 1163 -> opcode 128
+  RUURU  IMul at word 1168 -> opcode 128
+  RUURU  UDiv at word 1173 -> opcode 137
+  RRUUU  IAdd at word 1178 -> opcode 130
+  URURU  IAdd at word 1183 -> opcode 130
+  URUUU  ULessThan at word 1188 -> opcode 178
+  URURU  ULessThan at word 1188 -> opcode 172
+  AAARR  IAdd at word 1197 -> opcode 130
+  URUUU  ULessThan at word 1213 -> opcode 178
+  UUUUU  ULessThan at word 1213 -> opcode 172
+  UUUUU  BranchConditional at word 1222: targets exchanged
+  URURU  BranchConditional at word 1245: targets exchanged
+  URURU  IMul at word 1251 -> opcode 128
+  URUUU  IAdd at word 1256 -> opcode 130
+  UUURR  IMul at word 1261 -> opcode 128
+  URUUU  IAdd at word 1266 -> opcode 130
+  URURU  IAdd at word 1281 -> opcode 130
+  URURU  IAdd at word 1296 -> opcode 130
+  URURU  IAdd at word 1311 -> opcode 130
+  URURU  IAdd at word 1333 -> opcode 130
+  URURU  IAdd at word 1348 -> opcode 130
+  URURU  IAdd at word 1363 -> opcode 130
+  URURU  IAdd at word 1378 -> opcode 130
+  URURU  BranchConditional at word 1482: targets exchanged
+  URURU  IMul at word 1488 -> opcode 128
+  URUUU  IAdd at word 1493 -> opcode 130
+  UUURR  IMul at word 1498 -> opcode 128
+  URUUU  IAdd at word 1503 -> opcode 130
+  URURU  IAdd at word 1508 -> opcode 130
+  URURU  IAdd at word 1523 -> opcode 130
+  URURU  IAdd at word 1538 -> opcode 130
+  URURU  IAdd at word 1553 -> opcode 130
+  URURU  IAdd at word 1575 -> opcode 130
+  URURU  IAdd at word 1590 -> opcode 130
+  URURU  IAdd at word 1605 -> opcode 130
+  URURU  IAdd at word 1620 -> opcode 130
+  RRUUU  IAdd at word 1660 -> opcode 130
+  UUUUU  IAdd at word 1769 -> opcode 130
+  ARAUU  ULessThan at word 1867 -> opcode 178
+  AAARR  ULessThan at word 1867 -> opcode 172
+  AAARR  BranchConditional at word 1876: targets exchanged
+  URUUU  IMul at word 1882 -> opcode 128
+  URURU  IAdd at word 1887 -> opcode 130
+  URUUU  IAdd at word 1920 -> opcode 130
+  ARAUU  IAdd at word 1948 -> opcode 130
+  ARAUU  IAdd at word 1976 -> opcode 130
+  URUUU  IAdd at word 2004 -> opcode 130
+  URUUU  IAdd at word 2037 -> opcode 130
+  ARAUU  IAdd at word 2065 -> opcode 130
+  ARAUU  IAdd at word 2093 -> opcode 130
+  URUUU  IAdd at word 2121 -> opcode 130
+  URUUU  IAdd at word 2154 -> opcode 130
+  ARAUU  IAdd at word 2182 -> opcode 130
+  ARAUU  IAdd at word 2210 -> opcode 130
+  URUUU  IAdd at word 2238 -> opcode 130
+  URUUU  IAdd at word 2271 -> opcode 130
+  ARAUU  IAdd at word 2299 -> opcode 130
+  ARAUU  IAdd at word 2327 -> opcode 130
+  URUUU  IAdd at word 2355 -> opcode 130
+  URUUU  IAdd at word 2388 -> opcode 130
+  ARAUU  IAdd at word 2416 -> opcode 130
+  ARAUU  IAdd at word 2444 -> opcode 130
+  URUUU  IAdd at word 2472 -> opcode 130
+  URUUU  IAdd at word 2505 -> opcode 130
+  ARAUU  IAdd at word 2533 -> opcode 130
+  ARAUU  IAdd at word 2561 -> opcode 130
+  URUUU  IAdd at word 2589 -> opcode 130
+  URUUU  IAdd at word 2622 -> opcode 130
+  ARAUU  IAdd at word 2650 -> opcode 130
+  ARAUU  IAdd at word 2678 -> opcode 130
+  URUUU  IAdd at word 2706 -> opcode 130
+  URUUU  IAdd at word 2739 -> opcode 130
+  ARAUU  IAdd at word 2767 -> opcode 130
+  ARAUU  IAdd at word 2795 -> opcode 130
+  AAARR  IMul at word 2925 -> opcode 128
+  UUURR  IAdd at word 2930 -> opcode 130
+  UUURR  ISub at word 2939 -> opcode 128
+  AAARR  SLessThanEqual at word 3057 -> opcode 177
+  AAARR  SLessThanEqual at word 3068 -> opcode 177
+  RRURU  IAdd at word 3134 -> opcode 130
+  UUURR  IAdd at word 3150 -> opcode 130
+  UUURR  ISub at word 3159 -> opcode 128
+  AAARR  SLessThanEqual at word 3277 -> opcode 177
+  AAARR  SLessThanEqual at word 3288 -> opcode 177
+  RRUUU  IAdd at word 3354 -> opcode 130
+  UUURR  IAdd at word 3370 -> opcode 130
+  UUURR  ISub at word 3379 -> opcode 128
+  AAARR  SLessThanEqual at word 3497 -> opcode 177
+  AAARR  SLessThanEqual at word 3508 -> opcode 177
+  RRURU  IAdd at word 3574 -> opcode 130
+  UUURR  IAdd at word 3590 -> opcode 130
+  UUURR  ISub at word 3599 -> opcode 128
+  AAARR  SLessThanEqual at word 3717 -> opcode 177
+  AAARR  SLessThanEqual at word 3728 -> opcode 177
+  RUURU  IMul at word 3794 -> opcode 128
+  RRUUU  IAdd at word 3799 -> opcode 130
+  URUUU  IAdd at word 3839 -> opcode 130
+  AAARR  FOrdGreaterThan at word 3869 -> opcode 184
+  AAAAR  GroupNonUniformAny at word 3874 -> opcode 334
+  AAARR  BranchConditional at word 3882: targets exchanged
+  AAARR  BranchConditional at word 3891: targets exchanged
+  AAAAR  FSub at word 3901 -> opcode 129
+  AAAAR  FDiv at word 3923 -> opcode 133
+  RRUUU  ULessThan at word 3939 -> opcode 178
+  RUUUU  ULessThan at word 3939 -> opcode 172
+  RUUUU  BranchConditional at word 3948: targets exchanged
+  RUUUU  IMul at word 3954 -> opcode 128
+  RRUUU  IAdd at word 3959 -> opcode 130
+  RUUUU  IAdd at word 3981 -> opcode 130
+  AAAAR  FDiv at word 4014 -> opcode 133
+  AAAAR  FDiv at word 4026 -> opcode 133
+  AAAAR  FDiv at word 4038 -> opcode 133
+  AAAAR  FDiv at word 4050 -> opcode 133
+  AAAAR  FDiv at word 4062 -> opcode 133
+  AAAAR  FDiv at word 4074 -> opcode 133
+  AAAAR  FDiv at word 4086 -> opcode 133
+  AAAAR  FDiv at word 4098 -> opcode 133
+  AAARR  FSub at word 4137 -> opcode 129
+  AAARR  FSub at word 4148 -> opcode 129
+  AAARR  FAdd at word 4169 -> opcode 131
+  AAARR  FAdd at word 4179 -> opcode 131
+  AAARR  FAdd at word 4189 -> opcode 131
+  AAARR  FAdd at word 4194 -> opcode 131
+  AAARR  FAdd at word 4209 -> opcode 131
+  AAARR  FAdd at word 4219 -> opcode 131
+  AAARR  FAdd at word 4229 -> opcode 131
+  AAARR  FAdd at word 4234 -> opcode 131
+  AAARR  FSub at word 4303 -> opcode 129
+  AAARR  FSub at word 4314 -> opcode 129
+  AAARR  FAdd at word 4335 -> opcode 131
+  AAARR  FAdd at word 4345 -> opcode 131
+  AAARR  FAdd at word 4355 -> opcode 131
+  AAARR  FAdd at word 4360 -> opcode 131
+  AAARR  FAdd at word 4375 -> opcode 131
+  AAARR  FAdd at word 4385 -> opcode 131
+  AAARR  FAdd at word 4395 -> opcode 131
+  AAARR  FAdd at word 4400 -> opcode 131
+  AAARR  FSub at word 4469 -> opcode 129
+  AAARR  FSub at word 4480 -> opcode 129
+  AAARR  FAdd at word 4501 -> opcode 131
+  AAARR  FAdd at word 4511 -> opcode 131
+  AAARR  FAdd at word 4521 -> opcode 131
+  AAARR  FAdd at word 4526 -> opcode 131
+  AAARR  FAdd at word 4541 -> opcode 131
+  AAARR  FAdd at word 4551 -> opcode 131
+  AAARR  FAdd at word 4561 -> opcode 131
+  AAARR  FAdd at word 4566 -> opcode 131
+  AAARR  FSub at word 4635 -> opcode 129
+  AAARR  FSub at word 4646 -> opcode 129
+  AAARR  FAdd at word 4667 -> opcode 131
+  AAARR  FAdd at word 4677 -> opcode 131
+  AAARR  FAdd at word 4687 -> opcode 131
+  AAARR  FAdd at word 4692 -> opcode 131
+  AAARR  FAdd at word 4707 -> opcode 131
+  AAARR  FAdd at word 4717 -> opcode 131
+  AAARR  FAdd at word 4727 -> opcode 131
+  AAARR  FAdd at word 4732 -> opcode 131
+  AAARR  IAdd at word 5683 -> opcode 130
+  RUURU  IMul at word 5692 -> opcode 128
+  ARARU  IAdd at word 5697 -> opcode 130
+  ARAUU  IAdd at word 5730 -> opcode 130
+  AAARR  FAdd at word 5746 -> opcode 131
+  AAARR  ULessThan at word 5762 -> opcode 172
+  AAARR  BranchConditional at word 5771: targets exchanged
+  ARARU  IAdd at word 5777 -> opcode 130
+  AAARR  IAdd at word 5810 -> opcode 130
+  AAARR  FDiv at word 5843 -> opcode 133
+  AAARR  FDiv at word 5855 -> opcode 133
+  AAARR  FDiv at word 5867 -> opcode 133
+  AAARR  FDiv at word 5879 -> opcode 133
+  AAARR  FDiv at word 5891 -> opcode 133
+  AAARR  FDiv at word 5903 -> opcode 133
+  AAARR  FDiv at word 5915 -> opcode 133
+  AAARR  FDiv at word 5927 -> opcode 133
+  ARRUU  BranchConditional at word 5938: targets exchanged
+  RRRRU  IAdd at word 5972 -> opcode 130
+  RRRRU  IAdd at word 5997 -> opcode 130
+  RRRRU  IAdd at word 6022 -> opcode 130
+  ARRRU  IAdd at word 6047 -> opcode 130
+  RRRRU  IAdd at word 6072 -> opcode 130
+  RRRRU  IAdd at word 6097 -> opcode 130
+  RRRRU  IAdd at word 6122 -> opcode 130
+  URUUU  ULessThan at word 6154 -> opcode 178
+  AARUU  ULessThan at word 6154 -> opcode 172
+  AARUU  BranchConditional at word 6163: targets exchanged
+  ARRUU  LogicalAnd at word 6208 -> opcode 166
+  ARRUU  BranchConditional at word 6216: targets exchanged
+  ARRUU  IMul at word 6233 -> opcode 128
+  RURRU  IAdd at word 6238 -> opcode 130
+  AARRU  IMul at word 6243 -> opcode 128
+  RURRU  IAdd at word 6248 -> opcode 130
+  RURRU  IAdd at word 6276 -> opcode 130
+  RURRU  IAdd at word 6304 -> opcode 130
+  RURRU  IAdd at word 6323 -> opcode 130
+  RURRU  IAdd at word 6351 -> opcode 130
+  RURRU  IAdd at word 6370 -> opcode 130
+  RURRU  IAdd at word 6398 -> opcode 130
+  RURRU  IAdd at word 6417 -> opcode 130
+  ARAUU  IAdd at word 6436 -> opcode 130
+  RURRU  IAdd at word 6452 -> opcode 130
+  RURRU  IAdd at word 6480 -> opcode 130
+  RURRU  IAdd at word 6508 -> opcode 130
+  RURRU  IAdd at word 6527 -> opcode 130
+  RURRU  IAdd at word 6555 -> opcode 130
+  RURRU  IAdd at word 6574 -> opcode 130
+  RURRU  IAdd at word 6602 -> opcode 130
+  RURRU  IAdd at word 6621 -> opcode 130
+  AARUU  IAdd at word 6648 -> opcode 130
+
+pack: 191 changes, 28 refused by spirv-val, 131 REJECT, 16 UNKNOWN, 16 ACCEPT, 0 errors
+  ACCEPT  SpecId of %208 0 -> 1
+  ACCEPT  SpecId of %209 1 -> 0
+  ACCEPT  SpecId of %210 2 -> 1
+  ACCEPT  SpecConstant %59 0 -> 1
+  ACCEPT  Constant %98 bits 0x0 -> 0x1
+  ACCEPT  SpecConstant %208 1 -> 2
+  ACCEPT  SpecConstant %208 1 -> 0
+  ACCEPT  SpecConstant %209 1 -> 2
+  ACCEPT  SpecConstant %209 1 -> 0
+  ACCEPT  SpecConstant %210 1 -> 2
+  ACCEPT  SpecConstant %210 1 -> 0
+  ACCEPT  UGreaterThanEqual at word 596 -> opcode 172
+  ACCEPT  UGreaterThanEqual at word 601 -> opcode 172
+  ACCEPT  LogicalOr at word 606 -> opcode 167
+  ACCEPT  UGreaterThanEqual at word 611 -> opcode 172
+  ACCEPT  LogicalOr at word 616 -> opcode 167
+  URUUU  Offset of %11 0 -> 16
+  URUUU  Binding of %13 5 -> 6
+  URURR  Binding of %13 5 -> 4
+  UUUUU  DescriptorSet of %13 0 -> 1
+  URUUU  Offset of %26 0 -> 4
+  URUUU  Offset of %26 0 -> 8
+  URUUU  Offset of %26 0 -> 16
+  UUUUU  Binding of %28 6 -> 7
+  UUURR  Binding of %28 6 -> 5
+  UUUUU  DescriptorSet of %28 0 -> 1
+  URUUU  Offset of %32 0 -> 16
+  UUURR  Binding of %34 4 -> 5
+  UUUUU  Binding of %34 4 -> 3
+  UUUUU  DescriptorSet of %34 0 -> 1
+  UUUUU  BuiltIn of %43 28 -> 24
+  UURRU  BuiltIn of %43 28 -> 26
+  RURRU  BuiltIn of %43 28 -> 27
+  UURRU  SpecId of %59 3 -> 4
+  UURRU  SpecId of %59 3 -> 2
+  UUUUU  ArrayStride of %125 8 -> 16
+  UUURR  Offset of %126 0 -> 8
+  UUURR  Offset of %126 0 -> 16
+  UUURR  Binding of %128 2 -> 3
+  UURUU  Binding of %128 2 -> 1
+  UUUUU  DescriptorSet of %128 0 -> 1
+  UUUUU  ArrayStride of %134 8 -> 16
+  AAARR  Offset of %135 0 -> 8
+  AAARR  Offset of %135 0 -> 16
+  UUUUU  Binding of %137 3 -> 4
+  AAARR  Binding of %137 3 -> 2
+  UUUUU  DescriptorSet of %137 0 -> 1
+  UUUUU  ArrayStride of %142 8 -> 16
+  URRRU  Offset of %143 0 -> 8
+  URRRU  Offset of %143 0 -> 16
+  UURRU  Binding of %145 0 -> 1
+  UUUUU  DescriptorSet of %145 0 -> 1
+  UUUUU  ArrayStride of %175 8 -> 16
+  ARRRU  Offset of %176 0 -> 8
+  ARRRU  Offset of %176 0 -> 16
+  UURUU  Binding of %178 1 -> 2
+  UURRU  Binding of %178 1 -> 0
+  UUUUU  DescriptorSet of %178 0 -> 1
+  UURRU  SpecId of %209 1 -> 2
+  UUUUU  SpecId of %210 2 -> 3
+  RURRU  Constant %15 0 -> 1
+  RRRRU  Constant %21 1 -> 2
+  RRRRU  Constant %21 1 -> 0
+  URUUU  Constant %35 2 -> 3
+  UURRU  Constant %35 2 -> 1
+  RURRU  Constant %47 4 -> 5
+  RURRU  Constant %47 4 -> 3
+  RRRRU  Constant %77 16 -> 17
+  RRRRU  Constant %77 16 -> 15
+  AAARR  Constant %98 bits 0x0 -> 0xffff
+  RRRRU  Constant %149 256 -> 257
+  UURRU  Constant %149 256 -> 255
+  RRRRU  Constant %398 3 -> 4
+  UURRU  Constant %398 3 -> 2
+  AARRU  Constant %399 64 -> 65
+  RURRU  Constant %399 64 -> 63
+  UUURR  IAdd at word 554 -> opcode 130
+  RURRU  IMul at word 568 -> opcode 128
+  RURRU  IMul at word 582 -> opcode 128
+  UURRU  BranchConditional at word 624: targets exchanged
+  URRRU  IMul at word 634 -> opcode 128
+  RRRRU  UDiv at word 639 -> opcode 137
+  URRRU  IAdd at word 644 -> opcode 130
+  RURRU  IMul at word 649 -> opcode 128
+  RURRU  IMul at word 654 -> opcode 128
+  URUUU  ULessThan at word 659 -> opcode 178
+  UUURR  ULessThan at word 659 -> opcode 172
+  UUURR  BranchConditional at word 667: targets exchanged
+  UUURR  IMul at word 673 -> opcode 128
+  URURU  IAdd at word 678 -> opcode 130
+  AAARR  UDiv at word 683 -> opcode 137
+  UUURR  IMul at word 688 -> opcode 128
+  URURU  IAdd at word 693 -> opcode 130
+  RRRRU  UDiv at word 736 -> opcode 137
+  RURRU  IMul at word 741 -> opcode 128
+  URRRU  IAdd at word 746 -> opcode 130
+  UURRU  UMod at word 751 -> opcode 134
+  UURRU  IMul at word 756 -> opcode 128
+  URRRU  IAdd at word 761 -> opcode 130
+  UURRU  UMod at word 766 -> opcode 134
+  RRRRU  IAdd at word 771 -> opcode 130
+  RURRU  UDiv at word 776 -> opcode 137
+  UUURR  IAdd at word 790 -> opcode 130
+  UUURR  ULessThan at word 795 -> opcode 178
+  UUURR  ULessThan at word 795 -> opcode 172
+  UUURR  BranchConditional at word 803: targets exchanged
+  UUURR  IMul at word 809 -> opcode 128
+  UUURR  IAdd at word 814 -> opcode 130
+  AAARR  UDiv at word 819 -> opcode 137
+  UUURR  IMul at word 824 -> opcode 128
+  UUURR  IAdd at word 829 -> opcode 130
+  RRRRU  IAdd at word 872 -> opcode 130
+  UURRU  IMul at word 877 -> opcode 128
+  RRRRU  IAdd at word 882 -> opcode 130
+  UURRU  IAdd at word 887 -> opcode 130
+  RURRU  UDiv at word 892 -> opcode 137
+  UUURR  IAdd at word 906 -> opcode 130
+  URUUU  ULessThan at word 911 -> opcode 178
+  UUURR  ULessThan at word 911 -> opcode 172
+  UUURR  BranchConditional at word 919: targets exchanged
+  UUURR  IMul at word 925 -> opcode 128
+  UUURR  IAdd at word 930 -> opcode 130
+  AAARR  UDiv at word 935 -> opcode 137
+  UUURR  IMul at word 940 -> opcode 128
+  UUURR  IAdd at word 945 -> opcode 130
+  URRRU  IAdd at word 988 -> opcode 130
+  UURRU  IMul at word 993 -> opcode 128
+  URRRU  IAdd at word 998 -> opcode 130
+  UURRU  IAdd at word 1003 -> opcode 130
+  RURRU  UDiv at word 1008 -> opcode 137
+  UUURR  IAdd at word 1022 -> opcode 130
+  URUUU  ULessThan at word 1027 -> opcode 178
+  UUURR  ULessThan at word 1027 -> opcode 172
+  UUURR  BranchConditional at word 1035: targets exchanged
+  UUURR  IMul at word 1041 -> opcode 128
+  UUURR  IAdd at word 1046 -> opcode 130
+  AAARR  UDiv at word 1051 -> opcode 137
+  UUURR  IMul at word 1056 -> opcode 128
+  UUURR  IAdd at word 1061 -> opcode 130
+  RRRRU  IAdd at word 1104 -> opcode 130
+  UURRU  IMul at word 1109 -> opcode 128
+  RRRRU  IAdd at word 1114 -> opcode 130
+  UURRU  IAdd at word 1119 -> opcode 130
+  RURRU  UDiv at word 1124 -> opcode 137
+  RURRU  IMul at word 1138 -> opcode 128
+  ARRRU  IAdd at word 1143 -> opcode 130
+  RRRRU  IAdd at word 1148 -> opcode 130
+  RURRU  UDiv at word 1153 -> opcode 137
+  RRRRU  IAdd at word 1194 -> opcode 130
+  RURRU  IMul at word 1199 -> opcode 128
+  RRRRU  IAdd at word 1204 -> opcode 130
+  AARRU  IAdd at word 1209 -> opcode 130
+  RURRU  UDiv at word 1214 -> opcode 137
+  ARRRU  IAdd at word 1255 -> opcode 130
+  RURRU  IMul at word 1260 -> opcode 128
+  ARRRU  IAdd at word 1265 -> opcode 130
+  AARRU  IAdd at word 1270 -> opcode 130
+  RURRU  UDiv at word 1275 -> opcode 137
+  RRRRU  IAdd at word 1316 -> opcode 130
+  RURRU  IMul at word 1321 -> opcode 128
+  RRRRU  IAdd at word 1326 -> opcode 130
+  AARRU  IAdd at word 1331 -> opcode 130
+  RURRU  UDiv at word 1336 -> opcode 137

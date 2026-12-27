@@ -1,0 +1,71 @@
+# item 7's limit shapes: too large for tv spec
+vAmd alim1 shape [2147483647, 2147483647, 5, 46340, 46339, 6, 2, 2, 46341, 46341, 0, 0, 88048, 88048] epilogue [0, 0, 0, 0, 0] groups [1, 65535, 1024]: UNKNOWN  (0 of 67107840 work groups executed, 0 pack work groups, 0 texels, 0 lanes compared)
+    a shape with too many elements for this tool
+vAmd alim2 shape [2147483647, 2147483647, 5, 46340, 46339, 6, 2, 2, 46341, 46341, 2147483647, 2147483647, 88048, 88048] epilogue [0, 0, 0, 0, 0] groups [1, 65535, 1024]: UNKNOWN  (0 of 67107840 work groups executed, 0 pack work groups, 0 texels, 0 lanes compared)
+    a shape with too many elements for this tool
+vAmd alim3 shape [9, 9, 4, 9, 9, 67108859, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1048576, 3, 1]: UNKNOWN  (0 of 3145728 work groups executed, 0 pack work groups, 0 texels, 0 lanes compared)
+    a packed weight too large for this tool
+vAmdU ulim1 shape [2147483647, 2147483647, 32, 46340, 46339, 6, 2, 2, 46341, 46341, 0, 0, 88048, 88048] epilogue [0, 0, 0, 0, 0] groups [1, 65535, 1024]: UNKNOWN  (0 of 67107840 work groups executed, 0 pack work groups, 0 texels, 0 lanes compared)
+    a shape with too many elements for this tool
+vAmdU ulim2 shape [2147483647, 2147483647, 32, 46340, 46339, 6, 2, 2, 46341, 46341, 2147483647, 2147483647, 88048, 88048] epilogue [0, 0, 0, 0, 0] groups [1, 65535, 1024]: UNKNOWN  (0 of 67107840 work groups executed, 0 pack work groups, 0 texels, 0 lanes compared)
+    a shape with too many elements for this tool
+vAmdU ulim3 shape [9, 9, 32, 9, 9, 67108859, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [0, 0, 0, 0, 0] groups [1048576, 3, 1]: UNKNOWN  (0 of 3145728 work groups executed, 0 pack work groups, 0 texels, 0 lanes compared)
+    a packed weight too large for this tool
+vXe2 xlim1 shape [2147483647, 2147483647, 16, 46340, 46339, 6, 2, 2, 46341, 46341, 0, 0, 88048, 88048] epilogue [0, 0, 0, 0, 0] groups [1, 65535, 1024]: UNKNOWN  (0 of 67107840 work groups executed, 0 pack work groups, 0 texels, 0 lanes compared)
+    a shape with too many elements for this tool
+vXe2 xlim2 shape [2147483647, 2147483647, 16, 46340, 46339, 6, 2, 2, 46341, 46341, 2147483647, 2147483647, 88048, 88048] epilogue [0, 0, 0, 0, 0] groups [1, 65535, 1024]: UNKNOWN  (0 of 67107840 work groups executed, 0 pack work groups, 0 texels, 0 lanes compared)
+    a shape with too many elements for this tool
+vXe2 xlim3 shape [9, 9, 16, 9, 9, 134217723, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [0, 0, 0, 0, 0] groups [2097152, 3, 1]: UNKNOWN  (0 of 6291456 work groups executed, 0 pack work groups, 0 texels, 0 lanes compared)
+    a packed weight too large for this tool
+total: 0 ACCEPT, 0 REJECT, 9 UNKNOWN
+
+# C_in 5 on the TAP_UNIFORM kernels (host precondition C_in % WG_TILE_K = 0 violated; item 7's unoh3, xnoh3), raw form
+REJECT  (1 of 1 work groups executed, 6 pack work groups, 32 texels, 128 lanes compared; subgroup numbers: linear)
+    [bounds] work group [0, 0, 0]: invocation 0: OpImageFetch at word 1732 reads t_in at [0, 0, 4], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 0: OpImageFetch at word 1762 reads t_in at [0, 0, 5], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 1: OpImageFetch at word 1732 reads t_in at [0, 0, 4], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 1: OpImageFetch at word 1762 reads t_in at [0, 0, 5], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 2: OpImageFetch at word 1732 reads t_in at [0, 0, 4], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 2: OpImageFetch at word 1762 reads t_in at [0, 0, 5], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 3: OpImageFetch at word 1732 reads t_in at [0, 0, 4], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 3: OpImageFetch at word 1762 reads t_in at [0, 0, 5], outside its size [4, 4, 2]
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an out-of-bounds read
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: an out-of-bounds read
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: an out-of-bounds read
+    [value] ... 128 wrong lanes in this work group
+REJECT  (1 of 1 work groups executed, 5 pack work groups, 32 texels, 128 lanes compared; subgroup numbers: linear)
+    [bounds] work group [0, 0, 0]: invocation 32: OpImageFetch at word 1311 reads t_in at [0, 0, 2], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 32: OpImageFetch at word 1341 reads t_in at [0, 0, 3], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 33: OpImageFetch at word 1311 reads t_in at [0, 0, 2], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 33: OpImageFetch at word 1341 reads t_in at [0, 0, 3], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 34: OpImageFetch at word 1311 reads t_in at [0, 0, 2], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 34: OpImageFetch at word 1341 reads t_in at [0, 0, 3], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 35: OpImageFetch at word 1311 reads t_in at [0, 0, 2], outside its size [4, 4, 2]
+    [bounds] work group [0, 0, 0]: invocation 35: OpImageFetch at word 1341 reads t_in at [0, 0, 3], outside its size [4, 4, 2]
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an out-of-bounds read
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: an out-of-bounds read
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: an out-of-bounds read
+    [value] ... 128 wrong lanes in this work group
+
+# an epilogue with five factors (tv/variants/shapes_not_covered.txt), all kernels
+vAmd leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [2, 2, 1]: UNKNOWN  (4 of 4 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+vAmdU leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [2, 2, 1]: UNKNOWN  (4 of 4 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+vXe2 leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [2, 2, 1]: UNKNOWN  (4 of 4 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+single_amd leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [2, 2, 1]: UNKNOWN  (4 of 4 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+single_xe2 leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [2, 2, 1]: UNKNOWN  (4 of 4 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+tile16x32 leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [3, 3, 1]: UNKNOWN  (9 of 9 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+revk leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [2, 2, 1]: UNKNOWN  (4 of 4 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+splitk leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [2, 2, 1]: UNKNOWN  (4 of 4 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+ntile leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [2, 2, 1]: UNKNOWN  (4 of 4 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+scalar leaky-mul-s shape [4, 9, 32, 4, 9, 65, 1, 1, 1, 1, 0, 0, 1, 1] epilogue [1, 15, 1, 1, 2] groups [5, 3, 1]: UNKNOWN  (15 of 15 work groups executed, 6 pack work groups, 612 texels, 2448 lanes compared)
+    work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a product of more than four elements
+total: 0 ACCEPT, 0 REJECT, 10 UNKNOWN

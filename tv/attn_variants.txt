@@ -1,0 +1,13 @@
+# Modules `tv attn` checks (item 11). One line per module, key=value; paths from the repository root.
+#
+# prefill NAME  spv= [sha256=] head_dim= tile_m= tile_n= subgroup= spec=
+#   One work group (local size subgroup x 1 x 1) per tile_m rows of a query head; the pack pass
+#   covers the context rounded up to tile_n columns (SdpaCoopmat.cpp:89-133).
+#   Bindings: 0 output, 1 Q, 2 packed K, 3 packed V, 4 q_sizes, 5 k_sizes, 6 input_pos.
+# pack          spv= [sha256=] local=XxYxZ context_align= spec=
+#   Bindings: 0 packed K, 1 packed V, 2 K cache, 3 V cache, 4 q_sizes, 5 v_sizes, 6 input_pos.
+# spec=ID:VALUE,..  VALUE: local_x, local_y, local_z, scale, q_row_stride (H_q * head_dim),
+#   context_capacity (C_max rounded up to context_align), or an integer (raw 32 bits).
+pack spv=ref/sdpa-8c3479b140/build/sdpa_coopmat_pack_kv_buffer_half.spv sha256=79d16a082a13866e9bc290f22a185811de531178baf61d32e42cae333a964bf9 local=8x8x1 context_align=64 spec=0:local_x,1:local_y,2:local_z,3:context_capacity
+prefill d64 spv=ref/sdpa-8c3479b140/build/sdpa_coopmat_prefill_d64_t32x32s32_buffer_half.spv sha256=68faf1374416ab535e19e5cc1712c26e0c963d2bd64da30d60299289b0ebece4 head_dim=64 tile_m=32 tile_n=32 subgroup=32 spec=0:local_x,1:local_y,2:local_z,3:scale,4:q_row_stride,5:context_capacity
+prefill d128 spv=ref/sdpa-8c3479b140/build/sdpa_coopmat_prefill_d128_t16x64s32_buffer_half.spv sha256=11ac763c31091863735566dfab6b2ba280d9010eda67a022ef9c73247c9904c9 head_dim=128 tile_m=16 tile_n=64 subgroup=32 spec=0:local_x,1:local_y,2:local_z,3:scale,4:q_row_stride,5:context_capacity

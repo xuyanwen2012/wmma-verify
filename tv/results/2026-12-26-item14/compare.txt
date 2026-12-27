@@ -1,0 +1,135 @@
+== tv/results/2026-12-15/summary.txt -> new:item7/summary.txt
+   lines equal: 795; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-15/coverage.txt -> new:item7/coverage.txt
+   lines equal: 568; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-15/barriers.txt -> new:item7_barriers.txt
+   lines equal: 133; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-15/mutants.txt -> new:item7_mutants/summary.txt
+   lines equal: 596; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26/variant_events.txt -> new:variant_events.txt
+   lines equal: 61; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26/spec_shapes.txt -> new:spec_shapes.txt
+   lines equal: 676; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26/spec_mutants.txt -> new:spec_mutants.txt
+   lines equal: 535; same answer, other text: 1; answer changed: 2; only in the old set: 0; only in the new set: 2
+   ACCEPT -> UNKNOWN
+     old: eq-word-pool  ACCEPT  (vAmd, glsl: shared pool as uint[] instead of uvec4[], same addresses)
+     new: eq-word-pool  UNKNOWN  (vAmd, glsl: shared pool as uint[] instead of uvec4[], same addresses)
+   ACCEPT -> UNKNOWN
+     old: eq-word-pool         ACCEPT    0/76
+     new: eq-word-pool         UNKNOWN   0/76
+   only new: first, shape basic:   [eq-word-pool]
+   only new: OpCooperativeMatrixLoadKHR at word 5424: pointer and stride have to be multiples of 16 bytes, and %278 is only known to start at a multiple of 4 bytes   [eq-word-pool]
+== tv/results/2026-12-26/spec_fuzz.txt -> new:spec_fuzz.txt
+   lines equal: 196; same answer, other text: 3; answer changed: 0; only in the old set: 8; only in the new set: 6
+   only old: 5115 vAmd: constant %133: 4294959104 -> 0  | bits of a computed word are dropped (OpBitwiseAnd at word 6146)   []
+   only old: 5210 vXe2: instruction 697 (opcode 115, %2290): operand 3 %2289 -> %1028  | clamp with bounds that are not known to be in order (OpExtInst at word 3230)   []
+   only old: 5275 scalar: instruction 483 (opcode 169, %646): operand 4 %459 -> %643  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float   []
+   only old: 5290 single_amd: constant %151: 2147483648 -> 0  | bits of a computed float are dropped (OpBitwiseAnd at word 4097)   []
+   only old: 5296 vAmdU: constant %144: 2147483648 -> 0  | bits of a computed float are dropped (OpBitwiseAnd at word 4665)   []
+   only old: 5407 single_amd: constant %133: 4294959104 -> 0  | bits of a computed word are dropped (OpBitwiseAnd at word 4055)   []
+   only old: 5455 single_amd: constant %133: 4294959104 -> 0  | bits of a computed word are dropped (OpBitwiseAnd at word 4055)   []
+   only old: 5594 scalar: instruction 449 (opcode 115, %587): operand 3 %586 -> %443  | clamp with bounds that are not known to be in order (OpExtInst at word 1916)   []
+   only new: 5115 vAmd: constant %133: 4294959104 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float   []
+   only new: 5275 scalar: instruction 483 (opcode 169, %646): operand 4 %459 -> %643  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16   []
+   only new: 5290 single_amd: constant %151: 2147483648 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float   []
+   only new: 5296 vAmdU: constant %144: 2147483648 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float   []
+   only new: 5407 single_amd: constant %133: 4294959104 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float   []
+   only new: 5455 single_amd: constant %133: 4294959104 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float   []
+== tv/results/2026-12-26/spec_fuzz_91000.txt -> new:spec_fuzz_91000.txt
+   lines equal: 26; same answer, other text: 0; answer changed: 0; only in the old set: 1; only in the new set: 1
+   only old: 91053 vXe2: constant %121: 4294959104 -> 0  | bits of a computed word are dropped (OpBitwiseAnd at word 2778)   []
+   only new: 91053 vXe2: constant %121: 4294959104 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float   []
+== tv/results/2026-12-26-item11/summary.txt -> new:attn_summary.txt
+   lines equal: 234; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item11/summary-seed2.txt -> new:attn_summary-seed2.txt
+   lines equal: 234; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item11/special.txt -> new:attn_special.txt
+   lines equal: 44; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item11/gaps.txt -> new:attn_gaps.txt
+   lines equal: 48; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item11/mutants.txt -> new:attn_mutants_8c34.txt
+   lines equal: 731; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item11/sweep.txt -> new:attn_sweep.txt
+   lines equal: 958; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item11-cb889d560e/summary.txt -> new:attn_summary_cb88.txt
+   lines equal: 234; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item11-cb889d560e/summary-seed2.txt -> new:attn_summary-seed2_cb88.txt
+   lines equal: 234; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item11-cb889d560e/special.txt -> new:attn_special_cb88.txt
+   lines equal: 44; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item11-cb889d560e/mutants.txt -> new:attn_mutants_cb88.txt
+   lines equal: 822; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item12/shapes_0.txt,tv/results/2026-12-26-item12/shapes_1.txt -> new:host_shapes_0.txt,new:host_shapes_1.txt,new:host_shapes_2.txt,new:host_shapes_3.txt
+   lines equal: 1792; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item12/rows_0.txt,tv/results/2026-12-26-item12/rows_1.txt -> new:host_rows_0.txt,new:host_rows_1.txt,new:host_rows_2.txt,new:host_rows_3.txt
+   lines equal: 208; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item12/tall.txt -> new:host_tall.txt
+   lines equal: 180; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item12/tiles.txt -> new:host_tiles_0.txt,new:host_tiles_1.txt
+   lines equal: 4; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item12/small_tiles.txt -> new:host_small_tiles.txt
+   lines equal: 112; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item12/clamp.txt -> new:host_clamp.txt
+   lines equal: 237; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item12/wr_columns.txt -> new:host_wr_columns.txt
+   lines equal: 168; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-item12/mutants.txt -> new:host_mutants.txt
+   lines equal: 171; same answer, other text: 3; answer changed: 0; only in the old set: 13; only in the new set: 18
+   only old: s0 (C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 0 act none res mul scale 1): value: work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra -1*in(0,0,0)*residual(0,0,0   [fw-load [amd_t32x64_f32_alc_af_sd_bt_wr] half matrix loaded ]
+   only old: s0 (C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 0 act none res mul scale 1): value: work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra -0.9921875*in(0,0,0)*residu   [fw-store [amd_t32x64_f32_alc_af_sd_bt_wr] half matrix of one]
+   only old: s0 (C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 0 act none res mul scale 1): value: work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: extra w(0,0,0)*residual(0,0,0)*sc   [i2c-pad-one [amd_t16x32_f16_alc_i2c] padding value 1 instead]
+   only old: s0 (C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 0 act none res mul scale 1): value: gather shader, work group [1, 0, 0]: invocation 0: OpUDiv at word 902: OpUDiv by zero is undefined behaviour   [i2c-div-mask [amd_t16x32_f16_alc_i2c] the same with a divisi]
+   only old: eq-i2c-clamp [amd_t16x32_f16_alc_i2c] the input row clamped to the rows it is in, minus itself: 56 ACCEPT, 0 REJECT, 0 UNKNOWN   [eq-i2c-clamp [amd_t16x32_f16_alc_i2c] the input row clamped ]
+   only old: gather shader, the shader depends on subgroups (%82 with built-in 41), and the host does not fix the subgroup size of this dispatch   [sg-gather [amd_t16x32_f16_alc_i2c] the K texel of the gather]
+   only old: pack shader: the shader depends on subgroups (%120 with built-in 41), and the host does not fix the subgroup size of this dispatch   [sg-pack [amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr] the output ch]
+   only old: fw-stride [amd_t16x32_f16_alc_af_dg] the same with rows 36 bytes apart: 0 ACCEPT, 0 REJECT, 28 UNKNOWN   [fw-stride [amd_t16x32_f16_alc_af_dg] the same with rows 36 b]
+   only old: OpCooperativeMatrixStoreKHR at word 5522: pointer and stride have to be multiples of 16 bytes, and its stride of 9 elements is 36 bytes   [fw-stride [amd_t16x32_f16_alc_af_dg] the same with rows 36 b]
+   only old: merge shader: the shader depends on subgroups (%233 with built-in 41), and the host does not fix the subgroup size of this dispatch   [sg-merge [amd_t16x32_f16_alc_af_sk2_dg] the output texel of ]
+   only old: pack shader: the constant 2049 is not an f16: rounding is not modelled (OpConvertSToF at word 894)   [pack-f16-index [amd_t32x64_f32_alc_af_sd_bt_wr] the index of]
+   only old: pack shader: the integer 33024 does not fit the 16 bits RelaxedPrecision allows (OpIMul at word 573)   [pack-mediump [amd_t32x64_f32_alc_af_sd_bt_wr] integers of th]
+   only old: 73 of 73 wrong shaders REJECT with a counterexample; not as expected: none   [73 of 73 wrong shaders]
+   only new: fp16-sum [amd_t64x64_f32_alc_af_dg_tu_bt] an fp32 kernel with the accumulator and epilogue types of an fp16 one (item 14): 0 ACCEPT, 23 REJECT, 5 UNKNOWN {'value': 91}   [fp16-sum [amd_t64x64_f32_alc_af_dg_tu_bt] an fp32 kernel wit]
+   only new: s1 (C 64->1 K 3x3 stride 1,1 pad 1,1 dil 1,1 in 5x13 out 5x13 bias 1 act clamp res sub scale 1): value: work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: inside the epilogue: missing ac   [fp16-sum [amd_t64x64_f32_alc_af_dg_tu_bt] an fp32 kernel wit]
+   only new: fw-stride [amd_t16x32_f16_alc_af_dg] result matrix through single float words with rows 36 bytes apart, and back: 0 ACCEPT, 28 REJECT, 0 UNKNOWN {'alignment': 28}   [fw-stride [amd_t16x32_f16_alc_af_dg] result matrix through s]
+   only new: s0 (C 3->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 0 act none res mul scale 1): alignment: work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixStoreKHR at word 5522 at byte 0 of %870 with a stride of 36 by   [fw-stride [amd_t16x32_f16_alc_af_dg] result matrix through s]
+   only new: s0 (C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 0 act none res mul scale 1): value: gather shader, work group [1, 0, 0]: invocation 0: OpUDiv at word 902: division by 0, which is undefined behaviour   [i2c-div-mask [amd_t16x32_f16_alc_i2c] the same with a divisi]
+   only new: fp16-bias [amd_t32x64_f32_alc_af_sd_bt_wr] an fp32 kernel that converts the sum to fp16 and adds the bias there (item 14): 0 ACCEPT, 0 REJECT, 28 UNKNOWN   [fp16-bias [amd_t32x64_f32_alc_af_sd_bt_wr] an fp32 kernel th]
+   only new: a value computed from tensor data becomes fp16 without round_to_f16: rounding is not modelled   [fp16-bias [amd_t32x64_f32_alc_af_sd_bt_wr] an fp32 kernel th]
+   only new: gather shader, %82 with built-in 41 depends on subgroups, and the subgroup size of this dispatch is not known   [sg-gather [amd_t16x32_f16_alc_i2c] the K texel of the gather]
+   only new: pack shader: %120 with built-in 41 depends on subgroups, and the subgroup size of this dispatch is not known   [sg-pack [amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr] the output ch]
+   only new: float arithmetic on constants, Sub(0e0, 1e0), whose rounding Vulkan leaves open (OpFSub at word 3449)   [fw-load [amd_t32x64_f32_alc_af_sd_bt_wr] half matrix loaded ]
+   only new: float arithmetic on constants, Sub(7.826805114746094e-3, 1e0), whose rounding Vulkan leaves open (OpFSub at word 3402)   [fw-store [amd_t32x64_f32_alc_af_sd_bt_wr] half matrix of one]
+   only new: gather shader, float arithmetic on constants, Mul(1e0, 1.6777216e7), whose rounding Vulkan leaves open (OpVectorTimesScalar at word 921)   [i2c-pad-one [amd_t16x32_f16_alc_i2c] padding value 1 instead]
+   only new: eq-i2c-clamp [amd_t16x32_f16_alc_i2c] the input row clamped to the rows it is in, minus itself: 20 ACCEPT, 0 REJECT, 36 UNKNOWN   [eq-i2c-clamp [amd_t16x32_f16_alc_i2c] the input row clamped ]
+   only new: gather shader, float arithmetic on constants, Sub(1e0, 1e0), whose rounding Vulkan leaves open (OpFSub at word 888)   [eq-i2c-clamp [amd_t16x32_f16_alc_i2c] the input row clamped ]
+   only new: merge shader: %233 with built-in 41 depends on subgroups, and the subgroup size of this dispatch is not known   [sg-merge [amd_t16x32_f16_alc_af_sk2_dg] the output texel of ]
+   only new: pack shader: the constant 2.049e3 is rounded in 16 bits (OpConvertSToF at word 894)   [pack-f16-index [amd_t32x64_f32_alc_af_sd_bt_wr] the index of]
+   only new: pack shader: an integer with RelaxedPrecision that is not in 0 to 32767: 33024   [pack-mediump [amd_t32x64_f32_alc_af_sd_bt_wr] integers of th]
+   only new: 72 of 72 wrong shaders REJECT with a counterexample; not as expected: none   [72 of 72 wrong shaders]
+== tv/results/2026-12-26-linear-numberings/plan.txt -> new:lin_plan.txt
+   lines equal: 190; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-linear-numberings/early_return.txt -> new:lin_early_return.txt
+   lines equal: 30; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-linear-numberings/conditions.txt -> new:lin_conditions.txt
+   lines equal: 84; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-linear-numberings/shapes_small.txt -> new:lin_shapes_small.txt
+   lines equal: 38; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-linear-numberings/shapes_large.txt -> new:lin_shapes_large.txt
+   lines equal: 18; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-linear-numberings/partial_m.txt -> new:lin_partial_m.txt
+   lines equal: 260; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-linear-numberings/mutants.txt -> new:lin_mutants.txt
+   lines equal: 481; same answer, other text: 0; answer changed: 0; only in the old set: 0; only in the new set: 0
+== tv/results/2026-12-26-linear-numberings/fuzz.txt -> new:lin_fuzz.txt
+   lines equal: 367; same answer, other text: 2; answer changed: 0; only in the old set: 4; only in the new set: 6
+   only old: 110 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 988 (opcode 128, %1314): operand 3 %1437 -> %1327  | too many instructions (a loop that does not end?)   []
+   only old: 186 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %152: 1 -> 0  | too many instructions (a loop that does not end?)   []
+   only old: 338 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %167: 1 -> 0  | too many instructions (a loop that does not end?)   []
+   only old: 888 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %342: 256 -> 0  | too many instructions (a loop that does not end?)   []
+   only new: TIMEOUT              5   [TIMEOUT              5]
+   only new: 73 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 489 (opcode 250, %0): operand 1 %634 -> %288   [TIMEOUT:]
+   only new: 110 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 988 (opcode 128, %1314): operand 3 %1437 -> %1327   [TIMEOUT:]
+   only new: 186 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %152: 1 -> 0   [TIMEOUT:]
+   only new: 338 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %167: 1 -> 0   [TIMEOUT:]
+   only new: 888 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %342: 256 -> 0   [TIMEOUT:]

@@ -1,0 +1,6 @@
+# check 3 differences of perturbation t02 (LDS data read (shld) moved to the next interval) (case uearly32: wg: [category] ...)
+# 4 differences
+wg [0, 0, 0]: [LDS read footprint] interval 3 wave 0: bytes only in SPIR-V ; only in ISA [0,16)
+wg [0, 0, 0]: [LDS read footprint] interval 4 wave 0: bytes only in SPIR-V [0,16); only in ISA 
+wg [0, 0, 0]: [LDS read values] interval 4 inv 0 sh[0]: SPIR-V ["acc(0,0,0,0)#16963299120201574259", "acc(0,0,0,1)#9884264009479153531", "acc(0,0,0,2)#7182754023490553671", "acc(0,0,0,3)#15634480202740406759"], ISA ["<not read by this invocation>", "<not read by this invocation>", "<not read by this invocation>", "<not read by this invocation>"]
+wg [0, 0, 0]: [LDS read numbers] interval 4 inv 0 sh[0]: SPIR-V [421fa617, 42203e3d, 4220d65f, 42216e85], ISA [not read, not read, not read, not read]

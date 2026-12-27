@@ -1,0 +1,15 @@
+# probe p1: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+# MESA_SHADER_CACHE_DISABLE=true
+fp32 steps=1 (K=16): 512 replicated cases (half random bit patterns): tiles with non-identical outputs 0, run-to-run differences 0
+fp32 steps=1: 256 random-bit tiles (65536 outputs) run twice: bitwise differences 0
+fp32 steps=4 (K=64): 512 replicated cases (half random bit patterns): tiles with non-identical outputs 0, run-to-run differences 0
+fp32 steps=4: 256 random-bit tiles (65536 outputs) run twice: bitwise differences 0
+fp16 steps=1 (K=16): 512 replicated cases (half random bit patterns): tiles with non-identical outputs 0, run-to-run differences 0
+fp16 steps=1: 256 random-bit tiles (65536 outputs) run twice: bitwise differences 0
+fp16 steps=4 (K=64): 512 replicated cases (half random bit patterns): tiles with non-identical outputs 0, run-to-run differences 0
+fp16 steps=4: 256 random-bit tiles (65536 outputs) run twice: bitwise differences 0
+# inconsistent tiles: 0
+# dispatches: 6144 (vkCmdDispatchBase, each one workgroup = one subgroup)
+# validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# time 0.1 s
+# validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

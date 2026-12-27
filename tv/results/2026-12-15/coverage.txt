@@ -1,0 +1,573 @@
+== pack (pack_conv2d_wmma_weight_half.spv)
+memory and barrier instructions (executions, summed over invocations):
+  word   308 OpLoad                              15020  %77 Input %74 (BuiltIn 28), memory operands none
+  word   321 OpLoad                              15020  %81 Input %74 (BuiltIn 28), memory operands none
+  word   335 OpLoad                              15020  %85 PushConstant %18, memory operands none
+  word   355 OpLoad                              15020  %92 PushConstant %18, memory operands none
+  word   393 OpLoad                               7576  %104 PushConstant %18, memory operands none
+  word   527 OpLoad                               7576  %209 PushConstant %18, memory operands none
+  word   537 OpLoad                               7576  %211 PushConstant %18, memory operands none
+  word   591 OpLoad                               7029  %223 PushConstant %18, memory operands none
+  word   606 OpLoad                               7029  %226 PushConstant %18, memory operands none
+  word   626 OpLoad                               7029  %230 StorageBuffer %53 (binding 1), memory operands none
+  word   707 OpLoad                               7236  %251 PushConstant %18, memory operands none
+  word   717 OpLoad                               7236  %253 PushConstant %18, memory operands none
+  word   771 OpLoad                               6696  %265 PushConstant %18, memory operands none
+  word   786 OpLoad                               6696  %268 PushConstant %18, memory operands none
+  word   806 OpLoad                               6696  %272 StorageBuffer %53 (binding 1), memory operands none
+  word   887 OpLoad                               6964  %293 PushConstant %18, memory operands none
+  word   897 OpLoad                               6964  %295 PushConstant %18, memory operands none
+  word   951 OpLoad                               6428  %307 PushConstant %18, memory operands none
+  word   966 OpLoad                               6428  %310 PushConstant %18, memory operands none
+  word   986 OpLoad                               6428  %314 StorageBuffer %53 (binding 1), memory operands none
+  word  1067 OpLoad                               6924  %335 PushConstant %18, memory operands none
+  word  1077 OpLoad                               6924  %337 PushConstant %18, memory operands none
+  word  1131 OpLoad                               6399  %349 PushConstant %18, memory operands none
+  word  1146 OpLoad                               6399  %352 PushConstant %18, memory operands none
+  word  1166 OpLoad                               6399  %356 StorageBuffer %53 (binding 1), memory operands none
+  word  1194 OpStore                              7576  StorageBuffer %138 (binding 0), memory operands none
+  word  1259 OpLoad                               7370  %403 PushConstant %18, memory operands none
+  word  1269 OpLoad                               7370  %405 PushConstant %18, memory operands none
+  word  1323 OpLoad                               6868  %417 PushConstant %18, memory operands none
+  word  1338 OpLoad                               6868  %420 PushConstant %18, memory operands none
+  word  1358 OpLoad                               6868  %424 StorageBuffer %53 (binding 1), memory operands none
+  word  1425 OpLoad                               7030  %443 PushConstant %18, memory operands none
+  word  1435 OpLoad                               7030  %445 PushConstant %18, memory operands none
+  word  1489 OpLoad                               6535  %457 PushConstant %18, memory operands none
+  word  1504 OpLoad                               6535  %460 PushConstant %18, memory operands none
+  word  1524 OpLoad                               6535  %464 StorageBuffer %53 (binding 1), memory operands none
+  word  1591 OpLoad                               6774  %483 PushConstant %18, memory operands none
+  word  1601 OpLoad                               6774  %485 PushConstant %18, memory operands none
+  word  1655 OpLoad                               6281  %497 PushConstant %18, memory operands none
+  word  1670 OpLoad                               6281  %500 PushConstant %18, memory operands none
+  word  1690 OpLoad                               6281  %504 StorageBuffer %53 (binding 1), memory operands none
+  word  1757 OpLoad                               6736  %523 PushConstant %18, memory operands none
+  word  1767 OpLoad                               6736  %525 PushConstant %18, memory operands none
+  word  1821 OpLoad                               6253  %537 PushConstant %18, memory operands none
+  word  1836 OpLoad                               6253  %540 PushConstant %18, memory operands none
+  word  1856 OpLoad                               6253  %544 StorageBuffer %53 (binding 1), memory operands none
+  word  1884 OpStore                              7576  StorageBuffer %138 (binding 0), memory operands none
+  word  1949 OpLoad                               7370  %577 PushConstant %18, memory operands none
+  word  1959 OpLoad                               7370  %579 PushConstant %18, memory operands none
+  word  2013 OpLoad                               6868  %591 PushConstant %18, memory operands none
+  word  2028 OpLoad                               6868  %594 PushConstant %18, memory operands none
+  word  2048 OpLoad                               6868  %598 StorageBuffer %53 (binding 1), memory operands none
+  word  2115 OpLoad                               7030  %617 PushConstant %18, memory operands none
+  word  2125 OpLoad                               7030  %619 PushConstant %18, memory operands none
+  word  2179 OpLoad                               6535  %631 PushConstant %18, memory operands none
+  word  2194 OpLoad                               6535  %634 PushConstant %18, memory operands none
+  word  2214 OpLoad                               6535  %638 StorageBuffer %53 (binding 1), memory operands none
+  word  2281 OpLoad                               6774  %657 PushConstant %18, memory operands none
+  word  2291 OpLoad                               6774  %659 PushConstant %18, memory operands none
+  word  2345 OpLoad                               6281  %671 PushConstant %18, memory operands none
+  word  2360 OpLoad                               6281  %674 PushConstant %18, memory operands none
+  word  2380 OpLoad                               6281  %678 StorageBuffer %53 (binding 1), memory operands none
+  word  2447 OpLoad                               6736  %697 PushConstant %18, memory operands none
+  word  2457 OpLoad                               6736  %699 PushConstant %18, memory operands none
+  word  2511 OpLoad                               6253  %711 PushConstant %18, memory operands none
+  word  2526 OpLoad                               6253  %714 PushConstant %18, memory operands none
+  word  2546 OpLoad                               6253  %718 StorageBuffer %53 (binding 1), memory operands none
+  word  2574 OpStore                              7576  StorageBuffer %138 (binding 0), memory operands none
+  word  2639 OpLoad                               7346  %751 PushConstant %18, memory operands none
+  word  2649 OpLoad                               7346  %753 PushConstant %18, memory operands none
+  word  2703 OpLoad                               6858  %765 PushConstant %18, memory operands none
+  word  2718 OpLoad                               6858  %768 PushConstant %18, memory operands none
+  word  2738 OpLoad                               6858  %772 StorageBuffer %53 (binding 1), memory operands none
+  word  2805 OpLoad                               7006  %791 PushConstant %18, memory operands none
+  word  2815 OpLoad                               7006  %793 PushConstant %18, memory operands none
+  word  2869 OpLoad                               6525  %805 PushConstant %18, memory operands none
+  word  2884 OpLoad                               6525  %808 PushConstant %18, memory operands none
+  word  2904 OpLoad                               6525  %812 StorageBuffer %53 (binding 1), memory operands none
+  word  2971 OpLoad                               6750  %831 PushConstant %18, memory operands none
+  word  2981 OpLoad                               6750  %833 PushConstant %18, memory operands none
+  word  3035 OpLoad                               6271  %845 PushConstant %18, memory operands none
+  word  3050 OpLoad                               6271  %848 PushConstant %18, memory operands none
+  word  3070 OpLoad                               6271  %852 StorageBuffer %53 (binding 1), memory operands none
+  word  3137 OpLoad                               6712  %871 PushConstant %18, memory operands none
+  word  3147 OpLoad                               6712  %873 PushConstant %18, memory operands none
+  word  3201 OpLoad                               6243  %885 PushConstant %18, memory operands none
+  word  3216 OpLoad                               6243  %888 PushConstant %18, memory operands none
+  word  3236 OpLoad                               6243  %892 StorageBuffer %53 (binding 1), memory operands none
+  word  3264 OpStore                              7576  StorageBuffer %138 (binding 0), memory operands none
+  word  3271 OpReturn                            15020  
+conditional branches (true / false):
+  word   298 OpSwitch %21 %180:15020
+  word   381 OpBranchConditional %98       7576 / 7444      
+  word   416 OpBranchConditional %106       7444 / 7576      
+  word   469 OpSwitch %21 %195:7576
+  word   486 OpBranchConditional %199       7576 / 0         
+  word   515 OpBranchConditional %206       7576 / 0         
+  word   565 OpBranchConditional %215        547 / 7029      
+  word   649 OpSwitch %21 %237:7576
+  word   666 OpBranchConditional %241       7236 / 340       
+  word   695 OpBranchConditional %248       7236 / 340       
+  word   745 OpBranchConditional %257        880 / 6696      
+  word   829 OpSwitch %21 %279:7576
+  word   846 OpBranchConditional %283       6964 / 612       
+  word   875 OpBranchConditional %290       6964 / 612       
+  word   925 OpBranchConditional %299       1148 / 6428      
+  word  1009 OpSwitch %21 %321:7576
+  word  1026 OpBranchConditional %325       6924 / 652       
+  word  1055 OpBranchConditional %332       6924 / 652       
+  word  1105 OpBranchConditional %341       1177 / 6399      
+  word  1210 OpSwitch %21 %389:7576
+  word  1218 OpBranchConditional %199       7576 / 0         
+  word  1247 OpBranchConditional %400       7370 / 206       
+  word  1297 OpBranchConditional %409        708 / 6868      
+  word  1376 OpSwitch %21 %429:7576
+  word  1384 OpBranchConditional %241       7236 / 340       
+  word  1413 OpBranchConditional %440       7030 / 546       
+  word  1463 OpBranchConditional %449       1041 / 6535      
+  word  1542 OpSwitch %21 %469:7576
+  word  1550 OpBranchConditional %283       6964 / 612       
+  word  1579 OpBranchConditional %480       6774 / 802       
+  word  1629 OpBranchConditional %489       1295 / 6281      
+  word  1708 OpSwitch %21 %509:7576
+  word  1716 OpBranchConditional %325       6924 / 652       
+  word  1745 OpBranchConditional %520       6736 / 840       
+  word  1795 OpBranchConditional %529       1323 / 6253      
+  word  1900 OpSwitch %21 %563:7576
+  word  1908 OpBranchConditional %199       7576 / 0         
+  word  1937 OpBranchConditional %574       7370 / 206       
+  word  1987 OpBranchConditional %583        708 / 6868      
+  word  2066 OpSwitch %21 %603:7576
+  word  2074 OpBranchConditional %241       7236 / 340       
+  word  2103 OpBranchConditional %614       7030 / 546       
+  word  2153 OpBranchConditional %623       1041 / 6535      
+  word  2232 OpSwitch %21 %643:7576
+  word  2240 OpBranchConditional %283       6964 / 612       
+  word  2269 OpBranchConditional %654       6774 / 802       
+  word  2319 OpBranchConditional %663       1295 / 6281      
+  word  2398 OpSwitch %21 %683:7576
+  word  2406 OpBranchConditional %325       6924 / 652       
+  word  2435 OpBranchConditional %694       6736 / 840       
+  word  2485 OpBranchConditional %703       1323 / 6253      
+  word  2590 OpSwitch %21 %737:7576
+  word  2598 OpBranchConditional %199       7576 / 0         
+  word  2627 OpBranchConditional %748       7346 / 230       
+  word  2677 OpBranchConditional %757        718 / 6858      
+  word  2756 OpSwitch %21 %777:7576
+  word  2764 OpBranchConditional %241       7236 / 340       
+  word  2793 OpBranchConditional %788       7006 / 570       
+  word  2843 OpBranchConditional %797       1051 / 6525      
+  word  2922 OpSwitch %21 %817:7576
+  word  2930 OpBranchConditional %283       6964 / 612       
+  word  2959 OpBranchConditional %828       6750 / 826       
+  word  3009 OpBranchConditional %837       1305 / 6271      
+  word  3088 OpSwitch %21 %857:7576
+  word  3096 OpBranchConditional %325       6924 / 652       
+  word  3125 OpBranchConditional %868       6712 / 864       
+  word  3175 OpBranchConditional %877       1333 / 6243      
+selects (condition lanes true / false / data-dependent):
+instructions of the entry function executed: 544 / 544
+
+== vAmd (conv2d_wmma_t32x64k32g21s32f32a_half.spv)
+memory and barrier instructions (executions, summed over invocations):
+  word   963 OpLoad                               1984  %983 Input %982 (BuiltIn 40), memory operands none
+  word   983 OpLoad                               1984  %994 Uniform %991 (binding 7), memory operands none
+  word   997 OpLoad                               1984  %999 Uniform %991 (binding 7), memory operands none
+  word  1016 OpLoad                               1984  %1004 Uniform %991 (binding 7), memory operands none
+  word  1039 OpLoad                               1984  %1011 Input %1009 (BuiltIn 26), memory operands none
+  word  1048 OpLoad                               1984  %1013 Input %1009 (BuiltIn 26), memory operands none
+  word  1057 OpLoad                               1984  %1016 Input %1014 (BuiltIn 24), memory operands none
+  word  1099 OpLoad                               1728  %1031 Input %1009 (BuiltIn 26), memory operands none
+  word  1118 OpLoad                               1728  %1168 Input %282 (BuiltIn 27), memory operands none
+  word  1184 OpLoad                               1728  %1214 PushConstant %176, memory operands none
+  word  1193 OpLoad                               1728  %1216 PushConstant %176, memory operands none
+  word  1212 OpLoad                               1728  %1220 PushConstant %176, memory operands none
+  word  1221 OpLoad                               1728  %1222 PushConstant %176, memory operands none
+  word  1548 OpLoad                               1728  %1348 Uniform %435 (binding 6), memory operands none
+  word  1685 OpLoad                               1728  %1383 UniformConstant %483 (binding 1), memory operands none
+  word  1748 OpImageFetch                         1728  %1399 UniformConstant %483 (binding 1)
+  word  1948 OpLoad                               1728  %1471 UniformConstant %483 (binding 1), memory operands none
+  word  2011 OpImageFetch                         1728  %1487 UniformConstant %483 (binding 1)
+  word  2269 OpLoad                               1728  %3945 UniformConstant %483 (binding 1), memory operands none
+  word  2332 OpImageFetch                         1728  %3957 UniformConstant %483 (binding 1)
+  word  2532 OpLoad                               1728  %4007 UniformConstant %483 (binding 1), memory operands none
+  word  2595 OpImageFetch                         1728  %4019 UniformConstant %483 (binding 1)
+  word  2722 OpLoad                               1728  %1545 StorageBuffer %511 (binding 2), memory operands none
+  word  2759 OpLoad                               1728  %1557 StorageBuffer %511 (binding 2), memory operands none
+  word  2867 OpLoad                               1728  %3770 StorageBuffer %511 (binding 2), memory operands none
+  word  2904 OpLoad                               1728  %3781 StorageBuffer %511 (binding 2), memory operands none
+  word  3012 OpLoad                               1728  %3817 StorageBuffer %511 (binding 2), memory operands none
+  word  3049 OpLoad                               1728  %3828 StorageBuffer %511 (binding 2), memory operands none
+  word  3157 OpLoad                               1728  %3864 StorageBuffer %511 (binding 2), memory operands none
+  word  3194 OpLoad                               1728  %3875 StorageBuffer %511 (binding 2), memory operands none
+  word  3269 OpStore                              1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3294 OpStore                              1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3319 OpStore                              1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3344 OpStore                              1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3369 OpStore                              1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3394 OpStore                              1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3458 OpMemoryBarrier                      1408  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  3461 OpControlBarrier                     1408  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  3664 OpLoad                               1408  %1765 UniformConstant %483 (binding 1), memory operands none
+  word  3727 OpImageFetch                         1408  %1781 UniformConstant %483 (binding 1)
+  word  3927 OpLoad                               1408  %1853 UniformConstant %483 (binding 1), memory operands none
+  word  3990 OpImageFetch                         1408  %1869 UniformConstant %483 (binding 1)
+  word  4248 OpLoad                               1408  %3124 UniformConstant %483 (binding 1), memory operands none
+  word  4311 OpImageFetch                         1408  %3136 UniformConstant %483 (binding 1)
+  word  4511 OpLoad                               1408  %3186 UniformConstant %483 (binding 1), memory operands none
+  word  4574 OpImageFetch                         1408  %3198 UniformConstant %483 (binding 1)
+  word  4684 OpLoad                               1408  %1927 StorageBuffer %511 (binding 2), memory operands none
+  word  4709 OpLoad                               1408  %1939 StorageBuffer %511 (binding 2), memory operands none
+  word  4805 OpLoad                               1408  %3241 StorageBuffer %511 (binding 2), memory operands none
+  word  4830 OpLoad                               1408  %3252 StorageBuffer %511 (binding 2), memory operands none
+  word  4926 OpLoad                               1408  %3288 StorageBuffer %511 (binding 2), memory operands none
+  word  4951 OpLoad                               1408  %3299 StorageBuffer %511 (binding 2), memory operands none
+  word  5047 OpLoad                               1408  %3335 StorageBuffer %511 (binding 2), memory operands none
+  word  5072 OpLoad                               1408  %3346 StorageBuffer %511 (binding 2), memory operands none
+  word  5167 OpCooperativeMatrixLoadKHR           1408  %2000 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5195 OpCooperativeMatrixLoadKHR           1408  %3374 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5228 OpCooperativeMatrixLoadKHR           1408  %2029 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5273 OpCooperativeMatrixLoadKHR           1408  %3404 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5308 OpCooperativeMatrixLoadKHR           1408  %3452 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5331 OpCooperativeMatrixLoadKHR           1408  %3469 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5354 OpCooperativeMatrixLoadKHR           1408  %3486 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5389 OpCooperativeMatrixLoadKHR           1408  %3527 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5434 OpStore                              1408  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5454 OpStore                              1408  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5479 OpStore                              1408  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5494 OpStore                              1408  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5509 OpStore                              1408  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5524 OpStore                              1408  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5542 OpMemoryBarrier                      1728  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  5545 OpControlBarrier                     1728  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  5589 OpCooperativeMatrixLoadKHR           1728  %2180 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5617 OpCooperativeMatrixLoadKHR           1728  %2882 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5650 OpCooperativeMatrixLoadKHR           1728  %2209 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5695 OpCooperativeMatrixLoadKHR           1728  %2912 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5730 OpCooperativeMatrixLoadKHR           1728  %2960 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5753 OpCooperativeMatrixLoadKHR           1728  %2977 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5776 OpCooperativeMatrixLoadKHR           1728  %2994 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5811 OpCooperativeMatrixLoadKHR           1728  %3035 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  5831 OpMemoryBarrier                      1728  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  5834 OpControlBarrier                     1728  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  5858 OpCooperativeMatrixStoreKHR          1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5880 OpCooperativeMatrixStoreKHR          1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5912 OpCooperativeMatrixStoreKHR          1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5934 OpCooperativeMatrixStoreKHR          1728  Workgroup %639, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  5941 OpMemoryBarrier                      1728  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  5944 OpControlBarrier                     1728  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  6083 OpLoad                               3229  %2337 Workgroup %639, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  6093 OpLoad                               3229  %2339 UniformConstant %932 (binding 3), memory operands none
+  word  6110 OpImageFetch                         3229  %2344 UniformConstant %932 (binding 3)
+  word  6246 OpLoad                                 96  %2350 UniformConstant %946 (binding 5), memory operands none
+  word  6254 OpImageFetch                           96  %2355 UniformConstant %946 (binding 5)
+  word  6296 OpLoad                               3229  %2367 UniformConstant %970 (binding 0), memory operands none
+  word  6309 OpLoad                                 96  %2424 UniformConstant %254 (binding 4), memory operands none
+  word  6317 OpImageFetch                           96  %2426 UniformConstant %254 (binding 4)
+  word  6403 OpLoad                                 32  %2457 PushConstant %176, memory operands none
+  word  6437 OpLoad                                 32  %2464 PushConstant %176, memory operands none
+  word  6512 OpLoad                                 32  %2481 PushConstant %176, memory operands none
+  word  6563 OpLoad                                 32  %2491 PushConstant %176, memory operands none
+  word  6583 OpLoad                                 32  %2495 PushConstant %176, memory operands none
+  word  6741 OpImageWrite                         3229  UniformConstant %970 (binding 0)
+  word  6766 OpReturn                             1984  
+conditional branches (true / false):
+  word   958 OpSwitch %283 %1141:1984
+  word  1084 OpBranchConditional %1022        256 / 1728      
+  word  1619 OpBranchConditional %1355        900 / 828       
+  word  1703 OpBranchConditional %1355        900 / 828       
+  word  1882 OpBranchConditional %1443        786 / 942       
+  word  1966 OpBranchConditional %1443        786 / 942       
+  word  2203 OpBranchConditional %3925        688 / 1040      
+  word  2287 OpBranchConditional %3925        688 / 1040      
+  word  2466 OpBranchConditional %3987        603 / 1125      
+  word  2550 OpBranchConditional %3987        603 / 1125      
+  word  3452 OpBranchConditional %1095       1408 / 1728      
+  word  3598 OpBranchConditional %1737        748 / 660       
+  word  3682 OpBranchConditional %1737        748 / 660       
+  word  3861 OpBranchConditional %1825        679 / 729       
+  word  3945 OpBranchConditional %1825        679 / 729       
+  word  4182 OpBranchConditional %3104        440 / 968       
+  word  4266 OpBranchConditional %3104        440 / 968       
+  word  4445 OpBranchConditional %3166        437 / 971       
+  word  4529 OpBranchConditional %3166        437 / 971       
+  word  5968 OpBranchConditional %2300      13824 / 1728      
+  word  6052 OpBranchConditional %2327       3229 / 10595     
+  word  6236 OpBranchConditional %231         96 / 3133      
+  word  6303 OpBranchConditional %228         96 / 3133      
+  word  6342 OpBranchConditional %228         96 / 3133      
+  word  6351 OpBranchConditional %231         64 / 32        
+  word  6380 OpSwitch %169 %2462:32 %2455:32 %2453:32
+  word  6489 OpBranchConditional %240         96 / 3133      
+  word  6498 OpSwitch %197 %2489:32 %2487:32 %2479:32
+selects (condition lanes true / false / data-dependent):
+  word  1610 OpSelect %1361       6528 /        384 /          0
+  word  1694 OpSelect %1387       1800 /       1656 /          0
+  word  1873 OpSelect %1449       4512 /       2400 /          0
+  word  1957 OpSelect %1475       1572 /       1884 /          0
+  word  2194 OpSelect %3930       6528 /        384 /          0
+  word  2278 OpSelect %3947       1376 /       2080 /          0
+  word  2457 OpSelect %3992       4512 /       2400 /          0
+  word  2541 OpSelect %4009       1206 /       2250 /          0
+  word  3589 OpSelect %1743       5440 /        192 /          0
+  word  3673 OpSelect %1769       1496 /       1320 /          0
+  word  3852 OpSelect %1831       4672 /        960 /          0
+  word  3936 OpSelect %1857       1358 /       1458 /          0
+  word  4173 OpSelect %3109       5440 /        192 /          0
+  word  4257 OpSelect %3126        880 /       1936 /          0
+  word  4436 OpSelect %3171       4672 /        960 /          0
+  word  4520 OpSelect %3188        874 /       1942 /          0
+  word  6182 OpSelect %2403          0 /          0 /      12916
+  word  6213 OpSelect %2414          0 /          0 /      12916
+  word  6223 OpSelect %2417          0 /          0 /      12916
+  word  6537 OpSelect %2486          0 /          0 /        128
+  word  6694 OpSelect %2527          0 /          0 /      12916
+  word  6725 OpSelect %2538          0 /          0 /      12916
+  word  6735 OpSelect %2541          0 /          0 /      12916
+instructions of the entry function executed: 1106 / 1106
+
+== vAmdU (conv2d_wmma_t32x64k32g21s32f32au_half.spv)
+memory and barrier instructions (executions, summed over invocations):
+  word   931 OpLoad                               2048  %929 Input %928 (BuiltIn 40), memory operands none
+  word   951 OpLoad                               2048  %940 Uniform %937 (binding 7), memory operands none
+  word   965 OpLoad                               2048  %945 Uniform %937 (binding 7), memory operands none
+  word   984 OpLoad                               2048  %950 Uniform %937 (binding 7), memory operands none
+  word  1007 OpLoad                               2048  %957 Input %955 (BuiltIn 26), memory operands none
+  word  1016 OpLoad                               2048  %959 Input %955 (BuiltIn 26), memory operands none
+  word  1025 OpLoad                               2048  %962 Input %960 (BuiltIn 24), memory operands none
+  word  1067 OpLoad                               1792  %977 Input %955 (BuiltIn 26), memory operands none
+  word  1086 OpLoad                               1792  %1114 Input %275 (BuiltIn 27), memory operands none
+  word  1152 OpLoad                               1792  %1160 PushConstant %169, memory operands none
+  word  1161 OpLoad                               1792  %1162 PushConstant %169, memory operands none
+  word  1180 OpLoad                               1792  %1166 PushConstant %169, memory operands none
+  word  1189 OpLoad                               1792  %1168 PushConstant %169, memory operands none
+  word  1451 OpLoad                               1792  %1255 Uniform %465 (binding 6), memory operands none
+  word  1506 OpLoad                               1792  %1274 UniformConstant %492 (binding 1), memory operands none
+  word  1530 OpImageFetch                         1792  %1281 UniformConstant %492 (binding 1)
+  word  1541 OpLoad                               1792  %1283 UniformConstant %492 (binding 1), memory operands none
+  word  1560 OpImageFetch                         1792  %1291 UniformConstant %492 (binding 1)
+  word  1653 OpLoad                               1792  %3450 Uniform %465 (binding 6), memory operands none
+  word  1708 OpLoad                               1792  %3465 UniformConstant %492 (binding 1), memory operands none
+  word  1732 OpImageFetch                         1792  %3470 UniformConstant %492 (binding 1)
+  word  1743 OpLoad                               1792  %3472 UniformConstant %492 (binding 1), memory operands none
+  word  1762 OpImageFetch                         1792  %3478 UniformConstant %492 (binding 1)
+  word  1895 OpLoad                               1792  %1360 StorageBuffer %392 (binding 2), memory operands none
+  word  1932 OpLoad                               1792  %1372 StorageBuffer %392 (binding 2), memory operands none
+  word  2040 OpLoad                               1792  %3320 StorageBuffer %392 (binding 2), memory operands none
+  word  2077 OpLoad                               1792  %3331 StorageBuffer %392 (binding 2), memory operands none
+  word  2185 OpLoad                               1792  %3367 StorageBuffer %392 (binding 2), memory operands none
+  word  2222 OpLoad                               1792  %3378 StorageBuffer %392 (binding 2), memory operands none
+  word  2330 OpLoad                               1792  %3414 StorageBuffer %392 (binding 2), memory operands none
+  word  2367 OpLoad                               1792  %3425 StorageBuffer %392 (binding 2), memory operands none
+  word  2442 OpStore                              1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2467 OpStore                              1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2492 OpStore                              1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2517 OpStore                              1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2542 OpStore                              1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2567 OpStore                              1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2631 OpMemoryBarrier                      9280  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  2634 OpControlBarrier                     9280  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  2729 OpLoad                               9280  %1506 Uniform %465 (binding 6), memory operands none
+  word  2784 OpLoad                               9280  %1525 UniformConstant %492 (binding 1), memory operands none
+  word  2808 OpImageFetch                         9280  %1532 UniformConstant %492 (binding 1)
+  word  2819 OpLoad                               9280  %1534 UniformConstant %492 (binding 1), memory operands none
+  word  2838 OpImageFetch                         9280  %1542 UniformConstant %492 (binding 1)
+  word  2936 OpLoad                               9280  %2723 Uniform %465 (binding 6), memory operands none
+  word  2991 OpLoad                               9280  %2738 UniformConstant %492 (binding 1), memory operands none
+  word  3015 OpImageFetch                         9280  %2743 UniformConstant %492 (binding 1)
+  word  3026 OpLoad                               9280  %2745 UniformConstant %492 (binding 1), memory operands none
+  word  3045 OpImageFetch                         9280  %2751 UniformConstant %492 (binding 1)
+  word  3161 OpLoad                               9280  %1611 StorageBuffer %392 (binding 2), memory operands none
+  word  3186 OpLoad                               9280  %1623 StorageBuffer %392 (binding 2), memory operands none
+  word  3282 OpLoad                               9280  %2791 StorageBuffer %392 (binding 2), memory operands none
+  word  3307 OpLoad                               9280  %2802 StorageBuffer %392 (binding 2), memory operands none
+  word  3403 OpLoad                               9280  %2838 StorageBuffer %392 (binding 2), memory operands none
+  word  3428 OpLoad                               9280  %2849 StorageBuffer %392 (binding 2), memory operands none
+  word  3524 OpLoad                               9280  %2885 StorageBuffer %392 (binding 2), memory operands none
+  word  3549 OpLoad                               9280  %2896 StorageBuffer %392 (binding 2), memory operands none
+  word  3644 OpCooperativeMatrixLoadKHR           9280  %1684 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  3672 OpCooperativeMatrixLoadKHR           9280  %2924 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  3705 OpCooperativeMatrixLoadKHR           9280  %1713 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  3750 OpCooperativeMatrixLoadKHR           9280  %2954 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  3785 OpCooperativeMatrixLoadKHR           9280  %3002 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  3808 OpCooperativeMatrixLoadKHR           9280  %3019 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  3831 OpCooperativeMatrixLoadKHR           9280  %3036 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  3866 OpCooperativeMatrixLoadKHR           9280  %3077 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  3911 OpStore                              9280  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3931 OpStore                              9280  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3956 OpStore                              9280  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3971 OpStore                              9280  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  3986 OpStore                              9280  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  4001 OpStore                              9280  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  4019 OpMemoryBarrier                      1792  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  4022 OpControlBarrier                     1792  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  4066 OpCooperativeMatrixLoadKHR           1792  %1864 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  4094 OpCooperativeMatrixLoadKHR           1792  %2527 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  4127 OpCooperativeMatrixLoadKHR           1792  %1893 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  4172 OpCooperativeMatrixLoadKHR           1792  %2557 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  4207 OpCooperativeMatrixLoadKHR           1792  %2605 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  4230 OpCooperativeMatrixLoadKHR           1792  %2622 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  4253 OpCooperativeMatrixLoadKHR           1792  %2639 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  4288 OpCooperativeMatrixLoadKHR           1792  %2680 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  4308 OpMemoryBarrier                      1792  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  4311 OpControlBarrier                     1792  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  4335 OpCooperativeMatrixStoreKHR          1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  4357 OpCooperativeMatrixStoreKHR          1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  4389 OpCooperativeMatrixStoreKHR          1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  4411 OpCooperativeMatrixStoreKHR          1792  Workgroup %583, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  4418 OpMemoryBarrier                      1792  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  4421 OpControlBarrier                     1792  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  4560 OpLoad                               3261  %2021 Workgroup %583, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  4570 OpLoad                               3261  %2023 UniformConstant %877 (binding 3), memory operands none
+  word  4587 OpImageFetch                         3261  %2028 UniformConstant %877 (binding 3)
+  word  4723 OpLoad                                 96  %2034 UniformConstant %891 (binding 5), memory operands none
+  word  4731 OpImageFetch                           96  %2039 UniformConstant %891 (binding 5)
+  word  4773 OpLoad                               3261  %2051 UniformConstant %915 (binding 0), memory operands none
+  word  4786 OpLoad                                 96  %2108 UniformConstant %247 (binding 4), memory operands none
+  word  4794 OpImageFetch                           96  %2110 UniformConstant %247 (binding 4)
+  word  4880 OpLoad                                 32  %2141 PushConstant %169, memory operands none
+  word  4914 OpLoad                                 32  %2148 PushConstant %169, memory operands none
+  word  4989 OpLoad                                 32  %2165 PushConstant %169, memory operands none
+  word  5040 OpLoad                                 32  %2175 PushConstant %169, memory operands none
+  word  5060 OpLoad                                 32  %2179 PushConstant %169, memory operands none
+  word  5218 OpImageWrite                         3261  UniformConstant %915 (binding 0)
+  word  5243 OpReturn                             2048  
+conditional branches (true / false):
+  word   926 OpSwitch %276 %1087:2048
+  word  1052 OpBranchConditional %968        256 / 1792      
+  word  1436 OpBranchConditional %1239       1792 / 0         
+  word  1638 OpBranchConditional %1239       1792 / 0         
+  word  2625 OpBranchConditional %1041       9280 / 1792      
+  word  2714 OpBranchConditional %1490       9280 / 0         
+  word  2921 OpBranchConditional %1490       9280 / 0         
+  word  4445 OpBranchConditional %1984      14336 / 1792      
+  word  4529 OpBranchConditional %2011       3261 / 11075     
+  word  4713 OpBranchConditional %224         96 / 3165      
+  word  4780 OpBranchConditional %221         96 / 3165      
+  word  4819 OpBranchConditional %221         96 / 3165      
+  word  4828 OpBranchConditional %224         64 / 32        
+  word  4857 OpSwitch %162 %2146:32 %2139:32 %2137:32
+  word  4966 OpBranchConditional %233         96 / 3165      
+  word  4975 OpSwitch %190 %2173:32 %2171:32 %2163:32
+selects (condition lanes true / false / data-dependent):
+  word  1491 OpSelect %1265       2548 /       1036 /          0
+  word  1622 OpSelect %1297       1274 /        518 /          0
+  word  1693 OpSelect %3458       2548 /       1036 /          0
+  word  1824 OpSelect %3490       1274 /        518 /          0
+  word  2769 OpSelect %1516      11040 /       7520 /          0
+  word  2900 OpSelect %1548       5520 /       3760 /          0
+  word  2976 OpSelect %2731      11040 /       7520 /          0
+  word  3107 OpSelect %2763       5520 /       3760 /          0
+  word  4659 OpSelect %2087          0 /          0 /      13044
+  word  4690 OpSelect %2098          0 /          0 /      13044
+  word  4700 OpSelect %2101          0 /          0 /      13044
+  word  5014 OpSelect %2170          0 /          0 /        128
+  word  5171 OpSelect %2211          0 /          0 /      13044
+  word  5202 OpSelect %2222          0 /          0 /      13044
+  word  5212 OpSelect %2225          0 /          0 /      13044
+instructions of the entry function executed: 818 / 818
+
+== vXe2 (conv2d_wmma_t32x64k16g42s16m8flf32au_half.spv)
+memory and barrier instructions (executions, summed over invocations):
+  word   895 OpLoad                               4096  %959 Input %958 (BuiltIn 40), memory operands none
+  word   915 OpLoad                               4096  %970 Uniform %967 (binding 7), memory operands none
+  word   929 OpLoad                               4096  %975 Uniform %967 (binding 7), memory operands none
+  word   948 OpLoad                               4096  %980 Uniform %967 (binding 7), memory operands none
+  word   971 OpLoad                               4096  %987 Input %985 (BuiltIn 26), memory operands none
+  word   980 OpLoad                               4096  %989 Input %985 (BuiltIn 26), memory operands none
+  word   989 OpLoad                               4096  %992 Input %990 (BuiltIn 24), memory operands none
+  word  1031 OpLoad                               3584  %1007 Input %985 (BuiltIn 26), memory operands none
+  word  1050 OpLoad                               3584  %1144 Input %270 (BuiltIn 27), memory operands none
+  word  1121 OpLoad                               3584  %1190 PushConstant %164, memory operands none
+  word  1130 OpLoad                               3584  %1192 PushConstant %164, memory operands none
+  word  1149 OpLoad                               3584  %1196 PushConstant %164, memory operands none
+  word  1158 OpLoad                               3584  %1198 PushConstant %164, memory operands none
+  word  1232 OpLoad                               3584  %1285 Uniform %462 (binding 6), memory operands none
+  word  1287 OpLoad                               3584  %1304 UniformConstant %489 (binding 1), memory operands none
+  word  1311 OpImageFetch                         3584  %1311 UniformConstant %489 (binding 1)
+  word  1322 OpLoad                               3584  %1313 UniformConstant %489 (binding 1), memory operands none
+  word  1341 OpImageFetch                         3584  %1321 UniformConstant %489 (binding 1)
+  word  1474 OpLoad                               3584  %1390 StorageBuffer %388 (binding 2), memory operands none
+  word  1511 OpLoad                               3584  %1402 StorageBuffer %388 (binding 2), memory operands none
+  word  1615 OpStore                              1792  Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  1664 OpStore                              3584  Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  1714 OpMemoryBarrier                     19968  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  1717 OpControlBarrier                    19968  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  1812 OpLoad                              19968  %1556 Uniform %462 (binding 6), memory operands none
+  word  1867 OpLoad                              19968  %1575 UniformConstant %489 (binding 1), memory operands none
+  word  1891 OpImageFetch                        19968  %1582 UniformConstant %489 (binding 1)
+  word  1902 OpLoad                              19968  %1584 UniformConstant %489 (binding 1), memory operands none
+  word  1921 OpImageFetch                        19968  %1592 UniformConstant %489 (binding 1)
+  word  2037 OpLoad                              19968  %1661 StorageBuffer %388 (binding 2), memory operands none
+  word  2062 OpLoad                              19968  %1673 StorageBuffer %388 (binding 2), memory operands none
+  word  2157 OpCooperativeMatrixLoadKHR          19968  %1746 Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  2185 OpCooperativeMatrixLoadKHR          19968  %2622 Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  2233 OpCooperativeMatrixLoadKHR          19968  %1785 Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  2317 OpStore                              9984  Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2346 OpStore                             19968  Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2364 OpMemoryBarrier                      3584  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  2367 OpControlBarrier                     3584  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  2411 OpCooperativeMatrixLoadKHR           3584  %1968 Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  2439 OpCooperativeMatrixLoadKHR           3584  %2586 Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  2487 OpCooperativeMatrixLoadKHR           3584  %2007 Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  2507 OpMemoryBarrier                      3584  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  2510 OpControlBarrier                     3584  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  2534 OpCooperativeMatrixStoreKHR          3584  Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2566 OpCooperativeMatrixStoreKHR          3584  Workgroup %580, memory operands MakePointerAvailable Workgroup|NonPrivatePointer
+  word  2573 OpMemoryBarrier                      3584  memory QueueFamily semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  2576 OpControlBarrier                     3584  execution Workgroup memory Workgroup semantics 0x108 AcquireRelease|WorkgroupMemory
+  word  2715 OpLoad                               3261  %2135 Workgroup %580, memory operands MakePointerVisible Workgroup|NonPrivatePointer
+  word  2725 OpLoad                               3261  %2137 UniformConstant %907 (binding 3), memory operands none
+  word  2742 OpImageFetch                         3261  %2142 UniformConstant %907 (binding 3)
+  word  2878 OpLoad                                 96  %2148 UniformConstant %921 (binding 5), memory operands none
+  word  2886 OpImageFetch                           96  %2153 UniformConstant %921 (binding 5)
+  word  2928 OpLoad                               3261  %2165 UniformConstant %945 (binding 0), memory operands none
+  word  2941 OpLoad                                 96  %2222 UniformConstant %242 (binding 4), memory operands none
+  word  2949 OpImageFetch                           96  %2224 UniformConstant %242 (binding 4)
+  word  3035 OpLoad                                 32  %2255 PushConstant %164, memory operands none
+  word  3069 OpLoad                                 32  %2262 PushConstant %164, memory operands none
+  word  3144 OpLoad                                 32  %2279 PushConstant %164, memory operands none
+  word  3195 OpLoad                                 32  %2289 PushConstant %164, memory operands none
+  word  3215 OpLoad                                 32  %2293 PushConstant %164, memory operands none
+  word  3373 OpImageWrite                         3261  UniformConstant %945 (binding 0)
+  word  3398 OpReturn                             4096  
+conditional branches (true / false):
+  word   890 OpSwitch %271 %1118:4096
+  word  1016 OpBranchConditional %998        512 / 3584      
+  word  1217 OpBranchConditional %1269       3584 / 0         
+  word  1569 OpBranchConditional %1174       1792 / 1792      
+  word  1708 OpBranchConditional %1071      19968 / 3584      
+  word  1797 OpBranchConditional %1540      19968 / 0         
+  word  2261 OpBranchConditional %1174       9984 / 9984      
+  word  2600 OpBranchConditional %2098      14336 / 3584      
+  word  2684 OpBranchConditional %2125       3261 / 11075     
+  word  2868 OpBranchConditional %219         96 / 3165      
+  word  2935 OpBranchConditional %216         96 / 3165      
+  word  2974 OpBranchConditional %216         96 / 3165      
+  word  2983 OpBranchConditional %219         64 / 32        
+  word  3012 OpSwitch %157 %2260:32 %2253:32 %2251:32
+  word  3121 OpBranchConditional %228         96 / 3165      
+  word  3130 OpSwitch %185 %2287:32 %2285:32 %2277:32
+selects (condition lanes true / false / data-dependent):
+  word  1272 OpSelect %1295       5492 /       1676 /          0
+  word  1403 OpSelect %1327       2746 /        838 /          0
+  word  1852 OpSelect %1566      22344 /      17592 /          0
+  word  1983 OpSelect %1598      11172 /       8796 /          0
+  word  2814 OpSelect %2201          0 /          0 /      13044
+  word  2845 OpSelect %2212          0 /          0 /      13044
+  word  2855 OpSelect %2215          0 /          0 /      13044
+  word  3169 OpSelect %2284          0 /          0 /        128
+  word  3326 OpSelect %2325          0 /          0 /      13044
+  word  3357 OpSelect %2336          0 /          0 /      13044
+  word  3367 OpSelect %2339          0 /          0 /      13044
+instructions of the entry function executed: 481 / 481
+
+
+== pack (pack_conv2d_wmma_weight_half.spv): 5 uncovered
+  word   486 OpBranchConditional %199       7576 / 0         
+  word   515 OpBranchConditional %206       7576 / 0         
+  word  1218 OpBranchConditional %199       7576 / 0         
+  word  1908 OpBranchConditional %199       7576 / 0         
+  word  2598 OpBranchConditional %199       7576 / 0         
+== vAmd (conv2d_wmma_t32x64k32g21s32f32a_half.spv): 0 uncovered
+== vAmdU (conv2d_wmma_t32x64k32g21s32f32au_half.spv): 4 uncovered
+  word  1436 OpBranchConditional %1239       1792 / 0         
+  word  1638 OpBranchConditional %1239       1792 / 0         
+  word  2714 OpBranchConditional %1490       9280 / 0         
+  word  2921 OpBranchConditional %1490       9280 / 0         
+== vXe2 (conv2d_wmma_t32x64k16g42s16m8flf32au_half.spv): 2 uncovered
+  word  1217 OpBranchConditional %1269       3584 / 0         
+  word  1797 OpBranchConditional %1540      19968 / 0         

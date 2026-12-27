@@ -1,0 +1,4 @@
+# check 3 differences of perturbation t12 (two accumulator stores (cmst): result digests swapped) (case uearly32: wg: [category] ...)
+# 2 differences
+wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 0: SPIR-V res 8774349651301433045 resp 5916008104003624155, ISA 14664745702500558005 12945692433025105795
+wg [0, 0, 0]: [accumulator stores] interval 2 sg 0 cmst at 256: SPIR-V res 14664745702500558005 resp 12945692433025105795, ISA 8774349651301433045 5916008104003624155

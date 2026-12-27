@@ -1,0 +1,32 @@
+pack 79d16a082a13866e9bc290f22a185811de531178baf61d32e42cae333a964bf9
+d64 68faf1374416ab535e19e5cc1712c26e0c963d2bd64da30d60299289b0ebece4
+d128 11ac763c31091863735566dfab6b2ba280d9010eda67a022ef9c73247c9904c9
+shape: d64 S=2048 H_q=1 H_kv=1 input_pos=0 C_max=2048 (capacity 2048)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+
+1 cases x 1 orders (random): 192 work groups, 10568 barriers, 131072 output elements compared
+races    ACCEPT 1 REJECT 0 UNKNOWN 0
+bounds   ACCEPT 1 REJECT 0 UNKNOWN 0
+coverage ACCEPT 1 REJECT 0 UNKNOWN 0
+value    ACCEPT 1 REJECT 0 UNKNOWN 0
+numeric  ACCEPT 1 REJECT 0 UNKNOWN 0
+pack 79d16a082a13866e9bc290f22a185811de531178baf61d32e42cae333a964bf9
+d64 68faf1374416ab535e19e5cc1712c26e0c963d2bd64da30d60299289b0ebece4
+d128 11ac763c31091863735566dfab6b2ba280d9010eda67a022ef9c73247c9904c9
+shape: d128 S=2048 H_q=1 H_kv=1 input_pos=0 C_max=2048 (capacity 2048)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+
+1 cases x 1 orders (random): 384 work groups, 16556 barriers, 262144 output elements compared
+races    ACCEPT 1 REJECT 0 UNKNOWN 0
+bounds   ACCEPT 1 REJECT 0 UNKNOWN 0
+coverage ACCEPT 1 REJECT 0 UNKNOWN 0
+value    ACCEPT 1 REJECT 0 UNKNOWN 0
+numeric  ACCEPT 1 REJECT 0 UNKNOWN 0

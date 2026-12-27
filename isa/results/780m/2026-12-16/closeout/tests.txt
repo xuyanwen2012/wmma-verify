@@ -1,0 +1,183 @@
+# cargo test --locked --release in isa/ at 0fbc555 (--test-threads=4 --nocapture); in tv/ and probes/ (--test-threads=2) and
+# lake build in lean/ at 6494e56, their sources unchanged since (2026-12-26)
+
+== isa
+    Finished `release` profile [optimized] target(s) in 0.03s
+     Running unittests src/lib.rs (target/release/build/isa/da9aabfab4bde404/out/isa-da9aabfab4bde404)
+
+running 4 tests
+test statics::tests::dual_cndmask_reads_vcc ... ok
+test asm::tests::operands ... ok
+test statics::tests::undefined_and_unmodelled_forms ... ok
+200000 programs compared: EXEC proven full 48435, mask known 87426, EXEC partial 63476
+test statics::tests::value_analysis_contains_the_interpreter ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.38s
+
+     Running unittests src/main.rs (target/release/build/isa/b998354981399185/out/isa-b998354981399185)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/item9.rs (target/release/build/isa/99b0cc585bf57ee8/out/item9-99b0cc585bf57ee8)
+
+running 20 tests
+test check4_k02_all_work_groups_equal_device ... ok
+test check5_crossed_accumulator_chains ... ok
+test check5_clobbered_accumulator_parts ... ok
+test check5_exec_b64_write ... ok
+test check5_exec_implicit_writes ... ok
+test check5_exec_refinement_needs_provenance ... ok
+test check5_masked_shift_lds_bound ... ok
+test check5_exec_refinement_stale_facts ... ok
+test check5_partial_and_unmodelled_lds_writes ... ok
+test check5_nonterminating_path ... ok
+test check5_unmodelled_control_transfer ... ok
+test depctr_only_cited_encodings ... ok
+test index_coding_is_distinct_normal_f16 ... ok
+test check3_epilogue_value_mutants_caught ... ok
+test mutant_text_is_guarded ... ok
+test replaced_text_is_parsed_again ... ok
+m57 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 381: v_add_co_u32_e64 v255, exec_lo, v0, v0: instruction v_add_co_u32_e64 has no implemented semantics
+m60 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 371: v_pack_b32_f16 v24, -v24.l, v24.h: modifiers on v_pack_b32_f16 not modelled
+m58 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 381: v_swap_b32 v255, v88: instruction v_swap_b32 has no implemented semantics
+m59 on ulim3 work group [1234, 0, 0]: 132 differences
+m63 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 377: v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] neg_lo:[1,0,0]: v_wmma_f32_16x16x16_f16: modifier neg_lo not modelled
+test mutant_interpreter_errors ... ok
+m61 on ulim3 work group [1234, 0, 0]: 1164 differences
+m65 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 383: ds_load_b64 v[252:253], v250: misaligned LDS access of 8 bytes at 4294967295 (alignment modes not modelled)
+m64 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 390: ds_load_b64 v[252:253], v251: lane 0: LDS access [315904, 315912) outside the allocation of 14336 bytes
+m62 on ulim3 work group [1234, 0, 0]: 1164 differences
+m68 on ulim3 work group [1234, 0, 0]: 1164 differences
+m66 on ulim3 work group [1234, 0, 0]: 1164 differences
+m69 on ulim3 work group [1234, 0, 0]: 1164 differences
+m67 on ulim3 work group [1234, 0, 0]: 1164 differences
+m71 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 380: v_wmma_f32_16x16x16_f16 v[48:55], v[48:55], v[80:87], v[8:15]: WMMA D overlaps A or B (7.9)
+m70 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 383: ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2: VGPR access after MSG_DEALLOC_VGPRS
+m73 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 372: ds_load_b64 v[252:253], v58 offset:4: misaligned LDS access of 8 bytes at 4 (alignment modes not modelled)
+m72 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 381: v_dual_mov_b32 v88, 0 :: v_dual_mov_b32 v88, v88: VOPD halves write the same VGPR
+m75 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 383: s_buffer_load_b64 exec, s[92:95], 0: scalar load into something else than aligned SGPRs or VCC (8.1)
+test untested_branch_mutants_are_reachable ... ok
+test check3_uearly32_matches_and_perturbations_fail has been running for over 60 seconds
+test check5_shipped_ok_and_mutants_caught has been running for over 60 seconds
+test check5_shipped_ok_and_mutants_caught ... ok
+test check3_uearly32_matches_and_perturbations_fail ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 441.46s
+
+   Doc-tests isa
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== tv
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running unittests src/lib.rs (target/release/build/tv/2565eb1c893722fd/out/tv-2565eb1c893722fd)
+
+running 8 tests
+test compare::tests::barrier_bijection ... ok
+test compare::tests::split_and_compare ... ok
+test interp::tests::int_semantics ... ok
+test compare::tests::params ... ok
+test interp::tests::mask_halves ... ok
+test num::tests::rounding_sets ... ok
+test spirv::tests::sha256_vectors ... ok
+test value::tests::f16_roundtrip ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/release/build/tv/c92c5b21ebdded39/out/tv-c92c5b21ebdded39)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/item7.rs (target/release/build/tv/3ed3f8a857504b1b/out/item7-3ed3f8a857504b1b)
+
+running 5 tests
+test every_memory_instruction_has_an_obligation ... ok
+test barriers_static ... ok
+test parser_matches_spirv_dis ... ok
+test removed_barrier_is_a_race has been running for over 60 seconds
+test shape_set_matches_lean has been running for over 60 seconds
+test removed_barrier_is_a_race ... ok
+test shape_set_matches_lean ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 559.40s
+
+   Doc-tests tv
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== probes
+warning: unnecessary parentheses around match arm expression
+   --> src/conv.rs:546:167
+    |
+546 | ...32(0..1 << 10) << 13) | r.u32(0xff0..0x1010), _ => (r.u32(0..1 << 10) << 13) };
+    |                                                       ^                       ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+546 -             let lo = match r.u32(0..4) { 0 => r.u32(0..1 << 23), 1 => (r.u32(0..1 << 10) << 13) | 0x1000, 2 => (r.u32(0..1 << 10) << 13) | r.u32(0xff0..0x1010), _ => (r.u32(0..1 << 10) << 13) };
+546 +             let lo = match r.u32(0..4) { 0 => r.u32(0..1 << 23), 1 => (r.u32(0..1 << 10) << 13) | 0x1000, 2 => (r.u32(0..1 << 10) << 13) | r.u32(0xff0..0x1010), _ => r.u32(0..1 << 10) << 13 };
+    |
+
+warning: variable does not need to be mutable
+   --> src/conv.rs:535:17
+    |
+535 |         let mut check = |bits: u32| {
+    |             ----^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `probes` (lib test) generated 2 warnings (run `cargo fix --lib -p probes --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.29s
+     Running unittests src/lib.rs (target/release/build/probes/903c8b87a5c89d3c/out/probes-903c8b87a5c89d3c)
+
+running 14 tests
+test conv::tests::gather_is_conv ... ok
+test conv::tests::k_order_is_one_chain ... ok
+test conv::tests::rules ... ok
+test fitted::tests::rdna3_ablations_keep_special_values ... ok
+test fitted::tests::rdna3_c_last_ablation_finite ... ok
+test fitted::tests::rdna3_c_only_pairs_return_c ... ok
+test fitted::tests::rdna3_reproduces_saved_rows ... ok
+test fitted::tests::xe2_reproduces_saved_rows ... ok
+test model::tests::exact_dot ... ok
+test model::tests::exact_zero_sign ... ok
+test model::tests::round_basics ... ok
+test sha256::tests::vectors ... ok
+test wide::tests::basics ... ok
+test conv::tests::round_to_f16_is_rne ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running unittests src/main.rs (target/release/build/probes/b06cb711826f9ce5/out/probes-b06cb711826f9ce5)
+
+running 4 tests
+test bound::tests::rdna3_accumulator_exceeds_naive_ceiling ... ok
+test bound::tests::rdna3_pair_lemma ... ok
+test bound::tests::xe2_step_lemma_nonmonotone_exponents ... ok
+test bound::tests::bound_holds has been running for over 60 seconds
+test bound::tests::bound_holds ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 379.51s
+
+   Doc-tests probes
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== lean
+Build completed successfully (50 jobs).

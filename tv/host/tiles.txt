@@ -1,0 +1,5 @@
+# written by tv/host/gen_cases.py tiles
+b0 amd_t16x32_f16_alc_i2c 253 6 3 3 1 1 1 1 1 1 61 61 0 none 0 0 mul 1 1
+b1 amd_t16x32_f16_alc_i2c 512 4 3 3 1 1 1 4 1 4 1900 3 1 clamp -0.1 0.7 sub 0.3 1
+b0 amd_t16x32_f16_alc_sk2_i2c 253 6 3 3 1 1 1 1 1 1 61 61 0 none 0 0 mul 1 1
+b1 amd_t16x32_f16_alc_sk2_i2c 512 4 3 3 1 1 1 4 1 4 1900 3 1 clamp -0.1 0.7 sub 0.3 1

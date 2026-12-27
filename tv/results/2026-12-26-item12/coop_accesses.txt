@@ -1,0 +1,11 @@
+32 modules, 640 cooperative loads and stores
+  48 load StorageBuffer, pointee int32 x 4 (16 bytes), f16 16x16 column-major, stride 2 = 32 bytes, needs multiples of 16
+  56 load Workgroup, pointee int32 x 4 (16 bytes), f16 16x16 column-major, stride 5 = 80 bytes, needs multiples of 16
+  32 load Workgroup, pointee int32 x 4 (16 bytes), f16 16x16 row-major, stride 17 = 272 bytes, needs multiples of 16
+   4 load Workgroup, pointee int32 x 4 (16 bytes), f16 16x16 row-major, stride 3 = 48 bytes, needs multiples of 16
+ 316 load Workgroup, pointee int32 x 4 (16 bytes), f16 16x16 row-major, stride 5 = 80 bytes, needs multiples of 16
+  72 load Workgroup, pointee int32 x 4 (16 bytes), f16 16x16 row-major, stride 9 = 144 bytes, needs multiples of 16
+  20 store Workgroup, pointee int32 x 4 (16 bytes), f16 16x16 row-major, stride 4 = 64 bytes, needs multiples of 16
+  16 store Workgroup, pointee int32 x 4 (16 bytes), f32 16x16 row-major, stride 16 = 256 bytes, needs multiples of 16
+  10 store Workgroup, pointee int32 x 4 (16 bytes), f32 16x16 row-major, stride 32 = 512 bytes, needs multiples of 16
+  66 store Workgroup, pointee int32 x 4 (16 bytes), f32 16x16 row-major, stride 4 = 64 bytes, needs multiples of 16

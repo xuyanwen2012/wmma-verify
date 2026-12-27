@@ -1,0 +1,1785 @@
+== pack-8x8 pack_conv2d_wmma_weight_half.spv sha256 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55 spec [8, 8, 1] push 32 req_sg 0 full_subgroups false
+  workgroup_size: 8, 8, 1
+  api_subgroup_size: 64
+  max_subgroup_size: 64
+  min_subgroup_size: 64
+  uniforms: 32
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_vector_arg_amd (base=9, arg_upper_bound_u32_amd=7175) 32
+  aco s2: %290:s[0-1],  s1: %291:s[2],  s1: %292:s[3],  s1: %293:s[4],  s1: %294:s[5],  s1: %295:s[6],  s1: %296:s[7],  s1: %297:s[8],  s1: %298:s[9],  v1: %299:v[0] = p_startpgm
+== pack-8x4 pack_conv2d_wmma_weight_half.spv sha256 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55 spec [8, 4, 1] push 32 req_sg 0 full_subgroups false
+  workgroup_size: 8, 4, 1
+  api_subgroup_size: 64
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 32
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_vector_arg_amd (base=9, arg_upper_bound_u32_amd=3079) 32
+  aco s2: %290:s[0-1],  s1: %291:s[2],  s1: %292:s[3],  s1: %293:s[4],  s1: %294:s[5],  s1: %295:s[6],  s1: %296:s[7],  s1: %297:s[8],  s1: %298:s[9],  v1: %299:v[0] = p_startpgm
+== abasic conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %949:s[0-1],  s1: %950:s[2],  s1: %951:s[3],  s1: %952:s[4],  s1: %953:s[5],  s1: %954:s[6],  s1: %955:s[7],  s1: %956:s[8],  s1: %957:s[9],  s1: %959:s[10],  s1: %960:s[11],  s1: %961:s[12],  s1: %962:s[13],  v1: %963:v[0] = p_startpgm
+== astrided conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 3, 2, 2, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %981:s[0-1],  s1: %982:s[2],  s1: %983:s[3],  s1: %984:s[4],  s1: %985:s[5],  s1: %986:s[6],  s1: %987:s[7],  s1: %988:s[8],  s1: %989:s[9],  s1: %991:s[10],  s1: %992:s[11],  s1: %993:s[12],  s1: %994:s[13],  v1: %995:v[0] = p_startpgm
+== aearly conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 3, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %949:s[0-1],  s1: %950:s[2],  s1: %951:s[3],  s1: %952:s[4],  s1: %953:s[5],  s1: %954:s[6],  s1: %955:s[7],  s1: %956:s[8],  s1: %957:s[9],  s1: %959:s[10],  s1: %960:s[11],  s1: %961:s[12],  s1: %962:s[13],  v1: %963:v[0] = p_startpgm
+== aearly32 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 3, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %675:s[0-1],  s1: %676:s[2],  s1: %677:s[3],  s1: %678:s[4],  s1: %679:s[5],  s1: %680:s[6],  s1: %681:s[7],  s1: %682:s[8],  s1: %683:s[9],  s1: %685:s[10],  s1: %686:s[11],  s1: %687:s[12],  s1: %688:s[13],  v1: %689:v[0] = p_startpgm
+== adeepk conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 36, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1293:s[0-1],  s1: %1294:s[2],  s1: %1295:s[3],  s1: %1296:s[4],  s1: %1297:s[5],  s1: %1298:s[6],  s1: %1299:s[7],  s1: %1300:s[8],  s1: %1301:s[9],  s1: %1303:s[10],  s1: %1304:s[11],  s1: %1305:s[12],  s1: %1306:s[13],  v1: %1307:v[0] = p_startpgm
+== aonestep conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 13, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %760:s[0-1],  s1: %761:s[2],  s1: %762:s[3],  s1: %763:s[4],  s1: %764:s[5],  s1: %765:s[6],  s1: %766:s[7],  s1: %767:s[8],  s1: %768:s[9],  s1: %770:s[10],  s1: %771:s[11],  s1: %772:s[12],  s1: %773:s[13],  v1: %774:v[0] = p_startpgm
+== aepi1 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 1, 15, 1, 1, 0, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=11, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=12, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=13, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %981:s[0-1],  s1: %982:s[2],  s1: %983:s[3],  s1: %984:s[4],  s1: %985:s[5],  s1: %986:s[6],  s1: %987:s[7],  s1: %988:s[8],  s1: %989:s[9],  s1: %990:s[10],  s1: %991:s[11],  s1: %993:s[12],  s1: %994:s[13],  s1: %995:s[14],  s1: %996:s[15],  v1: %997:v[0] = p_startpgm
+== aepi2 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 1, 20, 1, 0, 1, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=11, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=12, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %955:s[0-1],  s1: %956:s[2],  s1: %957:s[3],  s1: %958:s[4],  s1: %959:s[5],  s1: %960:s[6],  s1: %961:s[7],  s3: %962:s[8-10],  s1: %963:s[11],  s1: %964:s[12],  s1: %965:s[13],  s1: %966:s[14],  v1: %967:v[0] = p_startpgm
+== aepi3 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 1, 3, 1, 1, 2, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=11, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=12, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=13, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %972:s[0-1],  s1: %973:s[2],  s1: %974:s[3],  s1: %975:s[4],  s1: %976:s[5],  s1: %977:s[6],  s1: %978:s[7],  s1: %979:s[8],  s1: %980:s[9],  s1: %981:s[10],  s1: %982:s[11],  s1: %984:s[12],  s1: %985:s[13],  s1: %986:s[14],  s1: %987:s[15],  v1: %988:v[0] = p_startpgm
+== aepi4 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 1, 0, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %949:s[0-1],  s1: %950:s[2],  s1: %951:s[3],  s1: %952:s[4],  s1: %953:s[5],  s1: %954:s[6],  s1: %955:s[7],  s1: %956:s[8],  s1: %957:s[9],  s1: %959:s[10],  s1: %960:s[11],  s1: %961:s[12],  s1: %962:s[13],  v1: %963:v[0] = p_startpgm
+== alim1 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 2, 2, 88048, 88048] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %701:s[0-1],  s1: %702:s[2],  s1: %703:s[3],  s1: %704:s[4],  s1: %705:s[5],  s1: %706:s[6],  s1: %707:s[7],  s1: %708:s[8],  s1: %709:s[9],  s1: %711:s[10],  s1: %712:s[11],  s1: %713:s[12],  s1: %714:s[13],  v1: %715:v[0] = p_startpgm
+== alim2 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 2, 2, 88048, 88048] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %701:s[0-1],  s1: %702:s[2],  s1: %703:s[3],  s1: %704:s[4],  s1: %705:s[5],  s1: %706:s[6],  s1: %707:s[7],  s1: %708:s[8],  s1: %709:s[9],  s1: %711:s[10],  s1: %712:s[11],  s1: %713:s[12],  s1: %714:s[13],  v1: %715:v[0] = p_startpgm
+== alim3 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %675:s[0-1],  s1: %676:s[2],  s1: %677:s[3],  s1: %678:s[4],  s1: %679:s[5],  s1: %680:s[6],  s1: %681:s[7],  s1: %682:s[8],  s1: %683:s[9],  s1: %685:s[10],  s1: %686:s[11],  s1: %687:s[12],  s1: %688:s[13],  v1: %689:v[0] = p_startpgm
+== ubasic conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2167:s[0-1],  s1: %2168:s[2],  s1: %2169:s[3],  s1: %2170:s[4],  s1: %2171:s[5],  s1: %2172:s[6],  s1: %2173:s[7],  s1: %2174:s[8],  s1: %2175:s[9],  s1: %2177:s[10],  s1: %2178:s[11],  s1: %2179:s[12],  s1: %2180:s[13],  v1: %2181:v[0] = p_startpgm
+== ustrided conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 2, 2, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2698:s[0-1],  s1: %2699:s[2],  s1: %2700:s[3],  s1: %2701:s[4],  s1: %2702:s[5],  s1: %2703:s[6],  s1: %2704:s[7],  s1: %2705:s[8],  s1: %2706:s[9],  s1: %2708:s[10],  s1: %2709:s[11],  s1: %2710:s[12],  s1: %2711:s[13],  v1: %2712:v[0] = p_startpgm
+== uearly conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2167:s[0-1],  s1: %2168:s[2],  s1: %2169:s[3],  s1: %2170:s[4],  s1: %2171:s[5],  s1: %2172:s[6],  s1: %2173:s[7],  s1: %2174:s[8],  s1: %2175:s[9],  s1: %2177:s[10],  s1: %2178:s[11],  s1: %2179:s[12],  s1: %2180:s[13],  v1: %2181:v[0] = p_startpgm
+== uearly32 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %642:s[0-1],  s1: %643:s[2],  s1: %644:s[3],  s1: %645:s[4],  s1: %646:s[5],  s1: %647:s[6],  s1: %648:s[7],  s1: %649:s[8],  s1: %650:s[9],  s1: %652:s[10],  s1: %653:s[11],  s1: %654:s[12],  s1: %655:s[13],  v1: %656:v[0] = p_startpgm
+== udeepk conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1020:s[0-1],  s1: %1021:s[2],  s1: %1022:s[3],  s1: %1023:s[4],  s1: %1024:s[5],  s1: %1025:s[6],  s1: %1026:s[7],  s1: %1027:s[8],  s1: %1028:s[9],  s1: %1030:s[10],  s1: %1031:s[11],  s1: %1032:s[12],  s1: %1033:s[13],  v1: %1034:v[0] = p_startpgm
+== uonestep conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %642:s[0-1],  s1: %643:s[2],  s1: %644:s[3],  s1: %645:s[4],  s1: %646:s[5],  s1: %647:s[6],  s1: %648:s[7],  s1: %649:s[8],  s1: %650:s[9],  s1: %652:s[10],  s1: %653:s[11],  s1: %654:s[12],  s1: %655:s[13],  v1: %656:v[0] = p_startpgm
+== uepi1 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 1, 15, 1, 1, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=11, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=12, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=13, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2199:s[0-1],  s1: %2200:s[2],  s1: %2201:s[3],  s1: %2202:s[4],  s1: %2203:s[5],  s1: %2204:s[6],  s1: %2205:s[7],  s1: %2206:s[8],  s1: %2207:s[9],  s1: %2208:s[10],  s1: %2209:s[11],  s1: %2211:s[12],  s1: %2212:s[13],  s1: %2213:s[14],  s1: %2214:s[15],  v1: %2215:v[0] = p_startpgm
+== uepi2 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 1, 20, 1, 0, 1, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=11, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=12, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2173:s[0-1],  s1: %2174:s[2],  s1: %2175:s[3],  s1: %2176:s[4],  s1: %2177:s[5],  s1: %2178:s[6],  s1: %2179:s[7],  s3: %2180:s[8-10],  s1: %2181:s[11],  s1: %2182:s[12],  s1: %2183:s[13],  s1: %2184:s[14],  v1: %2185:v[0] = p_startpgm
+== uepi3 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 1, 3, 1, 1, 2, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=11, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=12, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=13, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2190:s[0-1],  s1: %2191:s[2],  s1: %2192:s[3],  s1: %2193:s[4],  s1: %2194:s[5],  s1: %2195:s[6],  s1: %2196:s[7],  s1: %2197:s[8],  s1: %2198:s[9],  s1: %2199:s[10],  s1: %2200:s[11],  s1: %2202:s[12],  s1: %2203:s[13],  s1: %2204:s[14],  s1: %2205:s[15],  v1: %2206:v[0] = p_startpgm
+== uepi4 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 1, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2167:s[0-1],  s1: %2168:s[2],  s1: %2169:s[3],  s1: %2170:s[4],  s1: %2171:s[5],  s1: %2172:s[6],  s1: %2173:s[7],  s1: %2174:s[8],  s1: %2175:s[9],  s1: %2177:s[10],  s1: %2178:s[11],  s1: %2179:s[12],  s1: %2180:s[13],  v1: %2181:v[0] = p_startpgm
+== ulim1 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 2, 2, 88048, 88048] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1217:s[0-1],  s1: %1218:s[2],  s1: %1219:s[3],  s1: %1220:s[4],  s1: %1221:s[5],  s1: %1222:s[6],  s1: %1223:s[7],  s1: %1224:s[8],  s1: %1225:s[9],  s1: %1227:s[10],  s1: %1228:s[11],  s1: %1229:s[12],  s1: %1230:s[13],  v1: %1231:v[0] = p_startpgm
+== ulim2 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 2, 2, 88048, 88048] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1217:s[0-1],  s1: %1218:s[2],  s1: %1219:s[3],  s1: %1220:s[4],  s1: %1221:s[5],  s1: %1222:s[6],  s1: %1223:s[7],  s1: %1224:s[8],  s1: %1225:s[9],  s1: %1227:s[10],  s1: %1228:s[11],  s1: %1229:s[12],  s1: %1230:s[13],  v1: %1231:v[0] = p_startpgm
+== ulim3 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %642:s[0-1],  s1: %643:s[2],  s1: %644:s[3],  s1: %645:s[4],  s1: %646:s[5],  s1: %647:s[6],  s1: %648:s[7],  s1: %649:s[8],  s1: %650:s[9],  s1: %652:s[10],  s1: %653:s[11],  s1: %654:s[12],  s1: %655:s[13],  v1: %656:v[0] = p_startpgm
+== unoh3 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1035:s[0-1],  s1: %1036:s[2],  s1: %1037:s[3],  s1: %1038:s[4],  s1: %1039:s[5],  s1: %1040:s[6],  s1: %1041:s[7],  s1: %1042:s[8],  s1: %1043:s[9],  s1: %1045:s[10],  s1: %1046:s[11],  s1: %1047:s[12],  s1: %1048:s[13],  v1: %1049:v[0] = p_startpgm
+== k00 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 7, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %682:s[0-1],  s1: %683:s[2],  s1: %684:s[3],  s1: %685:s[4],  s1: %686:s[5],  s1: %687:s[6],  s1: %688:s[7],  s1: %689:s[8],  s1: %690:s[9],  s1: %692:s[10],  s1: %693:s[11],  s1: %694:s[12],  s1: %695:s[13],  v1: %696:v[0] = p_startpgm
+== k01 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %761:s[0-1],  s1: %762:s[2],  s1: %763:s[3],  s1: %764:s[4],  s1: %765:s[5],  s1: %766:s[6],  s1: %767:s[7],  s1: %768:s[8],  s1: %769:s[9],  s1: %771:s[10],  s1: %772:s[11],  s1: %773:s[12],  s1: %774:s[13],  v1: %775:v[0] = p_startpgm
+== k02 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %642:s[0-1],  s1: %643:s[2],  s1: %644:s[3],  s1: %645:s[4],  s1: %646:s[5],  s1: %647:s[6],  s1: %648:s[7],  s1: %649:s[8],  s1: %650:s[9],  s1: %652:s[10],  s1: %653:s[11],  s1: %654:s[12],  s1: %655:s[13],  v1: %656:v[0] = p_startpgm
+== k03 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 13, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2125:s[0-1],  s1: %2126:s[2],  s1: %2127:s[3],  s1: %2128:s[4],  s1: %2129:s[5],  s1: %2130:s[6],  s1: %2131:s[7],  s1: %2132:s[8],  s1: %2133:s[9],  s1: %2135:s[10],  s1: %2136:s[11],  s1: %2137:s[12],  s1: %2138:s[13],  v1: %2139:v[0] = p_startpgm
+== k04 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 33, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1293:s[0-1],  s1: %1294:s[2],  s1: %1295:s[3],  s1: %1296:s[4],  s1: %1297:s[5],  s1: %1298:s[6],  s1: %1299:s[7],  s1: %1300:s[8],  s1: %1301:s[9],  s1: %1303:s[10],  s1: %1304:s[11],  s1: %1305:s[12],  s1: %1306:s[13],  v1: %1307:v[0] = p_startpgm
+== k05 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1308:s[0-1],  s1: %1309:s[2],  s1: %1310:s[3],  s1: %1311:s[4],  s1: %1312:s[5],  s1: %1313:s[6],  s1: %1314:s[7],  s1: %1315:s[8],  s1: %1316:s[9],  s1: %1318:s[10],  s1: %1319:s[11],  s1: %1320:s[12],  s1: %1321:s[13],  v1: %1322:v[0] = p_startpgm
+== k06 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 40, 5, 5, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1293:s[0-1],  s1: %1294:s[2],  s1: %1295:s[3],  s1: %1296:s[4],  s1: %1297:s[5],  s1: %1298:s[6],  s1: %1299:s[7],  s1: %1300:s[8],  s1: %1301:s[9],  s1: %1303:s[10],  s1: %1304:s[11],  s1: %1305:s[12],  s1: %1306:s[13],  v1: %1307:v[0] = p_startpgm
+== k07 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 3, 7, 7, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2238:s[0-1],  s1: %2239:s[2],  s1: %2240:s[3],  s1: %2241:s[4],  s1: %2242:s[5],  s1: %2243:s[6],  s1: %2244:s[7],  s1: %2245:s[8],  s1: %2246:s[9],  s1: %2248:s[10],  s1: %2249:s[11],  s1: %2250:s[12],  s1: %2251:s[13],  v1: %2252:v[0] = p_startpgm
+== k08 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1300:s[0-1],  s1: %1301:s[2],  s1: %1302:s[3],  s1: %1303:s[4],  s1: %1304:s[5],  s1: %1305:s[6],  s1: %1306:s[7],  s1: %1307:s[8],  s1: %1308:s[9],  s1: %1310:s[10],  s1: %1311:s[11],  s1: %1312:s[12],  s1: %1313:s[13],  v1: %1314:v[0] = p_startpgm
+== k09 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1023:s[0-1],  s1: %1024:s[2],  s1: %1025:s[3],  s1: %1026:s[4],  s1: %1027:s[5],  s1: %1028:s[6],  s1: %1029:s[7],  s1: %1030:s[8],  s1: %1031:s[9],  s1: %1033:s[10],  s1: %1034:s[11],  s1: %1035:s[12],  s1: %1036:s[13],  v1: %1037:v[0] = p_startpgm
+== k10 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 96, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1293:s[0-1],  s1: %1294:s[2],  s1: %1295:s[3],  s1: %1296:s[4],  s1: %1297:s[5],  s1: %1298:s[6],  s1: %1299:s[7],  s1: %1300:s[8],  s1: %1301:s[9],  s1: %1303:s[10],  s1: %1304:s[11],  s1: %1305:s[12],  s1: %1306:s[13],  v1: %1307:v[0] = p_startpgm
+== k11 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 96, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1022:s[0-1],  s1: %1023:s[2],  s1: %1024:s[3],  s1: %1025:s[4],  s1: %1026:s[5],  s1: %1027:s[6],  s1: %1028:s[7],  s1: %1029:s[8],  s1: %1030:s[9],  s1: %1032:s[10],  s1: %1033:s[11],  s1: %1034:s[12],  s1: %1035:s[13],  v1: %1036:v[0] = p_startpgm
+== k12 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 1, 2, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %682:s[0-1],  s1: %683:s[2],  s1: %684:s[3],  s1: %685:s[4],  s1: %686:s[5],  s1: %687:s[6],  s1: %688:s[7],  s1: %689:s[8],  s1: %690:s[9],  s1: %692:s[10],  s1: %693:s[11],  s1: %694:s[12],  s1: %695:s[13],  v1: %696:v[0] = p_startpgm
+== k13 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 2, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %667:s[0-1],  s1: %668:s[2],  s1: %669:s[3],  s1: %670:s[4],  s1: %671:s[5],  s1: %672:s[6],  s1: %673:s[7],  s1: %674:s[8],  s1: %675:s[9],  s1: %677:s[10],  s1: %678:s[11],  s1: %679:s[12],  s1: %680:s[13],  v1: %681:v[0] = p_startpgm
+== k14 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 31, 3, 1, 3, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1394:s[0-1],  s1: %1395:s[2],  s1: %1396:s[3],  s1: %1397:s[4],  s1: %1398:s[5],  s1: %1399:s[6],  s1: %1400:s[7],  s1: %1401:s[8],  s1: %1402:s[9],  s1: %1404:s[10],  s1: %1405:s[11],  s1: %1406:s[12],  s1: %1407:s[13],  v1: %1408:v[0] = p_startpgm
+== k15 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 128, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1695:s[0-1],  s1: %1696:s[2],  s1: %1697:s[3],  s1: %1698:s[4],  s1: %1699:s[5],  s1: %1700:s[6],  s1: %1701:s[7],  s1: %1702:s[8],  s1: %1703:s[9],  s1: %1705:s[10],  s1: %1706:s[11],  s1: %1707:s[12],  s1: %1708:s[13],  v1: %1709:v[0] = p_startpgm
+== k16 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 128, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1205:s[0-1],  s1: %1206:s[2],  s1: %1207:s[3],  s1: %1208:s[4],  s1: %1209:s[5],  s1: %1210:s[6],  s1: %1211:s[7],  s1: %1212:s[8],  s1: %1213:s[9],  s1: %1215:s[10],  s1: %1216:s[11],  s1: %1217:s[12],  s1: %1218:s[13],  v1: %1219:v[0] = p_startpgm
+== k17 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 48, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1293:s[0-1],  s1: %1294:s[2],  s1: %1295:s[3],  s1: %1296:s[4],  s1: %1297:s[5],  s1: %1298:s[6],  s1: %1299:s[7],  s1: %1300:s[8],  s1: %1301:s[9],  s1: %1303:s[10],  s1: %1304:s[11],  s1: %1305:s[12],  s1: %1306:s[13],  v1: %1307:v[0] = p_startpgm
+== k18 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1285:s[0-1],  s1: %1286:s[2],  s1: %1287:s[3],  s1: %1288:s[4],  s1: %1289:s[5],  s1: %1290:s[6],  s1: %1291:s[7],  s1: %1292:s[8],  s1: %1293:s[9],  s1: %1295:s[10],  s1: %1296:s[11],  s1: %1297:s[12],  s1: %1298:s[13],  v1: %1299:v[0] = p_startpgm
+== k19 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1020:s[0-1],  s1: %1021:s[2],  s1: %1022:s[3],  s1: %1023:s[4],  s1: %1024:s[5],  s1: %1025:s[6],  s1: %1026:s[7],  s1: %1027:s[8],  s1: %1028:s[9],  s1: %1030:s[10],  s1: %1031:s[11],  s1: %1032:s[12],  s1: %1033:s[13],  v1: %1034:v[0] = p_startpgm
+== k20 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 2048, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1285:s[0-1],  s1: %1286:s[2],  s1: %1287:s[3],  s1: %1288:s[4],  s1: %1289:s[5],  s1: %1290:s[6],  s1: %1291:s[7],  s1: %1292:s[8],  s1: %1293:s[9],  s1: %1295:s[10],  s1: %1296:s[11],  s1: %1297:s[12],  s1: %1298:s[13],  v1: %1299:v[0] = p_startpgm
+== k21 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 2048, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1021:s[0-1],  s1: %1022:s[2],  s1: %1023:s[3],  s1: %1024:s[4],  s1: %1025:s[5],  s1: %1026:s[6],  s1: %1027:s[7],  s1: %1028:s[8],  s1: %1029:s[9],  s1: %1031:s[10],  s1: %1032:s[11],  s1: %1033:s[12],  s1: %1034:s[13],  v1: %1035:v[0] = p_startpgm
+== k22 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 1820, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1301:s[0-1],  s1: %1302:s[2],  s1: %1303:s[3],  s1: %1304:s[4],  s1: %1305:s[5],  s1: %1306:s[6],  s1: %1307:s[7],  s1: %1308:s[8],  s1: %1309:s[9],  s1: %1311:s[10],  s1: %1312:s[11],  s1: %1313:s[12],  s1: %1314:s[13],  v1: %1315:v[0] = p_startpgm
+== k23 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 1023, 4, 4, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1275:s[0-1],  s1: %1276:s[2],  s1: %1277:s[3],  s1: %1278:s[4],  s1: %1279:s[5],  s1: %1280:s[6],  s1: %1281:s[7],  s1: %1282:s[8],  s1: %1283:s[9],  s1: %1285:s[10],  s1: %1286:s[11],  s1: %1287:s[12],  s1: %1288:s[13],  v1: %1289:v[0] = p_startpgm
+== k24 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 9, 5, 5, 2, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1300:s[0-1],  s1: %1301:s[2],  s1: %1302:s[3],  s1: %1303:s[4],  s1: %1304:s[5],  s1: %1305:s[6],  s1: %1306:s[7],  s1: %1307:s[8],  s1: %1308:s[9],  s1: %1310:s[10],  s1: %1311:s[11],  s1: %1312:s[12],  s1: %1313:s[13],  v1: %1314:v[0] = p_startpgm
+== k25 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 2, 2, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %3101:s[0-1],  s1: %3102:s[2],  s1: %3103:s[3],  s1: %3104:s[4],  s1: %3105:s[5],  s1: %3106:s[6],  s1: %3107:s[7],  s1: %3108:s[8],  s1: %3109:s[9],  s1: %3111:s[10],  s1: %3112:s[11],  s1: %3113:s[12],  s1: %3114:s[13],  v1: %3115:v[0] = p_startpgm
+== k26 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 2, 2, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1950:s[0-1],  s1: %1951:s[2],  s1: %1952:s[3],  s1: %1953:s[4],  s1: %1954:s[5],  s1: %1955:s[6],  s1: %1956:s[7],  s1: %1957:s[8],  s1: %1958:s[9],  s1: %1960:s[10],  s1: %1961:s[11],  s1: %1962:s[12],  s1: %1963:s[13],  v1: %1964:v[0] = p_startpgm
+== k27 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 160, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1310:s[0-1],  s1: %1311:s[2],  s1: %1312:s[3],  s1: %1313:s[4],  s1: %1314:s[5],  s1: %1315:s[6],  s1: %1316:s[7],  s1: %1317:s[8],  s1: %1318:s[9],  s1: %1320:s[10],  s1: %1321:s[11],  s1: %1322:s[12],  s1: %1323:s[13],  v1: %1324:v[0] = p_startpgm
+== k28 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 160, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1026:s[0-1],  s1: %1027:s[2],  s1: %1028:s[3],  s1: %1029:s[4],  s1: %1030:s[5],  s1: %1031:s[6],  s1: %1032:s[7],  s1: %1033:s[8],  s1: %1034:s[9],  s1: %1036:s[10],  s1: %1037:s[11],  s1: %1038:s[12],  s1: %1039:s[13],  v1: %1040:v[0] = p_startpgm
+== k29 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 6, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1287:s[0-1],  s1: %1288:s[2],  s1: %1289:s[3],  s1: %1290:s[4],  s1: %1291:s[5],  s1: %1292:s[6],  s1: %1293:s[7],  s1: %1294:s[8],  s1: %1295:s[9],  s1: %1297:s[10],  s1: %1298:s[11],  s1: %1299:s[12],  s1: %1300:s[13],  v1: %1301:v[0] = p_startpgm
+== k30 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %3471:s[0-1],  s1: %3472:s[2],  s1: %3473:s[3],  s1: %3474:s[4],  s1: %3475:s[5],  s1: %3476:s[6],  s1: %3477:s[7],  s1: %3478:s[8],  s1: %3479:s[9],  s1: %3481:s[10],  s1: %3482:s[11],  s1: %3483:s[12],  s1: %3484:s[13],  v1: %3485:v[0] = p_startpgm
+== k31 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2167:s[0-1],  s1: %2168:s[2],  s1: %2169:s[3],  s1: %2170:s[4],  s1: %2171:s[5],  s1: %2172:s[6],  s1: %2173:s[7],  s1: %2174:s[8],  s1: %2175:s[9],  s1: %2177:s[10],  s1: %2178:s[11],  s1: %2179:s[12],  s1: %2180:s[13],  v1: %2181:v[0] = p_startpgm
+== k32 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1237:s[0-1],  s1: %1238:s[2],  s1: %1239:s[3],  s1: %1240:s[4],  s1: %1241:s[5],  s1: %1242:s[6],  s1: %1243:s[7],  s1: %1244:s[8],  s1: %1245:s[9],  s1: %1247:s[10],  s1: %1248:s[11],  s1: %1249:s[12],  s1: %1250:s[13],  v1: %1251:v[0] = p_startpgm
+== k33 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1011:s[0-1],  s1: %1012:s[2],  s1: %1013:s[3],  s1: %1014:s[4],  s1: %1015:s[5],  s1: %1016:s[6],  s1: %1017:s[7],  s1: %1018:s[8],  s1: %1019:s[9],  s1: %1021:s[10],  s1: %1022:s[11],  s1: %1023:s[12],  s1: %1024:s[13],  v1: %1025:v[0] = p_startpgm
+== k34 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 11, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %765:s[0-1],  s1: %766:s[2],  s1: %767:s[3],  s1: %768:s[4],  s1: %769:s[5],  s1: %770:s[6],  s1: %771:s[7],  s1: %772:s[8],  s1: %773:s[9],  s1: %775:s[10],  s1: %776:s[11],  s1: %777:s[12],  s1: %778:s[13],  v1: %779:v[0] = p_startpgm
+== k35 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1283:s[0-1],  s1: %1284:s[2],  s1: %1285:s[3],  s1: %1286:s[4],  s1: %1287:s[5],  s1: %1288:s[6],  s1: %1289:s[7],  s1: %1290:s[8],  s1: %1291:s[9],  s1: %1293:s[10],  s1: %1294:s[11],  s1: %1295:s[12],  s1: %1296:s[13],  v1: %1297:v[0] = p_startpgm
+== k36 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1020:s[0-1],  s1: %1021:s[2],  s1: %1022:s[3],  s1: %1023:s[4],  s1: %1024:s[5],  s1: %1025:s[6],  s1: %1026:s[7],  s1: %1027:s[8],  s1: %1028:s[9],  s1: %1030:s[10],  s1: %1031:s[11],  s1: %1032:s[12],  s1: %1033:s[13],  v1: %1034:v[0] = p_startpgm
+== k37 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 37, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1293:s[0-1],  s1: %1294:s[2],  s1: %1295:s[3],  s1: %1296:s[4],  s1: %1297:s[5],  s1: %1298:s[6],  s1: %1299:s[7],  s1: %1300:s[8],  s1: %1301:s[9],  s1: %1303:s[10],  s1: %1304:s[11],  s1: %1305:s[12],  s1: %1306:s[13],  v1: %1307:v[0] = p_startpgm
+== k38 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2945:s[0-1],  s1: %2946:s[2],  s1: %2947:s[3],  s1: %2948:s[4],  s1: %2949:s[5],  s1: %2950:s[6],  s1: %2951:s[7],  s1: %2952:s[8],  s1: %2953:s[9],  s1: %2955:s[10],  s1: %2956:s[11],  s1: %2957:s[12],  s1: %2958:s[13],  v1: %2959:v[0] = p_startpgm
+== k39 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1958:s[0-1],  s1: %1959:s[2],  s1: %1960:s[3],  s1: %1961:s[4],  s1: %1962:s[5],  s1: %1963:s[6],  s1: %1964:s[7],  s1: %1965:s[8],  s1: %1966:s[9],  s1: %1968:s[10],  s1: %1969:s[11],  s1: %1970:s[12],  s1: %1971:s[13],  v1: %1972:v[0] = p_startpgm
+== k40 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 18, 5, 5, 2, 2] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1308:s[0-1],  s1: %1309:s[2],  s1: %1310:s[3],  s1: %1311:s[4],  s1: %1312:s[5],  s1: %1313:s[6],  s1: %1314:s[7],  s1: %1315:s[8],  s1: %1316:s[9],  s1: %1318:s[10],  s1: %1319:s[11],  s1: %1320:s[12],  s1: %1321:s[13],  v1: %1322:v[0] = p_startpgm
+== k41 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 1024, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1283:s[0-1],  s1: %1284:s[2],  s1: %1285:s[3],  s1: %1286:s[4],  s1: %1287:s[5],  s1: %1288:s[6],  s1: %1289:s[7],  s1: %1290:s[8],  s1: %1291:s[9],  s1: %1293:s[10],  s1: %1294:s[11],  s1: %1295:s[12],  s1: %1296:s[13],  v1: %1297:v[0] = p_startpgm
+== k42 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 1024, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1019:s[0-1],  s1: %1020:s[2],  s1: %1021:s[3],  s1: %1022:s[4],  s1: %1023:s[5],  s1: %1024:s[6],  s1: %1025:s[7],  s1: %1026:s[8],  s1: %1027:s[9],  s1: %1029:s[10],  s1: %1030:s[11],  s1: %1031:s[12],  s1: %1032:s[13],  v1: %1033:v[0] = p_startpgm
+== k43 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 4000, 2, 2, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1287:s[0-1],  s1: %1288:s[2],  s1: %1289:s[3],  s1: %1290:s[4],  s1: %1291:s[5],  s1: %1292:s[6],  s1: %1293:s[7],  s1: %1294:s[8],  s1: %1295:s[9],  s1: %1297:s[10],  s1: %1298:s[11],  s1: %1299:s[12],  s1: %1300:s[13],  v1: %1301:v[0] = p_startpgm
+== k44 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 4000, 2, 2, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1023:s[0-1],  s1: %1024:s[2],  s1: %1025:s[3],  s1: %1026:s[4],  s1: %1027:s[5],  s1: %1028:s[6],  s1: %1029:s[7],  s1: %1030:s[8],  s1: %1031:s[9],  s1: %1033:s[10],  s1: %1034:s[11],  s1: %1035:s[12],  s1: %1036:s[13],  v1: %1037:v[0] = p_startpgm
+== k45 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1283:s[0-1],  s1: %1284:s[2],  s1: %1285:s[3],  s1: %1286:s[4],  s1: %1287:s[5],  s1: %1288:s[6],  s1: %1289:s[7],  s1: %1290:s[8],  s1: %1291:s[9],  s1: %1293:s[10],  s1: %1294:s[11],  s1: %1295:s[12],  s1: %1296:s[13],  v1: %1297:v[0] = p_startpgm
+== k46 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1020:s[0-1],  s1: %1021:s[2],  s1: %1022:s[3],  s1: %1023:s[4],  s1: %1024:s[5],  s1: %1025:s[6],  s1: %1026:s[7],  s1: %1027:s[8],  s1: %1028:s[9],  s1: %1030:s[10],  s1: %1031:s[11],  s1: %1032:s[12],  s1: %1033:s[13],  v1: %1034:v[0] = p_startpgm
+== k47 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %761:s[0-1],  s1: %762:s[2],  s1: %763:s[3],  s1: %764:s[4],  s1: %765:s[5],  s1: %766:s[6],  s1: %767:s[7],  s1: %768:s[8],  s1: %769:s[9],  s1: %771:s[10],  s1: %772:s[11],  s1: %773:s[12],  s1: %774:s[13],  v1: %775:v[0] = p_startpgm
+== k48 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %642:s[0-1],  s1: %643:s[2],  s1: %644:s[3],  s1: %645:s[4],  s1: %646:s[5],  s1: %647:s[6],  s1: %648:s[7],  s1: %649:s[8],  s1: %650:s[9],  s1: %652:s[10],  s1: %653:s[11],  s1: %654:s[12],  s1: %655:s[13],  v1: %656:v[0] = p_startpgm
+== k49 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 48, 3, 3, 2, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1302:s[0-1],  s1: %1303:s[2],  s1: %1304:s[3],  s1: %1305:s[4],  s1: %1306:s[5],  s1: %1307:s[6],  s1: %1308:s[7],  s1: %1309:s[8],  s1: %1310:s[9],  s1: %1312:s[10],  s1: %1313:s[11],  s1: %1314:s[12],  s1: %1315:s[13],  v1: %1316:v[0] = p_startpgm
+== k50 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1285:s[0-1],  s1: %1286:s[2],  s1: %1287:s[3],  s1: %1288:s[4],  s1: %1289:s[5],  s1: %1290:s[6],  s1: %1291:s[7],  s1: %1292:s[8],  s1: %1293:s[9],  s1: %1295:s[10],  s1: %1296:s[11],  s1: %1297:s[12],  s1: %1298:s[13],  v1: %1299:v[0] = p_startpgm
+== k51 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1021:s[0-1],  s1: %1022:s[2],  s1: %1023:s[3],  s1: %1024:s[4],  s1: %1025:s[5],  s1: %1026:s[6],  s1: %1027:s[7],  s1: %1028:s[8],  s1: %1029:s[9],  s1: %1031:s[10],  s1: %1032:s[11],  s1: %1033:s[12],  s1: %1034:s[13],  v1: %1035:v[0] = p_startpgm
+== k52 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 40, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1080:s[0-1],  s1: %1081:s[2],  s1: %1082:s[3],  s1: %1083:s[4],  s1: %1084:s[5],  s1: %1085:s[6],  s1: %1086:s[7],  s1: %1087:s[8],  s1: %1088:s[9],  s1: %1090:s[10],  s1: %1091:s[11],  s1: %1092:s[12],  s1: %1093:s[13],  v1: %1094:v[0] = p_startpgm
+== k53 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 100, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1712:s[0-1],  s1: %1713:s[2],  s1: %1714:s[3],  s1: %1715:s[4],  s1: %1716:s[5],  s1: %1717:s[6],  s1: %1718:s[7],  s1: %1719:s[8],  s1: %1720:s[9],  s1: %1722:s[10],  s1: %1723:s[11],  s1: %1724:s[12],  s1: %1725:s[13],  v1: %1726:v[0] = p_startpgm
+== k54 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 24, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %2825:s[0-1],  s1: %2826:s[2],  s1: %2827:s[3],  s1: %2828:s[4],  s1: %2829:s[5],  s1: %2830:s[6],  s1: %2831:s[7],  s1: %2832:s[8],  s1: %2833:s[9],  s1: %2835:s[10],  s1: %2836:s[11],  s1: %2837:s[12],  s1: %2838:s[13],  v1: %2839:v[0] = p_startpgm
+== k55 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 50, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+  workgroup_size: 64, 1, 1
+  shared_size: 14336
+  api_subgroup_size: 32
+  max_subgroup_size: 32
+  min_subgroup_size: 32
+  uniforms: 28
+  arg load_scalar_arg_amd (base=1, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=2, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=3, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=4, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=5, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=6, arg_upper_bound_u32_amd=0) 32x3
+  arg load_scalar_arg_amd (base=7, arg_upper_bound_u32_amd=0) 32
+  arg load_scalar_arg_amd (base=8, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=9, arg_upper_bound_u32_amd=65535) 32
+  arg load_scalar_arg_amd (base=10, arg_upper_bound_u32_amd=0) 32
+  arg load_vector_arg_amd (base=11, arg_upper_bound_u32_amd=63) 32
+  nir @barrier (execution_scope=NONE, memory_scope=QUEUE_FAMILY, mem_semantics=ACQ|REL, mem_modes=shared)
+  nir @barrier (execution_scope=WORKGROUP, memory_scope=WORKGROUP, mem_semantics=ACQ|REL, mem_modes=shared)
+  aco s2: %1309:s[0-1],  s1: %1310:s[2],  s1: %1311:s[3],  s1: %1312:s[4],  s1: %1313:s[5],  s1: %1314:s[6],  s1: %1315:s[7],  s1: %1316:s[8],  s1: %1317:s[9],  s1: %1319:s[10],  s1: %1320:s[11],  s1: %1321:s[12],  s1: %1322:s[13],  v1: %1323:v[0] = p_startpgm

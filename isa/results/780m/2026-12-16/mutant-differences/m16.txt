@@ -1,0 +1,28 @@
+# check 3 differences of mutant m16 (d0ff06fc123d3106: line 96 `v_dual_cndmask_b32 v20, 0, v20 :: v_dual_cndmask_b32 v21, 0, v21` -> `v_dual_mov_b32 v20, v20 :: v_dual_mov_b32 v21, v21`) (case abasic: wg: [category] ...)
+# 26 differences
+wg [0, 0, 0]: [diagnostics] SPIR-V [], ISA ["out-of-bounds fetch of t_in at [-1, 0, 0] (extent [4, 4, 1])", "out-of-bounds fetch of t_in at [-1, 1, 0] (extent [4, 4, 1])", "out-of-bounds fetch of t_in at [-1, 2, 0] (extent [4, 4, 1])"]
+wg [0, 0, 0]: [diagnostics] unexpected: ["out-of-bounds fetch of t_in at [-1, 0, 0] (extent [4, 4, 1])", "out-of-bounds fetch of t_in at [-1, 1, 0] (extent [4, 4, 1])", "out-of-bounds fetch of t_in at [-1, 2, 0] (extent [4, 4, 1])"]
+wg [0, 0, 0]: [image reads] inv 0 t_in [0, -1, 0]: SPIR-V reads in intervals [], ISA in [0]
+wg [0, 0, 0]: [image reads] inv 0 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 0, 0, 1, 1, 1], ISA in [0, 0, 0, 0, 0]
+wg [0, 0, 0]: [image reads] inv 1 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 0, 1, 1, 1], ISA in [0, 0, 0, 0]
+wg [0, 0, 0]: [image reads] inv 1 t_in [1, -1, 0]: SPIR-V reads in intervals [], ISA in [0]
+wg [0, 0, 0]: [image reads] inv 2 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 0, 1, 1, 1], ISA in [0, 0, 0, 0]
+wg [0, 0, 0]: [image reads] inv 2 t_in [2, -1, 0]: SPIR-V reads in intervals [], ISA in [0]
+wg [0, 0, 0]: [image reads] inv 3 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 0, 0, 1, 1, 1, 1], ISA in [0, 0, 0, 0, 0, 0]
+wg [0, 0, 0]: [image reads] inv 3 t_in [3, -1, 0]: SPIR-V reads in intervals [], ISA in [0]
+wg [0, 0, 0]: [image reads] inv 32 t_in [-1, 0, 0]: SPIR-V reads in intervals [], ISA in [0]
+wg [0, 0, 0]: [image reads] inv 32 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 0, 0, 1, 1, 1, 1], ISA in [0, 0, 0, 0, 0, 0]
+wg [0, 0, 0]: [image reads] inv 36 t_in [-1, 1, 0]: SPIR-V reads in intervals [], ISA in [0]
+wg [0, 0, 0]: [image reads] inv 36 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 0, 1, 1, 1, 1], ISA in [0, 0, 0, 0, 0]
+wg [0, 0, 0]: [image reads] inv 40 t_in [-1, 2, 0]: SPIR-V reads in intervals [], ISA in [0]
+wg [0, 0, 0]: [image reads] inv 40 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 0, 1, 1, 1, 1], ISA in [0, 0, 0, 0, 0]
+wg [0, 0, 0]: [image reads] inv 44 t_in [-1, 3, 0]: SPIR-V reads in intervals [], ISA in [0]
+wg [0, 0, 0]: [image reads] inv 44 t_in [0, 0, 0]: SPIR-V reads in intervals [0, 0, 0, 1, 1, 1, 1], ISA in [0, 0, 0, 0, 0, 0]
+wg [0, 0, 0]: [image read data] interval 0 inv 0 t_in [0, -1, 0]: no SPIR-V read 0 of this texel by this invocation (ISA ["in(0,-1,0)", "in(0,-1,1)", "in(0,-1,2)", "in(0,-1,3)"])
+wg [0, 0, 0]: [image read data] interval 0 inv 1 t_in [1, -1, 0]: no SPIR-V read 0 of this texel by this invocation (ISA ["in(1,-1,0)", "in(1,-1,1)", "in(1,-1,2)", "in(1,-1,3)"])
+wg [0, 0, 0]: [image read data] interval 0 inv 2 t_in [2, -1, 0]: no SPIR-V read 0 of this texel by this invocation (ISA ["in(2,-1,0)", "in(2,-1,1)", "in(2,-1,2)", "in(2,-1,3)"])
+wg [0, 0, 0]: [image read data] interval 0 inv 3 t_in [3, -1, 0]: no SPIR-V read 0 of this texel by this invocation (ISA ["in(3,-1,0)", "in(3,-1,1)", "in(3,-1,2)", "in(3,-1,3)"])
+wg [0, 0, 0]: [image read data] interval 0 inv 32 t_in [-1, 0, 0]: no SPIR-V read 0 of this texel by this invocation (ISA ["in(-1,0,0)", "in(-1,0,1)", "in(-1,0,2)", "in(-1,0,3)"])
+wg [0, 0, 0]: [image read data] interval 0 inv 36 t_in [-1, 1, 0]: no SPIR-V read 0 of this texel by this invocation (ISA ["in(-1,1,0)", "in(-1,1,1)", "in(-1,1,2)", "in(-1,1,3)"])
+wg [0, 0, 0]: [image read data] interval 0 inv 40 t_in [-1, 2, 0]: no SPIR-V read 0 of this texel by this invocation (ISA ["in(-1,2,0)", "in(-1,2,1)", "in(-1,2,2)", "in(-1,2,3)"])
+wg [0, 0, 0]: [image read data] interval 0 inv 44 t_in [-1, 3, 0]: no SPIR-V read 0 of this texel by this invocation (ISA ["in(-1,3,0)", "in(-1,3,1)", "in(-1,3,2)", "in(-1,3,3)"])

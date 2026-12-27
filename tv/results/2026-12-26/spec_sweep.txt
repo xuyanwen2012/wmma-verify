@@ -1,0 +1,82 @@
+# tv/spec_sweep.py for each base, linear subgroup numbers; 'before' is tv/variants/shapes.txt of d119c50 (41 shapes), the present set has 76
+pack: 40 edits, 12 different modules that compile
+  on the shape set before: 0 ACCEPT, 12 REJECT, 0 UNKNOWN
+  on the shape set: 0 ACCEPT, 12 REJECT, 0 UNKNOWN
+scalar: 169 edits, 126 different modules that compile
+  on the shape set before: 16 ACCEPT, 103 REJECT, 7 UNKNOWN
+  on the shape set: 6 ACCEPT, 113 REJECT, 7 UNKNOWN
+  ACCEPT -> REJECT  n4 -> tid % 4u @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> ACCEPT  opos -> ivec3(opos.xy, 0) @ const ivec2 pos = opos.xy * ivec2(stride_w, stride_h) -
+  ACCEPT -> REJECT  gl_NumWorkGroups.y -> (gl_NumWorkGroups.x * gl_NumWorkGroups.y) @ const uint tile = gl_WorkGroupID.y + gl_WorkGroupID.z * gl_NumWorkGrou
+  ACCEPT -> REJECT  has_scale -> (has_scale && has_activation) @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> REJECT  has_scale -> (has_scale && residual_op != 1) @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> ACCEPT  c4 -> 0 @ for (uint dk = 0; dk < 4u && 4u * c4 + dk < in_channels; ++dk) {
+  ACCEPT -> ACCEPT  c4 -> (c4 / 2) @ for (uint dk = 0; dk < 4u && 4u * c4 + dk < in_channels; ++dk) {
+  ACCEPT -> ACCEPT  in_channels -> (4u * C4) @ for (uint dk = 0; dk < 4u && 4u * c4 + dk < in_channels; ++dk) {
+  ACCEPT -> ACCEPT  has_scale -> has_residual @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> has_activation @ if (has_scale) {
+  ACCEPT -> ACCEPT  has_scale -> true @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> (has_scale && has_activation) @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> (has_scale && residual_op != 1) @ if (has_scale) {
+  ACCEPT -> REJECT  has_residual -> has_activation @ if (has_residual) {
+  ACCEPT -> REJECT  has_residual -> (has_residual && has_activation) @ if (has_residual) {
+  ACCEPT -> REJECT  has_residual -> (has_residual && has_activation) @ if (has_residual) {
+vXe2: 275 edits, 185 different modules that compile
+  on the shape set before: 15 ACCEPT, 163 REJECT, 7 UNKNOWN
+  on the shape set: 4 ACCEPT, 174 REJECT, 7 UNKNOWN
+  ACCEPT -> REJECT  n4 -> lc4 @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> ACCEPT  pos -> ivec3(pos.xy, 0) @ tu_live && all(lessThan(uvec2(pos), uvec2(in_sizes.xy)));
+  ACCEPT -> ACCEPT  K4 -> (K4 - 1u) @ const uint num_k_steps = (4u * K4 + WG_TILE_K - 1u) / WG_TILE_K;
+  ACCEPT -> REJECT  gl_NumWorkGroups.y -> (gl_NumWorkGroups.x * gl_NumWorkGroups.y) @ const uint tile_m = gl_WorkGroupID.y + gl_WorkGroupID.z * gl_NumWorkGr
+  ACCEPT -> REJECT  has_scale -> (has_scale && has_activation) @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> REJECT  has_scale -> (has_scale && residual_op != 1) @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> REJECT  tu_k4 - tu_tap * C4 -> (tu_k4 & (C4 - 1u)) @ const uint tu_c4 = tu_k4 - tu_tap * C4;
+  ACCEPT -> ACCEPT  has_scale -> has_residual @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> has_activation @ if (has_scale) {
+  ACCEPT -> ACCEPT  has_scale -> true @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> (has_scale && has_activation) @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> (has_scale && residual_op != 1) @ if (has_scale) {
+  ACCEPT -> REJECT  has_residual -> has_activation @ if (has_residual) {
+  ACCEPT -> REJECT  has_residual -> (has_residual && has_activation) @ if (has_residual) {
+  ACCEPT -> REJECT  has_residual -> (has_residual && has_activation) @ if (has_residual) {
+vAmdU: 275 edits, 184 different modules that compile
+  on the shape set before: 17 ACCEPT, 160 REJECT, 7 UNKNOWN
+  on the shape set: 5 ACCEPT, 172 REJECT, 7 UNKNOWN
+  ACCEPT -> REJECT  dilation_w -> 1 @ ivec2((tu_tap - tu_ty * kernel_w) * dilation_w, tu_ty * dilation_h);
+  ACCEPT -> REJECT  n4 -> lc4 @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> ACCEPT  lr -> cr @ const uint m = tile_m_start + lr;
+  ACCEPT -> ACCEPT  pos -> ivec3(pos.xy, 0) @ tu_live && all(lessThan(uvec2(pos), uvec2(in_sizes.xy)));
+  ACCEPT -> ACCEPT  K4 -> (K4 - 1u) @ const uint num_k_steps = (4u * K4 + WG_TILE_K - 1u) / WG_TILE_K;
+  ACCEPT -> REJECT  gl_NumWorkGroups.y -> (gl_NumWorkGroups.x * gl_NumWorkGroups.y) @ const uint tile_m = gl_WorkGroupID.y + gl_WorkGroupID.z * gl_NumWorkGr
+  ACCEPT -> REJECT  has_scale -> (has_scale && has_activation) @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> REJECT  has_scale -> (has_scale && residual_op != 1) @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> REJECT  tu_k4 - tu_tap * C4 -> (tu_k4 & (C4 - 1u)) @ const uint tu_c4 = tu_k4 - tu_tap * C4;
+  ACCEPT -> ACCEPT  has_scale -> has_residual @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> has_activation @ if (has_scale) {
+  ACCEPT -> ACCEPT  has_scale -> true @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> (has_scale && has_activation) @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> (has_scale && residual_op != 1) @ if (has_scale) {
+  ACCEPT -> REJECT  has_residual -> has_activation @ if (has_residual) {
+  ACCEPT -> REJECT  has_residual -> (has_residual && has_activation) @ if (has_residual) {
+  ACCEPT -> REJECT  has_residual -> (has_residual && has_activation) @ if (has_residual) {
+vAmd: 275 edits, 188 different modules that compile
+  on the shape set before: 18 ACCEPT, 159 REJECT, 11 UNKNOWN
+  on the shape set: 8 ACCEPT, 169 REJECT, 11 UNKNOWN
+  ACCEPT -> REJECT  n4 -> lc4 @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> ACCEPT  lr -> cr @ const uint m = tile_m_start + lr;
+  ACCEPT -> ACCEPT  pos -> ivec3(pos.xy, 0) @ all(lessThan(uvec3(tap, uvec2(pos)), uvec3(TAPS, uvec2(in_sizes.xy))))
+  ACCEPT -> REJECT  gl_NumWorkGroups.y -> (gl_NumWorkGroups.x * gl_NumWorkGroups.y) @ const uint tile_m = gl_WorkGroupID.y + gl_WorkGroupID.z * gl_NumWorkGr
+  ACCEPT -> REJECT  has_scale -> (has_scale && has_activation) @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> REJECT  has_scale -> (has_scale && residual_op != 1) @ has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+  ACCEPT -> ACCEPT  tap -> (tap - ty * kernel_w) @ all(lessThan(uvec3(tap, uvec2(pos)), uvec3(TAPS, uvec2(in_sizes.xy))))
+  ACCEPT -> ACCEPT  c4 -> 0 @ lessThan(uvec4(4u * c4) + uvec4(0u, 1u, 2u, 3u), uvec4(in_channels)));
+  ACCEPT -> ACCEPT  c4 -> (c4 / 2) @ lessThan(uvec4(4u * c4) + uvec4(0u, 1u, 2u, 3u), uvec4(in_channels)));
+  ACCEPT -> ACCEPT  in_channels -> (4u * C4) @ lessThan(uvec4(4u * c4) + uvec4(0u, 1u, 2u, 3u), uvec4(in_channels)));
+  ACCEPT -> ACCEPT  has_scale -> has_residual @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> has_activation @ if (has_scale) {
+  ACCEPT -> ACCEPT  has_scale -> true @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> (has_scale && has_activation) @ if (has_scale) {
+  ACCEPT -> REJECT  has_scale -> (has_scale && residual_op != 1) @ if (has_scale) {
+  ACCEPT -> REJECT  has_residual -> has_activation @ if (has_residual) {
+  ACCEPT -> REJECT  has_residual -> (has_residual && has_activation) @ if (has_residual) {
+  ACCEPT -> REJECT  has_residual -> (has_residual && has_activation) @ if (has_residual) {

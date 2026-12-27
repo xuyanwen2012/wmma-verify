@@ -1,0 +1,10 @@
+208 table rows: 148 used as they are, 60 replaced
+output pixels modulo M: the same in 60 of 60 replacements
+C_out modulo 2N: the same in 60 of 60 replacements
+C_in modulo 2K: the same in 60 of 60 replacements
+live taps: the same in 60 of 60 replacements
+K (live taps times C_in rounded up to 4) modulo 2K: the same in 60 of 60 replacements
+more than one M tile: the same in 60 of 60 replacements
+more than one N tile: the same in 60 of 60 replacements
+more than one K tile: the same in 60 of 60 replacements
+0 differences

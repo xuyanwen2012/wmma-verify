@@ -1,0 +1,12 @@
+# 8da4w layers for which K / group is not a multiple of the number of groups one work group of the
+# quantize shader handles (4 for group < 128, 2 for group >= 128)
+e1    8da4w  128   64   32   32  texture3d int8
+e1b   8da4w  128   64   32   32  buffer    inherit
+e2    8da4w  256   64   64   32  buffer    int8
+e3    8da4w  128  128   96   32  texture3d inherit
+e4    8da4w  256  128  224   32  buffer    inherit
+e5    8da4w  128   64  192   64  texture3d int8
+e6    8da4w  128   64  128  128  buffer    int8
+e6t   8da4w  128   64  128  128  texture3d inherit
+e7    8da4w  256  128  384  128  texture3d int8
+e7b   8da4w  128   64  896  128  buffer    int8

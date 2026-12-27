@@ -1,0 +1,14 @@
+# check 3 differences of perturbation t16 (buffer read (bufld) removed) (case uearly32: wg: [category] ...)
+# 12 differences
+wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 0: SPIR-V reads in intervals [0], ISA in [0, 0]
+wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 1: SPIR-V reads in intervals [0], ISA in [0, 0]
+wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 2: SPIR-V reads in intervals [0], ISA in [0, 0]
+wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 3: SPIR-V reads in intervals [0], ISA in [0, 0]
+wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 4: SPIR-V reads in intervals [0], ISA in [0, 0]
+wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 5: SPIR-V reads in intervals [0], ISA in [0, 0]
+wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 6: SPIR-V reads in intervals [0], ISA in [0, 0]
+wg [0, 0, 0]: [buffer reads] inv 0 t_weight_packed byte 7: SPIR-V reads in intervals [0], ISA in [0, 0]
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 0: no SPIR-V read 1 of this half by this invocation (ISA w(0,0,0))
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 2: no SPIR-V read 1 of this half by this invocation (ISA w(1,0,0))
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 4: no SPIR-V read 1 of this half by this invocation (ISA w(2,0,0))
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 6: no SPIR-V read 1 of this half by this invocation (ISA w(3,0,0))

@@ -1,0 +1,786 @@
+Answers on tv/regress/cases.txt (tv/regress/run.py) of seven versions of the tool
+(702a5ee and 5bc0be9 do not know --pack-local and ignore it; bbf1c9b has the tool of eebb3ce; none: the tool crashed)
+
+== 702a5ee
+control       ACCEPT  
+control-8x4   ACCEPT  
+control32     ACCEPT  
+control4      ACCEPT  
+word-pool     ACCEPT  
+plain         ACCEPT  
+unroll        ACCEPT  
+bump          ACCEPT  
+merge-barrier ACCEPT  
+merge-barrier-O ACCEPT  
+ret-barrier-O ACCEPT  
+sub-mma-O     ACCEPT  
+sub-merge-O   ACCEPT  
+switch-break  ACCEPT  
+loop-merge    ACCEPT  
+ret-merge     ACCEPT  
+ash           ACCEPT  
+sg            ACCEPT  
+tiny          ACCEPT  
+phi           ACCEPT  
+fclamp        ACCEPT  
+ash-store     ACCEPT  
+select        ACCEPT  
+local-size    ACCEPT  
+local-id      ACCEPT  
+arith         ACCEPT  
+construct     ACCEPT  
+copy          ACCEPT  
+relaxed       ACCEPT  
+coop-pointer  ACCEPT  
+coop-stride   ACCEPT  
+coop-overlap  ACCEPT  
+residual      ACCEPT  
+private-size  ACCEPT  
+private-4x4   REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an element of the packed weight that the pack shader did not write
+pack-tail     ACCEPT  
+pack-tail-16  REJECT  [bounds] pack shader, work group [0, 0, 0]: invocation 64: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128)
+smod          ACCEPT  
+srem          ACCEPT  
+scale         ACCEPT  
+fixed-size    ACCEPT  
+fixed-8x4     ACCEPT  
+beyond        ACCEPT  
+barrier       ACCEPT  
+alias         ACCEPT  
+sdiv          ACCEPT  
+div-zero      ACCEPT  
+chain         ACCEPT  
+round-int     ACCEPT  
+round-half    ACCEPT  
+non-writable  ACCEPT  
+non-readable  ACCEPT  
+fdiv-row      ACCEPT  
+fdiv-half     ACCEPT  
+dot           ACCEPT  
+fma           ACCEPT  
+denorm-cmp2   ACCEPT  
+zero-sign2    ACCEPT  
+relaxed-a     ACCEPT  
+sg-from-lid   ACCEPT  
+coop-empty    REJECT  [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 6012 on an undefined value (OpUDiv by zero (undefined))
+dot-int       ACCEPT  
+fma-int       ACCEPT  
+reorder       ACCEPT  
+denorm-half   ACCEPT  
+zero-neg      ACCEPT  
+relaxed-call  ACCEPT  
+relaxed-range ACCEPT  
+sg-two        ACCEPT  
+deep          none    the tool ended with exit code -6
+amd-dep       ACCEPT  
+amd-max       ACCEPT  
+dep-inf       ACCEPT  
+dep-len       ACCEPT  
+max-it        ACCEPT  
+min-it        ACCEPT  
+mult-it       ACCEPT  
+bump-const    ACCEPT  
+bump-pure     ACCEPT  
+fn-const      ACCEPT  
+fn-pure       ACCEPT  
+aligned-load  ACCEPT  
+coop-aligned  ACCEPT  
+uint-ext      ACCEPT  
+umod          ACCEPT  
+shift         ACCEPT  
+arr-spec      ACCEPT  
+aligned-store ACCEPT  
+relaxed-spec  ACCEPT  
+arr-zero      ACCEPT  
+alias-param   ACCEPT  
+alias-global  ACCEPT  
+push-conv     ACCEPT  
+push-pack     ACCEPT  
+wg-8x8        ACCEPT  
+fall-barrier  ACCEPT  
+fall-barrier-O ACCEPT  
+cont-barrier  ACCEPT  
+cont-barrier-O ACCEPT  
+fall-mma      ACCEPT  
+fall-mma-O    ACCEPT  
+sub-mma       ACCEPT  
+ret-barrier   ACCEPT  
+sub-live-O    ACCEPT  
+cont-target   ACCEPT  
+switch-cont   ACCEPT  
+loop-inner    ACCEPT  
+loop-ret      ACCEPT  
+fall-store    ACCEPT  
+cont-edge     ACCEPT  
+
+== 5bc0be9
+control       ACCEPT  
+control-8x4   ACCEPT  
+control32     ACCEPT  
+control4      ACCEPT  
+word-pool     ACCEPT  
+plain         ACCEPT  
+unroll        ACCEPT  
+bump          ACCEPT  
+merge-barrier ACCEPT  
+merge-barrier-O ACCEPT  
+ret-barrier-O ACCEPT  
+sub-mma-O     ACCEPT  
+sub-merge-O   ACCEPT  
+switch-break  ACCEPT  
+loop-merge    ACCEPT  
+ret-merge     ACCEPT  
+ash           ACCEPT  
+sg            ACCEPT  
+tiny          ACCEPT  
+phi           ACCEPT  
+fclamp        ACCEPT  
+ash-store     ACCEPT  
+select        ACCEPT  
+local-size    ACCEPT  
+local-id      ACCEPT  
+arith         ACCEPT  
+construct     ACCEPT  
+copy          ACCEPT  
+relaxed       ACCEPT  
+coop-pointer  REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5459 at byte 4 of %278 with a stride of 80 bytes; both must be multiples of 16
+coop-stride   REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5448 at byte 0 of %278 with a stride of 84 bytes; both must be multiples of 16
+coop-overlap  REJECT  [value] work group [0, 0, 0]: output element (x 3, y 3, channel 0), written by invocation 48: shared memory where rows of one coopMatStore overlap
+residual      ACCEPT  
+private-size  ACCEPT  
+private-4x4   REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an element of the packed weight that the pack shader did not write
+pack-tail     ACCEPT  
+pack-tail-16  REJECT  [bounds] pack shader, work group [0, 0, 0]: invocation 64: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128)
+smod          ACCEPT  
+srem          ACCEPT  
+scale         ACCEPT  
+fixed-size    ACCEPT  
+fixed-8x4     ACCEPT  
+beyond        ACCEPT  
+barrier       ACCEPT  
+alias         ACCEPT  
+sdiv          ACCEPT  
+div-zero      ACCEPT  
+chain         ACCEPT  
+round-int     ACCEPT  
+round-half    ACCEPT  
+non-writable  ACCEPT  
+non-readable  ACCEPT  
+fdiv-row      ACCEPT  
+fdiv-half     ACCEPT  
+dot           ACCEPT  
+fma           ACCEPT  
+denorm-cmp2   ACCEPT  
+zero-sign2    ACCEPT  
+relaxed-a     ACCEPT  
+sg-from-lid   ACCEPT  
+coop-empty    none    the tool ended with exit code 101
+dot-int       ACCEPT  
+fma-int       ACCEPT  
+reorder       ACCEPT  
+denorm-half   ACCEPT  
+zero-neg      ACCEPT  
+relaxed-call  ACCEPT  
+relaxed-range ACCEPT  
+sg-two        ACCEPT  
+deep          none    the tool ended with exit code -6
+amd-dep       ACCEPT  
+amd-max       ACCEPT  
+dep-inf       ACCEPT  
+dep-len       ACCEPT  
+max-it        ACCEPT  
+min-it        ACCEPT  
+mult-it       ACCEPT  
+bump-const    ACCEPT  
+bump-pure     ACCEPT  
+fn-const      ACCEPT  
+fn-pure       ACCEPT  
+aligned-load  ACCEPT  
+coop-aligned  ACCEPT  
+uint-ext      ACCEPT  
+umod          ACCEPT  
+shift         ACCEPT  
+arr-spec      ACCEPT  
+aligned-store ACCEPT  
+relaxed-spec  ACCEPT  
+arr-zero      ACCEPT  
+alias-param   ACCEPT  
+alias-global  ACCEPT  
+push-conv     ACCEPT  
+push-pack     ACCEPT  
+wg-8x8        ACCEPT  
+fall-barrier  ACCEPT  
+fall-barrier-O ACCEPT  
+cont-barrier  ACCEPT  
+cont-barrier-O ACCEPT  
+fall-mma      ACCEPT  
+fall-mma-O    ACCEPT  
+sub-mma       ACCEPT  
+ret-barrier   ACCEPT  
+sub-live-O    ACCEPT  
+cont-target   ACCEPT  
+switch-cont   ACCEPT  
+loop-inner    ACCEPT  
+loop-ret      ACCEPT  
+fall-store    ACCEPT  
+cont-edge     ACCEPT  
+
+== 6e92e47
+control       ACCEPT  
+control-8x4   ACCEPT  
+control32     ACCEPT  
+control4      ACCEPT  
+word-pool     ACCEPT  
+plain         ACCEPT  
+unroll        ACCEPT  
+bump          ACCEPT  
+merge-barrier ACCEPT  
+merge-barrier-O ACCEPT  
+ret-barrier-O ACCEPT  
+sub-mma-O     ACCEPT  
+sub-merge-O   ACCEPT  
+switch-break  ACCEPT  
+loop-merge    ACCEPT  
+ret-merge     ACCEPT  
+ash           UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+sg            UNKNOWN pack shader: OpVariable at word 233 depends on subgroups, and the subgroup size of this dispatch is not known
+tiny          UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: constant arithmetic Mul(1.499696813895631e-241, 7.888609052210118e-31) is not exact
+phi           REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: the cooperative matrix of OpPhi at word 5849: its predecessor is not the same in all invocations of subgroup 0 (invocation 1 differs)
+fclamp        REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal > maxVal
+ash-store     UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+select        UNKNOWN invocation 1: OpSelect at word 5798, which handles a cooperative matrix, differs from the rest of subgroup 0
+local-size    UNKNOWN pack shader: OpSpecConstantOp at word 238 depends on the work group, and the work-group size of this dispatch is not known
+local-id      UNKNOWN pack shader: OpVariable at word 229 depends on the work group, and the work-group size of this dispatch is not known
+arith         REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpFAdd at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+construct     REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpCompositeConstruct at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+copy          UNKNOWN invocation 1: OpLoad at word 6201, which handles a cooperative matrix, differs from the rest of subgroup 0
+relaxed       UNKNOWN an integer with RelaxedPrecision that does not fit in 16 bits
+coop-pointer  REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5459 at byte 4 of %278 with a stride of 80 bytes; both must be multiples of 16
+coop-stride   REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5448 at byte 0 of %278 with a stride of 84 bytes; both must be multiples of 16
+coop-overlap  REJECT  [value] work group [0, 0, 0]: output element (x 3, y 3, channel 0), written by invocation 48: shared memory where rows of one coopMatStore overlap
+residual      ACCEPT  
+private-size  ACCEPT  
+private-4x4   REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an element of the packed weight that the pack shader did not write
+pack-tail     ACCEPT  
+pack-tail-16  REJECT  [bounds] pack shader, work group [0, 0, 0]: invocation 64: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128)
+smod          ACCEPT  
+srem          ACCEPT  
+scale         ACCEPT  
+fixed-size    ACCEPT  
+fixed-8x4     ACCEPT  
+beyond        ACCEPT  
+barrier       ACCEPT  
+alias         ACCEPT  
+sdiv          ACCEPT  
+div-zero      ACCEPT  
+chain         ACCEPT  
+round-int     ACCEPT  
+round-half    ACCEPT  
+non-writable  ACCEPT  
+non-readable  ACCEPT  
+fdiv-row      ACCEPT  
+fdiv-half     ACCEPT  
+dot           ACCEPT  
+fma           ACCEPT  
+denorm-cmp2   ACCEPT  
+zero-sign2    ACCEPT  
+relaxed-a     ACCEPT  
+sg-from-lid   ACCEPT  
+coop-empty    none    the tool ended with exit code 101
+dot-int       ACCEPT  
+fma-int       ACCEPT  
+reorder       ACCEPT  
+denorm-half   ACCEPT  
+zero-neg      ACCEPT  
+relaxed-call  ACCEPT  
+relaxed-range ACCEPT  
+sg-two        ACCEPT  
+deep          none    the tool ended with exit code -6
+amd-dep       ACCEPT  
+amd-max       ACCEPT  
+dep-inf       ACCEPT  
+dep-len       ACCEPT  
+max-it        ACCEPT  
+min-it        ACCEPT  
+mult-it       ACCEPT  
+bump-const    ACCEPT  
+bump-pure     ACCEPT  
+fn-const      ACCEPT  
+fn-pure       ACCEPT  
+aligned-load  ACCEPT  
+coop-aligned  ACCEPT  
+uint-ext      ACCEPT  
+umod          ACCEPT  
+shift         ACCEPT  
+arr-spec      ACCEPT  
+aligned-store ACCEPT  
+relaxed-spec  ACCEPT  
+arr-zero      ACCEPT  
+alias-param   ACCEPT  
+alias-global  ACCEPT  
+push-conv     ACCEPT  
+push-pack     ACCEPT  
+wg-8x8        ACCEPT  
+fall-barrier  ACCEPT  
+fall-barrier-O ACCEPT  
+cont-barrier  ACCEPT  
+cont-barrier-O ACCEPT  
+fall-mma      ACCEPT  
+fall-mma-O    ACCEPT  
+sub-mma       ACCEPT  
+ret-barrier   ACCEPT  
+sub-live-O    ACCEPT  
+cont-target   ACCEPT  
+switch-cont   ACCEPT  
+loop-inner    ACCEPT  
+loop-ret      ACCEPT  
+fall-store    ACCEPT  
+cont-edge     ACCEPT  
+
+== eebb3ce
+control       ACCEPT  
+control-8x4   ACCEPT  
+control32     ACCEPT  
+control4      ACCEPT  
+word-pool     ACCEPT  
+plain         ACCEPT  
+unroll        ACCEPT  
+bump          ACCEPT  
+merge-barrier ACCEPT  
+merge-barrier-O ACCEPT  
+ret-barrier-O ACCEPT  
+sub-mma-O     ACCEPT  
+sub-merge-O   ACCEPT  
+switch-break  ACCEPT  
+loop-merge    ACCEPT  
+ret-merge     ACCEPT  
+ash           UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+sg            UNKNOWN pack shader: OpVariable at word 233 depends on subgroups, and the subgroup size of this dispatch is not known
+tiny          UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: constant arithmetic Mul(1.499696813895631e-241, 7.888609052210118e-31) is not exact
+phi           REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: the cooperative matrix of OpPhi at word 5849: its predecessor is not the same in all invocations of subgroup 0 (invocation 1 differs)
+fclamp        REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal > maxVal
+ash-store     UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+select        UNKNOWN invocation 1: OpSelect at word 5798, which handles a cooperative matrix, differs from the rest of subgroup 0
+local-size    UNKNOWN pack shader: OpSpecConstantOp at word 238 depends on the work group, and the work-group size of this dispatch is not known
+local-id      UNKNOWN pack shader: OpVariable at word 229 depends on the work group, and the work-group size of this dispatch is not known
+arith         REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpFAdd at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+construct     REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpCompositeConstruct at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+copy          UNKNOWN invocation 1: OpLoad at word 6201, which handles a cooperative matrix, differs from the rest of subgroup 0
+relaxed       UNKNOWN an integer with RelaxedPrecision that does not fit in 16 bits
+coop-pointer  REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5459 at byte 4 of %278 with a stride of 80 bytes; both must be multiples of 16
+coop-stride   REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5448 at byte 0 of %278 with a stride of 84 bytes; both must be multiples of 16
+coop-overlap  REJECT  [value] work group [0, 0, 0]: output element (x 3, y 3, channel 0), written by invocation 48: shared memory where rows of one coopMatStore overlap
+residual      UNKNOWN OpImageFetch at word 2258 reads t_residual, which this question does not have: the host binds another tensor there
+private-size  UNKNOWN pack shader: OpVariable at word 456 depends on the work group, and the work-group size of this dispatch is not known
+private-4x4   REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an element of the packed weight that the pack shader did not write
+pack-tail     UNKNOWN pack shader: past the grid of 1 x 8, work group [0, 2, 0]: invocation 0: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128), so the answer depends on the work-group size of this dispatch, which is n
+pack-tail-16  REJECT  [bounds] pack shader, work group [0, 0, 0]: invocation 64: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128)
+smod          REJECT  [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 1521 on an undefined value (OpSMod of -1 and 2 (a negative operand, without maintenance8))
+srem          REJECT  [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 1525 on an undefined value (OpSRem of -1 and 2 (a negative operand, without maintenance8))
+scale         UNKNOWN OpImageFetch at word 2246 reads t_scale, which this question does not have: the host binds another tensor there
+fixed-size    UNKNOWN pack shader: it does not take its work-group size from the constants 0 to 2, so the dispatch of the host may not fit it
+fixed-8x4     UNKNOWN pack shader: its work-group size is [16, 16, 1], the question says [8, 4, 1]
+beyond        UNKNOWN pack shader: invocation [2, 0], past the grid of 1 x 8, writes f16 element 0, so the answer depends on the work-group size of this dispatch, which is not known
+barrier       UNKNOWN pack shader: OpControlBarrier at word 430 depends on the work group, and the work-group size of this dispatch is not known
+alias         UNKNOWN pack shader: two variables for the output, which may alias
+sdiv          UNKNOWN the rounding of the OpSDiv -1 / 2 (OpSDiv at word 1508)
+div-zero      REJECT  [value] work group [0, 0, 0]: invocation 0: OpSDiv at word 1503: division by 0, which is undefined behaviour
+chain         REJECT  [bounds] work group [0, 0, 0]: invocation 0: OpAccessChain at word 2253: index 100 of %tab (size 4)
+round-int     UNKNOWN the constant 1.6777217e7 is rounded in 32 bits (OpConvertUToF at word 1512)
+round-half    UNKNOWN the constant 2.049e3 is rounded in 16 bits (OpConvertSToF at word 1512)
+non-writable  UNKNOWN pack shader: OpStore at word 1198 writes %138, which is declared NonWritable
+non-readable  UNKNOWN OpLoad at word 1395 reads %407, which is declared NonReadable
+fdiv-row      ACCEPT  
+fdiv-half     ACCEPT  
+dot           ACCEPT  
+fma           ACCEPT  
+denorm-cmp2   ACCEPT  
+zero-sign2    ACCEPT  
+relaxed-a     ACCEPT  
+sg-from-lid   ACCEPT  
+coop-empty    none    the tool ended with exit code 101
+dot-int       ACCEPT  
+fma-int       ACCEPT  
+reorder       ACCEPT  
+denorm-half   ACCEPT  
+zero-neg      ACCEPT  
+relaxed-call  ACCEPT  
+relaxed-range ACCEPT  
+sg-two        ACCEPT  
+deep          none    the tool ended with exit code -6
+amd-dep       ACCEPT  
+amd-max       ACCEPT  
+dep-inf       ACCEPT  
+dep-len       ACCEPT  
+max-it        ACCEPT  
+min-it        ACCEPT  
+mult-it       ACCEPT  
+bump-const    ACCEPT  
+bump-pure     ACCEPT  
+fn-const      ACCEPT  
+fn-pure       ACCEPT  
+aligned-load  ACCEPT  
+coop-aligned  ACCEPT  
+uint-ext      ACCEPT  
+umod          ACCEPT  
+shift         ACCEPT  
+arr-spec      ACCEPT  
+aligned-store ACCEPT  
+relaxed-spec  ACCEPT  
+arr-zero      ACCEPT  
+alias-param   ACCEPT  
+alias-global  ACCEPT  
+push-conv     ACCEPT  
+push-pack     ACCEPT  
+wg-8x8        ACCEPT  
+fall-barrier  ACCEPT  
+fall-barrier-O ACCEPT  
+cont-barrier  ACCEPT  
+cont-barrier-O ACCEPT  
+fall-mma      ACCEPT  
+fall-mma-O    ACCEPT  
+sub-mma       ACCEPT  
+ret-barrier   ACCEPT  
+sub-live-O    ACCEPT  
+cont-target   ACCEPT  
+switch-cont   ACCEPT  
+loop-inner    ACCEPT  
+loop-ret      ACCEPT  
+fall-store    ACCEPT  
+cont-edge     ACCEPT  
+
+== a298e7a
+control       ACCEPT  
+control-8x4   ACCEPT  
+control32     ACCEPT  
+control4      ACCEPT  
+word-pool     ACCEPT  
+plain         ACCEPT  
+unroll        ACCEPT  
+bump          ACCEPT  
+merge-barrier ACCEPT  
+merge-barrier-O ACCEPT  
+ret-barrier-O ACCEPT  
+sub-mma-O     ACCEPT  
+sub-merge-O   ACCEPT  
+switch-break  ACCEPT  
+loop-merge    ACCEPT  
+ret-merge     ACCEPT  
+ash           UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+sg            UNKNOWN pack shader: OpVariable at word 233 depends on subgroups, and the subgroup size of this dispatch is not known
+tiny          UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: constant arithmetic Mul(1.499696813895631e-241, 7.888609052210118e-31) is not exact
+phi           REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: the cooperative matrix of OpPhi at word 5849: its predecessor is not the same in all invocations of subgroup 0 (invocation 1 differs)
+fclamp        REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal > maxVal
+ash-store     UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+select        UNKNOWN invocation 1: OpSelect at word 5798, which handles a cooperative matrix, differs from the rest of subgroup 0
+local-size    UNKNOWN pack shader: OpSpecConstantOp at word 238 depends on the work group, and the work-group size of this dispatch is not known
+local-id      UNKNOWN pack shader: OpVariable at word 229 depends on the work group, and the work-group size of this dispatch is not known
+arith         REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpFAdd at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+construct     REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpCompositeConstruct at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+copy          UNKNOWN invocation 1: OpLoad at word 6201, which handles a cooperative matrix, differs from the rest of subgroup 0
+relaxed       UNKNOWN an integer with RelaxedPrecision that does not fit in 16 bits
+coop-pointer  REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5459 at byte 4 of %278 with a stride of 80 bytes; both must be multiples of 16
+coop-stride   REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5448 at byte 0 of %278 with a stride of 84 bytes; both must be multiples of 16
+coop-overlap  REJECT  [value] work group [0, 0, 0]: output element (x 3, y 3, channel 0), written by invocation 48: shared memory where rows of one coopMatStore overlap
+residual      UNKNOWN OpImageFetch at word 2258 reads t_residual, which this question does not have: the host binds another tensor there
+private-size  UNKNOWN pack shader: OpVariable at word 456 depends on the work group, and the work-group size of this dispatch is not known
+private-4x4   REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an element of the packed weight that the pack shader did not write
+pack-tail     UNKNOWN pack shader: past the grid of 1 x 8, work group [0, 2, 0]: invocation 0: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128), so the answer depends on the work-group size of this dispatch, which is n
+pack-tail-16  REJECT  [bounds] pack shader, work group [0, 0, 0]: invocation 64: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128)
+smod          REJECT  [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 1521 on an undefined value (OpSMod of -1 and 2 (a negative operand, without maintenance8))
+srem          REJECT  [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 1525 on an undefined value (OpSRem of -1 and 2 (a negative operand, without maintenance8))
+scale         UNKNOWN OpImageFetch at word 2246 reads t_scale, which this question does not have: the host binds another tensor there
+fixed-size    UNKNOWN pack shader: it does not take its work-group size from the constants 0 to 2, so the dispatch of the host may not fit it
+fixed-8x4     UNKNOWN pack shader: its work-group size is [16, 16, 1], the question says [8, 4, 1]
+beyond        UNKNOWN pack shader: invocation [2, 0], past the grid of 1 x 8, writes f16 element 0, so the answer depends on the work-group size of this dispatch, which is not known
+barrier       UNKNOWN pack shader: OpControlBarrier at word 430 depends on the work group, and the work-group size of this dispatch is not known
+alias         UNKNOWN pack shader: two variables for the output, which may alias
+sdiv          UNKNOWN the rounding of the OpSDiv -1 / 2 (OpSDiv at word 1508)
+div-zero      REJECT  [value] work group [0, 0, 0]: invocation 0: OpSDiv at word 1503: division by 0, which is undefined behaviour
+chain         REJECT  [bounds] work group [0, 0, 0]: invocation 0: OpAccessChain at word 2253: index 100 of %tab (size 4)
+round-int     UNKNOWN the constant 1.6777217e7 is rounded in 32 bits (OpConvertUToF at word 1512)
+round-half    UNKNOWN the constant 2.049e3 is rounded in 16 bits (OpConvertSToF at word 1512)
+non-writable  UNKNOWN pack shader: OpStore at word 1198 writes %138, which is declared NonWritable
+non-readable  UNKNOWN OpLoad at word 1395 reads %407, which is declared NonReadable
+fdiv-row      UNKNOWN float arithmetic on constants, Div(0e0, 4e0), whose rounding Vulkan leaves open (OpFDiv at word 934)
+fdiv-half     UNKNOWN float arithmetic on constants, Div(6e0, 3e0), whose rounding Vulkan leaves open (OpFDiv at word 1516)
+dot           UNKNOWN float arithmetic on constants, Add(1.6777216e7, 0e0), whose rounding Vulkan leaves open (OpFAdd at word 1515)
+fma           UNKNOWN float arithmetic on constants, Add(4.097e3, 0e0), whose rounding Vulkan leaves open (OpFAdd at word 1515)
+denorm-cmp2   UNKNOWN the constant 9.99994610111476e-41, denormal, infinite or NaN in 32 bits, as an operand (OpFOrdGreaterThan at word 1527)
+zero-sign2    UNKNOWN control flow that depends on tensor data, or on the sign of a zero
+relaxed-a     UNKNOWN the bits of a float in an integer with RelaxedPrecision
+sg-from-lid   REJECT  [uniformity] with interleaved subgroup numbers, work group [0, 0, 0]: invocation 32: OpCooperativeMatrixLoadKHR at word 5191 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+coop-empty    UNKNOWN a cooperative matrix of 0 x 0
+dot-int       UNKNOWN float arithmetic on constants, Mul(1.6777216e7, 1e0), whose rounding Vulkan leaves open (OpDot at word 1545)
+fma-int       UNKNOWN float arithmetic on constants, Mul(4.097e3, 4.097e3), whose rounding Vulkan leaves open (OpExtInst at word 1524)
+reorder       UNKNOWN float arithmetic on constants, Add(-1.6777216e7, 1.6777216e7), whose rounding Vulkan leaves open (OpFAdd at word 1525)
+denorm-half   UNKNOWN the constant 5.960464477539063e-8 is denormal in 16 bits (OpExtInst at word 1520)
+zero-neg      UNKNOWN control flow that depends on tensor data, or on the sign of a zero
+relaxed-call  UNKNOWN an integer with RelaxedPrecision that does not fit in 16 bits
+relaxed-range UNKNOWN a float with RelaxedPrecision of 2^14 or more
+sg-two        REJECT  [uniformity] with shuffled subgroup numbers, work group [0, 0, 0]: invocation 32: OpCooperativeMatrixLoadKHR at word 5285 differs (instruction, loop iteration or operands) from the rest of subgroup 1
+deep          UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an expression nested deeper than 50000
+amd-dep       ACCEPT  
+amd-max       ACCEPT  
+dep-inf       ACCEPT  
+dep-len       ACCEPT  
+max-it        ACCEPT  
+min-it        ACCEPT  
+mult-it       ACCEPT  
+bump-const    ACCEPT  
+bump-pure     ACCEPT  
+fn-const      ACCEPT  
+fn-pure       ACCEPT  
+aligned-load  ACCEPT  
+coop-aligned  ACCEPT  
+uint-ext      ACCEPT  
+umod          ACCEPT  
+shift         ACCEPT  
+arr-spec      ACCEPT  
+aligned-store ACCEPT  
+relaxed-spec  ACCEPT  
+arr-zero      ACCEPT  
+alias-param   ACCEPT  
+alias-global  ACCEPT  
+push-conv     ACCEPT  
+push-pack     ACCEPT  
+wg-8x8        ACCEPT  
+fall-barrier  ACCEPT  
+fall-barrier-O ACCEPT  
+cont-barrier  ACCEPT  
+cont-barrier-O ACCEPT  
+fall-mma      ACCEPT  
+fall-mma-O    ACCEPT  
+sub-mma       ACCEPT  
+ret-barrier   ACCEPT  
+sub-live-O    ACCEPT  
+cont-target   ACCEPT  
+switch-cont   ACCEPT  
+loop-inner    ACCEPT  
+loop-ret      ACCEPT  
+fall-store    ACCEPT  
+cont-edge     ACCEPT  
+
+== 3174c5b
+control       ACCEPT  
+control-8x4   ACCEPT  
+control32     ACCEPT  
+control4      ACCEPT  
+word-pool     ACCEPT  
+plain         ACCEPT  
+unroll        ACCEPT  
+bump          ACCEPT  
+merge-barrier ACCEPT  
+merge-barrier-O ACCEPT  
+ret-barrier-O ACCEPT  
+sub-mma-O     ACCEPT  
+sub-merge-O   ACCEPT  
+switch-break  ACCEPT  
+loop-merge    ACCEPT  
+ret-merge     ACCEPT  
+ash           UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+sg            UNKNOWN pack shader: OpVariable at word 233 depends on subgroups, and the subgroup size of this dispatch is not known
+tiny          UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: constant arithmetic Mul(1.499696813895631e-241, 7.888609052210118e-31) is not exact
+phi           REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: the cooperative matrix of OpPhi at word 5849: its predecessor is not the same in all invocations of subgroup 0 (invocation 1 differs)
+fclamp        REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal > maxVal
+ash-store     UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+select        UNKNOWN invocation 1: OpSelect at word 5798, which handles a cooperative matrix, differs from the rest of subgroup 0
+local-size    UNKNOWN pack shader: OpSpecConstantOp at word 238 depends on the work group, and the work-group size of this dispatch is not known
+local-id      UNKNOWN pack shader: OpVariable at word 229 depends on the work group, and the work-group size of this dispatch is not known
+arith         REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpFAdd at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+construct     REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpCompositeConstruct at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+copy          UNKNOWN invocation 1: OpLoad at word 6201, which handles a cooperative matrix, differs from the rest of subgroup 0
+relaxed       UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: 90000
+coop-pointer  REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5459 at byte 4 of %278 with a stride of 80 bytes; both must be multiples of 16
+coop-stride   REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5448 at byte 0 of %278 with a stride of 84 bytes; both must be multiples of 16
+coop-overlap  REJECT  [value] work group [0, 0, 0]: output element (x 3, y 3, channel 0), written by invocation 48: shared memory where rows of one coopMatStore overlap
+residual      UNKNOWN OpImageFetch at word 2258 reads t_residual, which this question does not have: the host binds another tensor there
+private-size  UNKNOWN pack shader: OpVariable at word 456 depends on the work group, and the work-group size of this dispatch is not known
+private-4x4   REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an element of the packed weight that the pack shader did not write
+pack-tail     UNKNOWN pack shader: past the grid of 1 x 8, work group [0, 2, 0]: invocation 0: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128), so the answer depends on the work-group size of this dispatch, which is n
+pack-tail-16  REJECT  [bounds] pack shader, work group [0, 0, 0]: invocation 64: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128)
+smod          REJECT  [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 1521 on an undefined value (OpSMod of -1 and 2 (a negative operand, without maintenance8))
+srem          REJECT  [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 1525 on an undefined value (OpSRem of -1 and 2 (a negative operand, without maintenance8))
+scale         UNKNOWN OpImageFetch at word 2246 reads t_scale, which this question does not have: the host binds another tensor there
+fixed-size    UNKNOWN pack shader: it does not take its work-group size from the constants 0 to 2, so the dispatch of the host may not fit it
+fixed-8x4     UNKNOWN pack shader: its work-group size is [16, 16, 1], the question says [8, 4, 1]
+beyond        UNKNOWN pack shader: invocation [2, 0], past the grid of 1 x 8, writes f16 element 0, so the answer depends on the work-group size of this dispatch, which is not known
+barrier       UNKNOWN pack shader: OpControlBarrier at word 430 depends on the work group, and the work-group size of this dispatch is not known
+alias         UNKNOWN pack shader: two variables for the output, which may alias
+sdiv          UNKNOWN the rounding of the OpSDiv -1 / 2 (OpSDiv at word 1508)
+div-zero      REJECT  [value] work group [0, 0, 0]: invocation 0: OpSDiv at word 1503: division by 0, which is undefined behaviour
+chain         REJECT  [bounds] work group [0, 0, 0]: invocation 0: OpAccessChain at word 2253: index 100 of %tab (size 4)
+round-int     UNKNOWN the constant 1.6777217e7 is rounded in 32 bits (OpConvertUToF at word 1512)
+round-half    UNKNOWN the constant 2.049e3 is rounded in 16 bits (OpConvertSToF at word 1512)
+non-writable  UNKNOWN pack shader: OpStore at word 1198 writes %138, which is declared NonWritable
+non-readable  UNKNOWN OpLoad at word 1395 reads %407, which is declared NonReadable
+fdiv-row      UNKNOWN float arithmetic on constants, Div(0e0, 4e0), whose rounding Vulkan leaves open (OpFDiv at word 934)
+fdiv-half     UNKNOWN float arithmetic on constants, Div(6e0, 3e0), whose rounding Vulkan leaves open (OpFDiv at word 1516)
+dot           UNKNOWN float arithmetic on constants, Add(1.6777216e7, 0e0), whose rounding Vulkan leaves open (OpFAdd at word 1515)
+fma           UNKNOWN float arithmetic on constants, Add(4.097e3, 0e0), whose rounding Vulkan leaves open (OpFAdd at word 1515)
+denorm-cmp2   UNKNOWN the constant 9.99994610111476e-41, denormal, infinite or NaN in 32 bits, as an operand (OpFOrdGreaterThan at word 1527)
+zero-sign2    UNKNOWN control flow that depends on tensor data, or on the sign of a zero
+relaxed-a     UNKNOWN the bits of a float in an integer with RelaxedPrecision
+sg-from-lid   REJECT  [uniformity] with interleaved subgroup numbers, work group [0, 0, 0]: invocation 32: OpCooperativeMatrixLoadKHR at word 5191 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+coop-empty    UNKNOWN a cooperative matrix of 0 x 0
+dot-int       UNKNOWN float arithmetic on constants, Mul(1.6777216e7, 1e0), whose rounding Vulkan leaves open (OpDot at word 1545)
+fma-int       UNKNOWN float arithmetic on constants, Mul(4.097e3, 4.097e3), whose rounding Vulkan leaves open (OpExtInst at word 1524)
+reorder       UNKNOWN float arithmetic on constants, Add(-1.6777216e7, 1.6777216e7), whose rounding Vulkan leaves open (OpFAdd at word 1525)
+denorm-half   UNKNOWN the constant 5.960464477539063e-8 is denormal in 16 bits (OpExtInst at word 1520)
+zero-neg      UNKNOWN control flow that depends on tensor data, or on the sign of a zero
+relaxed-call  UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: 90000
+relaxed-range UNKNOWN a float with RelaxedPrecision of 2^14 or more
+sg-two        REJECT  [uniformity] with shuffled subgroup numbers, work group [0, 0, 0]: invocation 32: OpCooperativeMatrixLoadKHR at word 5285 differs (instruction, loop iteration or operands) from the rest of subgroup 1
+deep          UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an expression nested deeper than 50000
+amd-dep       UNKNOWN OpLoopMerge at word 3428: loop control 0x4 (only None, Unroll and DontUnroll are hints)
+amd-max       UNKNOWN OpLoopMerge at word 3406: loop control 0x20 (only None, Unroll and DontUnroll are hints)
+dep-inf       UNKNOWN OpLoopMerge at word 988: loop control 0x4 (only None, Unroll and DontUnroll are hints)
+dep-len       UNKNOWN OpLoopMerge at word 988: loop control 0x8 (only None, Unroll and DontUnroll are hints)
+max-it        UNKNOWN OpLoopMerge at word 997: loop control 0x20 (only None, Unroll and DontUnroll are hints)
+min-it        UNKNOWN OpLoopMerge at word 997: loop control 0x10 (only None, Unroll and DontUnroll are hints)
+mult-it       UNKNOWN OpLoopMerge at word 997: loop control 0x40 (only None, Unroll and DontUnroll are hints)
+bump-const    UNKNOWN OpFunction at word 3003: function control 0x8 (only None, Inline and DontInline are hints)
+bump-pure     UNKNOWN OpFunction at word 3003: function control 0x4 (only None, Inline and DontInline are hints)
+fn-const      UNKNOWN OpFunction at word 728: function control 0x8 (only None, Inline and DontInline are hints)
+fn-pure       UNKNOWN OpFunction at word 728: function control 0x4 (only None, Inline and DontInline are hints)
+aligned-load  UNKNOWN OpLoad at word 1391: memory operands 0x2: Aligned 4096 cannot be checked
+coop-aligned  UNKNOWN OpCooperativeMatrixLoadKHR at word 5127: memory operands 0x32: Aligned 65536 cannot be checked
+uint-ext      UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: -1
+umod          UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: -1
+shift         UNKNOWN a shift with RelaxedPrecision by 16 or more
+arr-spec      UNKNOWN with the constants of this question, spirv-val: error: line 342: Expected total number of Constituents to be equal to the number of elements of Result Type array
+aligned-store UNKNOWN OpStore at word 3249: memory operands 0x2a: Aligned 4096 cannot be checked
+relaxed-spec  UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: 1048584
+arr-zero      UNKNOWN an array of length 0
+alias-param   UNKNOWN OpFunctionCall at word 1632: two pointers to one variable, which the compiler may take as different
+alias-global  UNKNOWN OpFunctionCall at word 1617: a pointer to a global variable as an argument, which may alias it
+push-conv     UNKNOWN the push constant block has a member at byte 28, the host passes 28 bytes
+push-pack     UNKNOWN pack shader: the push constant block has a member at byte 32, the host passes 32 bytes
+wg-8x8        UNKNOWN OpTypeCooperativeMatrixKHR at word 710 depends on subgroups, and the work-group size in x, 8, is not a multiple of the subgroup size 32
+fall-barrier  ACCEPT  
+fall-barrier-O ACCEPT  
+cont-barrier  ACCEPT  
+cont-barrier-O ACCEPT  
+fall-mma      ACCEPT  
+fall-mma-O    ACCEPT  
+sub-mma       ACCEPT  
+ret-barrier   ACCEPT  
+sub-live-O    ACCEPT  
+cont-target   ACCEPT  
+switch-cont   ACCEPT  
+loop-inner    ACCEPT  
+loop-ret      ACCEPT  
+fall-store    ACCEPT  
+cont-edge     ACCEPT  
+
+== da0d0f4
+control       ACCEPT  
+control-8x4   ACCEPT  
+control32     ACCEPT  
+control4      ACCEPT  
+word-pool     ACCEPT  
+plain         ACCEPT  
+unroll        ACCEPT  
+bump          ACCEPT  
+merge-barrier ACCEPT  
+merge-barrier-O ACCEPT  
+ret-barrier-O ACCEPT  
+sub-mma-O     ACCEPT  
+sub-merge-O   ACCEPT  
+switch-break  ACCEPT  
+loop-merge    ACCEPT  
+ret-merge     ACCEPT  
+ash           UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+sg            UNKNOWN pack shader: OpVariable at word 233 depends on subgroups, and the subgroup size of this dispatch is not known
+tiny          UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: constant arithmetic Mul(1.499696813895631e-241, 7.888609052210118e-31) is not exact
+phi           REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: the cooperative matrix of OpPhi at word 5849: its predecessor is not the same in all invocations of subgroup 0 (invocation 1 differs)
+fclamp        REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal > maxVal
+ash-store     UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+select        UNKNOWN invocation 1: OpSelect at word 5798, which handles a cooperative matrix, differs from the rest of subgroup 0
+local-size    UNKNOWN pack shader: OpSpecConstantOp at word 238 depends on the work group, and the work-group size of this dispatch is not known
+local-id      UNKNOWN pack shader: OpVariable at word 229 depends on the work group, and the work-group size of this dispatch is not known
+arith         REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpFAdd at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+construct     REJECT  [uniformity] work group [0, 0, 0]: invocation 1: OpCompositeConstruct at word 5845 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+copy          UNKNOWN invocation 1: OpLoad at word 6201, which handles a cooperative matrix, differs from the rest of subgroup 0
+relaxed       UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: 90000
+coop-pointer  REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5459 at byte 4 of %278 with a stride of 80 bytes; both must be multiples of 16
+coop-stride   REJECT  [alignment] work group [0, 0, 0]: subgroup 0: OpCooperativeMatrixLoadKHR at word 5448 at byte 0 of %278 with a stride of 84 bytes; both must be multiples of 16
+coop-overlap  REJECT  [value] work group [0, 0, 0]: output element (x 3, y 3, channel 0), written by invocation 48: shared memory where rows of one coopMatStore overlap
+residual      UNKNOWN OpImageFetch at word 2258 reads t_residual, which this question does not have: the host binds another tensor there
+private-size  UNKNOWN pack shader: OpVariable at word 456 depends on the work group, and the work-group size of this dispatch is not known
+private-4x4   REJECT  [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an element of the packed weight that the pack shader did not write
+pack-tail     UNKNOWN pack shader: past the grid of 1 x 8, work group [0, 2, 0]: invocation 0: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128), so the answer depends on the work-group size of this dispatch, which is n
+pack-tail-16  REJECT  [bounds] pack shader, work group [0, 0, 0]: invocation 64: OpStore at word 1155 writes t_weight_packed at f16 element 128, past its end (128)
+smod          REJECT  [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 1521 on an undefined value (OpSMod of -1 and 2 (a negative operand, without maintenance8))
+srem          REJECT  [value] work group [0, 0, 0]: invocation 0: OpBranchConditional at word 1525 on an undefined value (OpSRem of -1 and 2 (a negative operand, without maintenance8))
+scale         UNKNOWN OpImageFetch at word 2246 reads t_scale, which this question does not have: the host binds another tensor there
+fixed-size    UNKNOWN pack shader: it does not take its work-group size from the constants 0 to 2, so the dispatch of the host may not fit it
+fixed-8x4     UNKNOWN pack shader: its work-group size is [16, 16, 1], the question says [8, 4, 1]
+beyond        UNKNOWN pack shader: invocation [2, 0], past the grid of 1 x 8, writes f16 element 0, so the answer depends on the work-group size of this dispatch, which is not known
+barrier       UNKNOWN pack shader: OpControlBarrier at word 430 depends on the work group, and the work-group size of this dispatch is not known
+alias         UNKNOWN pack shader: two variables for the output, which may alias
+sdiv          UNKNOWN the rounding of the OpSDiv -1 / 2 (OpSDiv at word 1508)
+div-zero      REJECT  [value] work group [0, 0, 0]: invocation 0: OpSDiv at word 1503: division by 0, which is undefined behaviour
+chain         REJECT  [bounds] work group [0, 0, 0]: invocation 0: OpAccessChain at word 2253: index 100 of %tab (size 4)
+round-int     UNKNOWN the constant 1.6777217e7 is rounded in 32 bits (OpConvertUToF at word 1512)
+round-half    UNKNOWN the constant 2.049e3 is rounded in 16 bits (OpConvertSToF at word 1512)
+non-writable  UNKNOWN pack shader: OpStore at word 1198 writes %138, which is declared NonWritable
+non-readable  UNKNOWN OpLoad at word 1395 reads %407, which is declared NonReadable
+fdiv-row      UNKNOWN float arithmetic on constants, Div(0e0, 4e0), whose rounding Vulkan leaves open (OpFDiv at word 934)
+fdiv-half     UNKNOWN float arithmetic on constants, Div(6e0, 3e0), whose rounding Vulkan leaves open (OpFDiv at word 1516)
+dot           UNKNOWN float arithmetic on constants, Add(1.6777216e7, 0e0), whose rounding Vulkan leaves open (OpFAdd at word 1515)
+fma           UNKNOWN float arithmetic on constants, Add(4.097e3, 0e0), whose rounding Vulkan leaves open (OpFAdd at word 1515)
+denorm-cmp2   UNKNOWN the constant 9.99994610111476e-41, denormal, infinite or NaN in 32 bits, as an operand (OpFOrdGreaterThan at word 1527)
+zero-sign2    UNKNOWN control flow that depends on tensor data, or on the sign of a zero
+relaxed-a     UNKNOWN the bits of a float in an integer with RelaxedPrecision
+sg-from-lid   REJECT  [uniformity] with interleaved subgroup numbers, work group [0, 0, 0]: invocation 32: OpCooperativeMatrixLoadKHR at word 5191 differs (instruction, loop iteration or operands) from the rest of subgroup 0
+coop-empty    UNKNOWN a cooperative matrix of 0 x 0
+dot-int       UNKNOWN float arithmetic on constants, Mul(1.6777216e7, 1e0), whose rounding Vulkan leaves open (OpDot at word 1545)
+fma-int       UNKNOWN float arithmetic on constants, Mul(4.097e3, 4.097e3), whose rounding Vulkan leaves open (OpExtInst at word 1524)
+reorder       UNKNOWN float arithmetic on constants, Add(-1.6777216e7, 1.6777216e7), whose rounding Vulkan leaves open (OpFAdd at word 1525)
+denorm-half   UNKNOWN the constant 5.960464477539063e-8 is denormal in 16 bits (OpExtInst at word 1520)
+zero-neg      UNKNOWN control flow that depends on tensor data, or on the sign of a zero
+relaxed-call  UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: 90000
+relaxed-range UNKNOWN a float with RelaxedPrecision of 2^14 or more
+sg-two        REJECT  [uniformity] with shuffled subgroup numbers, work group [0, 0, 0]: invocation 32: OpCooperativeMatrixLoadKHR at word 5285 differs (instruction, loop iteration or operands) from the rest of subgroup 1
+deep          UNKNOWN work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: an expression nested deeper than 50000
+amd-dep       UNKNOWN OpLoopMerge at word 3428: loop control 0x4 (only None, Unroll and DontUnroll are hints)
+amd-max       UNKNOWN OpLoopMerge at word 3406: loop control 0x20 (only None, Unroll and DontUnroll are hints)
+dep-inf       UNKNOWN OpLoopMerge at word 988: loop control 0x4 (only None, Unroll and DontUnroll are hints)
+dep-len       UNKNOWN OpLoopMerge at word 988: loop control 0x8 (only None, Unroll and DontUnroll are hints)
+max-it        UNKNOWN OpLoopMerge at word 997: loop control 0x20 (only None, Unroll and DontUnroll are hints)
+min-it        UNKNOWN OpLoopMerge at word 997: loop control 0x10 (only None, Unroll and DontUnroll are hints)
+mult-it       UNKNOWN OpLoopMerge at word 997: loop control 0x40 (only None, Unroll and DontUnroll are hints)
+bump-const    UNKNOWN OpFunction at word 3003: function control 0x8 (only None, Inline and DontInline are hints)
+bump-pure     UNKNOWN OpFunction at word 3003: function control 0x4 (only None, Inline and DontInline are hints)
+fn-const      UNKNOWN OpFunction at word 728: function control 0x8 (only None, Inline and DontInline are hints)
+fn-pure       UNKNOWN OpFunction at word 728: function control 0x4 (only None, Inline and DontInline are hints)
+aligned-load  UNKNOWN OpLoad at word 1391: memory operands 0x2: Aligned 4096 cannot be checked
+coop-aligned  UNKNOWN OpCooperativeMatrixLoadKHR at word 5127: memory operands 0x32: Aligned 65536 cannot be checked
+uint-ext      UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: -1
+umod          UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: -1
+shift         UNKNOWN a shift with RelaxedPrecision by 16 or more
+arr-spec      UNKNOWN with the constants of this question, spirv-val: error: line 342: Expected total number of Constituents to be equal to the number of elements of Result Type array
+aligned-store UNKNOWN OpStore at word 3249: memory operands 0x2a: Aligned 4096 cannot be checked
+relaxed-spec  UNKNOWN an integer with RelaxedPrecision that is not in 0 to 32767: 1048584
+arr-zero      UNKNOWN an array of length 0
+alias-param   UNKNOWN OpFunctionCall at word 1632: two pointers to one variable, which the compiler may take as different
+alias-global  UNKNOWN OpFunctionCall at word 1617: a pointer to a global variable as an argument, which may alias it
+push-conv     UNKNOWN the push constant block has a member at byte 28, the host passes 28 bytes
+push-pack     UNKNOWN pack shader: the push constant block has a member at byte 32, the host passes 32 bytes
+wg-8x8        UNKNOWN OpTypeCooperativeMatrixKHR at word 710 depends on subgroups, and the work-group size in x, 8, is not a multiple of the subgroup size 32
+fall-barrier  UNKNOWN the invocations of the work group reach OpControlBarrier at word 2867 on different ways, and nothing promises that they execute it together
+fall-barrier-O UNKNOWN the invocations of the work group reach OpControlBarrier at word 5526 on different ways, and nothing promises that they execute it together
+cont-barrier  UNKNOWN the invocations of the work group reach OpControlBarrier at word 2953 on different ways, and nothing promises that they execute it together
+cont-barrier-O UNKNOWN the invocations of the work group reach OpControlBarrier at word 5593 on different ways, and nothing promises that they execute it together
+fall-mma      UNKNOWN invocations 0 and 1 of subgroup 0 reach OpLoad at word 6143 on different ways, and nothing promises that they execute it together
+fall-mma-O    UNKNOWN invocations 0 and 1 of subgroup 0 reach OpCooperativeMatrixMulAddKHR at word 5217 on different ways, and nothing promises that they execute it together
+sub-mma       UNKNOWN invocations 0 and 1 of subgroup 0 reach OpLoad at word 6184 on different ways, and nothing promises that they execute it together
+ret-barrier   UNKNOWN the invocations of the work group reach OpControlBarrier at word 2833 on different ways, and nothing promises that they execute it together
+sub-live-O    UNKNOWN invocations 0 and 1 of subgroup 0 reach OpCooperativeMatrixMulAddKHR at word 5399 on different ways, and nothing promises that they execute it together
+cont-target   UNKNOWN the invocations of the work group reach OpControlBarrier at word 2910 on different ways, and nothing promises that they execute it together
+switch-cont   UNKNOWN the invocations of the work group reach OpControlBarrier at word 2940 on different ways, and nothing promises that they execute it together
+loop-inner    UNKNOWN the invocations of the work group reach OpControlBarrier at word 2999 on different ways, and nothing promises that they execute it together
+loop-ret      UNKNOWN the invocations of the work group reach OpControlBarrier at word 2836 on different ways, and nothing promises that they execute it together
+fall-store    UNKNOWN invocations 0 and 1 of subgroup 0 reach OpLoad at word 6477 on different ways, and nothing promises that they execute it together
+cont-edge     UNKNOWN the invocations of the work group reach OpControlBarrier at word 2880 on different ways, and nothing promises that they execute it together

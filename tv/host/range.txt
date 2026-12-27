@@ -1,0 +1,6 @@
+# maxStorageBufferRange against the buffer that is bound: run with HOST_MAX_RANGE=134217728 (2^27), the least Vulkan allows
+dg_wr amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr 512 14552 3 3 1 1 1 1 1 1 7 9 1 none 0 0 none 1 0
+dg_bt amd_t32x64_f32_alc_af_sd_dg_tu_bt 512 14552 3 3 1 1 1 1 1 1 7 9 1 none 0 0 none 1 0
+dg_over amd_t32x64_f32_alc_af_sd_dg_tu_bt 512 14564 3 3 1 1 1 1 1 1 7 9 1 none 0 0 none 1 0
+pw_wr amd_t32x64_f32_alc_af_sd_bt_wr 8192 8193 1 1 1 1 0 0 1 1 7 9 1 none 0 0 none 1 0
+pw_sd amd_t32x64_f32_alc_af_sd 8192 8193 1 1 1 1 0 0 1 1 7 9 1 none 0 0 none 1 0

@@ -1,0 +1,5 @@
+# check 3 differences of perturbation t04 (accumulator store (cmst) moved to the next interval) (case uearly32: wg: [category] ...)
+# 3 differences
+wg [0, 0, 0]: [LDS write footprint] interval 2 wave 0: bytes only in SPIR-V ; only in ISA [0,64) [256,320) [512,576) [768,832) [1024,1088) [1280,1344) [1536,1600) [1792,1856) [2048,2112) [2304,2368) [2560,2624) [2816,2880) [3072,3136) [3328,3392) [3584,3648) [3840,3904)
+wg [0, 0, 0]: [LDS write footprint] interval 3 wave 0: bytes only in SPIR-V [0,64) [256,320) [512,576) [768,832) [1024,1088) [1280,1344) [1536,1600) [1792,1856) [2048,2112) [2304,2368) [2560,2624) [2816,2880) [3072,3136) [3328,3392) [3584,3648) [3840,3904); only in ISA 
+wg [0, 0, 0]: [accumulator stores] interval 3 sg 0 cmst at 0: no ISA accumulator store of this subgroup for element (0,0) at byte 0: None

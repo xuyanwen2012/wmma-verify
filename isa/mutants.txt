@@ -1,0 +1,129 @@
+# item 9 / 6: mutants of the dumped ISA text (isa/results/780m/2026-12-16/isa/<ISA>.s).
+# Each mutant replaces one line (line numbers of the .s file; the line count stays the same, so
+# the barrier pairing and facts files of the shipped ISA still address the same lines). The
+# driver (`isa mutants`, isa/src/mutants.rs) checks that the original line contains `was`
+# before replacing it, then runs check 3 (tv comparison), check 4 (kmatch output equality) and
+# check 5 (static checks) on the mutated text.
+# id | ISA | line | was (substring of the original line) | new line | class
+#
+# ISA 1cfd5c4b8414abf5: tv cases uearly32 uonestep ulim3, kmatch cases k02 k48 (K unrolled)
+m01 | 1cfd5c4b8414abf5 | 284 | s_waitcnt vmcnt(0) | s_nop 0 | drop s_waitcnt (vmcnt before LDS store of a global load)
+m02 | 1cfd5c4b8414abf5 | 270 | s_waitcnt vmcnt(9) | s_waitcnt vmcnt(10) | weaken s_waitcnt (vmcnt)
+m03 | 1cfd5c4b8414abf5 | 368 | s_waitcnt lgkmcnt(56) | s_waitcnt lgkmcnt(60) | weaken s_waitcnt (lgkmcnt before WMMA)
+m04 | 1cfd5c4b8414abf5 | 286 | s_waitcnt lgkmcnt(0) | s_nop 0 | drop s_waitcnt (LDS stores before s_barrier)
+m05 | 1cfd5c4b8414abf5 | 287 | s_barrier | s_nop 0 | remove s_barrier (after LDS fill)
+m06 | 1cfd5c4b8414abf5 | 372 | s_barrier | s_nop 0 | remove s_barrier (between K steps)
+m07 | 1cfd5c4b8414abf5 | 369 | v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0 | v_wmma_f32_16x16x16_f16 v[88:95], v[24:31], v[8:15], 0 | swap WMMA A/B
+m08 | 1cfd5c4b8414abf5 | 375 | v[88:95], v[40:47], v[72:79], v[88:95] | v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[96:103] | wrong accumulator (other tile's C)
+m09 | 1cfd5c4b8414abf5 | 375 | v[88:95], v[40:47], v[72:79], v[88:95] | v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], 0 | accumulator chain broken (C = 0)
+m10 | 1cfd5c4b8414abf5 | 376 | v[96:103], v[48:55], v[72:79], v[96:103] | s_nop 0 | drop a WMMA
+m11 | 1cfd5c4b8414abf5 | 279 | ds_store_b128 v30, v[20:23] offset:5120 | ds_store_b128 v30, v[20:23] offset:5136 | LDS store offset (B tile)
+m12 | 1cfd5c4b8414abf5 | 289 | ds_load_b64 v[10:11], v58 offset:8 | ds_load_b64 v[10:11], v58 offset:16 | LDS load offset (A fragment)
+m13 | 1cfd5c4b8414abf5 | 380 | ds_store_2addr_stride64_b32 v63, v90, v91 offset0:4 offset1:6 | ds_store_2addr_stride64_b32 v63, v91, v90 offset0:4 offset1:6 | accumulator store: two elements swapped
+m14 | 1cfd5c4b8414abf5 | 158 | buffer_load_b64 v[20:21], v34, s[24:27], 0 offen | buffer_load_b64 v[20:21], v34, s[24:27], 0 offen offset:8 | buffer load offset (packed weights)
+m15 | 1cfd5c4b8414abf5 | 73 | image_load v[4:5], v[11:13], s[32:39] | image_load v[4:5], [v12, v11, v13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm d16 | image coordinate (x and y swapped)
+m17 | 1cfd5c4b8414abf5 | 16 | s_cbranch_scc0 BB16 | s_cbranch_scc1 BB16 | flip branch (work-group range test)
+m18 | 1cfd5c4b8414abf5 | 419 | s_and_b32 exec_lo, s1, exec_lo | s_or_b32 exec_lo, s1, exec_lo | EXEC op (epilogue bounds mask)
+m19 | 1cfd5c4b8414abf5 | 399 | v_cmpx_le_u32_e32 0x200, v0 | v_cmpx_le_u32_e32 0x100, v0 | EXEC op (drain loop bound)
+m20 | 1cfd5c4b8414abf5 | 567 | image_store v[8:11], [v3, v1, v6], s[32:39] | image_store v[8:11], [v1, v3, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm | image store coordinate (x and y swapped)
+m21 | 1cfd5c4b8414abf5 | 277 | ds_store_b128 v17, v[4:7] | s_nop 0 | drop an LDS store (A tile)
+m22 | 1cfd5c4b8414abf5 | 297 | ds_load_u16_d16_hi v24, v60 offset:5264 | ds_load_u16_d16 v24, v60 offset:5264 | d16_hi load into the low half (B fragment)
+#
+# ISA 25c86de5ebd3303e: tv cases ubasic uearly uepi4, kmatch case k31 (B fragments assembled by v_mov_b16 / v_pack_b32_f16)
+m23 | 25c86de5ebd3303e | 805 | v_pack_b32_f16 v225, v31.l, v33.l | v_pack_b32_f16 v225, v33.l, v31.l | B fragment halves swapped (v_pack)
+m24 | 25c86de5ebd3303e | 680 | v_mov_b16_e32 v33.l, v12.h | v_mov_b16_e32 v33.l, v12.l | B fragment half from the wrong source (v_mov_b16)
+#
+# ISA 3c2396c415165a5a: tv case udeepk, kmatch cases k36 k46 (K loop with a back edge)
+m25 | 3c2396c415165a5a | 496 | s_cbranch_scc0 BB4 | s_cbranch_scc1 BB4 | flip branch (K loop back edge)
+m26 | 3c2396c415165a5a | 467 | s_cmp_ge_u32 s44, 18 | s_cmp_ge_u32 s44, 17 | K loop trip count
+m27 | 3c2396c415165a5a | 361 | s_waitcnt lgkmcnt(0) | s_nop 0 | drop s_waitcnt (LDS stores before the loop's s_barrier)
+m28 | 3c2396c415165a5a | 362 | s_barrier | s_nop 0 | remove s_barrier (in the K loop)
+m29 | 3c2396c415165a5a | 493 | s_waitcnt lgkmcnt(6) | s_waitcnt lgkmcnt(10) | weaken s_waitcnt (lgkmcnt in the K loop)
+#
+# ISA d0ff06fc123d3106: tv cases abasic aepi4 (no kmatch case; 3x3 kernel, padding 1)
+m16 | d0ff06fc123d3106 | 96 | v_dual_cndmask_b32 v20, 0, v20 :: v_dual_cndmask_b32 v21, 0, v21 | v_dual_mov_b32 v20, v20 :: v_dual_mov_b32 v21, v21 | drop padding select (input coordinates)
+m30 | d0ff06fc123d3106 | 546 | v_wmma_f32_16x16x16_f16 v[120:127], v[128:135], v[144:151], 0 | v_wmma_f32_16x16x16_f16 v[120:127], v[144:151], v[128:135], 0 | swap WMMA A/B
+m31 | d0ff06fc123d3106 | 432 | ds_store_b128 v41, v[28:31] offset:5120 | ds_store_b128 v41, v[28:31] offset:14336 | LDS store outside the shared variables
+#
+# pack ISAs: f0278b313369084f (pack-8x4, tv's pack), b3db34b6e2124cf4 (pack-8x8, item 4's pack)
+m32 | f0278b313369084f | 166 | s_waitcnt vmcnt(0) | s_nop 0 | drop s_waitcnt (pack, before the store)
+m33 | f0278b313369084f | 90 | s_and_b32 exec_lo, s1, exec_lo | s_or_b32 exec_lo, s1, exec_lo | EXEC op (pack bounds mask)
+m34 | b3db34b6e2124cf4 | 268 | buffer_store_b64 v[8:9], v0, s[20:23], 0 offen offset:8 | buffer_store_b64 v[8:9], v0, s[20:23], 0 offen offset:16 | buffer store offset (pack)
+m35 | d0ff06fc123d3106 | 390 | v_and_b32_e32 v79, v9, v22 | v_mov_b32_e32 v79, v9 | drop padding select (input data mask)
+# review round 1 (blocker 1): epilogue arithmetic, value-only changes (no kmatch case runs these ISAs)
+m36 | e021c177448ffdc1 | 766 | v_dual_add_f32 v8, v8, v14 :: v_dual_and_b32 v21, s6, v21 | v_dual_mul_f32 v8, v8, v14 :: v_dual_and_b32 v21, s6, v21 | epilogue bias add -> mul (aepi1)
+m37 | 1cdc23cbb0a0c837 | 808 | v_pk_max_f16 v10, v10, 0 op_sel_hi:[1,0] | v_pk_min_f16 v10, v10, 0 op_sel_hi:[1,0] | epilogue ReLU max -> min (aepi2)
+# review round 1 (blockers 2, 3): K-loop repetitions and WMMA operand / accumulator identity
+m38 | 3c2396c415165a5a | 496 | s_cbranch_scc0 BB4 | s_nop 0 | drop the K-loop back edge (udeepk)
+m39 | 1cfd5c4b8414abf5 | 375 | v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] | v_wmma_f32_16x16x16_f16 v[88:95], v[48:55], v[72:79], v[88:95] | WMMA A fragment of the other row block
+m40 | 1cfd5c4b8414abf5 | 378 | v_wmma_f32_16x16x16_f16 v[8:15], v[48:55], v[80:87], v[8:15] | v_wmma_f32_16x16x16_f16 v[72:79], v[48:55], v[80:87], v[8:15] | WMMA D redirected (the stale accumulator is stored)
+m41 | 1cfd5c4b8414abf5 | 375 | v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] | v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[96:103] | WMMA C of the other accumulator (crossed chains)
+m42 | 1cfd5c4b8414abf5 | 375 | v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] | v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[80:87], v[88:95] | WMMA B fragment of the other column block
+m43 | 0433aedd3479637d | 733 | s_cmp_ge_u32 s0, 11 | s_cmp_ge_u32 s0, 12 | one K-loop iteration too many (k04)
+# review round 2 (blocker 2): element identity of WMMA slots, final parts bound to their
+# addresses (the reviewer's .scratch/review2 mutations; `L1+L2`: several lines, parts split by
+# ` ;; `; ` && ` inserts a line)
+m44 | 1cfd5c4b8414abf5 | 289+290 | ds_load_b64 v[10:11], v58 offset:8 ;; ds_load_b64 v[12:13], v58 offset:16 | ds_load_b64 v[10:11], v58 offset:16 ;; ds_load_b64 v[12:13], v58 offset:8 | two A fragment loads exchanged (same byte hull)
+m45 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | ds_store_2addr_stride64_b32 v61, v89, v88 offset1:2 | final accumulator parts 0 and 1 exchanged in their store
+m46 | 1cfd5c4b8414abf5 | 380 | ds_store_2addr_stride64_b32 v63, v90, v91 offset0:4 offset1:6 | ds_store_2addr_stride64_b32 v63, v90, v91 offset0:4 offset1:4 | two accumulator parts stored to one address (inside the footprint)
+m47 | 1cfd5c4b8414abf5 | 289 | ds_load_b64 v[10:11], v58 offset:8 | ds_load_b64 v[10:11], v58 offset:40 | A fragment read from a hole inside the A footprint
+m48 | 1cfd5c4b8414abf5 | 368 | s_waitcnt lgkmcnt(56) | s_waitcnt lgkmcnt(56) && s_mov_b32 exec_lo, 0 | EXEC = 0 before the first WMMAs (line inserted)
+# review round 3: EXEC written by an exact 64-bit move (blocker 1), a path that never ends
+# (blocker 2; BB9999 is a new label), a final accumulator part overwritten before publication
+# (blocker 3)
+m49 | 1cfd5c4b8414abf5 | 3+575 | s_mov_b32 s0, s3 ;; s_endpgm | s_mov_b32 s0, exec_lo && s_mov_b32 exec_lo, 0 && s_cbranch_execz BB9999 && s_mov_b32 exec_lo, s0 && s_mov_b32 s0, s3 ;; s_endpgm && BB9999: && s_branch BB9999 | EXEC = 0, then a branch into a loop that never ends
+m50 | 1cfd5c4b8414abf5 | 394 | ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14 | ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14 && v_mov_b32_e32 v14, 0 && ds_store_2addr_stride64_b32 v62, v14, v14 offset0:12 offset1:14 | final accumulator part overwritten with 0 before the barrier
+m51 | 1cfd5c4b8414abf5 | 404 | s_mov_b32 exec_lo, s0 | s_mov_b32 exec_lo, s0 && s_mov_b64 exec, -1 | drain loop: EXEC set to all lanes by a 64-bit move (bounds mask bypassed)
+# review round 3, adjacent holes: an unaligned store that overwrites half of two final
+# accumulator dwords (the survival replay matched stores by exact byte), and a DS atomic on
+# accumulator storage (a DS form the checks do not model was not an LDS write for (c))
+m52 | 1cfd5c4b8414abf5 | 394 | ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14 | ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14 && v_add_nc_u32_e32 v20, 2, v62 && v_mov_b32_e32 v21, 0 && ds_store_2addr_stride64_b32 v20, v21, v21 offset0:12 offset1:14 | final accumulator parts partly overwritten with zeros by an unaligned store (2 bytes over)
+m53 | 1cfd5c4b8414abf5 | 394 | ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14 | ds_store_2addr_stride64_b32 v62, v14, v15 offset0:12 offset1:14 && ds_add_u32 v62, v14 offset:3072 | DS atomic add on a final accumulator part before the barrier
+# review round 4 (.scratch/review-round4): a final accumulator part stored after the barrier
+# that publishes it, EXEC restored from the high half of a 64-bit copy (EXEC_HI = 0) before a
+# branch into a loop that never ends, and a pack shader that never ends
+m54 | 1cfd5c4b8414abf5 | 379+396 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 ;; s_barrier | s_nop 0 ;; s_barrier && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 && s_waitcnt lgkmcnt(0) | two final accumulator parts stored after the barrier that publishes them
+m55 | 1cfd5c4b8414abf5 | 3+575 | s_mov_b32 s0, s3 ;; s_endpgm | s_mov_b64 s[20:21], exec && s_mov_b32 exec_lo, s21 && s_cbranch_execz BB9999 && s_mov_b32 exec_lo, s20 && s_mov_b32 s0, s3 ;; s_endpgm && BB9999: && s_branch BB9999 | EXEC = the high half of its 64-bit copy (0), then a branch into a loop that never ends
+m56 | f0278b313369084f | 445 | s_endpgm | BB9999: && s_branch BB9999 | pack: s_endpgm replaced by a loop that never ends
+# close-out review of rounds 3 and 4: wrong only in a branch no test work group takes (WorkgroupId.x
+# = 1234; checks 3 and 4 cannot see it), each through something the static checks took on trust.
+# At these lines s10 = 16 * WorkgroupId.x (lines 117, 120), so the guard is 16 * 1234 = 0x4d20. Test
+# untested_branch_mutants_are_reachable runs each on work group [1234, 0, 0].
+m57 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_add_co_u32_e64 v255, exec_lo, v0, v0 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: EXEC = 0 as the second destination of an add with carry out
+m58 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_swap_b32 v255, v88 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: a final accumulator part replaced by v_swap_b32 (it is the second register written)
+m59 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_pack_b32_f16 v88, v88.h, v88.l && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: the halves of a final accumulator part exchanged
+m60 | 1cfd5c4b8414abf5 | 369 | v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_pack_b32_f16 v24, -v24.l, v24.h && BB9999: && v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0 | untested branch: a B element negated by a source modifier
+m61 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 null, -1 && s_mov_b32 exec_lo, null && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: EXEC = null (0) after a write to null
+m62 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 exec_hi, -1 && s_mov_b64 exec, 0 && s_mov_b32 exec_lo, exec_hi && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: EXEC = EXEC_HI after a 64-bit write of EXEC = 0
+m63 | 1cfd5c4b8414abf5 | 375 | v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9998 && v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] neg_lo:[1,0,0] && s_branch BB9999 && BB9998: && v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] && BB9999: | untested branch: WMMA with a negated operand (neg_lo)
+m64 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 s90, exec_lo && v_mov_b32_e32 v250, s10 && v_cmpx_le_u32_e32 0x200, v250 && s_and_not1_b32 s90, s90, exec_lo && s_mov_b32 exec_lo, s90 && v_readfirstlane_b32 s91, v250 && s_mov_b32 exec_lo, -1 && v_mov_b32_e32 v251, s91 && v_lshlrev_b32_e32 v251, 4, v251 && ds_load_b64 v[252:253], v251 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: LDS read outside the shared variables, address from v_readfirstlane_b32 under EXEC = 0
+m65 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_mov_b32_e32 v250, -64 && v_add_nc_u32_e64 v250, v250, 64 clamp && ds_load_b64 v[252:253], v250 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: LDS read outside the shared variables, address from a saturating add
+m66 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 null, exec_lo && s_mov_b32 exec_lo, null && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: EXEC = null (0) after a copy of the full EXEC to null
+m67 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 exec_lo, exec_lo && s_mov_b32 exec_lo, 0 && s_mov_b32 exec_lo, exec_lo && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: EXEC = 0 copied to itself after a copy of the full EXEC to itself
+m68 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 exec_hi, exec_lo && s_mov_b64 exec, 0 && s_mov_b32 exec_lo, exec_hi && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: EXEC = EXEC_HI (0) after a copy of the full EXEC to EXEC_HI
+m69 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_and_saveexec_b32 null, 0 && s_mov_b32 exec_lo, null && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: EXEC = null (0) after s_and_saveexec_b32 with destination null
+m70 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_sendmsg sendmsg(MSG_DEALLOC_VGPRS) && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: the VGPRs deallocated before the final accumulator parts are stored
+m71 | 1cfd5c4b8414abf5 | 378 | v_wmma_f32_16x16x16_f16 v[8:15], v[48:55], v[80:87], v[8:15] | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9998 && v_wmma_f32_16x16x16_f16 v[48:55], v[48:55], v[80:87], v[8:15] && v_mov_b32_e32 v8, v48 && v_mov_b32_e32 v9, v49 && v_mov_b32_e32 v10, v50 && v_mov_b32_e32 v11, v51 && v_mov_b32_e32 v12, v52 && v_mov_b32_e32 v13, v53 && v_mov_b32_e32 v14, v54 && v_mov_b32_e32 v15, v55 && s_branch BB9999 && BB9998: && v_wmma_f32_16x16x16_f16 v[8:15], v[48:55], v[80:87], v[8:15] && BB9999: | untested branch: a WMMA whose D overlaps its A (second review of the close-out)
+m72 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_dual_mov_b32 v88, 0 :: v_dual_mov_b32 v88, v88 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: both halves of a VOPD write a final accumulator part
+m73 | 1cfd5c4b8414abf5 | 369 | v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_waitcnt lgkmcnt(0) && ds_load_b64 v[252:253], v58 offset:4 && s_waitcnt lgkmcnt(0) && v_mov_b32_e32 v10, v253 && BB9999: && v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0 | untested branch: A elements loaded by a misaligned 8-byte LDS read
+# close-out, second review: register reads the instruction text does not show. m74 is on the path
+# every work group takes: v_dual_cndmask_b32 selects by VCC_LO, still being loaded. m75 (untested
+# branch as above): a v_mov under an EXEC a scalar load writes, a destination the guide forbids
+# (8.1). m76: a VOPD in the wave64 pack-8x8 ISA, which the hardware skips (7.6).
+m74 | 1cfd5c4b8414abf5 | 23 | v_min_u32_e32 v1, 0x7f, v0 | s_buffer_load_b64 vcc, s[28:31], null && v_dual_cndmask_b32 v250, v0, v0 :: v_dual_mov_b32 v251, 0 && s_waitcnt lgkmcnt(0) && v_min_u32_e32 v1, 0x7f, v0 | v_dual_cndmask_b32 reads VCC before the s_waitcnt of the load that writes it
+m75 | 1cfd5c4b8414abf5 | 379 | ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_load_b128 s[92:95], s[2:3], 0x130 && s_waitcnt lgkmcnt(0) && s_buffer_load_b64 exec, s[92:95], 0 && v_mov_b32_e32 v250, 0 && s_waitcnt lgkmcnt(0) && s_mov_b32 exec_lo, -1 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2 | untested branch: a VALU instruction under an EXEC that a scalar load still writes
+m76 | b3db34b6e2124cf4 | 40 | v_lshlrev_b32_e32 v12, 2, v1 | v_dual_mov_b32 v251, 0 :: v_dual_lshlrev_b32 v12, 2, v1 | a VOPD in a wave64 shader (skipped by the hardware)
+# close-out, third review: modifiers the parser keeps and nobody read, on paths every work group
+# takes. m77-m79: a scalar load adds its SGPR and its immediate offset (8.1.1), the second was
+# ignored. m80, m81: unorm left out (a store must have it, 10.1; a load without it is not modelled).
+m77 | 1cfd5c4b8414abf5 | 22 | s_buffer_load_b64 s[8:9], s[28:31], null | s_mov_b32 s8, 0 && s_buffer_load_b64 s[8:9], s[28:31], s8 offset:0x8 | scalar load with an SGPR and an immediate offset (uniform buffer)
+m78 | 1cfd5c4b8414abf5 | 7 | s_buffer_load_b128 s[16:19], s[16:19], null | s_mov_b32 s20, 0 && s_buffer_load_b128 s[16:19], s[16:19], s20 offset:0x4 | scalar load with an SGPR and an immediate offset (the extents that decide the early return)
+m79 | 1cfd5c4b8414abf5 | 19 | s_load_b256 s[24:31], s[2:3], 0x120 | s_movk_i32 s24, 0x120 && s_load_b256 s[24:31], s[2:3], s24 offset:0x20 | scalar load with an SGPR and an immediate offset (descriptors)
+m80 | 1cfd5c4b8414abf5 | 73 | image_load v[4:5], v[11:13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm d16 | image_load v[4:5], v[11:13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D d16 | image load without unorm
+m81 | 1cfd5c4b8414abf5 | 567 | image_store v[8:11], [v3, v1, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm | image_store v[8:11], [v3, v1, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D | image store without unorm
+# close-out, fourth review: elements of op_sel and op_sel_hi that nobody read or that break a rule of
+# the guide (not a proven wrong result): the destination bit of a 32-bit result (7.2), and 1 for a
+# constant source of a packed operation, where a missing op_sel_hi means all ones (7.5).
+m82 | b3db34b6e2124cf4 | 172 | v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,0] | v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,1] | op_sel destination bit set on a 32-bit result (v_pack_b32_f16)
+m83 | 1cdc23cbb0a0c837 | 808 | v_pk_max_f16 v10, v10, 0 op_sel_hi:[1,0] | v_pk_max_f16 v10, v10, 0 op_sel:[0,1] op_sel_hi:[1,0] | op_sel = 1 for a constant source (v_pk_max_f16)
+m84 | 1cdc23cbb0a0c837 | 808 | v_pk_max_f16 v10, v10, 0 op_sel_hi:[1,0] | v_pk_max_f16 v10, v10, 0 | op_sel_hi missing (all ones) with a constant source (v_pk_max_f16)

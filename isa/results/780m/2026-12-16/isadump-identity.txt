@@ -1,0 +1,3 @@
+# ISA of every case in the other two dump runs (RUNS.txt) vs the results (cases.txt, isa/*.s): extract.py on each raw stderr, then case -> ISA sha256 and every .s file compared
+results/isadump-validate/isadump.stderr sha256 6f7b7dd9db0fccc6: 85 cases, 71 distinct ISAs; case -> ISA differences: 0 lines; isa/*.s differences: 0 lines
+scratch/try1/isadump.stderr sha256 6cb522982c2e85f6: 85 cases, 71 distinct ISAs; case -> ISA differences: 0 lines; isa/*.s differences: 0 lines

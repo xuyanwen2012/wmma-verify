@@ -1,0 +1,3 @@
+# check 3 differences of perturbation t27 (the first t_scale fetch (dead, admitted by rule D): data removed) (case aepi4: wg: [category] ...)
+# 1 differences
+wg [0, 0, 0]: [image read data] interval 4 inv 0 t_scale [0, 0]: fetch: no data in tv's log

@@ -1,0 +1,14 @@
+# collected 2026-12-15T16:41:18Z on this workstation (B580 host); read-only commands
+$ uname -a
+Linux fedora 7.3.8-300.fc45.x86_64 #1 SMP PREEMPT_DYNAMIC Sun Dec  6 18:01:07 UTC 2026 x86_64 GNU/Linux
+$ grep -E "^(NAME|VERSION|VERSION_ID|PRETTY_NAME)=" /etc/os-release
+NAME="Fedora Linux"
+VERSION="45 (Workstation Edition)"
+VERSION_ID=45
+PRETTY_NAME="Fedora Linux 45 (Workstation Edition)"
+$ rustc -V
+rustc 1.100.1 (20ddd0171 2026-11-25)
+$ cargo -V
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+$ uptime -s   # boot time, appended at 2026-12-15T16:47:55Z to show no reboot since the runs (16:10-16:45Z)
+2026-12-09 22:18:42

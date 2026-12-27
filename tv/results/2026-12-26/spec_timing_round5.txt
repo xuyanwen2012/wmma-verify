@@ -1,0 +1,12 @@
+tv at 3174c5b (before review round 5) and da0d0f4 (after), --threads 1 --sgmap linear, versions in turn
+best of 5 (small shapes) or 3 (c128x28), user + system CPU, the spirv-val processes included; five measurements side by side, other jobs running, load average 28.07 before
+scalar  deepk64    3174c5b    0.77 s CPU    1.28 s elapsed   115 MiB
+scalar  deepk64    da0d0f4    0.80 s CPU    1.59 s elapsed   115 MiB
+vAmd    c128x28    3174c5b    9.09 s CPU   12.83 s elapsed    39 MiB
+vAmd    c128x28    da0d0f4    9.50 s CPU   17.07 s elapsed    37 MiB
+vAmd    strided32  3174c5b    0.44 s CPU    1.03 s elapsed    32 MiB
+vAmd    strided32  da0d0f4    0.44 s CPU    1.04 s elapsed    32 MiB
+vXe2    c128x28    3174c5b   11.76 s CPU   22.14 s elapsed    43 MiB
+vXe2    c128x28    da0d0f4   11.06 s CPU   17.30 s elapsed    43 MiB
+vXe2    strided32  3174c5b    0.49 s CPU    1.12 s elapsed    34 MiB
+vXe2    strided32  da0d0f4    0.49 s CPU    0.94 s elapsed    34 MiB

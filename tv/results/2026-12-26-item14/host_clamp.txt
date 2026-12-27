@@ -1,0 +1,238 @@
+amd_t16x32_f16_alc_af_dg row16_rev C 120->32 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 1x1 out 1x1 bias 0 act clamp res none scale 0: REJECT  (1 of 1 work groups executed, 4 pack work groups, 0 texels, 32 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 32 wrong lanes in this work group
+amd_t16x32_f16_alc_af_dg row16_eq C 120->32 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 1x1 out 1x1 bias 0 act clamp res none scale 0: ACCEPT  (1 of 1 work groups executed, 4 pack work groups, 8 texels, 32 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_dg row16_ord C 120->32 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 1x1 out 1x1 bias 0 act clamp res none scale 0: ACCEPT  (1 of 1 work groups executed, 4 pack work groups, 8 texels, 32 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_dg row16_near C 120->32 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 1x1 out 1x1 bias 0 act clamp res none scale 0: ACCEPT  (1 of 1 work groups executed, 4 pack work groups, 8 texels, 32 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 2048 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 2048 wrong lanes in this work group
+amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_mk_bt_wr s0_rev C 1->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 2048 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 2048 wrong lanes in this work group
+amd_t32x64_f32_alc_af_sd_mk_bt_wr s0_eq C 1->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_mk_bt_wr s0_ord C 1->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_bt_wr s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 2048 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 2048 wrong lanes in this work group
+amd_t32x64_f32_alc_af_sd_bt_wr s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_bt_wr s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc s0_rev C 32->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 2 pack work groups, 0 texels, 512 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 512 wrong lanes in this work group
+amd_t16x32_f16_alc s0_eq C 32->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 2 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc s0_ord C 32->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 2 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_dg_tu_bt s0_rev C 32->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 512 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 512 wrong lanes in this work group
+amd_t16x32_f16_alc_af_dg_tu_bt s0_eq C 32->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_dg_tu_bt s0_ord C 32->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+nvidia_t16x32_f16_alc s0_rev C 16->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 2 pack work groups, 0 texels, 512 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 512 wrong lanes in this work group
+nvidia_t16x32_f16_alc s0_eq C 16->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 2 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+nvidia_t16x32_f16_alc s0_ord C 16->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 2 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_dg_tu_bt s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 2048 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 2048 wrong lanes in this work group
+amd_t32x64_f32_alc_af_sd_dg_tu_bt s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_dg_tu_bt s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 4096 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 4096 wrong lanes in this work group
+amd_t64x64_f32_alc_af_sd s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+nvidia_t16x32_f16_alc_af_dg s0_rev C 3->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 512 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 512 wrong lanes in this work group
+nvidia_t16x32_f16_alc_af_dg s0_eq C 3->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+nvidia_t16x32_f16_alc_af_dg s0_ord C 3->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_dg_tu_bt s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 2048 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 2048 wrong lanes in this work group
+amd_t32x64_f32_alc_af_dg_tu_bt s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_dg_tu_bt s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 2048 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 2048 wrong lanes in this work group
+amd_t32x64_f32_alc_af_sd s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd s0_near C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 2048 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1.0000100135803223 > maxVal 1
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1.0000100135803223 > maxVal 1
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1.0000100135803223 > maxVal 1
+    [value] ... 2048 wrong lanes in this work group
+amd_t16x32_f16_alc_af_dg s0_rev C 3->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 512 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 512 wrong lanes in this work group
+amd_t16x32_f16_alc_af_dg s0_eq C 3->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_dg s0_ord C 3->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x128_f32_alc_af_sd_dg_tu_bt s0_rev C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 9 pack work groups, 0 texels, 8192 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 8192 wrong lanes in this work group
+amd_t64x128_f32_alc_af_sd_dg_tu_bt s0_eq C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 9 pack work groups, 2176 texels, 8704 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x128_f32_alc_af_sd_dg_tu_bt s0_ord C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 9 pack work groups, 2176 texels, 8704 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd_dg s0_rev C 3->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 4096 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 4096 wrong lanes in this work group
+amd_t64x64_f32_alc_af_sd_dg s0_eq C 3->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd_dg s0_ord C 3->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_dg_tu s0_rev C 32->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 512 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 512 wrong lanes in this work group
+amd_t16x32_f16_alc_af_dg_tu s0_eq C 32->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_dg_tu s0_ord C 32->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_sk2_dg s0_rev C 97->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (5 of 7 work groups executed, 6 pack work groups, 64 texels, 256 lanes compared; subgroup numbers: linear)
+    [value] after the merge, work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] after the merge, work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] after the merge, work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] after the merge, ... 256 wrong lanes in this work group
+amd_t16x32_f16_alc_af_sk2_dg s0_eq C 97->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (7 of 7 work groups executed, 6 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_sk2_dg s0_ord C 97->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (7 of 7 work groups executed, 6 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_dg_tu_bt s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 4096 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 4096 wrong lanes in this work group
+amd_t64x64_f32_alc_af_dg_tu_bt s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_dg_tu_bt s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd_dg_tu_bt s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 4096 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 4096 wrong lanes in this work group
+amd_t64x64_f32_alc_af_sd_dg_tu_bt s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd_dg_tu_bt s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t128x64_f32_alc_af s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x16 out 8x16 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 8192 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 8192 wrong lanes in this work group
+amd_t128x64_f32_alc_af s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x16 out 8x16 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 2304 texels, 9216 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t128x64_f32_alc_af s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x16 out 8x16 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 2304 texels, 9216 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t128x64_f32_alc_af_sd s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x16 out 8x16 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 8192 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 8192 wrong lanes in this work group
+amd_t128x64_f32_alc_af_sd s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x16 out 8x16 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 2304 texels, 9216 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t128x64_f32_alc_af_sd s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x16 out 8x16 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 2304 texels, 9216 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_dg_ti s0_rev C 8->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 512 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 512 wrong lanes in this work group
+amd_t16x32_f16_alc_af_dg_ti s0_eq C 8->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_af_dg_ti s0_ord C 8->38 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_dg_ti s0_rev C 8->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 2048 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 2048 wrong lanes in this work group
+amd_t32x64_f32_alc_af_sd_dg_ti s0_eq C 8->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t32x64_f32_alc_af_sd_dg_ti s0_ord C 8->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 4x8 out 4x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 576 texels, 2304 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x128_f32_alc_af_dg s0_rev C 3->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 9 pack work groups, 0 texels, 8192 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 8192 wrong lanes in this work group
+amd_t64x128_f32_alc_af_dg s0_eq C 3->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 9 pack work groups, 2176 texels, 8704 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x128_f32_alc_af_dg s0_ord C 3->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 9 pack work groups, 2176 texels, 8704 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x128_f32_alc_af_sd_bt s0_rev C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 9 pack work groups, 0 texels, 8192 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 8192 wrong lanes in this work group
+amd_t64x128_f32_alc_af_sd_bt s0_eq C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 9 pack work groups, 2176 texels, 8704 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x128_f32_alc_af_sd_bt s0_ord C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 9 pack work groups, 2176 texels, 8704 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x128_f32_alc_af_sd_dg s0_rev C 3->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 9 pack work groups, 0 texels, 8192 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 8192 wrong lanes in this work group
+amd_t64x128_f32_alc_af_sd_dg s0_eq C 3->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 9 pack work groups, 2176 texels, 8704 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x128_f32_alc_af_sd_dg s0_ord C 3->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 9 pack work groups, 2176 texels, 8704 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 3 pack work groups, 0 texels, 4096 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 4096 wrong lanes in this work group
+amd_t64x64_f32_alc_af s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 3 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd_dg_ti s0_rev C 8->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 4096 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 4096 wrong lanes in this work group
+amd_t64x64_f32_alc_af_sd_dg_ti s0_eq C 8->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd_dg_ti s0_ord C 8->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd_dg_tu s0_rev C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 4096 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 4096 wrong lanes in this work group
+amd_t64x64_f32_alc_af_sd_dg_tu s0_eq C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t64x64_f32_alc_af_sd_dg_tu s0_ord C 32->70 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x8 out 8x8 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 1152 texels, 4608 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t96x128_f32_alc_af_ps s0_rev C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x12 out 8x12 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 12288 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 12288 wrong lanes in this work group
+amd_t96x128_f32_alc_af_ps s0_eq C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x12 out 8x12 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 3264 texels, 13056 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t96x128_f32_alc_af_ps s0_ord C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x12 out 8x12 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 3264 texels, 13056 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t96x128_f32_alc_af_ps_sd s0_rev C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x12 out 8x12 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 5 pack work groups, 0 texels, 12288 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 12288 wrong lanes in this work group
+amd_t96x128_f32_alc_af_ps_sd s0_eq C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x12 out 8x12 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 3264 texels, 13056 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t96x128_f32_alc_af_ps_sd s0_ord C 32->134 K 1x1 stride 1,1 pad 0,0 dil 1,1 in 8x12 out 8x12 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 5 pack work groups, 3264 texels, 13056 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_i2c s0_rev C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (1 of 2 work groups executed, 12 pack work groups, 12 gather work groups, 0 texels, 512 lanes compared; subgroup numbers: linear)
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] ... 512 wrong lanes in this work group
+amd_t16x32_f16_alc_i2c s0_eq C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 12 pack work groups, 12 gather work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_i2c s0_ord C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (2 of 2 work groups executed, 12 pack work groups, 12 gather work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_sk2_i2c s0_rev C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: REJECT  (5 of 7 work groups executed, 12 pack work groups, 12 gather work groups, 64 texels, 256 lanes compared; subgroup numbers: linear)
+    [value] after the merge, work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] after the merge, work group [0, 0, 0]: output element (x 0, y 0, channel 1), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] after the merge, work group [0, 0, 0]: output element (x 0, y 0, channel 2), written by invocation 0: a clamp with minVal 1 > maxVal 0
+    [value] after the merge, ... 256 wrong lanes in this work group
+amd_t16x32_f16_alc_sk2_i2c s0_eq C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (7 of 7 work groups executed, 12 pack work groups, 12 gather work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+amd_t16x32_f16_alc_sk2_i2c s0_ord C 61->38 K 3x1 stride 1,1 pad 1,0 dil 1,1 in 4x4 out 4x4 bias 1 act clamp res none scale 0: ACCEPT  (7 of 7 work groups executed, 12 pack work groups, 12 gather work groups, 160 texels, 640 lanes compared; subgroup numbers: linear, interleaved, shuffled)
+total: 67 ACCEPT, 34 REJECT, 0 UNKNOWN

@@ -1,0 +1,210 @@
+seeds 5000..5699, shapes strided32,thin,manytaps,leaky,clampmul,strided
+ACCEPT               37
+REJECT   bounds      167
+REJECT   ownership   24
+REJECT   race        93
+REJECT   uniformity  8
+REJECT   value       216
+TIMEOUT              12
+UNKNOWN              143
+total 700
+
+CRASH:
+
+TIMEOUT:
+  5010 vXe2: constant %309: 1 -> 0
+  5023 splitk: constant %297: 64 -> 0
+  5053 scalar: constant %319: 1 -> 0
+  5255 single_amd: constant %297: 64 -> 0
+  5403 splitk: constant %321: 1 -> 0
+  5410 splitk: constant %297: 64 -> 0
+  5472 vAmdU: constant %290: 64 -> 0
+  5526 vAmd: constant %321: 1 -> 0
+  5537 vXe2: constant %309: 1 -> 0
+  5540 scalar: instruction 247 (opcode 250, %0): operand 1 %314 -> %305
+  5630 vXe2: instruction 737 (opcode 128, %2176): operand 3 %2459 -> %1386
+  5654 vXe2: instruction 737 (opcode 128, %2176): operand 4 %285 -> %2110
+
+ACCEPT:
+  5015 vXe2: instruction 248 %1167: opcode 130 -> 128
+  5017 splitk: constant %636: 896 -> 897
+  5033 single_amd: constant %952: 1065353216 -> 1065353217
+  5034 scalar: instruction 316 (opcode 250, %0): operand 1 %399 -> %391
+  5063 splitk: constant %636: 896 -> 1792
+  5072 splitk: constant %971: 1065353216 -> 2130706432
+  5096 single_amd: instruction 826 (opcode 132, %1795): operand 4 %306 -> %1074
+  5121 vAmd: constant %687: 288 -> 289
+  5122 vXe2: instruction 248 (opcode 130, %1167): operands 4 and 3 swapped
+  5126 vAmdU: instruction 713 (opcode 79, %2850): operand 4 %2838 -> %1282
+  5127 vXe2: constant %929: 1065353216 -> 0
+  5158 splitk: constant %640: 160 -> 161
+  5175 vAmdU: instruction 715 (opcode 79, %2852): operand 4 %2838 -> %1360
+  5187 single_amd: constant %952: 1065353216 -> 1065353217
+  5280 vXe2: constant %362: 127 -> 128
+  5285 vAmd: constant %686: 320 -> 319
+  5292 vXe2: instruction 349 (opcode 132, %1446): operand 4 %294 -> %1167
+  5309 vXe2: instruction 211 (opcode 65, %969): operands 5 and 4 swapped
+  5333 vAmd: instruction 1175 (opcode 132, %2159): operand 3 %46 -> %1332
+  5404 vAmd: constant %954: 1065353216 -> 1065353215
+  5440 vAmd: constant %4170: 1024 -> 1025
+  5454 vAmdU: instruction 715 (opcode 79, %2852): operand 4 %2838 -> %2744
+  5474 splitk: constant %636: 896 -> 1792
+  5483 single_amd: instruction 549 %2339: opcode 176 -> 178
+  5503 vAmdU: instruction 715 (opcode 79, %2852): operand 4 %2838 -> %3320
+  5520 splitk: constant %687: 288 -> 287
+  5528 single_amd: constant %301: 127 -> 254
+  5559 vAmd: constant %640: 160 -> 159
+  5564 splitk: constant %636: 896 -> 897
+  5574 splitk: constant %640: 160 -> 159
+  5603 splitk: constant %971: 1065353216 -> 1065353217
+  5634 vAmdU: constant %580: 896 -> 897
+  5639 splitk: constant %971: 1065353216 -> 1065353215
+  5641 splitk: instruction 984 (opcode 79, %3419): operand 4 %3356 -> %1544
+  5662 scalar: constant %443: 1065353216 -> 1065353217
+  5686 single_amd: instruction 705 (opcode 79, %2522): operand 4 %2515 -> %1530
+  5693 pack: instruction 305 (opcode 250, %0): operand 1 %199 -> %240
+
+UNKNOWN:
+  5006 vAmdU: constant %144: 2147483648 -> 2147483649  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5009 single_amd: constant %138: 1266679808 -> 1266679809  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5012 vAmd: constant %133: 4294959104 -> 4294950912  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5013 vXe2: instruction 592 %2185: opcode 128 -> 134  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5022 single_amd: instruction 972 (opcode 124, %1991): operand 3 %1856 -> %161  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5026 splitk: instruction 1259 (opcode 128, %3029): operand 3 %2215 -> %4076  | an address that depends on data
+  5030 vXe2: instruction 716 %2317: opcode 199 -> 197  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5039 vAmd: instruction 968 (opcode 196, %3183): operand 4 %473 -> %1243  | work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  5047 scalar: instruction 360 %492: opcode 128 -> 134  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5051 vAmdU: instruction 941 (opcode 128, %2077): operand 3 %2071 -> %3488  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5054 scalar: instruction 478 (opcode 124, %639): operand 3 %638 -> %512  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5055 vXe2: constant %114: 13 -> 26  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5062 scalar: instruction 372 (opcode 199, %512): operand 4 %691 -> %492  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5068 pack: instruction 418 (opcode 65, %499): operand 5 %40 -> %177  | pack shader: OpAccessChain at word 1664 depends on the work group, and the work-group size of this dispatch is not known
+  5074 scalar: constant %50: 13 -> 12  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5076 vXe2: instruction 611 (opcode 169, %2215): operand 4 %2143 -> %149  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5081 scalar: constant %86: 1199562752 -> 1199562751  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5084 single_amd: constant %125: 13 -> 26  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5093 splitk: instruction 1568 (opcode 128, %2605): operand 4 %2604 -> %2475  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5098 scalar: constant %58: 4294959104 -> 4294959103  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5104 pack: instruction 661 (opcode 65, %750): operand 5 %37 -> %175  | pack shader: OpAccessChain at word 2633 depends on the work group, and the work-group size of this dispatch is not known
+  5108 scalar: constant %128: 0 -> 1  | the constant 5.960464477539063e-8, denormal, infinite or NaN in 16 bits, as an operand (OpFOrdGreaterThan at word 1850)
+  5112 scalar: constant %80: 2139095040 -> 4278190080  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5113 pack: constant %48: 0 -> 1  | work group [1, 0, 0]: output element (x 4, y 0, channel 70) (a padding lane: C_out is 70), written by invocation 1: the expression differs in form from the definition, no numeric witness found: extra 
+  5115 vAmd: constant %133: 4294959104 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5130 scalar: instruction 362 (opcode 199, %497): operand 3 %495 -> %691  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5135 vXe2: instruction 725 (opcode 197, %2331): operand 4 %2536 -> %1344  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5149 pack: instruction 89 (opcode 65, %91): operand 5 %29 -> %177  | pack shader: OpAccessChain at word 349 depends on the work group, and the work-group size of this dispatch is not known
+  5150 pack: instruction 79 (opcode 65, %76): operand 4 %21 -> %37  | pack shader: invocation [18, 0], past the grid of 18 x 16, writes f16 element 0, so the answer depends on the work-group size of this dispatch, which is not known
+  5156 vXe2: instruction 717 (opcode 124, %2318): operand 3 %2317 -> %2207  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5157 vXe2: instruction 608 (opcode 186, %2211): operand 4 %149 -> %2194  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5164 single_amd: instruction 857 %1878: opcode 199 -> 198  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5165 vXe2: instruction 712 (opcode 128, %2309): operand 4 %2531 -> %2205  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5170 single_amd: constant %121: 4095 -> 4094  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5177 vXe2: instruction 592 (opcode 128, %2185): operand 3 %2182 -> %2536  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5185 vXe2: constant %126: 1266679808 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5188 vXe2: constant %366: 4 -> 0  | a specialization constant that is not a number
+  5189 vXe2: constant %132: 947912704 -> 947912703  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5191 vXe2: constant %126: 1266679808 -> 1266679809  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5195 vAmd: constant %125: 13 -> 12  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5201 vXe2: instruction 460 (opcode 132, %1697): operand 4 %315 -> %1410  | an address that depends on data
+  5202 scalar: instruction 361 (opcode 194, %495): operands 3 and 4 swapped  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5203 splitk: constant %306: 32 -> 0  | a specialization constant that is not a number
+  5207 vAmd: constant %141: 864026624 -> 864026625  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5208 vAmd: instruction 1406 (opcode 128, %2517): operand 4 %2516 -> %3997  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5214 scalar: constant %46: 4095 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5217 scalar: instruction 476 (opcode 199, %636): operand 3 %613 -> %498  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5218 vXe2: constant %126: 1266679808 -> 1266679807  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5221 splitk: instruction 1584 (opcode 169, %2629): operands 5 and 4 swapped  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5230 scalar: constant %58: 4294959104 -> 4294950912  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5236 single_amd: instruction 985 (opcode 199, %2014): operand 3 %1991 -> %2000  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5238 vXe2: constant %132: 947912704 -> 947912703  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5240 vAmd: constant %154: 2139095040 -> 2139095039  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5251 scalar: constant %58: 4294959104 -> 4294959103  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5254 pack: instruction 133 (opcode 65, %208): operand 5 %37 -> %175  | pack shader: OpAccessChain at word 521 depends on the work group, and the work-group size of this dispatch is not known
+  5259 vXe2: constant %126: 1266679808 -> 2533359616  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5261 vAmd: constant %464: 65535 -> 65534  | work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  5265 scalar: constant %66: 864026624 -> 864026625  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5267 vAmd: instruction 824 (opcode 169, %1831): operand 5 %455 -> %1828  | work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  5275 scalar: instruction 483 (opcode 169, %646): operand 4 %459 -> %643  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  5277 vXe2: constant %129: 864026624 -> 1728053248  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5278 vAmdU: constant %399: 3 -> 2  | cooperative matrix with a scope other than Subgroup
+  5289 single_amd: constant %151: 2147483648 -> 2147483647  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5290 single_amd: constant %151: 2147483648 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5295 vAmd: instruction 750 (opcode 124, %1717): operand 3 %1716 -> %3834  | control flow that depends on tensor data, or on the sign of a zero
+  5296 vAmdU: constant %144: 2147483648 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5300 vAmd: constant %125: 13 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5302 single_amd: instruction 872 (opcode 169, %1900): operand 5 %1897 -> %1821  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5303 vXe2: instruction 605 (opcode 197, %2207): operand 3 %2205 -> %2182  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5305 scalar: instruction 477 %638: opcode 197 -> 198  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5307 splitk: constant %464: 65535 -> 65534  | work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  5314 scalar: constant %58: 4294959104 -> 4294950912  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5319 pack: constant %48: 0 -> 1  | work group [1, 0, 0]: output element (x 4, y 0, channel 70) (a padding lane: C_out is 70), written by invocation 1: the expression differs in form from the definition, no numeric witness found: extra 
+  5320 single_amd: constant %160: 1199562752 -> 2399125504  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5321 vXe2: instruction 584 (opcode 124, %2136): operand 3 %2135 -> %2534  | the constant NaN, denormal, infinite or NaN in 32 bits, as an operand (OpFAdd at word 2749)
+  5322 vAmd: constant %133: 4294959104 -> 4294959105  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5326 vXe2: constant %804: 264 -> 265  | OpControlBarrier at word 1717: memory semantics 0x109
+  5329 scalar: constant %86: 1199562752 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5334 single_amd: constant %141: 864026624 -> 1728053248  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5337 vAmd: instruction 1208 (opcode 4457, %2977): operands 4 and 5 swapped  | cooperative-matrix layout 5
+  5340 vAmd: constant %144: 947912704 -> 947912703  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5345 vXe2: instruction 516 (opcode 128, %1921): operand 3 %285 -> %1343  | an address that depends on data
+  5351 scalar: instruction 464 (opcode 128, %616): operand 4 %687 -> %495  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5352 splitk: constant %133: 4294959104 -> 4294959105  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5364 scalar: instruction 372 %512: opcode 199 -> 198  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5368 scalar: constant %50: 13 -> 12  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5372 vAmdU: constant %518: 4294967295 -> 4294967294  | work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  5384 splitk: constant %154: 2139095040 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5391 scalar: constant %77: 2147483648 -> 2147483649  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5392 single_amd: constant %151: 2147483648 -> 2147483649  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5394 vAmdU: constant %137: 947912704 -> 947912703  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5407 single_amd: constant %133: 4294959104 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5422 single_amd: constant %306: 32 -> 0  | a specialization constant that is not a number
+  5425 vAmd: constant %125: 13 -> 12  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5427 scalar: instruction 376 (opcode 186, %518): operands 3 and 4 swapped  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5432 vAmdU: instruction 1074 %2221: opcode 186 -> 188  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5444 single_amd: instruction 985 (opcode 199, %2014): operand 3 %1991 -> %456  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5448 vAmdU: constant %518: 4294967295 -> 4294967294  | work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  5455 single_amd: constant %133: 4294959104 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5462 vAmd: constant %121: 4095 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5468 vXe2: instruction 725 (opcode 197, %2331): operand 3 %2329 -> %2185  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5470 vAmd: constant %121: 4095 -> 4096  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5481 vXe2: constant %396: 3 -> 2  | cooperative matrix with a scope other than Subgroup
+  5484 vAmdU: constant %131: 1266679808 -> 1266679809  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5487 single_amd: constant %125: 13 -> 14  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5488 single_amd: constant %138: 1266679808 -> 2533359616  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5495 vAmd: constant %144: 947912704 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5497 single_amd: constant %160: 1199562752 -> 1199562753  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5501 vXe2: constant %148: 1199562752 -> 1199562751  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5504 vAmd: constant %138: 1266679808 -> 1266679807  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5506 vAmd: constant %464: 65535 -> 65534  | work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  5508 scalar: instruction 360 (opcode 128, %492): operand 4 %687 -> %692  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5525 vXe2: constant %139: 2147483648 -> 2147483649  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5530 vAmdU: constant %131: 1266679808 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5535 scalar: constant %50: 13 -> 12  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5538 splitk: instruction 1447 %2480: opcode 199 -> 197  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5541 splitk: constant %138: 1266679808 -> 2533359616  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5551 vXe2: constant %142: 2139095040 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5556 vAmdU: constant %137: 947912704 -> 1895825408  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5563 scalar: constant %46: 4095 -> 4094  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5567 single_amd: constant %154: 2139095040 -> 2139095039  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5579 single_amd: instruction 949 %1968: opcode 186 -> 190  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: the expression differs in form from the definition, no numeric witness found: inside the epilogue: Ge instead of Gt
+  5586 single_amd: instruction 715 (opcode 199, %2548): operand 4 %2383 -> %1579  | work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  5589 single_amd: instruction 869 (opcode 186, %1896): operand 3 %1895 -> %1828  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5592 vXe2: instruction 728 %2335: opcode 186 -> 188  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5593 vAmdU: constant %134: 864026624 -> 1728053248  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5595 splitk: instruction 1445 (opcode 128, %2475): operand 3 %2472 -> %4173  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5599 vXe2: instruction 729 (opcode 169, %2336): operand 4 %2332 -> %149  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5604 scalar: constant %69: 947912704 -> 1895825408  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5612 vAmdU: constant %114: 4095 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5615 pack: instruction 82 (opcode 65, %80): operand 4 %29 -> %177  | pack shader: OpAccessChain at word 316 depends on the work group, and the work-group size of this dispatch is not known
+  5620 single_amd: constant %154: 2139095040 -> 4278190080  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5637 vAmd: constant %121: 4095 -> 4096  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5653 vAmdU: instruction 938 %2071: opcode 128 -> 132  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5661 vXe2: instruction 728 (opcode 186, %2335): operand 3 %2334 -> %2323  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5664 vAmd: constant %121: 4095 -> 4096  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5666 single_amd: instruction 853 (opcode 128, %1870): operand 3 %1867 -> %451  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5679 vXe2: constant %114: 13 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5681 vXe2: constant %129: 864026624 -> 864026625  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5687 vXe2: constant %190: 0 -> 1  | the constant 5.960464477539063e-8, denormal, infinite or NaN in 16 bits, as an operand (OpFOrdGreaterThan at word 3164)
+  5691 vAmd: instruction 1406 (opcode 128, %2517): operand 3 %2511 -> %3990  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5696 scalar: constant %46: 4095 -> 8190  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  5698 single_amd: constant %202: 0 -> 1  | the constant 5.960464477539063e-8, denormal, infinite or NaN in 16 bits, as an operand (OpFOrdGreaterThan at word 4441)

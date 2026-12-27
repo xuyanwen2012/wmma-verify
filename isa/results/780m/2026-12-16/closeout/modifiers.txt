@@ -1,0 +1,69 @@
+# bash mods.sh and vals.sh over the shipped ISA texts (isa/results/780m/2026-12-16/isa/*.s), 2026-12-26, for the check exec.rs
+# check_mods (c8aabdb: names; 0fbc555: element values). Check 5 (u) applies the same function to all 71: static-checks.txt.
+#
+# 1. Names: each is one its mnemonic's entry in exec.rs modifiers() lists, and offen, dmask, dim and unorm are never missing.
+scalar loads: 527, with an offset: modifier: 0
+buffer_load_b64 | offen: 1776
+buffer_load_d16_b16 | offen: 16
+buffer_load_d16_hi_b16 | offen: 16
+buffer_store_b64 | offen: 2
+buffer_store_b64 | offen offset: 6
+ds_load_b64 | none: 222
+ds_load_b64 | offset: 3468
+ds_load_u16_d16_hi | offset: 7104
+ds_load_u16_d16 | offset: 7104
+ds_store_2addr_stride64_b32 | offset0 offset1: 828
+ds_store_2addr_stride64_b32 | offset1: 276
+ds_store_b128 | none: 306
+ds_store_b128 | offset: 1026
+image_load | dmask dim unorm: 69
+image_load | dmask dim unorm d16: 898
+image_store | dmask dim unorm: 69
+s_buffer_load_b128 | none: 69
+s_buffer_load_b64 | none: 69
+s_load_b128 | none: 103
+s_load_b256 | none: 286
+v_add_nc_u32_e64 | clamp: 36
+v_fma_mix_f32 | op_sel_hi: 12
+v_fma_mix_f32 | op_sel op_sel_hi: 12
+v_pack_b32_f16 | op_sel: 8
+v_pk_fma_f16 | op_sel_hi: 4
+v_pk_fma_f16 | op_sel_hi neg_lo neg_hi: 4
+v_pk_max_f16 | op_sel_hi: 8
+v_pk_min_f16 | op_sel_hi: 4
+v_pk_mul_f16 | op_sel_hi: 4
+
+# 2. Element values of op_sel, op_sel_hi, neg_lo, neg_hi. All are 0 or 1; v_pack_b32_f16: third element 0; v_pk_*: no element beyond
+# the sources, and the one constant source (v_pk_max_f16, source 1) has op_sel absent (0) and op_sel_hi 0; v_fma_mix_f32: 3 elements.
+     12 v_fma_mix_f32 v, s, v, neg(0) op_sel:[0,1,0] op_sel_hi:[0,1,0]
+     12 v_fma_mix_f32 v, s, v, neg(0) op_sel_hi:[0,1,0]
+      8 v_pack_b32_f16 v, v.l, v.h op_sel:[0,1,0]
+      9 v_pack_b32_f16 v, v.l, v.l
+      4 v_pk_fma_f16 v, v, v, v op_sel_hi:[0,1,1]
+      4 v_pk_fma_f16 v, v, v, v op_sel_hi:[0,1,1] neg_lo:[1,0,0] neg_hi:[1,0,0]
+      4 v_pk_max_f16 v, v, 0 op_sel_hi:[1,0]
+      4 v_pk_max_f16 v, v, v op_sel_hi:[1,0]
+      4 v_pk_min_f16 v, v, v op_sel_hi:[1,0]
+     12 v_pk_mul_f16 v, v, v
+      4 v_pk_mul_f16 v, v, v op_sel_hi:[1,0]
+
+# the scripts:
+# usage: mods.sh DIR_OF_.s_FILES: the modifiers of every instruction of the ISA texts, per mnemonic (both halves of a VOPD)
+cd "$1" || exit 1
+echo "scalar loads: $(grep -hcE '^\s*s_(buffer_)?load_' *.s | awk '{n+=$1} END{print n}'), with an offset: modifier: $(sed 's/;.*//' *.s | grep -E '^\s*s_(buffer_)?load_' | grep -c 'offset')"
+sed 's/;.*//; s/ :: /\n/' *.s | awk '{
+  mn=$1; s=$0; k=""
+  while (match(s, /[ \t](offen|idxen|unorm|d16|clamp|[a-z_0-9]+:)[^ \t]*/)) { t=substr(s,RSTART+1,RLENGTH-1); sub(/:.*/,"",t); k=k" "t; s=substr(s,RSTART+RLENGTH) }
+  if (k!="") c[mn" |"k]++; else if (mn ~ /^(s_load|s_buffer_load|ds_|buffer_|image_)/) c[mn" | none"]++
+} END { for (x in c) print x": "c[x] }' | sort
+
+# usage: vals.sh DIR_OF_.s_FILES: every instruction with a list modifier, or that may have one, with the element values;
+# operands by kind: v (32-bit VGPR), v.l / v.h (half), s (SGPR), a constant as written
+cd "$1" || exit 1
+sed 's/;.*//; s/ :: /\n/' *.s | grep -E '^\s*v_(pk_|pack_b32_f16|fma_mix)|(op_sel|op_sel_hi|neg_lo|neg_hi):' \
+  | sed -E 's/\bv[0-9]+/v/g; s/\bs[0-9]+/s/g; s/^\s+//; s/\s+$//' | sort | uniq -c
+
+# 3. A suffix that contradicts op_sel (findings section 9): LLVM version 23.1.8, -triple=amdgcn -mcpu=gfx1103 -show-encoding
+v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,0]  =>  v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,0] ; encoding: [0x08,0x10,0x11,0xd7,0x02,0x0d,0x02,0x02]
+v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,0,0]  =>  v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,0] ; encoding: [0x08,0x10,0x11,0xd7,0x02,0x0d,0x02,0x02]
+v_pack_b32_f16 v8, v2.l, v6.l op_sel:[0,1,0]  =>  error: op_sel operand conflicts with 16-bit operand suffix

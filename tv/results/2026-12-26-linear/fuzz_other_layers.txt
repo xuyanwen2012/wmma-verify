@@ -1,0 +1,9 @@
+# the two accepted random edits of fuzz.txt that are right only on the layers they ran on, on another layer
+seed 55:
+layer 4w texture3d M=128 N=256 K=96 g=32 t128x128k32g24: REJECT  (work groups: 8 pack, 2 of 2 linear; 32768 elements)
+    [bounds] work group [1, 0, 0]: invocation 0: OpLoad at word 1485: index 1 of %429 (size 1)
+    [bounds] work group [1, 0, 0]: invocation 1: OpLoad at word 1485: index 1 of %429 (size 1)
+seed 483:
+layer 8da4w zpint8 buffer M=256 N=64 K=64 g=32 t128x64k32g22: REJECT  (work groups: 1 pack, 1 quantize, 0 of 2 linear; 0 elements)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 2: OpStore at word 1348 writes t_int8_input_sums at element 512, past its end (512)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 2: OpStore at word 1348 writes t_int8_input_sums at element 513, past its end (512)

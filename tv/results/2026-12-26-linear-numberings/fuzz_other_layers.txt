@@ -1,0 +1,29 @@
+# accepted random edits of fuzz.txt that are wrong shaders, right on the layers they ran on: on another layer
+seed 483:
+layer 8da4w zpint8 buffer M=256 N=64 K=64 g=32 t128x64k32g22: REJECT  (work groups: 1 pack, 1 quantize, 0 of 2 linear; subgroup numberings: 0; 0 elements)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 2: OpStore at word 1348 writes t_int8_input_sums at element 512, past its end (512)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 2: OpStore at word 1348 writes t_int8_input_sums at element 513, past its end (512)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 2: OpStore at word 1348 writes t_int8_input_sums at element 514, past its end (512)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 2: OpStore at word 1348 writes t_int8_input_sums at element 515, past its end (512)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 3: OpStore at word 1348 writes t_int8_input_sums at element 768, past its end (512)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 3: OpStore at word 1348 writes t_int8_input_sums at element 769, past its end (512)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 3: OpStore at word 1348 writes t_int8_input_sums at element 770, past its end (512)
+    [bounds] quantize shader, work group [0, 0, 0]: invocation 3: OpStore at word 1348 writes t_int8_input_sums at element 771, past its end (512)
+total: 0 ACCEPT, 1 REJECT, 0 UNKNOWN; 0 not selected by the host
+seed 549:
+layer 8da4w zpint8 buffer M=256 N=64 K=256 g=128 t128x64k32g22: REJECT  (work groups: 4 pack, 64 quantize, 0 of 2 linear; subgroup numberings: 0; 0 elements)
+    [race] quantize shader, output: word 128 is written by invocation 1 of work group [0, 0, 0] and by invocation 0 of work group [0, 32, 0]
+total: 0 ACCEPT, 1 REJECT, 0 UNKNOWN; 0 not selected by the host
+seed 588:
+layer 8da4w zpint8 buffer M=128 N=64 K=384 g=128 t128x64k32g22: REJECT  (work groups: 6 pack, 2 quantize, 0 of 1 linear; subgroup numberings: 0; 0 elements)
+    [bounds] quantize shader, work group [1, 0, 0]: invocation 1: OpStore at word 1352 writes t_int8_input_sums at element 384, past its end (384)
+    [bounds] quantize shader, work group [1, 0, 0]: invocation 1: OpStore at word 1352 writes t_int8_input_sums at element 385, past its end (384)
+    [bounds] quantize shader, work group [1, 0, 0]: invocation 1: OpStore at word 1352 writes t_int8_input_sums at element 386, past its end (384)
+    [bounds] quantize shader, work group [1, 0, 0]: invocation 1: OpStore at word 1352 writes t_int8_input_sums at element 387, past its end (384)
+total: 0 ACCEPT, 1 REJECT, 0 UNKNOWN; 0 not selected by the host
+# 586 drops the test m4 >= M4, which never holds in the host's dispatch: the same answer as the shipped shader
+seed 586:
+layer 8da4w zpint8 buffer M=128 N=64 K=384 g=128 t128x64k32g22: REJECT  (work groups: 6 pack, 64 quantize, 1 of 1 linear; subgroup numberings: 3; 8192 elements, 384 group sums)
+    [uniformity] quantize shader, work group [1, 0, 0]: invocation 0 waits at OpControlBarrier at word 1217 while invocation 1 has returned (32 of 64 have); the same in 32 of 64 work groups
+    apart from that: ACCEPT
+total: 0 ACCEPT, 1 REJECT, 0 UNKNOWN; 0 not selected by the host

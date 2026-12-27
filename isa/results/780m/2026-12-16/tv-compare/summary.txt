@@ -1,0 +1,351 @@
+# item 9 / 3: interpreted 780M ISA vs tv's SPIR-V event log, 27 vAmd/vAmdU cases of tv/shapes.txt
+# rules: isa/src/compare.rs header and docs/FINDINGS-item9.md
+case abasic [vAmd] ISA d0ff06fc123d3106 (pack f0278b313369084f), shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 16: SPIR-V 544 events (params not counted), ISA 4 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 3016 events (params not counted; 840 with numeric values), ISA 14766 events in 5 intervals, 2904 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 16896, LDS read numbers 32, LDS read values 32, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 544, image reads 544, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 360
+case astrided [vAmd] ISA 5c47e6ff76044e23 (pack f0278b313369084f), shape [30, 20, 5, 11, 9, 70, 3, 2, 3, 2, 2, 1, 1, 2], grid [2, 4, 1]
+  pack x in [0,24) y < 16: SPIR-V 3636 events (params not counted), ISA 12 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 4456 events (params not counted; 1800 with numeric values), ISA 16686 events in 5 intervals, 4128 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 24576, LDS read numbers 512, LDS read values 512, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 1024, image reads 1024, image store values 512, image stores 512, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [1, 3, 0]: SPIR-V 2938 events (params not counted; 788 with numeric values), ISA 14662 events in 5 intervals, 2084 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 16480, LDS read numbers 6, LDS read values 6, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 518, image reads 518, image store values 6, image stores 6, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+  wg [1, 0, 0]: SPIR-V 3112 events (params not counted; 904 with numeric values), ISA 14894 events in 5 intervals, 4128 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 17408, LDS read numbers 64, LDS read values 64, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 576, image reads 576, image store values 64, image stores 64, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+  wg [1, 2, 0]: SPIR-V 3112 events (params not counted; 904 with numeric values), ISA 14894 events in 5 intervals, 4128 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 17408, LDS read numbers 64, LDS read values 64, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 576, image reads 576, image store values 64, image stores 64, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+  labels coded: 3632
+case aearly [vAmd] ISA db26e0f64dea1536 (pack f0278b313369084f), shape [5, 6, 3, 11, 12, 4, 3, 3, 1, 1, 4, 4, 1, 1], grid [1, 2, 3]
+  pack x in [0,8) y < 16: SPIR-V 300 events (params not counted), ISA 4 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 3016 events (params not counted; 840 with numeric values), ISA 14766 events in 5 intervals, 4072 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 16896, LDS read numbers 32, LDS read values 32, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 544, image reads 544, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [0, 0, 2]: SPIR-V 2932 events (params not counted; 784 with numeric values), ISA 14654 events in 5 intervals, 2028 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 16448, LDS read numbers 4, LDS read values 4, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 516, image reads 516, image store values 4, image stores 4, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+  wg [0, 0, 1]: SPIR-V 3016 events (params not counted; 840 with numeric values), ISA 14766 events in 5 intervals, 4072 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 16896, LDS read numbers 32, LDS read values 32, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 544, image reads 544, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+  wg [0, 1, 2]: SPIR-V 64 events (params not counted; 0 with numeric values), ISA 4 events in 1 intervals, 34 instructions, LDS layout base 0 stride 16 (0 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 0, LDS data writes 0, LDS read footprint 0, LDS read numbers 0, LDS read values 0, LDS write footprint 0, accumulator values 0, barriers 0, buffer read data 0, buffer reads 0, coopMatLoad data 0, image read data 0, image reads 0, image store values 0, image stores 0, returns 2
+  labels coded: 212
+case aearly32 [vAmd] ISA 5031837e0d300750 (pack f0278b313369084f), shape [10, 16, 3, 10, 16, 4, 1, 1, 1, 1, 0, 0, 1, 1], grid [1, 2, 3]
+  pack x in [0,8) y < 8: SPIR-V 108 events (params not counted), ISA 2 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 1720 events (params not counted; 456 with numeric values), ISA 8476 events in 4 intervals, 3566 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8704, LDS read numbers 32, LDS read values 32, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 288, image reads 288, image store values 32, image stores 32, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [0, 0, 2]: SPIR-V 1720 events (params not counted; 456 with numeric values), ISA 8476 events in 4 intervals, 3566 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8704, LDS read numbers 32, LDS read values 32, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 288, image reads 288, image store values 32, image stores 32, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [0, 0, 1]: SPIR-V 1720 events (params not counted; 456 with numeric values), ISA 8476 events in 4 intervals, 3566 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8704, LDS read numbers 32, LDS read values 32, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 288, image reads 288, image store values 32, image stores 32, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [0, 1, 2]: SPIR-V 64 events (params not counted; 0 with numeric values), ISA 4 events in 1 intervals, 34 instructions, LDS layout base 0 stride 16 (0 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 0, LDS data writes 0, LDS read footprint 0, LDS read numbers 0, LDS read values 0, LDS write footprint 0, accumulator values 0, barriers 0, buffer read data 0, buffer reads 0, coopMatLoad data 0, image read data 0, image reads 0, image store values 0, image stores 0, returns 2
+  labels coded: 400
+case adeepk [vAmd] ISA 70389404cfc7afd5 (pack f0278b313369084f), shape [6, 5, 36, 6, 5, 21, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 88: SPIR-V 9620 events (params not counted), ISA 22 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 15124 events (params not counted; 4592 with numeric values), ISA 71968 events in 14 intervals, 10776 instructions, LDS layout base 0 stride 16 (4224 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 4224, LDS data writes 67584, LDS read footprint 92992, LDS read numbers 180, LDS read values 180, LDS write footprint 75776, accumulator stores 8, accumulator values 2048, barriers 26, buffer read data 22528, buffer reads 45056, coopMatLoad data 45056, image read data 2996, image reads 2996, image store values 180, image stores 180, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 40960, H image reads read issued in an earlier interval: 2560, M OpMemoryBarrier events not compared: 832
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 7908
+case aonestep [vAmd] ISA 62b72dcb7ace4ec0 (pack f0278b313369084f), shape [7, 7, 13, 4, 4, 3, 1, 1, 2, 2, 0, 0, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 8: SPIR-V 135 events (params not counted), ISA 2 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 1672 events (params not counted; 424 with numeric values), ISA 8412 events in 4 intervals, 2534 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8448, LDS read numbers 16, LDS read values 16, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 272, image reads 272, image store values 16, image stores 16, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 299
+case aepi1 [vAmd] ISA e021c177448ffdc1 (pack f0278b313369084f), shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 16: SPIR-V 544 events (params not counted), ISA 4 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w activation_a residual_alpha
+  wg [0, 0, 0]: SPIR-V 3080 events (params not counted; 840 with numeric values), ISA 14830 events in 5 intervals, 3160 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 16896, LDS read numbers 32, LDS read values 32, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 608, image reads 608, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId activation_a in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w residual_alpha stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 496
+case aepi2 [vAmd] ISA 1cdc23cbb0a0c837 (pack f0278b313369084f), shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 16: SPIR-V 544 events (params not counted), ISA 4 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w residual_alpha
+  wg [0, 0, 0]: SPIR-V 3048 events (params not counted; 840 with numeric values), ISA 14798 events in 5 intervals, 2984 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 16896, LDS read numbers 32, LDS read values 32, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 576, image reads 576, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w residual_alpha stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 488
+case aepi3 [vAmd] ISA 5e8dc8ec70fe8189 (pack f0278b313369084f), shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 16: SPIR-V 544 events (params not counted), ISA 4 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w activation_a activation_b
+  wg [0, 0, 0]: SPIR-V 3080 events (params not counted; 840 with numeric values), ISA 14830 events in 5 intervals, 3104 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 16896, LDS read numbers 32, LDS read values 32, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 608, image reads 608, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId activation_a activation_b in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 496
+case aepi4 [vAmd] ISA d0ff06fc123d3106 (pack f0278b313369084f), shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 16: SPIR-V 544 events (params not counted), ISA 4 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 3048 events (params not counted; 840 with numeric values), ISA 14766 events in 5 intervals, 2904 instructions, LDS layout base 0 stride 16 (768 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 768, LDS data writes 12288, LDS read footprint 16896, LDS read numbers 32, LDS read values 32, LDS write footprint 20480, accumulator stores 8, accumulator values 2048, barriers 8, buffer read data 4096, buffer reads 8192, coopMatLoad data 8192, image read data 544, image reads 544, image store values 32, image stores 32, returns 2
+    admitted: D image read whose value no SPIR-V event uses, absent from the ISA: 32, H buffer reads read issued in an earlier interval: 4096, H image reads read issued in an earlier interval: 256, M OpMemoryBarrier events not compared: 256
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 368
+case alim1 [vAmd] ISA 6587c799e302c4f0 (pack f0278b313369084f), shape [2147483647, 2147483647, 5, 46340, 46339, 6, 2, 2, 46341, 46341, 0, 0, 88048, 88048], grid [1, 65535, 1024]
+  pack x in [0,8) y < 8: SPIR-V 248 events (params not counted), ISA 2 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 1816 events (params not counted; 520 with numeric values), ISA 8604 events in 4 intervals, 3612 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 9216, LDS read numbers 64, LDS read values 64, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 320, image reads 320, image store values 64, image stores 64, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [0, 62359, 1023]: SPIR-V 1696 events (params not counted; 440 with numeric values), ISA 8444 events in 4 intervals, 2152 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8576, LDS read numbers 24, LDS read values 24, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 280, image reads 280, image store values 24, image stores 24, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [0, 63947, 511]: SPIR-V 1816 events (params not counted; 520 with numeric values), ISA 8604 events in 4 intervals, 3612 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 9216, LDS read numbers 64, LDS read values 64, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 320, image reads 320, image store values 64, image stores 64, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [0, 65534, 1023]: SPIR-V 64 events (params not counted; 0 with numeric values), ISA 4 events in 1 intervals, 34 instructions, LDS layout base 0 stride 16 (0 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 0, LDS data writes 0, LDS read footprint 0, LDS read numbers 0, LDS read values 0, LDS write footprint 0, accumulator values 0, barriers 0, buffer read data 0, buffer reads 0, coopMatLoad data 0, image read data 0, image reads 0, image store values 0, image stores 0, returns 2
+  labels coded: 2544
+case alim2 [vAmd] ISA 6587c799e302c4f0 (pack f0278b313369084f), shape [2147483647, 2147483647, 5, 46340, 46339, 6, 2, 2, 46341, 46341, 2147483647, 2147483647, 88048, 88048], grid [1, 65535, 1024]
+  pack x in [0,8) y < 8: SPIR-V 248 events (params not counted), ISA 2 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 1816 events (params not counted; 520 with numeric values), ISA 8604 events in 4 intervals, 3612 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 9216, LDS read numbers 64, LDS read values 64, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 320, image reads 320, image store values 64, image stores 64, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [0, 62359, 1023]: SPIR-V 1696 events (params not counted; 440 with numeric values), ISA 8444 events in 4 intervals, 2152 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8576, LDS read numbers 24, LDS read values 24, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 280, image reads 280, image store values 24, image stores 24, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [0, 63947, 511]: SPIR-V 1816 events (params not counted; 520 with numeric values), ISA 8604 events in 4 intervals, 3612 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 9216, LDS read numbers 64, LDS read values 64, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 320, image reads 320, image store values 64, image stores 64, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [0, 65534, 1023]: SPIR-V 64 events (params not counted; 0 with numeric values), ISA 4 events in 1 intervals, 34 instructions, LDS layout base 0 stride 16 (0 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 0, LDS data writes 0, LDS read footprint 0, LDS read numbers 0, LDS read values 0, LDS write footprint 0, accumulator values 0, barriers 0, buffer read data 0, buffer reads 0, coopMatLoad data 0, image read data 0, image reads 0, image store values 0, image stores 0, returns 2
+  labels coded: 132
+case alim3 [vAmd] ISA b56a4a0b49ebe143 (pack f0278b313369084f), shape [9, 9, 4, 9, 9, 67108859, 1, 1, 1, 1, 0, 0, 1, 1], grid [1048576, 3, 1]
+  pack x in [0,16) y < 8: SPIR-V 896 events (params not counted), ISA 4 work groups, match
+  pack x in [8388608,8388624) y < 8: SPIR-V 896 events (params not counted), ISA 4 work groups, match
+  pack x in [16777200,16777215) y < 8: SPIR-V 836 events (params not counted), ISA 4 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 3160 events (params not counted; 1416 with numeric values), ISA 10396 events in 4 intervals, 3566 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 16384, LDS read numbers 512, LDS read values 512, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 768, image reads 768, image store values 512, image stores 512, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [1048575, 2, 0]: SPIR-V 2389 events (params not counted; 902 with numeric values), ISA 9368 events in 4 intervals, 2544 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 12272, LDS read numbers 255, LDS read values 255, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 511, image reads 511, image store values 255, image stores 255, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [1048575, 0, 0]: SPIR-V 3064 events (params not counted; 1352 with numeric values), ISA 10268 events in 4 intervals, 3566 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 15872, LDS read numbers 480, LDS read values 480, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 736, image reads 736, image store values 480, image stores 480, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [524288, 1, 0]: SPIR-V 3160 events (params not counted; 1416 with numeric values), ISA 10396 events in 4 intervals, 3566 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 16384, LDS read numbers 512, LDS read values 512, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 768, image reads 768, image store values 512, image stores 512, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  labels coded: 1260
+case ubasic [vAmdU] ISA 25c86de5ebd3303e (pack f0278b313369084f), shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 72: SPIR-V 3456 events (params not counted), ISA 18 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 12088 events (params not counted; 3528 with numeric values), ISA 58796 events in 12 intervals, 5068 instructions, LDS layout base 0 stride 16 (3456 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 3456, LDS data writes 55296, LDS read footprint 74240, LDS read numbers 32, LDS read values 32, LDS write footprint 63488, accumulator stores 8, accumulator values 2048, barriers 22, buffer read data 18432, buffer reads 36864, coopMatLoad data 36864, image read data 2336, image reads 2336, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 32768, H image reads read issued in an earlier interval: 2048, M OpMemoryBarrier events not compared: 704
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 2824
+case ustrided [vAmdU] ISA 7fefa3bc0dde7eab (pack f0278b313369084f), shape [30, 20, 64, 11, 9, 70, 3, 2, 3, 2, 2, 1, 1, 2], grid [2, 4, 1]
+  pack x in [0,24) y < 96: SPIR-V 36096 events (params not counted), ISA 72 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 17416 events (params not counted; 5640 with numeric values), ISA 79586 events in 15 intervals, 7158 instructions, LDS layout base 0 stride 16 (4608 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 4608, LDS data writes 73728, LDS read footprint 106496, LDS read numbers 512, LDS read values 512, LDS write footprint 81920, accumulator stores 8, accumulator values 2048, barriers 28, buffer read data 24576, buffer reads 49152, coopMatLoad data 49152, image read data 3584, image reads 3584, image store values 512, image stores 512, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 45056, H image reads read issued in an earlier interval: 2816, M OpMemoryBarrier events not compared: 896
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [1, 3, 0]: SPIR-V 15898 events (params not counted; 4628 with numeric values), ISA 77562 events in 15 intervals, 5114 instructions, LDS layout base 0 stride 16 (4608 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 4608, LDS data writes 73728, LDS read footprint 98400, LDS read numbers 6, LDS read values 6, LDS write footprint 81920, accumulator stores 8, accumulator values 2048, barriers 28, buffer read data 24576, buffer reads 49152, coopMatLoad data 49152, image read data 3078, image reads 3078, image store values 6, image stores 6, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 45056, H image reads read issued in an earlier interval: 2816, M OpMemoryBarrier events not compared: 896
+  wg [1, 0, 0]: SPIR-V 16072 events (params not counted; 4744 with numeric values), ISA 77794 events in 15 intervals, 7158 instructions, LDS layout base 0 stride 16 (4608 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 4608, LDS data writes 73728, LDS read footprint 99328, LDS read numbers 64, LDS read values 64, LDS write footprint 81920, accumulator stores 8, accumulator values 2048, barriers 28, buffer read data 24576, buffer reads 49152, coopMatLoad data 49152, image read data 3136, image reads 3136, image store values 64, image stores 64, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 45056, H image reads read issued in an earlier interval: 2816, M OpMemoryBarrier events not compared: 896
+  wg [1, 2, 0]: SPIR-V 16072 events (params not counted; 4744 with numeric values), ISA 77794 events in 15 intervals, 7158 instructions, LDS layout base 0 stride 16 (4608 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 4608, LDS data writes 73728, LDS read footprint 99328, LDS read numbers 64, LDS read values 64, LDS write footprint 81920, accumulator stores 8, accumulator values 2048, barriers 28, buffer read data 24576, buffer reads 49152, coopMatLoad data 49152, image read data 3136, image reads 3136, image store values 64, image stores 64, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 45056, H image reads read issued in an earlier interval: 2816, M OpMemoryBarrier events not compared: 896
+  labels coded: 38664
+case uearly [vAmdU] ISA 25c86de5ebd3303e (pack f0278b313369084f), shape [5, 6, 32, 11, 12, 4, 3, 3, 1, 1, 4, 4, 1, 1], grid [1, 2, 3]
+  pack x in [0,8) y < 72: SPIR-V 2016 events (params not counted), ISA 18 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 12088 events (params not counted; 3528 with numeric values), ISA 58796 events in 12 intervals, 6236 instructions, LDS layout base 0 stride 16 (3456 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 3456, LDS data writes 55296, LDS read footprint 74240, LDS read numbers 32, LDS read values 32, LDS write footprint 63488, accumulator stores 8, accumulator values 2048, barriers 22, buffer read data 18432, buffer reads 36864, coopMatLoad data 36864, image read data 2336, image reads 2336, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 32768, H image reads read issued in an earlier interval: 2048, M OpMemoryBarrier events not compared: 704
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [0, 0, 2]: SPIR-V 12004 events (params not counted; 3472 with numeric values), ISA 58684 events in 12 intervals, 4192 instructions, LDS layout base 0 stride 16 (3456 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 3456, LDS data writes 55296, LDS read footprint 73792, LDS read numbers 4, LDS read values 4, LDS write footprint 63488, accumulator stores 8, accumulator values 2048, barriers 22, buffer read data 18432, buffer reads 36864, coopMatLoad data 36864, image read data 2308, image reads 2308, image store values 4, image stores 4, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 32768, H image reads read issued in an earlier interval: 2048, M OpMemoryBarrier events not compared: 704
+  wg [0, 0, 1]: SPIR-V 12088 events (params not counted; 3528 with numeric values), ISA 58796 events in 12 intervals, 6236 instructions, LDS layout base 0 stride 16 (3456 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 3456, LDS data writes 55296, LDS read footprint 74240, LDS read numbers 32, LDS read values 32, LDS write footprint 63488, accumulator stores 8, accumulator values 2048, barriers 22, buffer read data 18432, buffer reads 36864, coopMatLoad data 36864, image read data 2336, image reads 2336, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 32768, H image reads read issued in an earlier interval: 2048, M OpMemoryBarrier events not compared: 704
+  wg [0, 1, 2]: SPIR-V 64 events (params not counted; 0 with numeric values), ISA 4 events in 1 intervals, 34 instructions, LDS layout base 0 stride 16 (0 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 0, LDS data writes 0, LDS read footprint 0, LDS read numbers 0, LDS read values 0, LDS write footprint 0, accumulator values 0, barriers 0, buffer read data 0, buffer reads 0, coopMatLoad data 0, image read data 0, image reads 0, image store values 0, image stores 0, returns 2
+  labels coded: 1956
+case uearly32 [vAmdU] ISA 1cfd5c4b8414abf5 (pack f0278b313369084f), shape [10, 16, 32, 10, 16, 4, 1, 1, 1, 1, 0, 0, 1, 1], grid [1, 2, 3]
+  pack x in [0,8) y < 8: SPIR-V 224 events (params not counted), ISA 2 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 1720 events (params not counted; 456 with numeric values), ISA 8476 events in 4 intervals, 3504 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8704, LDS read numbers 32, LDS read values 32, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 288, image reads 288, image store values 32, image stores 32, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [0, 0, 2]: SPIR-V 1720 events (params not counted; 456 with numeric values), ISA 8476 events in 4 intervals, 3504 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8704, LDS read numbers 32, LDS read values 32, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 288, image reads 288, image store values 32, image stores 32, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [0, 0, 1]: SPIR-V 1720 events (params not counted; 456 with numeric values), ISA 8476 events in 4 intervals, 3504 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8704, LDS read numbers 32, LDS read values 32, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 288, image reads 288, image store values 32, image stores 32, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [0, 1, 2]: SPIR-V 64 events (params not counted; 0 with numeric values), ISA 4 events in 1 intervals, 34 instructions, LDS layout base 0 stride 16 (0 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 0, LDS data writes 0, LDS read footprint 0, LDS read numbers 0, LDS read values 0, LDS write footprint 0, accumulator values 0, barriers 0, buffer read data 0, buffer reads 0, coopMatLoad data 0, image read data 0, image reads 0, image store values 0, image stores 0, returns 2
+  labels coded: 3204
+case udeepk [vAmdU] ISA 3c2396c415165a5a (pack f0278b313369084f), shape [6, 5, 64, 6, 5, 21, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 144: SPIR-V 16704 events (params not counted), ISA 36 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 24196 events (params not counted; 7280 with numeric values), ISA 115998 events in 21 intervals, 11044 instructions, LDS layout base 0 stride 16 (6912 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 6912, LDS data writes 110592, LDS read footprint 150336, LDS read numbers 180, LDS read values 180, LDS write footprint 118784, accumulator stores 8, accumulator values 2048, barriers 40, buffer read data 36864, buffer reads 73728, coopMatLoad data 73728, image read data 4788, image reads 4788, image store values 180, image stores 180, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 69632, H image reads read issued in an earlier interval: 4352, M OpMemoryBarrier events not compared: 1280
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 14040
+case uonestep [vAmdU] ISA 1cfd5c4b8414abf5 (pack f0278b313369084f), shape [7, 7, 32, 4, 4, 3, 1, 1, 2, 2, 0, 0, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 8: SPIR-V 192 events (params not counted), ISA 2 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 1672 events (params not counted; 424 with numeric values), ISA 8412 events in 4 intervals, 2336 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 8448, LDS read numbers 16, LDS read values 16, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 272, image reads 272, image store values 16, image stores 16, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 612
+case uepi1 [vAmdU] ISA dd80bd31caf45d6c (pack f0278b313369084f), shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 72: SPIR-V 3456 events (params not counted), ISA 18 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w activation_a residual_alpha
+  wg [0, 0, 0]: SPIR-V 12152 events (params not counted; 3528 with numeric values), ISA 58860 events in 12 intervals, 5324 instructions, LDS layout base 0 stride 16 (3456 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 3456, LDS data writes 55296, LDS read footprint 74240, LDS read numbers 32, LDS read values 32, LDS write footprint 63488, accumulator stores 8, accumulator values 2048, barriers 22, buffer read data 18432, buffer reads 36864, coopMatLoad data 36864, image read data 2400, image reads 2400, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 32768, H image reads read issued in an earlier interval: 2048, M OpMemoryBarrier events not compared: 704
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId activation_a in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w residual_alpha stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 2960
+case uepi2 [vAmdU] ISA a6ad44ae6b91c188 (pack f0278b313369084f), shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 72: SPIR-V 3456 events (params not counted), ISA 18 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w residual_alpha
+  wg [0, 0, 0]: SPIR-V 12120 events (params not counted; 3528 with numeric values), ISA 58828 events in 12 intervals, 5148 instructions, LDS layout base 0 stride 16 (3456 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 3456, LDS data writes 55296, LDS read footprint 74240, LDS read numbers 32, LDS read values 32, LDS write footprint 63488, accumulator stores 8, accumulator values 2048, barriers 22, buffer read data 18432, buffer reads 36864, coopMatLoad data 36864, image read data 2368, image reads 2368, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 32768, H image reads read issued in an earlier interval: 2048, M OpMemoryBarrier events not compared: 704
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w residual_alpha stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 2952
+case uepi3 [vAmdU] ISA c61fb1b89a13b581 (pack f0278b313369084f), shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 72: SPIR-V 3456 events (params not counted), ISA 18 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w activation_a activation_b
+  wg [0, 0, 0]: SPIR-V 12152 events (params not counted; 3528 with numeric values), ISA 58860 events in 12 intervals, 5268 instructions, LDS layout base 0 stride 16 (3456 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 3456, LDS data writes 55296, LDS read footprint 74240, LDS read numbers 32, LDS read values 32, LDS write footprint 63488, accumulator stores 8, accumulator values 2048, barriers 22, buffer read data 18432, buffer reads 36864, coopMatLoad data 36864, image read data 2400, image reads 2400, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 32768, H image reads read issued in an earlier interval: 2048, M OpMemoryBarrier events not compared: 704
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId activation_a activation_b in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 2960
+case uepi4 [vAmdU] ISA 25c86de5ebd3303e (pack f0278b313369084f), shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 72: SPIR-V 3456 events (params not counted), ISA 18 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 12120 events (params not counted; 3528 with numeric values), ISA 58796 events in 12 intervals, 5068 instructions, LDS layout base 0 stride 16 (3456 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 3456, LDS data writes 55296, LDS read footprint 74240, LDS read numbers 32, LDS read values 32, LDS write footprint 63488, accumulator stores 8, accumulator values 2048, barriers 22, buffer read data 18432, buffer reads 36864, coopMatLoad data 36864, image read data 2336, image reads 2336, image store values 32, image stores 32, returns 2
+    admitted: D image read whose value no SPIR-V event uses, absent from the ISA: 32, H buffer reads read issued in an earlier interval: 32768, H image reads read issued in an earlier interval: 2048, M OpMemoryBarrier events not compared: 704
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 2832
+case ulim1 [vAmdU] ISA 28b77b73543359aa (pack f0278b313369084f), shape [2147483647, 2147483647, 32, 46340, 46339, 6, 2, 2, 46341, 46341, 0, 0, 88048, 88048], grid [1, 65535, 1024]
+  pack x in [0,8) y < 32: SPIR-V 1280 events (params not counted), ISA 8 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 5704 events (params not counted; 1672 with numeric values), ISA 27474 events in 7 intervals, 4504 instructions, LDS layout base 0 stride 16 (1536 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 1536, LDS data writes 24576, LDS read footprint 33792, LDS read numbers 64, LDS read values 64, LDS write footprint 32768, accumulator stores 8, accumulator values 2048, barriers 12, buffer read data 8192, buffer reads 16384, coopMatLoad data 16384, image read data 1088, image reads 1088, image store values 64, image stores 64, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 12288, H image reads read issued in an earlier interval: 768, M OpMemoryBarrier events not compared: 384
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [0, 62359, 1023]: SPIR-V 5584 events (params not counted; 1592 with numeric values), ISA 27314 events in 7 intervals, 3044 instructions, LDS layout base 0 stride 16 (1536 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 1536, LDS data writes 24576, LDS read footprint 33152, LDS read numbers 24, LDS read values 24, LDS write footprint 32768, accumulator stores 8, accumulator values 2048, barriers 12, buffer read data 8192, buffer reads 16384, coopMatLoad data 16384, image read data 1048, image reads 1048, image store values 24, image stores 24, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 12288, H image reads read issued in an earlier interval: 768, M OpMemoryBarrier events not compared: 384
+  wg [0, 63947, 511]: SPIR-V 5704 events (params not counted; 1672 with numeric values), ISA 27474 events in 7 intervals, 4504 instructions, LDS layout base 0 stride 16 (1536 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 1536, LDS data writes 24576, LDS read footprint 33792, LDS read numbers 64, LDS read values 64, LDS write footprint 32768, accumulator stores 8, accumulator values 2048, barriers 12, buffer read data 8192, buffer reads 16384, coopMatLoad data 16384, image read data 1088, image reads 1088, image store values 64, image stores 64, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 12288, H image reads read issued in an earlier interval: 768, M OpMemoryBarrier events not compared: 384
+  wg [0, 65534, 1023]: SPIR-V 64 events (params not counted; 0 with numeric values), ISA 4 events in 1 intervals, 34 instructions, LDS layout base 0 stride 16 (0 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 0, LDS data writes 0, LDS read footprint 0, LDS read numbers 0, LDS read values 0, LDS write footprint 0, accumulator values 0, barriers 0, buffer read data 0, buffer reads 0, coopMatLoad data 0, image read data 0, image reads 0, image store values 0, image stores 0, returns 2
+  labels coded: 10440
+case ulim2 [vAmdU] ISA 28b77b73543359aa (pack f0278b313369084f), shape [2147483647, 2147483647, 32, 46340, 46339, 6, 2, 2, 46341, 46341, 2147483647, 2147483647, 88048, 88048], grid [1, 65535, 1024]
+  pack x in [0,8) y < 32: SPIR-V 1280 events (params not counted), ISA 8 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 5704 events (params not counted; 1672 with numeric values), ISA 27474 events in 7 intervals, 4504 instructions, LDS layout base 0 stride 16 (1536 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 1536, LDS data writes 24576, LDS read footprint 33792, LDS read numbers 64, LDS read values 64, LDS write footprint 32768, accumulator stores 8, accumulator values 2048, barriers 12, buffer read data 8192, buffer reads 16384, coopMatLoad data 16384, image read data 1088, image reads 1088, image store values 64, image stores 64, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 12288, H image reads read issued in an earlier interval: 768, M OpMemoryBarrier events not compared: 384
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [0, 62359, 1023]: SPIR-V 5584 events (params not counted; 1592 with numeric values), ISA 27314 events in 7 intervals, 3044 instructions, LDS layout base 0 stride 16 (1536 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 1536, LDS data writes 24576, LDS read footprint 33152, LDS read numbers 24, LDS read values 24, LDS write footprint 32768, accumulator stores 8, accumulator values 2048, barriers 12, buffer read data 8192, buffer reads 16384, coopMatLoad data 16384, image read data 1048, image reads 1048, image store values 24, image stores 24, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 12288, H image reads read issued in an earlier interval: 768, M OpMemoryBarrier events not compared: 384
+  wg [0, 63947, 511]: SPIR-V 5704 events (params not counted; 1672 with numeric values), ISA 27474 events in 7 intervals, 4504 instructions, LDS layout base 0 stride 16 (1536 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 1536, LDS data writes 24576, LDS read footprint 33792, LDS read numbers 64, LDS read values 64, LDS write footprint 32768, accumulator stores 8, accumulator values 2048, barriers 12, buffer read data 8192, buffer reads 16384, coopMatLoad data 16384, image read data 1088, image reads 1088, image store values 64, image stores 64, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 12288, H image reads read issued in an earlier interval: 768, M OpMemoryBarrier events not compared: 384
+  wg [0, 65534, 1023]: SPIR-V 64 events (params not counted; 0 with numeric values), ISA 4 events in 1 intervals, 34 instructions, LDS layout base 0 stride 16 (0 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 0, LDS data writes 0, LDS read footprint 0, LDS read numbers 0, LDS read values 0, LDS write footprint 0, accumulator values 0, barriers 0, buffer read data 0, buffer reads 0, coopMatLoad data 0, image read data 0, image reads 0, image store values 0, image stores 0, returns 2
+  labels coded: 808
+case ulim3 [vAmdU] ISA 1cfd5c4b8414abf5 (pack f0278b313369084f), shape [9, 9, 32, 9, 9, 67108859, 1, 1, 1, 1, 0, 0, 1, 1], grid [1048576, 3, 1]
+  pack x in [0,16) y < 8: SPIR-V 2688 events (params not counted), ISA 4 work groups, match
+  pack x in [8388608,8388624) y < 8: SPIR-V 2688 events (params not counted), ISA 4 work groups, match
+  pack x in [16777200,16777215) y < 8: SPIR-V 2488 events (params not counted), ISA 4 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 3160 events (params not counted; 1416 with numeric values), ISA 10396 events in 4 intervals, 3504 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 16384, LDS read numbers 512, LDS read values 512, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 768, image reads 768, image store values 512, image stores 512, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  wg [1048575, 2, 0]: SPIR-V 2389 events (params not counted; 902 with numeric values), ISA 9368 events in 4 intervals, 2482 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 12272, LDS read numbers 255, LDS read values 255, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 511, image reads 511, image store values 255, image stores 255, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [1048575, 0, 0]: SPIR-V 3064 events (params not counted; 1352 with numeric values), ISA 10268 events in 4 intervals, 3504 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 15872, LDS read numbers 480, LDS read values 480, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 736, image reads 736, image store values 480, image stores 480, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  wg [524288, 1, 0]: SPIR-V 3160 events (params not counted; 1416 with numeric values), ISA 10396 events in 4 intervals, 3504 instructions, LDS layout base 0 stride 16 (384 write pairs), denormal f32/f16 results 0/0, match
+    compared: LDS data values 384, LDS data writes 6144, LDS read footprint 16384, LDS read numbers 512, LDS read values 512, LDS write footprint 14336, accumulator stores 8, accumulator values 2048, barriers 6, buffer read data 2048, buffer reads 4096, coopMatLoad data 4096, image read data 768, image reads 768, image store values 512, image stores 512, returns 2
+    admitted: M OpMemoryBarrier events not compared: 192
+  labels coded: 8764
+case unoh3 [vAmdU] ISA 230b69163fece4be (pack f0278b313369084f), shape [4, 4, 5, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1], grid [1, 1, 1]
+  pack x in [0,8) y < 24: SPIR-V 744 events (params not counted), ISA 6 work groups, match
+  inlined push dwords (members tv's log reads): stride_h stride_w padding_h padding_w
+  wg [0, 0, 0]: SPIR-V 4312 events (params not counted; 1224 with numeric values), ISA 21056 events in 6 intervals, 3032 instructions, LDS layout base 0 stride 16 (1152 write pairs), denormal f32/f16 results 0/0, 96 out-of-bounds fetch diagnostics (= SPIR-V), match
+    compared: LDS data values 1152, LDS data writes 18432, LDS read footprint 25088, LDS read numbers 32, LDS read values 32, LDS write footprint 26624, accumulator stores 8, accumulator values 2048, barriers 10, buffer read data 6144, buffer reads 12288, coopMatLoad data 12288, image read data 800, image reads 800, image store values 32, image stores 32, returns 2
+    admitted: H buffer reads read issued in an earlier interval: 8192, H image reads read issued in an earlier interval: 512, M OpMemoryBarrier events not compared: 320
+    params (rule P): SPIR-V reads LocalInvocationId NumWorkgroups SubgroupId WorkgroupId in_sizes[] out_sizes[0] out_sizes[1] out_sizes[2] padding_h padding_w stride_h stride_w; ISA loads UBO dwords in_sizes[0] in_sizes[1] out_sizes[0] out_sizes[1] out_sizes[2] out_sizes[3]
+  labels coded: 880
+
+barrier pairing (each s_barrier instruction to one SPIR-V OpControlBarrier, over all runs):
+  1cdc23cbb0a0c837: line 457 -> s1, line 567 -> s2, line 656 -> s3, line 680 -> s4
+  1cfd5c4b8414abf5: line 287 -> s2, line 372 -> s3, line 396 -> s4
+  230b69163fece4be: line 411 -> s1, line 521 -> s1, line 631 -> s2, line 720 -> s3, line 744 -> s4
+  25c86de5ebd3303e: line 447 -> s1, line 557 -> s1, line 692 -> s1, line 864 -> s1, line 1068 -> s1, line 1228 -> s1, line 1391 -> s1, line 1505 -> s1, line 1619 -> s2, line 1708 -> s3, line 1762 -> s4
+  28b77b73543359aa: line 441 -> s1, line 551 -> s1, line 659 -> s1, line 769 -> s2, line 858 -> s3, line 896 -> s4
+  3c2396c415165a5a: line 362 -> s1, line 499 -> s2, line 591 -> s3, line 645 -> s4
+  5031837e0d300750: line 318 -> s2, line 403 -> s3, line 427 -> s4
+  5c47e6ff76044e23: line 485 -> s1, line 595 -> s2, line 684 -> s3, line 708 -> s4
+  5e8dc8ec70fe8189: line 457 -> s1, line 567 -> s2, line 656 -> s3, line 680 -> s4
+  62b72dcb7ace4ec0: line 381 -> s2, line 466 -> s3, line 490 -> s4
+  6587c799e302c4f0: line 341 -> s2, line 426 -> s3, line 450 -> s4
+  70389404cfc7afd5: line 586 -> s1, line 753 -> s2, line 845 -> s3, line 899 -> s4
+  7fefa3bc0dde7eab: line 450 -> s1, line 556 -> s1, line 678 -> s1, line 839 -> s1, line 1054 -> s1, line 1201 -> s1, line 1337 -> s1, line 1507 -> s1, line 1703 -> s1, line 1860 -> s1, line 1966 -> s1, line 2080 -> s2, line 2169 -> s3, line 2223 -> s4
+  a6ad44ae6b91c188: line 447 -> s1, line 557 -> s1, line 692 -> s1, line 864 -> s1, line 1068 -> s1, line 1228 -> s1, line 1391 -> s1, line 1505 -> s1, line 1619 -> s2, line 1708 -> s3, line 1762 -> s4
+  b56a4a0b49ebe143: line 318 -> s2, line 403 -> s3, line 427 -> s4
+  c61fb1b89a13b581: line 447 -> s1, line 557 -> s1, line 692 -> s1, line 864 -> s1, line 1068 -> s1, line 1228 -> s1, line 1391 -> s1, line 1505 -> s1, line 1619 -> s2, line 1708 -> s3, line 1762 -> s4
+  d0ff06fc123d3106: line 457 -> s1, line 567 -> s2, line 656 -> s3, line 680 -> s4
+  db26e0f64dea1536: line 457 -> s1, line 567 -> s2, line 656 -> s3, line 680 -> s4
+  dd80bd31caf45d6c: line 447 -> s1, line 557 -> s1, line 692 -> s1, line 864 -> s1, line 1068 -> s1, line 1228 -> s1, line 1391 -> s1, line 1505 -> s1, line 1619 -> s2, line 1708 -> s3, line 1762 -> s4
+  e021c177448ffdc1: line 457 -> s1, line 567 -> s2, line 656 -> s3, line 680 -> s4
+
+LDS layout of `sh` derived per case: {(0, 16)} (base, stride in bytes per uvec4) over 27 cases
+
+compared (all cases): LDS data values 85248, LDS data writes 1363968, LDS read footprint 1922464, LDS read numbers 6490, LDS read values 6490, LDS write footprint 1814528, accumulator stores 440, accumulator values 112640, barriers 664, buffer read data 454656, buffer reads 909312, coopMatLoad data 909312, image read data 63642, image reads 63642, image store values 6490, image stores 6490, pack read data 71243, pack reads 142486, pack returns 10608, pack stores 85888, returns 126
+admitted (all cases): D image read whose value no SPIR-V event uses, absent from the ISA: 64, H buffer reads read issued in an earlier interval: 684032, H image reads read issued in an earlier interval: 42752, M OpMemoryBarrier events not compared: 21248
+FAILURES: 0
+complete list of differences: differences.txt

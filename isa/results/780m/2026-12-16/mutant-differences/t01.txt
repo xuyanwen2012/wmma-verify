@@ -1,0 +1,7 @@
+# check 3 differences of perturbation t01 (LDS data write (shst) moved to the next interval) (case uearly32: wg: [category] ...)
+# 5 differences
+wg [0, 0, 0]: [LDS write footprint] interval 0 wave 0: bytes only in SPIR-V ; only in ISA [0,16)
+wg [0, 0, 0]: [LDS write footprint] interval 1 wave 0: bytes only in SPIR-V [0,16); only in ISA 
+wg [0, 0, 0]: [LDS data writes] interval 0 inv 0: bytes only in SPIR-V ; only in ISA [0,16)
+wg [0, 0, 0]: [LDS data writes] interval 1 inv 0: bytes only in SPIR-V [0,16); only in ISA 
+wg [0, 0, 0]: [LDS data values] interval 1 inv 0 sh[0]: SPIR-V ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)", "in(0,0,4)", "in(0,0,5)", "in(0,0,6)", "in(0,0,7)"], ISA ["<not written by this invocation>", "<not written by this invocation>", "<not written by this invocation>", "<not written by this invocation>", "<not written by this invocation>", "<not written by this invocation>", "<not written by this invocation>", "<not written by this invocation>"]

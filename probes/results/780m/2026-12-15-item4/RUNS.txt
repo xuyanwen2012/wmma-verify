@@ -1,0 +1,66 @@
+## 2026-12-15T16:14:13Z
+  binary sha256 fe367f50af5fd5d1, sources rsynced from the worktree (commit noted in FINDINGS-item4.md)
+$ cd ~/wmma-verify-probes/item4/probes
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=~/wmma-verify-probes/item4/tmp flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/item4/results/780m-final --validate kmatch > /dev/null 2> ~/wmma-verify-probes/item4/results/780m-final/kmatch.stderr
+  lock file content before: '3800487'
+  lock acquired after 25 ms
+  exit 0; output ~/wmma-verify-probes/item4/results/780m-final/kmatch.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # kmatch: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # total: 52 cases, 228424 outputs compared, 0 mismatches, 0 unwritten (sentinel) lanes
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 45.9 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T16:14:59Z
+  binary sha256 fe367f50af5fd5d1, sources rsynced from the worktree (commit noted in FINDINGS-item4.md)
+$ cd ~/wmma-verify-probes/item4/probes
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=~/wmma-verify-probes/item4/tmp flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/item4/results/780m-final --validate p10 > /dev/null 2> ~/wmma-verify-probes/item4/results/780m-final/p10.stderr
+  lock file content before: '3800487'
+  lock acquired after 14 ms
+  exit 0; output ~/wmma-verify-probes/item4/results/780m-final/p10.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # p10: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 18.0 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T16:15:24Z
+  binary sha256 fe367f50af5fd5d1; CPU only (no GPU opened), so run without the GPU lock
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=~/wmma-verify-probes/item4/tmp ./target/release/probes --out ~/wmma-verify-probes/item4/results/780m-final --n 1000000 kbound > /dev/null 2> ~/wmma-verify-probes/item4/results/780m-final/kbound.stderr
+  exit 0; stderr 0 lines
+    Rdna3 | all | cases 1000000 | y = inf (excluded from the output check) 112 | violations acc 0 out 0 | max |acc-sum|/bound 0.2691 | max |y-y*|/bound 0.9963 | K' max 65664 mean 1358
+    Rdna3 | all | largest |acc-sum|/bound (0.269139): subnormal | in 2x1x2 out 6x1x2 k 2x1 s 2,1 p 1,0 d 1,1 | K' 32 | m 0 n 2 | acc b6c11548 y 3c7f | |acc-sum| 3.637979e-12 acc bound 1.351712e-11 | |y-y*| 5.754322e-6 out bound 5.489336e-4 | S 5.754322e-6 S_sub 5.754322e-6 M 3.051758e-5 |y*| 1.124018e0
+    Rdna3 | all | largest |y-y*|/bound (0.996346): decay | in 2x2x1 out 2x2x4 k 2x2 s 1,1 p 1,2 d 2,1 | K' 32 | m 1 n 0 | acc 42001000 y 5000 | |acc-sum| 0.000000e0 acc bound 4.770567e-5 | |y-y*| 1.562500e-2 out bound 1.568230e-2 | S 3.201562e1 S_sub 0.000000e0 M 1.600000e1 |y*| 3.201562e1
+    Xe2 | all | cases 1000000 | y = inf (excluded from the output check) 112 | violations acc 0 out 0 | max |acc-sum|/bound 1.0000 | max |y-y*|/bound 0.9925 | K' max 65856 mean 1497
+    Xe2 | all | largest |acc-sum|/bound (0.999987): wide | in 16x2x3 out 7x1x5 k 1x3 s 2,1 p 0,2 d 1,1 | K' 48 | m 0 n 4 | acc bb4491f1 y 9a25 | |acc-sum| 8.479330e-5 acc bound 8.479439e-5 | |y-y*| 8.563126e-5 out bound 8.628893e-5 | S 4.641515e-3 S_sub 8.479329e-5 M 1.953125e-3 |y*| 2.914628e-3
+    Xe2 | all | largest |y-y*|/bound (0.992482): wide | in 16x6x1 out 6x4x5 k 4x1 s 1,1 p 2,2 d 2,2 | K' 64 | m 7 n 2 | acc 3e7eb3ed y 1828 | |acc-sum| 1.643325e-4 acc bound 1.648417e-4 | |y-y*| 1.646156e-4 out bound 1.658626e-4 | S 1.083586e0 S_sub 1.644927e-4 M 6.406250e-1 |y*| 1.864803e-3
+## 2026-12-15T16:21:17Z
+  binary sha256 24d87c2426f1b2af, sources rsynced from the worktree (commit noted in FINDINGS-item4.md)
+$ cd ~/wmma-verify-probes/item4/probes
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=~/wmma-verify-probes/item4/tmp flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/item4/results/780m-final --validate kmatch > /dev/null 2> ~/wmma-verify-probes/item4/results/780m-final/kmatch.stderr
+  lock file content before: '3800487'
+  lock acquired after 14 ms
+  exit 0; output ~/wmma-verify-probes/item4/results/780m-final/kmatch.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # kmatch: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # total: 56 cases, 359432 outputs compared, 0 mismatches, 0 unwritten (sentinel) lanes
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 47.8 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T16:45:18Z (second kbound run, supersedes the one above: source 536d7aa adds the zerosum data class and the lemma tests)
+  binary sha256 38f4389636140f71, source commit 536d7aa; CPU only (no GPU opened), so run without the GPU lock
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=~/wmma-verify-probes/item4/tmp ./target/release/probes --out ~/wmma-verify-probes/item4/results/780m-final --n 1000000 kbound > /dev/null 2> ~/wmma-verify-probes/item4/results/780m-final/kbound.stderr
+  exit 0; stderr 0 lines
+    # kbound: property test of the item-4 bound against the emulator, 1000000 cases per device model, seed 20261215
+    Rdna3 | all | cases 1000000 | y = inf (excluded from the output check) 131 | violations acc 0 out 0 | max |acc-sum|/bound 0.2034 | max |y-y*|/bound 0.9994 | K' max 65664 mean 1356
+    # Rdna3: 39.6 s
+    Xe2 | all | cases 1000000 | y = inf (excluded from the output check) 131 | violations acc 0 out 0 | max |acc-sum|/bound 1.0000 | max |y-y*|/bound 0.9924 | K' max 65856 mean 1496
+    # Xe2: 38.2 s
+## 2026-12-15T18:42:13Z (third kbound run, supersedes the 536d7aa run above: source 66aa3f6 replaces the y = inf draws so 10^6 cases are checked per model)
+  binary sha256 2c5f3b39610d22ee, source commit 66aa3f6 (bound.rs and main.rs copied to the host copy, rebuilt there); CPU only (no GPU opened), so run without the GPU lock
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=~/wmma-verify-probes/item4/tmp ./target/release/probes --out ~/wmma-verify-probes/item4/results/780m-final --n 1000000 kbound > /dev/null 2> ~/wmma-verify-probes/item4/results/780m-final/kbound.stderr
+  exit 0; stderr 0 lines; kbound.txt identical to the local B580-host run except the timing lines
+    # kbound: property test of the item-4 bound against the emulator, 1000000 checked cases (finite fp16 output) per device model, seed 20261215
+    Rdna3 | all | cases drawn 1000131 | y = inf (precondition fails, replaced) 131 | violations acc 0 out 0 | max |acc-sum|/bound 0.2034 | max |y-y*|/bound 0.9994 | K' max 65664 mean 1356
+    # Rdna3: 39.6 s
+    Xe2 | all | cases drawn 1000131 | y = inf (precondition fails, replaced) 131 | violations acc 0 out 0 | max |acc-sum|/bound 1.0000 | max |y-y*|/bound 0.9924 | K' max 65856 mean 1496
+    # Xe2: 38.2 s

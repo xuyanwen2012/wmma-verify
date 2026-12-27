@@ -1,0 +1,32 @@
+seeds 91000..91059, shapes strided32,thin,manytaps,leaky,clampmul,strided
+ACCEPT               4
+REJECT   bounds      10
+REJECT   ownership   1
+REJECT   race        6
+REJECT   uniformity  1
+REJECT   value       27
+UNKNOWN              11
+total 60
+
+CRASH:
+
+TIMEOUT:
+
+ACCEPT:
+  91006 single_amd: instruction 677 (opcode 79, %2475): operand 4 %2468 -> %2421
+  91014 splitk: constant %636: 896 -> 897
+  91020 vAmd: constant %687: 288 -> 287
+  91046 pack: instruction 651 (opcode 250, %0): operand 1 %199 -> %324
+
+UNKNOWN:
+  91000 vAmd: instruction 1070 (opcode 128, %3330): operand 3 %3327 -> %1496  | an address that depends on data
+  91004 splitk: instruction 1448 (opcode 128, %2481): operand 3 %2475 -> %2849  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  91005 vAmd: constant %473: 16 -> 0  | a cooperative matrix of 0 x 0
+  91008 vXe2: instruction 646 (opcode 115, %2233): operand 3 %2460 -> %2208  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  91026 vAmd: constant %144: 947912704 -> 947912703  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  91027 pack: instruction 614 (opcode 65, %696): operand 5 %37 -> %176  | pack shader: OpAccessChain at word 2441 depends on the work group, and the work-group size of this dispatch is not known
+  91038 splitk: constant %141: 864026624 -> 864026625  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  91051 splitk: constant %464: 65535 -> 131070  | work group [0, 0, 0]: output element (x 4, y 0, channel 0), written by invocation 0: computation on the bits of a float that is not the known f16 rounding
+  91052 vXe2: constant %114: 13 -> 12  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  91053 vXe2: constant %121: 4294959104 -> 0  | work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: a condition on the bits or class of a float
+  91057 pack: constant %48: 0 -> 1  | work group [1, 0, 0]: output element (x 4, y 0, channel 70) (a padding lane: C_out is 70), written by invocation 1: the expression differs in form from the definition, no numeric witness found: extra 

@@ -1,0 +1,60 @@
+# Newest conv2d kernels under test (item 12)
+
+Copied on 2026-12-26 from a development line of ExecuTorch, commit a96a98195d; not proposed upstream yet. `build/` holds the generated
+GLSL and SPIR-V (generator of that commit, `--optimize`) of the 32 fp16 variants that the table selects for the Radeon 780M, and of the
+weight-pack shaders (half to half). `780m_fp16_rows.txt`: the 208 layer shapes with the variant chosen for each. `Conv2dPW.cpp` and
+`Conv2dGemm.cpp` hold the host side: variant list, dispatch size, specialization constants, choice of the pack shader. Do not edit.
+
+| File | sha256 |
+|---|---|
+| conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half.spv | d506c46e4aff3ddb9d35ee9cd616665fa1f008c1eef564a8b5ec548d88905fb5 |
+| conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sd_half.spv | ac1a47aa7ef265716b937655f01adfd2dc9096747513094b64e8637d9bd0b2a1 |
+| conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half.spv | ca26fda274020fc9c3702041da987147684ea9f314cc671ef285dd2a0703fac8 |
+| conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_ti_half.spv | ad6aeb40aa3101737cc61acb9a3069c794a7372cb20565b04e586dffa2ee09ff |
+| conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half.spv | 68bebc8c248cbbe23e92c27d1c180f8093f2c6a38375b11cbfe96bc33c4c0a9e |
+| conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_half.spv | 2491bdd5636db7aac4e5ae19405e1e4c9503db6acf96f86dafeaa8164452d97d |
+| conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_half.spv | e71515ff9354a820c8c63bf1e56c1f416504d71ba938c47de8d416e250ddf6ad |
+| conv2d_pw_coopmat_amd_t16x32_f16_alc_half.spv | eeeb25cf4f7273d2b12fed35d178ab32a44f9b41748d428877b2148d634652d8 |
+| conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half.spv | 4540d47727582c20d17667821ec98e3e349ae18e6aca9c695dd1ad0ef45c9464 |
+| conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half.spv | 09c7fdba47982189f722aff99515fc3362ed18bb9ef6eda97ae8c62ec5fd9858 |
+| conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half.spv | 9c644ca55045d25e068012c8ab79e1595aeceecb024b72edace41111253dea59 |
+| conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_bt_wr_half.spv | 9e162d55798d06b9fb6fb8b185e3fc044d644d7c261dd7a8002a498cabb3a262 |
+| conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half.spv | 182625e57044a62f348060f8c8317ce1c8e99444f1ef6d92e1cac14c0c1792e9 |
+| conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half.spv | dc43fdf9b657823a7e7687c633a54a185953357210f0803301476332c14aff31 |
+| conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr_half.spv | 0075f767d672519c564bb64cc924beff2cf8b913b9fc9d0a5923754379141d19 |
+| conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half.spv | 894fef9c3bf43409231dc8dd8bc5ae74954d05697cc095dc98a28c8cb4f737a6 |
+| conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_mk_bt_wr_half.spv | c153069299d2cc7fe6f79658a7f46998e154ad6d04a3e1d64c2b6a8b59f0b9c2 |
+| conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half.spv | 294631b64d0fc94b7ad3b857374cbf9e536bfa6c731c3bb9d4640309085693dc |
+| conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half.spv | 5778fa1442bb6d159a19d5117905d59af1d4f6f2a42c6e883a841ebd73690c38 |
+| conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half.spv | 483ed22d0c3d67a1e5220d076ca3d40290734a8d995da37001b47207d5ea30af |
+| conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_tu_bt_half.spv | f048d33f30f04c7bb8d85aaff82a5deb6cb64addae3ac16a659b6425f8a9dc5f |
+| conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_tu_bt_half.spv | 2fdb872e3a1d00b227f197535f14f91b84ce58601959bdf369d182d0ef783e03 |
+| conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half.spv | ae07d571b58b1bc39db50234922efa2c2e5f5ece6c709441eb519d8901811781 |
+| conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half.spv | 56a5d7114df143e5c3993e89a19bb0e82cbeb82e7a622ee487dd4816e861cc3d |
+| conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_ti_half.spv | dc4bd86b0a6fd90b0f52c88082382440fd80ad6e3f900cd89e9fc3550b9edbc4 |
+| conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half.spv | 929297c4847cbc2fd3071479bf41b7a825361d8e13dae331549c7b5a1736205e |
+| conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_half.spv | b4d72ed2584711b1eafc82a584d6dbb7a16e010f00f86bdeb863d43dcd429c57 |
+| conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half.spv | bbe5014c5a3f4622e5c1080ef75ea459d022b0dfbb705a1c793546534d40fb5a |
+| conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_half.spv | 500b87f4c894ff6ae75e0c021f756fc0656316681fb2dbfcf8a419acbe53b370 |
+| conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sd_half.spv | 63f1fe320e89ef63b8059a9182855e3fb8fd38268d2bb2f5082c972fe0928e94 |
+| conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half.spv | 9f356c82c142dd0906c7468dbf4e092c9bc3e650cb109be47d02bd1a44031a46 |
+| conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half.spv | bfc85257d09b20981babbadf4951b51bdd3dbbb66685e3455f8f2d0aef4041c0 |
+| pack_conv2d_gemm_weight_buffer_half_half.spv | 66cc295f89d3cb95bc0a4be21ea293e5839cc912bc994302ea98e6c8fe59c77f |
+| pack_conv2d_gemm_weight_padk_bt_buffer_half_half.spv | 12cb3dcefee97e64f547573f41042803441428d2249ad66bb51ff2fc3f19ab5b |
+| pack_conv2d_gemm_weight_padk_bt_texture2d_half_half.spv | 9009404e335dd1b1255b7d1590fd65c3573fc9b4031101fcf5b0f7fc5033b30e |
+| pack_conv2d_gemm_weight_padk_buffer_half_half.spv | 49bdcdd147a513f932da6861c702a3fe8d3fb251bae7a49244229701117f6115 |
+| pack_conv2d_gemm_weight_padk_texture2d_half_half.spv | 9009404e335dd1b1255b7d1590fd65c3573fc9b4031101fcf5b0f7fc5033b30e |
+| pack_conv2d_gemm_weight_padk_wr_buffer_half_half.spv | fa82ef8af8a381a74fdfffc69a845199d98b9a08837be011fee5d7ddee4ec376 |
+| pack_conv2d_gemm_weight_padk_wr_texture2d_half_half.spv | 9009404e335dd1b1255b7d1590fd65c3573fc9b4031101fcf5b0f7fc5033b30e |
+| pack_conv2d_gemm_weight_texture2d_half_half.spv | 786614cf4eac05f988f9e62fb4ce3e606bb1c30a97e97a241db489f3b1087d5e |
+| pack_fp_linear_weight_buffer_half_half.spv | b084a953c6e58662c7bab9bae2c75fb59f6ba04c360cc9ea231e3b394f34adc2 |
+| pack_fp_linear_weight_texture2d_half_half.spv | 7fea3a41972d7a6e794031f960ce1cdb723c779297ad98db8597eb76a8c8a7e2 |
+
+Added later the same day, for the `_i2c` variants: the gather shader that writes their input (`conv2d_im2col.glsl`, `.yaml`, the
+texture3d half variants in `build/`) and its host side `Conv2dIm2Col.cpp`, `.h`. The host code decides which variant runs.
+
+| File | sha256 |
+|---|---|
+| conv2d_im2col_sub_texture3d_half.spv | b6156f4e6603f19b7e43d599103e7ea9b184fcc34f67fe75247b3e07f3cb2eb1 |
+| conv2d_im2col_texture3d_half_fast.spv | 1d32b4af8affbebc90311bac314548b411b7606374359d6b33d5e5f01d43cd51 |
+| conv2d_im2col_texture3d_half.spv | b4c45217ae3206225d8435392b90d4c19b01eac03d347d74c1f12a5b64a71f36 |

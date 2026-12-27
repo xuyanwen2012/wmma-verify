@@ -1,0 +1,14 @@
+# Kernels `tv spec` knows by name: the geometry the host derives the dispatch from.
+# name  conv module  pack module (relative to this directory)  work-group size  subgroup size
+#   WG_TILE_M  WG_TILE_N  WG_TILE_K  host requires C_in % WG_TILE_K == 0
+vAmd   ../../ref/a6ac00794b/build/conv2d_wmma_t32x64k32g21s32f32a_half.spv       ../../ref/a6ac00794b/build/pack_conv2d_wmma_weight_half.spv   64 32 32 64 32 0
+vAmdU  ../../ref/a6ac00794b/build/conv2d_wmma_t32x64k32g21s32f32au_half.spv      ../../ref/a6ac00794b/build/pack_conv2d_wmma_weight_half.spv   64 32 32 64 32 1
+vXe2   ../../ref/a6ac00794b/build/conv2d_wmma_t32x64k16g42s16m8flf32au_half.spv  ../../ref/a6ac00794b/build/pack_conv2d_wmma_weight_half.spv  128 16 32 64 16 1
+# changed structure (item 10)
+single_amd  single_amd.spv  ../../ref/a6ac00794b/build/pack_conv2d_wmma_weight_half.spv   64 32 32 64 32 0
+single_xe2  single_xe2.spv  ../../ref/a6ac00794b/build/pack_conv2d_wmma_weight_half.spv  128 16 32 64 16 1
+tile16x32   tile16x32.spv   ../../ref/a6ac00794b/build/pack_conv2d_wmma_weight_half.spv   64 32 16 32 32 0
+revk        revk.spv        ../../ref/a6ac00794b/build/pack_conv2d_wmma_weight_half.spv   64 32 32 64 32 0
+splitk      splitk.spv      ../../ref/a6ac00794b/build/pack_conv2d_wmma_weight_half.spv   64 32 32 64 32 0
+ntile       ntile.spv       ntile_pack.spv                                               64 32 32 64 32 0
+scalar      scalar.spv      ../../ref/a6ac00794b/build/pack_conv2d_wmma_weight_half.spv   64 32 16 16 4 0

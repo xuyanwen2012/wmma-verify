@@ -1,0 +1,10 @@
+name = "WmmaVerify"
+version = "0.1.0"
+defaultTargets = ["WmmaVerify", "tvgen"]
+
+[[lean_lib]]
+name = "WmmaVerify"
+
+[[lean_exe]]
+name = "tvgen"
+root = "TvGen"

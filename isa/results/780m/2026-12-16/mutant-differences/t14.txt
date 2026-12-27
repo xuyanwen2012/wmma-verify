@@ -1,0 +1,5 @@
+# check 3 differences of perturbation t14 (image read (fetch): x coordinate + 1) (case uearly32: wg: [category] ...)
+# 3 differences
+wg [0, 0, 0]: [image reads] inv 0 t_in [0, 0, 0]: SPIR-V reads in intervals [], ISA in [0]
+wg [0, 0, 0]: [image reads] inv 0 t_in [1, 0, 0]: SPIR-V reads in intervals [0], ISA in []
+wg [0, 0, 0]: [image read data] interval 0 inv 0 t_in [0, 0, 0]: no SPIR-V read 0 of this texel by this invocation (ISA ["in(0,0,0)", "in(0,0,1)", "in(0,0,2)", "in(0,0,3)"])

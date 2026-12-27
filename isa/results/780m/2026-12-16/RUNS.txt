@@ -1,0 +1,71 @@
+# Every command run on amd-host (Radeon 780M) for item 9, in time order.
+# GPU commands ran through isa/tools/run_780m.sh, which appends the "## <time>" blocks below to
+# ~/wmma-verify-probes/item9/{scratch/try1,results}/RUNS.txt on the host; copied here verbatim.
+#
+# Not under the lock (deviation): 2026-12-16T11:58:31Z, reachability check over ssh:
+#   hostname; ls; vulkaninfo --summary | grep deviceName/driverInfo; cargo --version; uptime
+# vulkaninfo was run WITHOUT the GPU lock and WITHOUT MESA_SHADER_CACHE_DISABLE. It enumerates
+# devices only (no pipeline, no dispatch); it is still a GPU process and should have been under the
+# lock. Also once `flock -n <lock> true` to see whether the lock was free (takes and drops the lock,
+# no GPU work). Every later GPU process ran under the lock as recorded below.
+# Owner decision 2026-12-16 (about 12:35 PST): this deviation is accepted; it is not a review blocker.
+# Non-GPU host commands (rsync of sources, cargo build --release --locked --offline, ls/cat/sha256sum
+# of results) are not listed individually.
+#
+# Trial run (dump in scratch, not used for results; its extracted ISAs are identical to the final run):
+## 2026-12-16T12:02:29Z
+  binary sha256 a2af96eb83f26f12, sources rsynced from the worktree (commit noted in docs/FINDINGS-item9.md)
+$ cd ~/wmma-verify-probes/item9/probes
+$ MESA_SHADER_CACHE_DISABLE=true RADV_DEBUG=shaders TMPDIR=~/wmma-verify-probes/item9/tmp flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/item9/scratch/try1 --shapes ../tv/shapes.txt isadump > /dev/null 2> ~/wmma-verify-probes/item9/scratch/try1/isadump.stderr
+  lock file content before: '3800487'
+  lock acquired after 24 ms
+  exit 0; output ~/wmma-verify-probes/item9/scratch/try1/isadump.txt; stderr 319684 lines, sha256 6cb522982c2e85f6
+    # isadump: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # isadump: 85 pipelines (create only, no dispatch); shapes ../tv/shapes.txt
+    # validation: layer off, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 12.7 s
+    # validation, whole process (setup, every command, teardown): layer off, errors 0, warnings 0
+# Final runs (results in this directory):
+## 2026-12-16T12:12:34Z
+  binary sha256 713f9d784f9e83b4, sources rsynced from the worktree (commit noted in docs/FINDINGS-item9.md)
+$ cd ~/wmma-verify-probes/item9/probes
+$ MESA_SHADER_CACHE_DISABLE=true RADV_DEBUG=shaders TMPDIR=~/wmma-verify-probes/item9/tmp flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/item9/results/isadump --shapes ../tv/shapes.txt isadump > /dev/null 2> ~/wmma-verify-probes/item9/results/isadump/isadump.stderr
+  lock file content before: '3800487'
+  lock acquired after 25 ms
+  exit 0; output ~/wmma-verify-probes/item9/results/isadump/isadump.txt; stderr 319684 lines, sha256 2d0bc0ebb54dcd4a
+    # isadump: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # isadump: 85 pipelines (create only, no dispatch); shapes ../tv/shapes.txt
+    # validation: layer off, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 12.6 s
+    # validation, whole process (setup, every command, teardown): layer off, errors 0, warnings 0
+## 2026-12-16T12:12:47Z
+  binary sha256 713f9d784f9e83b4, sources rsynced from the worktree (commit noted in docs/FINDINGS-item9.md)
+$ cd ~/wmma-verify-probes/item9/probes
+$ MESA_SHADER_CACHE_DISABLE=true RADV_DEBUG=shaders TMPDIR=~/wmma-verify-probes/item9/tmp flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/item9/results/isadump-validate --validate --shapes ../tv/shapes.txt isadump > /dev/null 2> ~/wmma-verify-probes/item9/results/isadump-validate/isadump.stderr
+  lock file content before: '3800487'
+  lock acquired after 14 ms
+  exit 0; output ~/wmma-verify-probes/item9/results/isadump-validate/isadump.txt; stderr 319684 lines, sha256 6f7b7dd9db0fccc6
+    # isadump: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # isadump: 85 pipelines (create only, no dispatch); shapes ../tv/shapes.txt
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 6.6 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-16T12:12:54Z
+  binary sha256 713f9d784f9e83b4, sources rsynced from the worktree (commit noted in docs/FINDINGS-item9.md)
+$ cd ~/wmma-verify-probes/item9/probes
+$ MESA_SHADER_CACHE_DISABLE=true RADV_DEBUG=shaders TMPDIR=~/wmma-verify-probes/item9/tmp flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/item9/results/kmatch --validate kmatch > /dev/null 2> ~/wmma-verify-probes/item9/results/kmatch/kmatch.stderr
+  lock file content before: '3800487'
+  lock acquired after 15 ms
+  exit 0; output ~/wmma-verify-probes/item9/results/kmatch/kmatch.txt; stderr 616180 lines, sha256 ac424f70526ec3cf
+    # kmatch: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # total: 56 cases, 359432 outputs compared, 0 mismatches, 0 unwritten (sentinel) lanes
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 53.4 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+# After the runs above, the only commands on amd-host read results (12:13-12:16Z: rsync of
+# ~/wmma-verify-probes/item9/results/ back, ls of item9/, cat of the trial RUNS.txt); no GPU
+# process. Checks 3-6 run locally without a GPU.

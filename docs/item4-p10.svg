@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="760" viewBox="0 0 1060 760" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="1060" height="760" fill="#ffffff"/>
+<text x="24" y="32" font-size="17" fill="#191919">Probe 10: error of the shipped conv2d kernel vs K (4096 outputs per point, bias off)</text>
+<text x="24" y="54" fill="#666666">S = Σ|a_i b_i|. Top: measured on the devices, bound of Theorems 1–3 dashed. Bottom: accumulator from the bit-exact emulator;</text>
+<text x="24" y="70" fill="#666666">fp32 sequential and Ada (L=8, F=24, RZ; literature parameters) are emulated, not measured. Data: probes/results/*/2026-12-15-item4/p10.txt</text>
+<text x="90" y="96" font-size="13" fill="#191919">all-positive U(0,1]</text>
+<line x1="90" x2="420" y1="340.0" y2="340.0" stroke="#e6e6e6"/>
+<text x="82" y="344.0" text-anchor="end" fill="#666666">1e-6</text>
+<line x1="90" x2="420" y1="282.5" y2="282.5" stroke="#e6e6e6"/>
+<text x="82" y="286.5" text-anchor="end" fill="#666666">1e-5</text>
+<line x1="90" x2="420" y1="225.0" y2="225.0" stroke="#e6e6e6"/>
+<text x="82" y="229.0" text-anchor="end" fill="#666666">1e-4</text>
+<line x1="90" x2="420" y1="167.5" y2="167.5" stroke="#e6e6e6"/>
+<text x="82" y="171.5" text-anchor="end" fill="#666666">1e-3</text>
+<line x1="90" x2="420" y1="110.0" y2="110.0" stroke="#e6e6e6"/>
+<text x="82" y="114.0" text-anchor="end" fill="#666666">1e-2</text>
+<line x1="90.0" x2="90.0" y1="340" y2="344" stroke="#666666"/>
+<text x="90.0" y="358" text-anchor="middle" fill="#666666">2^9</text>
+<line x1="137.1" x2="137.1" y1="340" y2="344" stroke="#666666"/>
+<text x="137.1" y="358" text-anchor="middle" fill="#666666">2^10</text>
+<line x1="184.3" x2="184.3" y1="340" y2="344" stroke="#666666"/>
+<text x="184.3" y="358" text-anchor="middle" fill="#666666">2^11</text>
+<line x1="231.4" x2="231.4" y1="340" y2="344" stroke="#666666"/>
+<text x="231.4" y="358" text-anchor="middle" fill="#666666">2^12</text>
+<line x1="278.6" x2="278.6" y1="340" y2="344" stroke="#666666"/>
+<text x="278.6" y="358" text-anchor="middle" fill="#666666">2^13</text>
+<line x1="325.7" x2="325.7" y1="340" y2="344" stroke="#666666"/>
+<text x="325.7" y="358" text-anchor="middle" fill="#666666">2^14</text>
+<line x1="372.9" x2="372.9" y1="340" y2="344" stroke="#666666"/>
+<text x="372.9" y="358" text-anchor="middle" fill="#666666">2^15</text>
+<line x1="420.0" x2="420.0" y1="340" y2="344" stroke="#666666"/>
+<text x="420.0" y="358" text-anchor="middle" fill="#666666">2^16</text>
+<line x1="90" x2="420" y1="340" y2="340" stroke="#666666"/>
+<text x="255.0" y="376" text-anchor="middle" fill="#666666">K (reduction length)</text>
+<text transform="translate(38,225.0) rotate(-90)" text-anchor="middle" fill="#191919">max |y − y*| / S (output, fp16)</text>
+<polyline points="90.0,185.6 137.1,185.3 184.3,185.3 231.4,185.0 278.6,184.6 325.7,183.5 372.9,181.7 420.0,178.3" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="90.0" cy="185.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="137.1" cy="185.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="184.3" cy="185.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="231.4" cy="185.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="278.6" cy="184.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="325.7" cy="183.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.9" cy="181.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="420.0" cy="178.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="90.0,184.3 137.1,183.2 184.3,181.1 231.4,177.4 278.6,171.4 325.7,162.5 372.9,150.7 420.0,136.7" fill="none" stroke="#257de0" stroke-width="2" stroke-dasharray="6 4"/>
+<polyline points="90.0,185.6 137.1,185.5 184.3,185.4 231.4,185.5 278.6,185.5 325.7,185.5 372.9,185.4 420.0,185.4" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="90.0" cy="185.6" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="137.1" cy="185.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="184.3" cy="185.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="231.4" cy="185.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="278.6" cy="185.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="325.7" cy="185.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.9" cy="185.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="420.0" cy="185.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="90.0,185.3 137.1,185.2 184.3,185.0 231.4,184.6 278.6,183.9 325.7,182.5 372.9,179.8 420.0,175.3" fill="none" stroke="#f47230" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="423" x2="431" y1="136.7" y2="136.7" stroke="#257de0" stroke-width="2"/>
+<text x="434" y="140.7" fill="#191919">780M bound</text>
+<line x1="423" x2="431" y1="175.3" y2="175.3" stroke="#f47230" stroke-width="2"/>
+<text x="434" y="179.3" fill="#191919">B580 bound</text>
+<line x1="423" x2="431" y1="188.3" y2="188.3" stroke="#257de0" stroke-width="2"/>
+<text x="434" y="192.3" fill="#191919">780M measured</text>
+<line x1="423" x2="431" y1="201.3" y2="201.3" stroke="#f47230" stroke-width="2"/>
+<text x="434" y="205.3" fill="#191919">B580 measured</text>
+<text x="560" y="96" font-size="13" fill="#191919">zero-mean U[-1,1]</text>
+<line x1="560" x2="890" y1="340.0" y2="340.0" stroke="#e6e6e6"/>
+<text x="552" y="344.0" text-anchor="end" fill="#666666">1e-6</text>
+<line x1="560" x2="890" y1="282.5" y2="282.5" stroke="#e6e6e6"/>
+<text x="552" y="286.5" text-anchor="end" fill="#666666">1e-5</text>
+<line x1="560" x2="890" y1="225.0" y2="225.0" stroke="#e6e6e6"/>
+<text x="552" y="229.0" text-anchor="end" fill="#666666">1e-4</text>
+<line x1="560" x2="890" y1="167.5" y2="167.5" stroke="#e6e6e6"/>
+<text x="552" y="171.5" text-anchor="end" fill="#666666">1e-3</text>
+<line x1="560" x2="890" y1="110.0" y2="110.0" stroke="#e6e6e6"/>
+<text x="552" y="114.0" text-anchor="end" fill="#666666">1e-2</text>
+<line x1="560.0" x2="560.0" y1="340" y2="344" stroke="#666666"/>
+<text x="560.0" y="358" text-anchor="middle" fill="#666666">2^9</text>
+<line x1="607.1" x2="607.1" y1="340" y2="344" stroke="#666666"/>
+<text x="607.1" y="358" text-anchor="middle" fill="#666666">2^10</text>
+<line x1="654.3" x2="654.3" y1="340" y2="344" stroke="#666666"/>
+<text x="654.3" y="358" text-anchor="middle" fill="#666666">2^11</text>
+<line x1="701.4" x2="701.4" y1="340" y2="344" stroke="#666666"/>
+<text x="701.4" y="358" text-anchor="middle" fill="#666666">2^12</text>
+<line x1="748.6" x2="748.6" y1="340" y2="344" stroke="#666666"/>
+<text x="748.6" y="358" text-anchor="middle" fill="#666666">2^13</text>
+<line x1="795.7" x2="795.7" y1="340" y2="344" stroke="#666666"/>
+<text x="795.7" y="358" text-anchor="middle" fill="#666666">2^14</text>
+<line x1="842.9" x2="842.9" y1="340" y2="344" stroke="#666666"/>
+<text x="842.9" y="358" text-anchor="middle" fill="#666666">2^15</text>
+<line x1="890.0" x2="890.0" y1="340" y2="344" stroke="#666666"/>
+<text x="890.0" y="358" text-anchor="middle" fill="#666666">2^16</text>
+<line x1="560" x2="890" y1="340" y2="340" stroke="#666666"/>
+<text x="725.0" y="376" text-anchor="middle" fill="#666666">K (reduction length)</text>
+<polyline points="560.0,237.2 607.1,238.8 654.3,255.0 701.4,259.8 748.6,260.4 795.7,272.4 842.9,284.8 890.0,284.8" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="560.0" cy="237.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="607.1" cy="238.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="654.3" cy="255.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="701.4" cy="259.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="748.6" cy="260.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="795.7" cy="272.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="842.9" cy="284.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="284.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="560.0,219.1 607.1,220.8 654.3,215.2 701.4,205.8 748.6,190.4 795.7,174.6 842.9,157.7 890.0,140.5" fill="none" stroke="#257de0" stroke-width="2" stroke-dasharray="6 4"/>
+<polyline points="560.0,237.2 607.1,238.8 654.3,255.0 701.4,259.8 748.6,260.4 795.7,272.4 842.9,289.7 890.0,292.2" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="560.0" cy="237.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="607.1" cy="238.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="654.3" cy="255.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="701.4" cy="259.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="748.6" cy="260.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="795.7" cy="272.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="842.9" cy="289.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="292.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="560.0,223.6 607.1,231.8 654.3,236.1 701.4,243.4 748.6,236.4 795.7,230.7 842.9,217.1 890.0,201.8" fill="none" stroke="#f47230" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="893" x2="901" y1="140.5" y2="140.5" stroke="#257de0" stroke-width="2"/>
+<text x="904" y="144.5" fill="#191919">780M bound</text>
+<line x1="893" x2="901" y1="201.8" y2="201.8" stroke="#f47230" stroke-width="2"/>
+<text x="904" y="205.8" fill="#191919">B580 bound</text>
+<line x1="893" x2="901" y1="284.8" y2="284.8" stroke="#257de0" stroke-width="2"/>
+<text x="904" y="288.8" fill="#191919">780M measured</text>
+<line x1="893" x2="901" y1="297.8" y2="297.8" stroke="#f47230" stroke-width="2"/>
+<text x="904" y="301.8" fill="#191919">B580 measured</text>
+<text x="90" y="436" font-size="13" fill="#191919">all-positive U(0,1]</text>
+<line x1="90" x2="420" y1="680.0" y2="680.0" stroke="#e6e6e6"/>
+<text x="82" y="684.0" text-anchor="end" fill="#666666">1e-9</text>
+<line x1="90" x2="420" y1="647.1" y2="647.1" stroke="#e6e6e6"/>
+<text x="82" y="651.1" text-anchor="end" fill="#666666">1e-8</text>
+<line x1="90" x2="420" y1="614.3" y2="614.3" stroke="#e6e6e6"/>
+<text x="82" y="618.3" text-anchor="end" fill="#666666">1e-7</text>
+<line x1="90" x2="420" y1="581.4" y2="581.4" stroke="#e6e6e6"/>
+<text x="82" y="585.4" text-anchor="end" fill="#666666">1e-6</text>
+<line x1="90" x2="420" y1="548.6" y2="548.6" stroke="#e6e6e6"/>
+<text x="82" y="552.6" text-anchor="end" fill="#666666">1e-5</text>
+<line x1="90" x2="420" y1="515.7" y2="515.7" stroke="#e6e6e6"/>
+<text x="82" y="519.7" text-anchor="end" fill="#666666">1e-4</text>
+<line x1="90" x2="420" y1="482.9" y2="482.9" stroke="#e6e6e6"/>
+<text x="82" y="486.9" text-anchor="end" fill="#666666">1e-3</text>
+<line x1="90" x2="420" y1="450.0" y2="450.0" stroke="#e6e6e6"/>
+<text x="82" y="454.0" text-anchor="end" fill="#666666">1e-2</text>
+<line x1="90.0" x2="90.0" y1="680" y2="684" stroke="#666666"/>
+<text x="90.0" y="698" text-anchor="middle" fill="#666666">2^9</text>
+<line x1="137.1" x2="137.1" y1="680" y2="684" stroke="#666666"/>
+<text x="137.1" y="698" text-anchor="middle" fill="#666666">2^10</text>
+<line x1="184.3" x2="184.3" y1="680" y2="684" stroke="#666666"/>
+<text x="184.3" y="698" text-anchor="middle" fill="#666666">2^11</text>
+<line x1="231.4" x2="231.4" y1="680" y2="684" stroke="#666666"/>
+<text x="231.4" y="698" text-anchor="middle" fill="#666666">2^12</text>
+<line x1="278.6" x2="278.6" y1="680" y2="684" stroke="#666666"/>
+<text x="278.6" y="698" text-anchor="middle" fill="#666666">2^13</text>
+<line x1="325.7" x2="325.7" y1="680" y2="684" stroke="#666666"/>
+<text x="325.7" y="698" text-anchor="middle" fill="#666666">2^14</text>
+<line x1="372.9" x2="372.9" y1="680" y2="684" stroke="#666666"/>
+<text x="372.9" y="698" text-anchor="middle" fill="#666666">2^15</text>
+<line x1="420.0" x2="420.0" y1="680" y2="684" stroke="#666666"/>
+<text x="420.0" y="698" text-anchor="middle" fill="#666666">2^16</text>
+<line x1="90" x2="420" y1="680" y2="680" stroke="#666666"/>
+<text x="255.0" y="716" text-anchor="middle" fill="#666666">K (reduction length)</text>
+<text transform="translate(38,565.0) rotate(-90)" text-anchor="middle" fill="#191919">max |acc − Σ a·b| / S (fp32 accumulator)</text>
+<polyline points="90.0,574.2 137.1,564.5 184.3,554.8 231.4,546.4 278.6,537.1 325.7,527.0 372.9,517.8 420.0,508.1" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="90.0" cy="574.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="137.1" cy="564.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="184.3" cy="554.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="231.4" cy="546.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="278.6" cy="537.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="325.7" cy="527.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.9" cy="517.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="420.0" cy="508.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="90.0,598.7 137.1,596.6 184.3,588.7 231.4,584.6 278.6,578.2 325.7,573.5 372.9,569.0 420.0,565.3" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="90.0" cy="598.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="137.1" cy="596.6" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="184.3" cy="588.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="231.4" cy="584.6" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="278.6" cy="578.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="325.7" cy="573.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.9" cy="569.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="420.0" cy="565.3" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="90.0,579.1 137.1,572.9 184.3,568.8 231.4,564.2 278.6,556.6 325.7,555.1 372.9,549.5 420.0,544.5" fill="none" stroke="#00b894" stroke-width="2"/>
+<circle cx="90.0" cy="579.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="137.1" cy="572.9" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="184.3" cy="568.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="231.4" cy="564.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="278.6" cy="556.6" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="325.7" cy="555.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.9" cy="549.5" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="420.0" cy="544.5" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polyline points="90.0,555.3 137.1,546.1 184.3,535.9 231.4,526.4 278.6,516.4 325.7,506.7 372.9,497.0 420.0,487.1" fill="none" stroke="#f2a600" stroke-width="2"/>
+<circle cx="90.0" cy="555.3" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="137.1" cy="546.1" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="184.3" cy="535.9" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="231.4" cy="526.4" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="278.6" cy="516.4" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="325.7" cy="506.7" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.9" cy="497.0" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="420.0" cy="487.1" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<line x1="423" x2="431" y1="487.1" y2="487.1" stroke="#f2a600" stroke-width="2"/>
+<text x="434" y="491.1" fill="#191919">Ada (literature)</text>
+<line x1="423" x2="431" y1="508.1" y2="508.1" stroke="#257de0" stroke-width="2"/>
+<text x="434" y="512.1" fill="#191919">780M</text>
+<line x1="423" x2="431" y1="544.5" y2="544.5" stroke="#00b894" stroke-width="2"/>
+<text x="434" y="548.5" fill="#191919">fp32 sequential</text>
+<line x1="423" x2="431" y1="565.3" y2="565.3" stroke="#f47230" stroke-width="2"/>
+<text x="434" y="569.3" fill="#191919">B580</text>
+<text x="560" y="436" font-size="13" fill="#191919">zero-mean U[-1,1]</text>
+<line x1="560" x2="890" y1="680.0" y2="680.0" stroke="#e6e6e6"/>
+<text x="552" y="684.0" text-anchor="end" fill="#666666">1e-9</text>
+<line x1="560" x2="890" y1="647.1" y2="647.1" stroke="#e6e6e6"/>
+<text x="552" y="651.1" text-anchor="end" fill="#666666">1e-8</text>
+<line x1="560" x2="890" y1="614.3" y2="614.3" stroke="#e6e6e6"/>
+<text x="552" y="618.3" text-anchor="end" fill="#666666">1e-7</text>
+<line x1="560" x2="890" y1="581.4" y2="581.4" stroke="#e6e6e6"/>
+<text x="552" y="585.4" text-anchor="end" fill="#666666">1e-6</text>
+<line x1="560" x2="890" y1="548.6" y2="548.6" stroke="#e6e6e6"/>
+<text x="552" y="552.6" text-anchor="end" fill="#666666">1e-5</text>
+<line x1="560" x2="890" y1="515.7" y2="515.7" stroke="#e6e6e6"/>
+<text x="552" y="519.7" text-anchor="end" fill="#666666">1e-4</text>
+<line x1="560" x2="890" y1="482.9" y2="482.9" stroke="#e6e6e6"/>
+<text x="552" y="486.9" text-anchor="end" fill="#666666">1e-3</text>
+<line x1="560" x2="890" y1="450.0" y2="450.0" stroke="#e6e6e6"/>
+<text x="552" y="454.0" text-anchor="end" fill="#666666">1e-2</text>
+<line x1="560.0" x2="560.0" y1="680" y2="684" stroke="#666666"/>
+<text x="560.0" y="698" text-anchor="middle" fill="#666666">2^9</text>
+<line x1="607.1" x2="607.1" y1="680" y2="684" stroke="#666666"/>
+<text x="607.1" y="698" text-anchor="middle" fill="#666666">2^10</text>
+<line x1="654.3" x2="654.3" y1="680" y2="684" stroke="#666666"/>
+<text x="654.3" y="698" text-anchor="middle" fill="#666666">2^11</text>
+<line x1="701.4" x2="701.4" y1="680" y2="684" stroke="#666666"/>
+<text x="701.4" y="698" text-anchor="middle" fill="#666666">2^12</text>
+<line x1="748.6" x2="748.6" y1="680" y2="684" stroke="#666666"/>
+<text x="748.6" y="698" text-anchor="middle" fill="#666666">2^13</text>
+<line x1="795.7" x2="795.7" y1="680" y2="684" stroke="#666666"/>
+<text x="795.7" y="698" text-anchor="middle" fill="#666666">2^14</text>
+<line x1="842.9" x2="842.9" y1="680" y2="684" stroke="#666666"/>
+<text x="842.9" y="698" text-anchor="middle" fill="#666666">2^15</text>
+<line x1="890.0" x2="890.0" y1="680" y2="684" stroke="#666666"/>
+<text x="890.0" y="698" text-anchor="middle" fill="#666666">2^16</text>
+<line x1="560" x2="890" y1="680" y2="680" stroke="#666666"/>
+<text x="725.0" y="716" text-anchor="middle" fill="#666666">K (reduction length)</text>
+<polyline points="560.0,596.0 607.1,592.0 654.3,586.7 701.4,582.9 748.6,574.6 795.7,570.1 842.9,565.8 890.0,561.8" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="560.0" cy="596.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="607.1" cy="592.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="654.3" cy="586.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="701.4" cy="582.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="748.6" cy="574.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="795.7" cy="570.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="842.9" cy="565.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="561.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="560.0,593.6 607.1,602.8 654.3,609.4 701.4,618.0 748.6,621.9 795.7,623.7 842.9,627.8 890.0,627.8" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="560.0" cy="593.6" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="607.1" cy="602.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="654.3" cy="609.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="701.4" cy="618.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="748.6" cy="621.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="795.7" cy="623.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="842.9" cy="627.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="627.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="560.0,606.8 607.1,606.4 654.3,610.3 701.4,605.9 748.6,609.1 795.7,605.5 842.9,606.8 890.0,601.1" fill="none" stroke="#00b894" stroke-width="2"/>
+<circle cx="560.0" cy="606.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="607.1" cy="606.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="654.3" cy="610.3" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="701.4" cy="605.9" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="748.6" cy="609.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="795.7" cy="605.5" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="842.9" cy="606.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="601.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polyline points="560.0,598.3 607.1,596.9 654.3,590.5 701.4,589.6 748.6,583.0 795.7,578.9 842.9,574.8 890.0,571.2" fill="none" stroke="#f2a600" stroke-width="2"/>
+<circle cx="560.0" cy="598.3" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="607.1" cy="596.9" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="654.3" cy="590.5" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="701.4" cy="589.6" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="748.6" cy="583.0" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="795.7" cy="578.9" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="842.9" cy="574.8" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="571.2" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<line x1="893" x2="901" y1="561.8" y2="561.8" stroke="#257de0" stroke-width="2"/>
+<text x="904" y="565.8" fill="#191919">780M</text>
+<line x1="893" x2="901" y1="574.8" y2="574.8" stroke="#f2a600" stroke-width="2"/>
+<text x="904" y="578.8" fill="#191919">Ada (literature)</text>
+<line x1="893" x2="901" y1="601.1" y2="601.1" stroke="#00b894" stroke-width="2"/>
+<text x="904" y="605.1" fill="#191919">fp32 sequential</text>
+<line x1="893" x2="901" y1="627.8" y2="627.8" stroke="#f47230" stroke-width="2"/>
+<text x="904" y="631.8" fill="#191919">B580</text>
+</svg>

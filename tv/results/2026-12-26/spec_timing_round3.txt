@@ -1,0 +1,27 @@
+tv/spec_timing_sgmap.py: before = tv at bbf1c9b (one numbering); one numbering = tv at a298e7a with --sgmap linear; default = the same tv, three numberings (scalar has no subgroups: one run)
+best of 3 with 1 thread (small, amd, xe2: three processes side by side), best of 2 with 8 threads (large, alone); other jobs were running on the machine
+[small] load average before the first run 23.4
+vAmd    strided32  before            0.34 s CPU    0.58 s elapsed    32 MiB
+vAmd    strided32  one numbering     0.36 s CPU    0.52 s elapsed    32 MiB
+vAmd    strided32  default           0.94 s CPU    1.33 s elapsed    41 MiB
+vXe2    strided32  before            0.38 s CPU    0.59 s elapsed    34 MiB
+vXe2    strided32  one numbering     0.42 s CPU    0.66 s elapsed    34 MiB
+vXe2    strided32  default           1.14 s CPU    1.86 s elapsed    59 MiB
+scalar  deepk64    before            0.60 s CPU    0.65 s elapsed   114 MiB
+scalar  deepk64    one numbering     0.68 s CPU    0.78 s elapsed   115 MiB
+scalar  deepk64    default           0.64 s CPU    0.68 s elapsed   115 MiB
+[amd] load average before the first run 23.4
+vAmd    c128x28    before            6.77 s CPU    7.09 s elapsed    39 MiB
+vAmd    c128x28    one numbering     7.37 s CPU    7.44 s elapsed    39 MiB
+vAmd    c128x28    default          21.37 s CPU   21.80 s elapsed    43 MiB
+[xe2] load average before the first run 23.4
+vXe2    c128x28    before            7.97 s CPU    8.12 s elapsed    43 MiB
+vXe2    c128x28    one numbering     8.50 s CPU    8.60 s elapsed    43 MiB
+vXe2    c128x28    default          25.30 s CPU   25.53 s elapsed    48 MiB
+[large] load average before the first run 14.5
+vAmd    c256x28    before           26.51 s CPU    4.86 s elapsed   276 MiB
+vAmd    c256x28    one numbering    30.19 s CPU    5.01 s elapsed   300 MiB
+vAmd    c256x28    default          85.76 s CPU   15.37 s elapsed   333 MiB
+vXe2    c256x28    before           32.33 s CPU    5.32 s elapsed   360 MiB
+vXe2    c256x28    one numbering    36.06 s CPU    6.17 s elapsed   383 MiB
+vXe2    c256x28    default         107.16 s CPU   18.09 s elapsed   386 MiB

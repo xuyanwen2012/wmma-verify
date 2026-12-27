@@ -1,0 +1,79 @@
+# cargo test --locked --release, run by target on a loaded machine: --lib --bins, item7, linear; spec; doc
+     Running unittests src/lib.rs
+
+running 19 tests
+test compare::tests::barrier_bijection ... ok
+test compare::tests::params ... ok
+test compare::tests::split_and_compare ... ok
+test interp::tests::int_semantics ... ok
+test interp::tests::mask_halves ... ok
+test linear::floats::tests::steps_on_constants ... ok
+test linear::host::tests::local_sizes ... ok
+test linear::host::tests::selection ... ok
+test linear::val::tests::elements_of_matrices ... ok
+test linear::val::tests::sums_near_int32_are_unknown ... ok
+test linear::val::tests::sizes_of_integers_as_floats ... ok
+test num::tests::rounding_sets ... ok
+test spec::sym::tests::epilogue_forms ... ok
+test spec::sym::tests::products_are_a_multiset ... ok
+test linear::val::tests::words_agree_with_numbers ... ok
+test spec::sym::tests::rounding_is_erased_and_near_misses_are_not ... ok
+test spirv::tests::sha256_vectors ... ok
+test value::tests::f16_roundtrip ... ok
+test spec::sym::tests::round_template_rounds ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running unittests src/main.rs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/item7.rs
+
+running 5 tests
+test every_memory_instruction_has_an_obligation ... ok
+test barriers_static ... ok
+test parser_matches_spirv_dis ... ok
+test removed_barrier_is_a_race ... ok
+test shape_set_matches_lean has been running for over 60 seconds
+test shape_set_matches_lean ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 144.05s
+
+     Running tests/linear.rs
+
+running 10 tests
+test definition_matches_the_reference_loops ... ok
+test host_conditions ... ok
+test modules_are_the_shipped_ones ... ok
+test early_return_is_reported ... ok
+test removed_instructions_are_rejected ... ok
+test shape_set_covers_every_module ... ok
+test shipped_shaders_are_accepted ... ok
+test unsupported_is_unknown ... ok
+test wrong_parameters_are_rejected ... ok
+test regressions has been running for over 60 seconds
+test regressions ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 143.99s
+
+     Running tests/spec.rs
+
+running 6 tests
+test definition_matches_lean ... ok
+test host_plan_matches_lean ... ok
+test variant_modules_are_the_built_ones ... ok
+test wrong_questions_are_rejected ... ok
+test wrong_shaders_are_rejected ... ok
+test right_shaders_are_accepted ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.22s
+
+   Doc-tests tv
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

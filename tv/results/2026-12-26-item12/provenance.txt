@@ -1,0 +1,14 @@
+Files against commit a96a98195d of ExecuTorch (git archive of backends/vulkan/runtime), 2026-12-26
+
+Host code: make_helpers.py --check: 10 copied files and helpers.cpp compared; different: none
+Sources in ref/: 16 files identical to the commit, different: none
+
+Modules of ref/ and tv/host/copied/shaders/ against gen_vulkan_spv.py --optimize of the commit, shaderc v2026.4 :
+47 modules generated again: GLSL identical for 47; SPIR-V byte-identical for 22, the same instructions with other ids for 0, a few instructions different for 25
+byte-identical merge shaders: ['conv2d_pw_coopmat_sk2_merge_f16_half.spv', 'conv2d_pw_coopmat_skn_merge_f16_half.spv']
+The 25 are convolution kernels; the numbers of differing instruction lines are 1 to 10 (unused constants, repeated
+multiplications, a copy). The compiler ref/ was built with is not recorded. The checks use the modules of ref/.
+
+First run of this item: Conv2d.h and the line numbers of Conv2d.cpp and ComputeGraph.cpp had come from an older
+revision. Copied again from a96a98195d: the function bodies used are the same but for one argument of the table
+lookup, which the harness replaces, and every job came out the same but for the gather.

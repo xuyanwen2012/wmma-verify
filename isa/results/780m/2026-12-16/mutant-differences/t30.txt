@@ -1,0 +1,4 @@
+# check 3 differences of perturbation t30 (the first LDS data read (shld): val removed) (case uearly32: wg: [category] ...)
+# 2 differences
+wg [0, 0, 0]: [tv log] event 3552 (shld of Inv(0), interval 3): no list of labels "val"
+wg [0, 0, 0]: [LDS read footprint] interval 3 wave 0: bytes only in SPIR-V ; only in ISA [0,16)

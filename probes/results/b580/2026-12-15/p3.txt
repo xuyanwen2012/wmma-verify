@@ -1,0 +1,185 @@
+# probe p3: device 'Intel(R) Arc(tm) B580 Graphics (BMG G21)', driver 'Intel open-source Mesa driver' 'Mesa 26.2.8', shape 8x16x16, subgroup 16 (required, full subgroups), seed 20261215
+# MESA_SHADER_CACHE_DISABLE=true
+== fp32 p0=+U p1=-U p2=+eps, c=0: U=2^30, eps=2^(U-t)
+  t=25 eps=2^  5  d=0x42000000 (3.2e1)  exact(RNE)=0x42000000 (3.2e1)  kept  [model ok]
+  t=26 eps=2^  4  d=0x41800000 (1.6e1)  exact(RNE)=0x41800000 (1.6e1)  kept  [model ok]
+  t=27 eps=2^  3  d=0x41000000 (8e0)  exact(RNE)=0x41000000 (8e0)  kept  [model ok]
+  t=28 eps=2^  2  d=0x00000000 (0e0)  exact(RNE)=0x40800000 (4e0)  LOST/changed  [model ok]
+  t=29 eps=2^  1  d=0x00000000 (0e0)  exact(RNE)=0x40000000 (2e0)  LOST/changed  [model ok]
+  t=58 eps=2^-28  d=0x00000000 (0e0)  exact(RNE)=0x31800000 (3.725290298461914e-9)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 p0=+U p1=-U p2=-eps, c=0: U=2^30, eps=2^(U-t)
+  t=25 eps=2^  5  d=0xc2000000 (-3.2e1)  exact(RNE)=0xc2000000 (-3.2e1)  kept  [model ok]
+  t=26 eps=2^  4  d=0xc1800000 (-1.6e1)  exact(RNE)=0xc1800000 (-1.6e1)  kept  [model ok]
+  t=27 eps=2^  3  d=0xc1000000 (-8e0)  exact(RNE)=0xc1000000 (-8e0)  kept  [model ok]
+  t=28 eps=2^  2  d=0xc1000000 (-8e0)  exact(RNE)=0xc0800000 (-4e0)  LOST/changed  [model ok]
+  t=29 eps=2^  1  d=0xc1000000 (-8e0)  exact(RNE)=0xc0000000 (-2e0)  LOST/changed  [model ok]
+  t=58 eps=2^-28  d=0xc1000000 (-8e0)  exact(RNE)=0xb1800000 (-3.725290298461914e-9)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 p0=+U p1=-U p15=+eps (last index), c=0: U=2^30, eps=2^(U-t)
+  t=56 eps=2^-26  d=0x32800000 (1.4901161193847656e-8)  exact(RNE)=0x32800000 (1.4901161193847656e-8)  kept  [model ok]
+  t=57 eps=2^-27  d=0x32000000 (7.450580596923828e-9)  exact(RNE)=0x32000000 (7.450580596923828e-9)  kept  [model ok]
+  t=58 eps=2^-28  d=0x31800000 (3.725290298461914e-9)  exact(RNE)=0x31800000 (3.725290298461914e-9)  kept  [model ok]
+  -> eps exact for t = 0..Some(58) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 c=+U p0=-U p1=+eps: U=2^30, eps=2^(U-t)
+  t=25 eps=2^  5  d=0x42000000 (3.2e1)  exact(RNE)=0x42000000 (3.2e1)  kept  [model ok]
+  t=26 eps=2^  4  d=0x41800000 (1.6e1)  exact(RNE)=0x41800000 (1.6e1)  kept  [model ok]
+  t=27 eps=2^  3  d=0x41000000 (8e0)  exact(RNE)=0x41000000 (8e0)  kept  [model ok]
+  t=28 eps=2^  2  d=0x00000000 (0e0)  exact(RNE)=0x40800000 (4e0)  LOST/changed  [model ok]
+  t=29 eps=2^  1  d=0x00000000 (0e0)  exact(RNE)=0x40000000 (2e0)  LOST/changed  [model ok]
+  t=58 eps=2^-28  d=0x00000000 (0e0)  exact(RNE)=0x31800000 (3.725290298461914e-9)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 p0=+U p1=-U, c=+eps: U=2^30, eps=2^(U-t)
+  t=56 eps=2^-26  d=0x32800000 (1.4901161193847656e-8)  exact(RNE)=0x32800000 (1.4901161193847656e-8)  kept  [model ok]
+  t=57 eps=2^-27  d=0x32000000 (7.450580596923828e-9)  exact(RNE)=0x32000000 (7.450580596923828e-9)  kept  [model ok]
+  t=58 eps=2^-28  d=0x31800000 (3.725290298461914e-9)  exact(RNE)=0x31800000 (3.725290298461914e-9)  kept  [model ok]
+  -> eps exact for t = 0..Some(58) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 p0=+U p1=-U p2=+1.5eps, c=0: U=2^30, eps=2^(U-t)
+  t=24 eps=2^  6  d=0x42c00000 (9.6e1)  exact(RNE)=0x42c00000 (9.6e1)  kept  [model ok]
+  t=25 eps=2^  5  d=0x42400000 (4.8e1)  exact(RNE)=0x42400000 (4.8e1)  kept  [model ok]
+  t=26 eps=2^  4  d=0x41c00000 (2.4e1)  exact(RNE)=0x41c00000 (2.4e1)  kept  [model ok]
+  t=27 eps=2^  3  d=0x41000000 (8e0)  exact(RNE)=0x41400000 (1.2e1)  LOST/changed  [model ok]
+  t=28 eps=2^  2  d=0x00000000 (0e0)  exact(RNE)=0x40c00000 (6e0)  LOST/changed  [model ok]
+  t=58 eps=2^-28  d=0x00000000 (0e0)  exact(RNE)=0x31c00000 (5.587935447692871e-9)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(26) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 p0=+U p1=-U p2=+1.75eps, c=0: U=2^30, eps=2^(U-t)
+  t=23 eps=2^  7  d=0x43600000 (2.24e2)  exact(RNE)=0x43600000 (2.24e2)  kept  [model ok]
+  t=24 eps=2^  6  d=0x42e00000 (1.12e2)  exact(RNE)=0x42e00000 (1.12e2)  kept  [model ok]
+  t=25 eps=2^  5  d=0x42600000 (5.6e1)  exact(RNE)=0x42600000 (5.6e1)  kept  [model ok]
+  t=26 eps=2^  4  d=0x41c00000 (2.4e1)  exact(RNE)=0x41e00000 (2.8e1)  LOST/changed  [model ok]
+  t=27 eps=2^  3  d=0x41000000 (8e0)  exact(RNE)=0x41600000 (1.4e1)  LOST/changed  [model ok]
+  t=28 eps=2^  2  d=0x00000000 (0e0)  exact(RNE)=0x40e00000 (7e0)  LOST/changed  [model ok]
+  t=58 eps=2^-28  d=0x00000000 (0e0)  exact(RNE)=0x31e00000 (6.51925802230835e-9)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(25) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 p0=+U p4=+eps p8=-U, c=0 (eps in another group than U and -U): U=2^30, eps=2^(U-t)
+  t=25 eps=2^  5  d=0x42000000 (3.2e1)  exact(RNE)=0x42000000 (3.2e1)  kept  [model ok]
+  t=26 eps=2^  4  d=0x41800000 (1.6e1)  exact(RNE)=0x41800000 (1.6e1)  kept  [model ok]
+  t=27 eps=2^  3  d=0x41000000 (8e0)  exact(RNE)=0x41000000 (8e0)  kept  [model ok]
+  t=28 eps=2^  2  d=0x00000000 (0e0)  exact(RNE)=0x40800000 (4e0)  LOST/changed  [model ok]
+  t=29 eps=2^  1  d=0x00000000 (0e0)  exact(RNE)=0x40000000 (2e0)  LOST/changed  [model ok]
+  t=58 eps=2^-28  d=0x00000000 (0e0)  exact(RNE)=0x31800000 (3.725290298461914e-9)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 p0=+U p4=-eps p8=-U, c=0: U=2^30, eps=2^(U-t)
+  t=25 eps=2^  5  d=0xc2000000 (-3.2e1)  exact(RNE)=0xc2000000 (-3.2e1)  kept  [model ok]
+  t=26 eps=2^  4  d=0xc1800000 (-1.6e1)  exact(RNE)=0xc1800000 (-1.6e1)  kept  [model ok]
+  t=27 eps=2^  3  d=0xc1000000 (-8e0)  exact(RNE)=0xc1000000 (-8e0)  kept  [model ok]
+  t=28 eps=2^  2  d=0xc1000000 (-8e0)  exact(RNE)=0xc0800000 (-4e0)  LOST/changed  [model ok]
+  t=29 eps=2^  1  d=0xc1000000 (-8e0)  exact(RNE)=0xc0000000 (-2e0)  LOST/changed  [model ok]
+  t=58 eps=2^-28  d=0xc1000000 (-8e0)  exact(RNE)=0xb1800000 (-3.725290298461914e-9)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 p0=+eps p4=+U, c=-U: U=2^30, eps=2^(U-t)
+  t=25 eps=2^  5  d=0x42000000 (3.2e1)  exact(RNE)=0x42000000 (3.2e1)  kept  [model ok]
+  t=26 eps=2^  4  d=0x41800000 (1.6e1)  exact(RNE)=0x41800000 (1.6e1)  kept  [model ok]
+  t=27 eps=2^  3  d=0x41000000 (8e0)  exact(RNE)=0x41000000 (8e0)  kept  [model ok]
+  t=28 eps=2^  2  d=0x00000000 (0e0)  exact(RNE)=0x40800000 (4e0)  LOST/changed  [model ok]
+  t=29 eps=2^  1  d=0x00000000 (0e0)  exact(RNE)=0x40000000 (2e0)  LOST/changed  [model ok]
+  t=58 eps=2^-28  d=0x00000000 (0e0)  exact(RNE)=0x31800000 (3.725290298461914e-9)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 p0=+U p1=-U, c=-eps: U=2^30, eps=2^(U-t)
+  t=56 eps=2^-26  d=0xb2800000 (-1.4901161193847656e-8)  exact(RNE)=0xb2800000 (-1.4901161193847656e-8)  kept  [model ok]
+  t=57 eps=2^-27  d=0xb2000000 (-7.450580596923828e-9)  exact(RNE)=0xb2000000 (-7.450580596923828e-9)  kept  [model ok]
+  t=58 eps=2^-28  d=0xb1800000 (-3.725290298461914e-9)  exact(RNE)=0xb1800000 (-3.725290298461914e-9)  kept  [model ok]
+  -> eps exact for t = 0..Some(58) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+== fp32 large + (-tiny): truncation of the aligned tiny term gives 'large'; true RZ gives large - ulp
+  c=2, p0=-2^-28                             d=0x40000000 (2e0)  RZ(exact)=0x3fffffff (1.9999998807907104e0)  RNE(exact)=0x40000000 (2e0)  [model ok]
+  c=1, p0=-2^-28                             d=0x3f800000 (1e0)  RZ(exact)=0x3f7fffff (9.999999403953552e-1)  RNE(exact)=0x3f800000 (1e0)  [model ok]
+  c=-2, p0=+2^-28                            d=0xc0000000 (-2e0)  RZ(exact)=0xbfffffff (-1.9999998807907104e0)  RNE(exact)=0xc0000000 (-2e0)  [model ok]
+  c=2, p0=+2^-28                             d=0x40000000 (2e0)  RZ(exact)=0x40000000 (2e0)  RNE(exact)=0x40000000 (2e0)  [model ok]
+  c=2^20, p0=-2^-24                          d=0x49800000 (1.048576e6)  RZ(exact)=0x497fffff (1.0485759375e6)  RNE(exact)=0x49800000 (1.048576e6)  [model ok]
+  p0=2^20, p1=-2^-24, c=0                    d=0x49800000 (1.048576e6)  RZ(exact)=0x497fffff (1.0485759375e6)  RNE(exact)=0x49800000 (1.048576e6)  [model ok]
+  p0=2^20, p1=-2^-24, c=0 (p1 at last index) d=0x49800000 (1.048576e6)  RZ(exact)=0x497fffff (1.0485759375e6)  RNE(exact)=0x49800000 (1.048576e6)  [model ok]
+  c=1, p0=-2^-28, p1=-2^-28 (two tiny)       d=0x3f800000 (1e0)  RZ(exact)=0x3f7fffff (9.999999403953552e-1)  RNE(exact)=0x3f800000 (1e0)  [model ok]
+  c=2, p0=(-2^-20)x2^-20 = -2^-40 (fp16 subnormal inputs) d=0x40000000 (2e0)  RZ(exact)=0x3fffffff (1.9999998807907104e0)  RNE(exact)=0x40000000 (2e0)  [model ok]
+  c=2, p0=(-2^-20)x2^-20, p1=2^-14x2^-14 (subnormal and normal tiny) d=0x40000000 (2e0)  RZ(exact)=0x40000000 (2e0)  RNE(exact)=0x40000000 (2e0)  [model ok]
+== fp16 p0=+U p1=-U p2=+eps, c=0: U=2^14, eps=2^(U-t)
+  t=25 eps=2^-11  d=0x1000 (4.8828125e-4)  exact(RNE)=0x1000 (4.8828125e-4)  kept  [model ok]
+  t=26 eps=2^-12  d=0x0c00 (2.44140625e-4)  exact(RNE)=0x0c00 (2.44140625e-4)  kept  [model ok]
+  t=27 eps=2^-13  d=0x0800 (1.220703125e-4)  exact(RNE)=0x0800 (1.220703125e-4)  kept  [model ok]
+  t=28 eps=2^-14  d=0x0000 (0e0)  exact(RNE)=0x0400 (6.103515625e-5)  LOST/changed  [model ok]
+  t=29 eps=2^-15  d=0x0000 (0e0)  exact(RNE)=0x0200 (3.0517578125e-5)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x0000 (0e0)  exact(RNE)=0x0001 (5.960464477539063e-8)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 p0=+U p1=-U p2=-eps, c=0: U=2^14, eps=2^(U-t)
+  t=25 eps=2^-11  d=0x9000 (-4.8828125e-4)  exact(RNE)=0x9000 (-4.8828125e-4)  kept  [model ok]
+  t=26 eps=2^-12  d=0x8c00 (-2.44140625e-4)  exact(RNE)=0x8c00 (-2.44140625e-4)  kept  [model ok]
+  t=27 eps=2^-13  d=0x8800 (-1.220703125e-4)  exact(RNE)=0x8800 (-1.220703125e-4)  kept  [model ok]
+  t=28 eps=2^-14  d=0x8800 (-1.220703125e-4)  exact(RNE)=0x8400 (-6.103515625e-5)  LOST/changed  [model ok]
+  t=29 eps=2^-15  d=0x8800 (-1.220703125e-4)  exact(RNE)=0x8200 (-3.0517578125e-5)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x8800 (-1.220703125e-4)  exact(RNE)=0x8001 (-5.960464477539063e-8)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 p0=+U p1=-U p15=+eps (last index), c=0: U=2^14, eps=2^(U-t)
+  t=26 eps=2^-12  d=0x0c00 (2.44140625e-4)  exact(RNE)=0x0c00 (2.44140625e-4)  kept  [model ok]
+  t=27 eps=2^-13  d=0x0800 (1.220703125e-4)  exact(RNE)=0x0800 (1.220703125e-4)  kept  [model ok]
+  t=28 eps=2^-14  d=0x0400 (6.103515625e-5)  exact(RNE)=0x0400 (6.103515625e-5)  kept  [model ok]
+  t=29 eps=2^-15  d=0x0000 (0e0)  exact(RNE)=0x0200 (3.0517578125e-5)  LOST/changed  [model ok]
+  t=30 eps=2^-16  d=0x0000 (0e0)  exact(RNE)=0x0100 (1.52587890625e-5)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x0000 (0e0)  exact(RNE)=0x0001 (5.960464477539063e-8)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(28) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 c=+U p0=-U p1=+eps: U=2^14, eps=2^(U-t)
+  t=25 eps=2^-11  d=0x1000 (4.8828125e-4)  exact(RNE)=0x1000 (4.8828125e-4)  kept  [model ok]
+  t=26 eps=2^-12  d=0x0c00 (2.44140625e-4)  exact(RNE)=0x0c00 (2.44140625e-4)  kept  [model ok]
+  t=27 eps=2^-13  d=0x0800 (1.220703125e-4)  exact(RNE)=0x0800 (1.220703125e-4)  kept  [model ok]
+  t=28 eps=2^-14  d=0x0000 (0e0)  exact(RNE)=0x0400 (6.103515625e-5)  LOST/changed  [model ok]
+  t=29 eps=2^-15  d=0x0000 (0e0)  exact(RNE)=0x0200 (3.0517578125e-5)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x0000 (0e0)  exact(RNE)=0x0001 (5.960464477539063e-8)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 p0=+U p1=-U, c=+eps: U=2^14, eps=2^(U-t)
+  t=26 eps=2^-12  d=0x0c00 (2.44140625e-4)  exact(RNE)=0x0c00 (2.44140625e-4)  kept  [model ok]
+  t=27 eps=2^-13  d=0x0800 (1.220703125e-4)  exact(RNE)=0x0800 (1.220703125e-4)  kept  [model ok]
+  t=28 eps=2^-14  d=0x0400 (6.103515625e-5)  exact(RNE)=0x0400 (6.103515625e-5)  kept  [model ok]
+  t=29 eps=2^-15  d=0x0000 (0e0)  exact(RNE)=0x0200 (3.0517578125e-5)  LOST/changed  [model ok]
+  t=30 eps=2^-16  d=0x0000 (0e0)  exact(RNE)=0x0100 (1.52587890625e-5)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x0000 (0e0)  exact(RNE)=0x0001 (5.960464477539063e-8)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(28) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 p0=+U p1=-U p2=+1.5eps, c=0: U=2^14, eps=2^(U-t)
+  t=24 eps=2^-10  d=0x1600 (1.46484375e-3)  exact(RNE)=0x1600 (1.46484375e-3)  kept  [model ok]
+  t=25 eps=2^-11  d=0x1200 (7.32421875e-4)  exact(RNE)=0x1200 (7.32421875e-4)  kept  [model ok]
+  t=26 eps=2^-12  d=0x0e00 (3.662109375e-4)  exact(RNE)=0x0e00 (3.662109375e-4)  kept  [model ok]
+  t=27 eps=2^-13  d=0x0800 (1.220703125e-4)  exact(RNE)=0x0a00 (1.8310546875e-4)  LOST/changed  [model ok]
+  t=28 eps=2^-14  d=0x0000 (0e0)  exact(RNE)=0x0600 (9.1552734375e-5)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x0000 (0e0)  exact(RNE)=0x0002 (1.1920928955078125e-7)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(26) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 p0=+U p1=-U p2=+1.75eps, c=0: U=2^14, eps=2^(U-t)
+  t=23 eps=2^ -9  d=0x1b00 (3.41796875e-3)  exact(RNE)=0x1b00 (3.41796875e-3)  kept  [model ok]
+  t=24 eps=2^-10  d=0x1700 (1.708984375e-3)  exact(RNE)=0x1700 (1.708984375e-3)  kept  [model ok]
+  t=25 eps=2^-11  d=0x1300 (8.544921875e-4)  exact(RNE)=0x1300 (8.544921875e-4)  kept  [model ok]
+  t=26 eps=2^-12  d=0x0e00 (3.662109375e-4)  exact(RNE)=0x0f00 (4.2724609375e-4)  LOST/changed  [model ok]
+  t=27 eps=2^-13  d=0x0800 (1.220703125e-4)  exact(RNE)=0x0b00 (2.13623046875e-4)  LOST/changed  [model ok]
+  t=28 eps=2^-14  d=0x0000 (0e0)  exact(RNE)=0x0700 (1.068115234375e-4)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x0000 (0e0)  exact(RNE)=0x0002 (1.1920928955078125e-7)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(25) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 p0=+U p4=+eps p8=-U, c=0 (eps in another group than U and -U): U=2^14, eps=2^(U-t)
+  t=25 eps=2^-11  d=0x1000 (4.8828125e-4)  exact(RNE)=0x1000 (4.8828125e-4)  kept  [model ok]
+  t=26 eps=2^-12  d=0x0c00 (2.44140625e-4)  exact(RNE)=0x0c00 (2.44140625e-4)  kept  [model ok]
+  t=27 eps=2^-13  d=0x0800 (1.220703125e-4)  exact(RNE)=0x0800 (1.220703125e-4)  kept  [model ok]
+  t=28 eps=2^-14  d=0x0000 (0e0)  exact(RNE)=0x0400 (6.103515625e-5)  LOST/changed  [model ok]
+  t=29 eps=2^-15  d=0x0000 (0e0)  exact(RNE)=0x0200 (3.0517578125e-5)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x0000 (0e0)  exact(RNE)=0x0001 (5.960464477539063e-8)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 p0=+U p4=-eps p8=-U, c=0: U=2^14, eps=2^(U-t)
+  t=25 eps=2^-11  d=0x9000 (-4.8828125e-4)  exact(RNE)=0x9000 (-4.8828125e-4)  kept  [model ok]
+  t=26 eps=2^-12  d=0x8c00 (-2.44140625e-4)  exact(RNE)=0x8c00 (-2.44140625e-4)  kept  [model ok]
+  t=27 eps=2^-13  d=0x8800 (-1.220703125e-4)  exact(RNE)=0x8800 (-1.220703125e-4)  kept  [model ok]
+  t=28 eps=2^-14  d=0x8800 (-1.220703125e-4)  exact(RNE)=0x8400 (-6.103515625e-5)  LOST/changed  [model ok]
+  t=29 eps=2^-15  d=0x8800 (-1.220703125e-4)  exact(RNE)=0x8200 (-3.0517578125e-5)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x8800 (-1.220703125e-4)  exact(RNE)=0x8001 (-5.960464477539063e-8)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 p0=+eps p4=+U, c=-U: U=2^14, eps=2^(U-t)
+  t=25 eps=2^-11  d=0x1000 (4.8828125e-4)  exact(RNE)=0x1000 (4.8828125e-4)  kept  [model ok]
+  t=26 eps=2^-12  d=0x0c00 (2.44140625e-4)  exact(RNE)=0x0c00 (2.44140625e-4)  kept  [model ok]
+  t=27 eps=2^-13  d=0x0800 (1.220703125e-4)  exact(RNE)=0x0800 (1.220703125e-4)  kept  [model ok]
+  t=28 eps=2^-14  d=0x0000 (0e0)  exact(RNE)=0x0400 (6.103515625e-5)  LOST/changed  [model ok]
+  t=29 eps=2^-15  d=0x0000 (0e0)  exact(RNE)=0x0200 (3.0517578125e-5)  LOST/changed  [model ok]
+  t=38 eps=2^-24  d=0x0000 (0e0)  exact(RNE)=0x0001 (5.960464477539063e-8)  LOST/changed  [model ok]
+  -> eps exact for t = 0..Some(27) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+== fp16 large + (-tiny): truncation of the aligned tiny term gives 'large'; true RZ gives large - ulp
+  c=2, p0=-2^-20                             d=0x4000 (2e0)  RZ(exact)=0x3fff (1.9990234375e0)  RNE(exact)=0x4000 (2e0)  [model ok]
+  c=1, p0=-2^-24                             d=0x3c00 (1e0)  RZ(exact)=0x3bff (9.9951171875e-1)  RNE(exact)=0x3c00 (1e0)  [model ok]
+  c=-2, p0=+2^-20                            d=0xc000 (-2e0)  RZ(exact)=0xbfff (-1.9990234375e0)  RNE(exact)=0xc000 (-2e0)  [model ok]
+  p0=2^10, p1=-2^-20, c=0                    d=0x6400 (1.024e3)  RZ(exact)=0x63ff (1.0235e3)  RNE(exact)=0x6400 (1.024e3)  [model ok]
+  c=2, p0=(-2^-20)x2^-20 = -2^-40 (fp16 subnormal inputs) d=0x4000 (2e0)  RZ(exact)=0x3fff (1.9990234375e0)  RNE(exact)=0x4000 (2e0)  [model ok]
+# inconsistent tiles: 0
+# dispatches: 1054 (vkCmdDispatchBase, each one workgroup = one subgroup)
+# validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# time 0.0 s
+# validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

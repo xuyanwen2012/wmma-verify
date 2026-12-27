@@ -1,0 +1,4 @@
+# check 3 differences of perturbation t23 (two LDS data reads (shld): numeric values swapped) (case uearly32: wg: [category] ...)
+# 2 differences
+wg [0, 0, 0]: [LDS read numbers] interval 3 inv 0 sh[0]: SPIR-V [42213777, 4221d11d, 42226abf, 42230465], ISA [421fa617, 42203e3d, 4220d65f, 42216e85]
+wg [0, 0, 0]: [LDS read numbers] interval 3 inv 0 sh[64]: SPIR-V [421fa617, 42203e3d, 4220d65f, 42216e85], ISA [42213777, 4221d11d, 42226abf, 42230465]

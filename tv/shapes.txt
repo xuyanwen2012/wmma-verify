@@ -1,0 +1,53 @@
+# Shape set of the item-7 comparison (python3 tv/gen_shapes.py > tv/shapes.txt; see
+# docs/FINDINGS-item7.md).
+# name variant | inW inH C_in W_out H_out C_out K_h K_w stride_w stride_h pad_w pad_h dil_w dil_h
+#   (the 14 fields of Wmma.Shape) | maxY (maxComputeWorkGroupCount[1]) | has_activation
+#   activation_op has_residual has_scale residual_op | [work groups x,y,z; default: automatic]
+# Work groups chosen automatically: (0,0,0), the last pixel tile in the last channel tile, the
+# last channel tile of pixel tile 0, a middle one, and one past the last pixel tile when the
+# padded grid has one (early return). A note "expect: out-of-bounds" accepts out-of-bounds
+# fetch diagnostics for that case (shapes outside the host checks).
+# --- vAmd ---
+abasic     vAmd  4 4 4 4 4 8 3 3 1 1 1 1 1 1 65535 0 0 0 0 0  # nk 2; 3x3, padding 1 on every side of the 4x4 output (one tile)
+astrided   vAmd  30 20 5 11 9 70 3 2 3 2 2 1 1 2 65535 0 0 0 0 0  # nk 2; stride (3,2), dilation (1,2), asymmetric padding, M tail (99 = 3*32+3), N4 18 (2 channel tiles, second partial, fetch_w clamp), C_in 5 (lane tail, C4 2)
+aearly     vAmd  5 6 3 11 12 4 3 3 1 1 4 4 1 1 2 0 0 0 0 0  # nk 2; padding 4 > kernel: taps wholly outside on all sides; maxY 2: grid y 2, z 3 for 5 tiles, tile 5 returns early, C_in 3
+aearly32   vAmd  10 16 3 10 16 4 1 1 1 1 0 0 1 1 2 0 0 0 0 0  # nk 1; M = 160 = 5 * WG_TILE_M; maxY 2: grid y 2, z 3, tile 5 starts exactly at M and returns early (the M <= start boundary of G:448-450), C_in 3
+adeepk     vAmd  6 5 36 6 5 21 3 3 1 1 1 1 1 1 65535 0 0 0 0 0  # nk 11; many K steps, C_out 21 (C_out = 1 mod 4: pack lanes 1-3 of the last texel zero), last K step partial (k4 80 of 81), C4 9
+aonestep   vAmd  7 7 13 4 4 3 1 1 2 2 0 0 1 1 65535 0 0 0 0 0  # nk 1; 1x1, stride 2, no padding, C_out 3; num_k_steps 1: the K loop body never runs, C_in 13
+aepi1      vAmd  4 4 4 4 4 8 3 3 1 1 1 1 1 1 65535 1 15 1 1 0  # nk 2; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 15, 1, 1, 0)
+aepi2      vAmd  4 4 4 4 4 8 3 3 1 1 1 1 1 1 65535 1 20 1 0 1  # nk 2; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 20, 1, 0, 1)
+aepi3      vAmd  4 4 4 4 4 8 3 3 1 1 1 1 1 1 65535 1 3 1 1 2  # nk 2; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 3, 1, 1, 2)
+aepi4      vAmd  4 4 4 4 4 8 3 3 1 1 1 1 1 1 65535 0 0 0 1 0  # nk 2; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (0, 0, 0, 1, 0)
+alim1      vAmd  2147483647 2147483647 5 46340 46339 6 2 2 46341 46341 0 0 88048 88048 65535 0 0 0 0 0  # nk 1; int32 limits: (W_out-1)*stride_w + (K_w-1)*dilation_w = INT32_MAX, input 2^31-1 wide; M = 2147349260; maxY 65535: grid y 65535, z 1025, last z partly early-return
+alim2      vAmd  2147483647 2147483647 5 46340 46339 6 2 2 46341 46341 2147483647 2147483647 88048 88048 65535 0 0 0 0 0  # nk 1; as lim1 with padding INT32_MAX: positions down to -INT32_MAX
+alim3      vAmd  9 9 4 9 9 67108859 1 1 1 1 0 0 1 1 65535 0 0 0 0 0  # nk 1; packed_k4 * N4 * 16 at the F:227 limit: N4 = 16777215, C_out = 67108859 (last channel tile: fetch_w clamp at N4-1)
+# --- vAmdU ---
+ubasic     vAmdU 4 4 32 4 4 8 3 3 1 1 1 1 1 1 65535 0 0 0 0 0  # nk 9; 3x3, padding 1 on every side of the 4x4 output (one tile)
+ustrided   vAmdU 30 20 64 11 9 70 3 2 3 2 2 1 1 2 65535 0 0 0 0 0  # nk 12; stride (3,2), dilation (1,2), asymmetric padding, M tail (99 = 3*32+3), N4 18 (2 channel tiles, second partial, fetch_w clamp)
+uearly     vAmdU 5 6 32 11 12 4 3 3 1 1 4 4 1 1 2 0 0 0 0 0  # nk 9; padding 4 > kernel: taps wholly outside on all sides; maxY 2: grid y 2, z 3 for 5 tiles, tile 5 returns early
+uearly32   vAmdU 10 16 32 10 16 4 1 1 1 1 0 0 1 1 2 0 0 0 0 0  # nk 1; M = 160 = 5 * WG_TILE_M; maxY 2: grid y 2, z 3, tile 5 starts exactly at M and returns early (the M <= start boundary of G:448-450)
+udeepk     vAmdU 6 5 64 6 5 21 3 3 1 1 1 1 1 1 65535 0 0 0 0 0  # nk 18; many K steps, C_out 21 (C_out = 1 mod 4: pack lanes 1-3 of the last texel zero)
+uonestep   vAmdU 7 7 32 4 4 3 1 1 2 2 0 0 1 1 65535 0 0 0 0 0  # nk 1; 1x1, stride 2, no padding, C_out 3; num_k_steps 1: the K loop body never runs
+uepi1      vAmdU 4 4 32 4 4 8 3 3 1 1 1 1 1 1 65535 1 15 1 1 0  # nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 15, 1, 1, 0)
+uepi2      vAmdU 4 4 32 4 4 8 3 3 1 1 1 1 1 1 65535 1 20 1 0 1  # nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 20, 1, 0, 1)
+uepi3      vAmdU 4 4 32 4 4 8 3 3 1 1 1 1 1 1 65535 1 3 1 1 2  # nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 3, 1, 1, 2)
+uepi4      vAmdU 4 4 32 4 4 8 3 3 1 1 1 1 1 1 65535 0 0 0 1 0  # nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (0, 0, 0, 1, 0)
+ulim1      vAmdU 2147483647 2147483647 32 46340 46339 6 2 2 46341 46341 0 0 88048 88048 65535 0 0 0 0 0  # nk 4; int32 limits: (W_out-1)*stride_w + (K_w-1)*dilation_w = INT32_MAX, input 2^31-1 wide; M = 2147349260; maxY 65535: grid y 65535, z 1025, last z partly early-return
+ulim2      vAmdU 2147483647 2147483647 32 46340 46339 6 2 2 46341 46341 2147483647 2147483647 88048 88048 65535 0 0 0 0 0  # nk 4; as lim1 with padding INT32_MAX: positions down to -INT32_MAX
+ulim3      vAmdU 9 9 32 9 9 67108859 1 1 1 1 0 0 1 1 65535 0 0 0 0 0  # nk 1; packed_k4 * N4 * 16 at the F:227 limit: N4 = 16777215, C_out = 67108859 (last channel tile: fetch_w clamp at N4-1)
+unoh3      vAmdU 4 4 5 4 4 8 3 3 1 1 1 1 1 1 65535 0 0 0 0 0  # nk 3; expect: out-of-bounds; C_in 5 violates H3 (F:219): the TAP_UNIFORM path reads channel texels past C4 [outside the host checks: Shape.Ok True, VOk False]
+# --- vXe2 ---
+xbasic     vXe2  4 4 16 4 4 8 3 3 1 1 1 1 1 1 65535 0 0 0 0 0  # nk 9; 3x3, padding 1 on every side of the 4x4 output (one tile)
+xstrided   vXe2  30 20 32 11 9 70 3 2 3 2 2 1 1 2 65535 0 0 0 0 0  # nk 12; stride (3,2), dilation (1,2), asymmetric padding, M tail (99 = 3*32+3), N4 18 (2 channel tiles, second partial, fetch_w clamp)
+xearly     vXe2  5 6 16 11 12 4 3 3 1 1 4 4 1 1 2 0 0 0 0 0  # nk 9; padding 4 > kernel: taps wholly outside on all sides; maxY 2: grid y 2, z 3 for 5 tiles, tile 5 returns early
+xearly32   vXe2  10 16 16 10 16 4 1 1 1 1 0 0 1 1 2 0 0 0 0 0  # nk 1; M = 160 = 5 * WG_TILE_M; maxY 2: grid y 2, z 3, tile 5 starts exactly at M and returns early (the M <= start boundary of G:448-450)
+xdeepk     vXe2  6 5 48 6 5 21 3 3 1 1 1 1 1 1 65535 0 0 0 0 0  # nk 27; many K steps, C_out 21 (C_out = 1 mod 4: pack lanes 1-3 of the last texel zero)
+xonestep   vXe2  7 7 16 4 4 3 1 1 2 2 0 0 1 1 65535 0 0 0 0 0  # nk 1; 1x1, stride 2, no padding, C_out 3; num_k_steps 1: the K loop body never runs
+xepi1      vXe2  4 4 16 4 4 8 3 3 1 1 1 1 1 1 65535 1 15 1 1 0  # nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 15, 1, 1, 0)
+xepi2      vXe2  4 4 16 4 4 8 3 3 1 1 1 1 1 1 65535 1 20 1 0 1  # nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 20, 1, 0, 1)
+xepi3      vXe2  4 4 16 4 4 8 3 3 1 1 1 1 1 1 65535 1 3 1 1 2  # nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 3, 1, 1, 2)
+xepi4      vXe2  4 4 16 4 4 8 3 3 1 1 1 1 1 1 65535 0 0 0 1 0  # nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (0, 0, 0, 1, 0)
+xlim1      vXe2  2147483647 2147483647 16 46340 46339 6 2 2 46341 46341 0 0 88048 88048 65535 0 0 0 0 0  # nk 4; int32 limits: (W_out-1)*stride_w + (K_w-1)*dilation_w = INT32_MAX, input 2^31-1 wide; M = 2147349260; maxY 65535: grid y 65535, z 1025, last z partly early-return
+xlim2      vXe2  2147483647 2147483647 16 46340 46339 6 2 2 46341 46341 2147483647 2147483647 88048 88048 65535 0 0 0 0 0  # nk 4; as lim1 with padding INT32_MAX: positions down to -INT32_MAX
+xlim3      vXe2  9 9 16 9 9 134217723 1 1 1 1 0 0 1 1 65535 0 0 0 0 0  # nk 1; packed_k4 * N4 * 16 at the F:227 limit: N4 = 33554431, C_out = 134217723 (last channel tile: fetch_w clamp at N4-1)
+xnoh3      vXe2  4 4 5 4 4 8 3 3 1 1 1 1 1 1 65535 0 0 0 0 0  # nk 5; expect: out-of-bounds; C_in 5 violates H3 (F:219): the TAP_UNIFORM path reads channel texels past C4 [outside the host checks: Shape.Ok True, VOk False]

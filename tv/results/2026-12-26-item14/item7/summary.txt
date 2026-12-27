@@ -1,0 +1,796 @@
+definition checks (Events.lean defsCheck) vAmd: ok
+definition checks (Events.lean defsCheck) vAmdU: ok
+definition checks (Events.lean defsCheck) vXe2: ok
+case abasic [vAmd] shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 16 num_k_steps 2 M 16 m_tiles 1 grid [1, 1, 1]  nk 2; 3x3, padding 1 on every side of the 4x4 output (one tile)
+  pack x in [0,8) y < 16 (full grid): 2688 events, match
+    param reads: matched 608, hoisted 0, reloaded 1536; SPIR-V parameter uses logged 608, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x768, dims0[3]@iv0 x768
+  wg [0, 0, 0]: 3912 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 32, fetch:t_in 512, imst 32, membar 256, param 896, ret 64, shld 32, shst 768), match
+    param reads: matched 896, hoisted 192, reloaded 0; SPIR-V parameter uses logged 2432, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2336 interpreted shared accesses, 2816 in Variant.events (480 guard-dropped drain reads only in the model), match
+case astrided [vAmd] shape [30, 20, 5, 11, 9, 70, 3, 2, 3, 2, 2, 1, 1, 2] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 18 packed_k4 16 num_k_steps 2 M 99 m_tiles 4 grid [2, 4, 1]  nk 2; stride (3,2), dilation (1,2), asymmetric padding, M tail (99 = 3*32+3), N4 18 (2 channel tiles, second partial, fetch_w clamp), C_in 5 (lane tail, C4 2)
+  pack x in [0,24) y < 16 (full grid): 15260 events, match
+    param reads: matched 2400, hoisted 0, reloaded 9224; SPIR-V parameter uses logged 2400, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x4612, dims0[3]@iv0 x4612
+  wg [0, 0, 0]: 5352 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 512, fetch:t_in 512, imst 512, membar 256, param 896, ret 64, shld 512, shst 768), match
+    param reads: matched 896, hoisted 192, reloaded 0; SPIR-V parameter uses logged 2432, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2816 interpreted shared accesses, 2816 in Variant.events (0 guard-dropped drain reads only in the model), match
+  wg [1, 3, 0]: 3834 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 6, fetch:t_in 512, imst 6, membar 256, param 896, ret 64, shld 6, shst 768), match
+    param reads: matched 896, hoisted 192, reloaded 0; SPIR-V parameter uses logged 2432, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2310 interpreted shared accesses, 2816 in Variant.events (506 guard-dropped drain reads only in the model), match
+  wg [1, 0, 0]: 4008 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 64, fetch:t_in 512, imst 64, membar 256, param 896, ret 64, shld 64, shst 768), match
+    param reads: matched 896, hoisted 192, reloaded 0; SPIR-V parameter uses logged 2432, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2368 interpreted shared accesses, 2816 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [1, 2, 0]: 4008 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 64, fetch:t_in 512, imst 64, membar 256, param 896, ret 64, shld 64, shst 768), match
+    param reads: matched 896, hoisted 192, reloaded 0; SPIR-V parameter uses logged 2432, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2368 interpreted shared accesses, 2816 in Variant.events (448 guard-dropped drain reads only in the model), match
+case aearly [vAmd] shape [5, 6, 3, 11, 12, 4, 3, 3, 1, 1, 4, 4, 1, 1] maxY 2 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 1 packed_k4 16 num_k_steps 2 M 132 m_tiles 5 grid [1, 2, 3]  nk 2; padding 4 > kernel: taps wholly outside on all sides; maxY 2: grid y 2, z 3 for 5 tiles, tile 5 returns early, C_in 3
+  pack x in [0,8) y < 16 (full grid): 1428 events, match
+    param reads: matched 560, hoisted 0, reloaded 568; SPIR-V parameter uses logged 560, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x284, dims0[3]@iv0 x284
+  wg [0, 0, 0]: 3912 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 32, fetch:t_in 512, imst 32, membar 256, param 896, ret 64, shld 32, shst 768), match
+    param reads: matched 896, hoisted 192, reloaded 0; SPIR-V parameter uses logged 2432, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2336 interpreted shared accesses, 2816 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 0, 2]: 3828 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 4, fetch:t_in 512, imst 4, membar 256, param 896, ret 64, shld 4, shst 768), match
+    param reads: matched 896, hoisted 192, reloaded 0; SPIR-V parameter uses logged 2432, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2308 interpreted shared accesses, 2816 in Variant.events (508 guard-dropped drain reads only in the model), match
+  wg [0, 0, 1]: 3912 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 32, fetch:t_in 512, imst 32, membar 256, param 896, ret 64, shld 32, shst 768), match
+    param reads: matched 896, hoisted 192, reloaded 0; SPIR-V parameter uses logged 2432, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2336 interpreted shared accesses, 2816 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 1, 2]: 512 events in 1 intervals (param 448, ret 64), match
+    param reads: matched 448, hoisted 0, reloaded 0; SPIR-V parameter uses logged 448, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case aearly32 [vAmd] shape [10, 16, 3, 10, 16, 4, 1, 1, 1, 1, 0, 0, 1, 1] maxY 2 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 1 packed_k4 8 num_k_steps 1 M 160 m_tiles 5 grid [1, 2, 3]  nk 1; M = 160 = 5 * WG_TILE_M; maxY 2: grid y 2, z 3, tile 5 starts exactly at M and returns early (the M <= start boundary of G:448-450), C_in 3
+  pack x in [0,8) y < 8 (full grid): 588 events, match
+    param reads: matched 280, hoisted 0, reloaded 200; SPIR-V parameter uses logged 280, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x100, dims0[3]@iv0 x100
+  wg [0, 0, 0]: 2616 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 32, fetch:t_in 256, imst 32, membar 192, param 896, ret 64, shld 32, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1440 interpreted shared accesses, 1920 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 0, 2]: 2616 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 32, fetch:t_in 256, imst 32, membar 192, param 896, ret 64, shld 32, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1440 interpreted shared accesses, 1920 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 0, 1]: 2616 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 32, fetch:t_in 256, imst 32, membar 192, param 896, ret 64, shld 32, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1440 interpreted shared accesses, 1920 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 1, 2]: 512 events in 1 intervals (param 448, ret 64), match
+    param reads: matched 448, hoisted 0, reloaded 0; SPIR-V parameter uses logged 448, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case adeepk [vAmd] shape [6, 5, 36, 6, 5, 21, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 6 packed_k4 88 num_k_steps 11 M 30 m_tiles 1 grid [1, 1, 1]  nk 11; many K steps, C_out 21 (C_out = 1 mod 4: pack lanes 1-3 of the last texel zero), last K step partial (k4 80 of 81), C4 9
+  pack x in [0,8) y < 88 (full grid): 41356 events, match
+    param reads: matched 4400, hoisted 0, reloaded 27336; SPIR-V parameter uses logged 4400, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x13668, dims0[3]@iv0 x13668
+  wg [0, 0, 0]: 16020 events in 14 intervals (bar 832, bufld:t_weight_packed 5632, cmld 176, cmst 8, fetch:t_bias 180, fetch:t_in 2816, imst 180, membar 832, param 896, ret 64, shld 180, shst 4224), match
+    param reads: matched 896, hoisted 1344, reloaded 0; SPIR-V parameter uses logged 10496, in intervals without a model read 8256
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv10 x64, LocalInvocationId[0]@iv13 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64, LocalInvocationId[0]@iv9 x64, in_sizes@iv1 x64, in_sizes@iv10 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64, in_sizes@iv9 x64
+      used without a model read: NumWorkgroups[1] x704, SubgroupId x768, WorkgroupId[0] x704, WorkgroupId[1] x704, WorkgroupId[2] x704, out_sizes[0] x704, out_sizes[1] x704, out_sizes[2] x704, padding_h x640, padding_w x640, stride_h x640, stride_w x640
+    races footprint: 10548 interpreted shared accesses, 10880 in Variant.events (332 guard-dropped drain reads only in the model), match
+case aonestep [vAmd] shape [7, 7, 13, 4, 4, 3, 1, 1, 2, 2, 0, 0, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 1 packed_k4 8 num_k_steps 1 M 16 m_tiles 1 grid [1, 1, 1]  nk 1; 1x1, stride 2, no padding, C_out 3; num_k_steps 1: the K loop body never runs, C_in 13
+  pack x in [0,8) y < 8 (full grid): 633 events, match
+    param reads: matched 280, hoisted 0, reloaded 218; SPIR-V parameter uses logged 280, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x109, dims0[3]@iv0 x109
+  wg [0, 0, 0]: 2568 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 16, fetch:t_in 256, imst 16, membar 192, param 896, ret 64, shld 16, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1424 interpreted shared accesses, 1920 in Variant.events (496 guard-dropped drain reads only in the model), match
+case aepi1 [vAmd] shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: true, act_op: 15, has_res: true, has_scale: true, res_op: 0 }
+  N4 2 packed_k4 16 num_k_steps 2 M 16 m_tiles 1 grid [1, 1, 1]  nk 2; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 15, 1, 1, 0)
+  pack x in [0,8) y < 16 (full grid): 2688 events, match
+    param reads: matched 608, hoisted 0, reloaded 1536; SPIR-V parameter uses logged 608, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x768, dims0[3]@iv0 x768
+  wg [0, 0, 0]: 4040 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 32, fetch:t_in 512, fetch:t_residual 32, fetch:t_scale 32, imst 32, membar 256, param 960, ret 64, shld 32, shst 768), match
+    param reads: matched 912, hoisted 192, reloaded 48; SPIR-V parameter uses logged 2448, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      reloaded: activation_a@iv4 x24, residual_alpha@iv4 x24
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2336 interpreted shared accesses, 2816 in Variant.events (480 guard-dropped drain reads only in the model), match
+case aepi2 [vAmd] shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: true, act_op: 20, has_res: true, has_scale: false, res_op: 1 }
+  N4 2 packed_k4 16 num_k_steps 2 M 16 m_tiles 1 grid [1, 1, 1]  nk 2; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 20, 1, 0, 1)
+  pack x in [0,8) y < 16 (full grid): 2688 events, match
+    param reads: matched 608, hoisted 0, reloaded 1536; SPIR-V parameter uses logged 608, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x768, dims0[3]@iv0 x768
+  wg [0, 0, 0]: 3976 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 32, fetch:t_in 512, fetch:t_residual 32, imst 32, membar 256, param 928, ret 64, shld 32, shst 768), match
+    param reads: matched 904, hoisted 192, reloaded 24; SPIR-V parameter uses logged 2440, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      reloaded: residual_alpha@iv4 x24
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2336 interpreted shared accesses, 2816 in Variant.events (480 guard-dropped drain reads only in the model), match
+case aepi3 [vAmd] shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: true, act_op: 3, has_res: true, has_scale: true, res_op: 2 }
+  N4 2 packed_k4 16 num_k_steps 2 M 16 m_tiles 1 grid [1, 1, 1]  nk 2; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 3, 1, 1, 2)
+  pack x in [0,8) y < 16 (full grid): 2688 events, match
+    param reads: matched 608, hoisted 0, reloaded 1536; SPIR-V parameter uses logged 608, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x768, dims0[3]@iv0 x768
+  wg [0, 0, 0]: 4040 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 32, fetch:t_in 512, fetch:t_residual 32, fetch:t_scale 32, imst 32, membar 256, param 960, ret 64, shld 32, shst 768), match
+    param reads: matched 912, hoisted 192, reloaded 48; SPIR-V parameter uses logged 2448, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      reloaded: activation_a@iv4 x24, activation_b@iv4 x24
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2336 interpreted shared accesses, 2816 in Variant.events (480 guard-dropped drain reads only in the model), match
+case aepi4 [vAmd] shape [4, 4, 4, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: true, res_op: 0 }
+  N4 2 packed_k4 16 num_k_steps 2 M 16 m_tiles 1 grid [1, 1, 1]  nk 2; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (0, 0, 0, 1, 0)
+  pack x in [0,8) y < 16 (full grid): 2688 events, match
+    param reads: matched 608, hoisted 0, reloaded 1536; SPIR-V parameter uses logged 608, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x768, dims0[3]@iv0 x768
+  wg [0, 0, 0]: 3944 events in 5 intervals (bar 256, bufld:t_weight_packed 1024, cmld 32, cmst 8, fetch:t_bias 32, fetch:t_in 512, fetch:t_scale 32, imst 32, membar 256, param 896, ret 64, shld 32, shst 768), match
+    param reads: matched 896, hoisted 192, reloaded 0; SPIR-V parameter uses logged 2432, in intervals without a model read 1344
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv4 x64, in_sizes@iv1 x64
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x192, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128, padding_h x64, padding_w x64, stride_h x64, stride_w x64
+    races footprint: 2336 interpreted shared accesses, 2816 in Variant.events (480 guard-dropped drain reads only in the model), match
+case alim1 [vAmd] shape [2147483647, 2147483647, 5, 46340, 46339, 6, 2, 2, 46341, 46341, 0, 0, 88048, 88048] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 8 num_k_steps 1 M 2147349260 m_tiles 67104665 grid [1, 65535, 1024]  nk 1; int32 limits: (W_out-1)*stride_w + (K_w-1)*dilation_w = INT32_MAX, input 2^31-1 wide; M = 2147349260; maxY 65535: grid y 65535, z 1025, last z partly early-return
+  pack x in [0,8) y < 8 (full grid): 1000 events, match
+    param reads: matched 304, hoisted 0, reloaded 448; SPIR-V parameter uses logged 304, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x224, dims0[3]@iv0 x224
+  wg [0, 0, 0]: 2712 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 64, fetch:t_in 256, imst 64, membar 192, param 896, ret 64, shld 64, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1472 interpreted shared accesses, 1920 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 62359, 1023]: 2592 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 24, fetch:t_in 256, imst 24, membar 192, param 896, ret 64, shld 24, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1432 interpreted shared accesses, 1920 in Variant.events (488 guard-dropped drain reads only in the model), match
+  wg [0, 63947, 511]: 2712 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 64, fetch:t_in 256, imst 64, membar 192, param 896, ret 64, shld 64, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1472 interpreted shared accesses, 1920 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 65534, 1023]: 512 events in 1 intervals (param 448, ret 64), match
+    param reads: matched 448, hoisted 0, reloaded 0; SPIR-V parameter uses logged 448, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case alim2 [vAmd] shape [2147483647, 2147483647, 5, 46340, 46339, 6, 2, 2, 46341, 46341, 2147483647, 2147483647, 88048, 88048] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 8 num_k_steps 1 M 2147349260 m_tiles 67104665 grid [1, 65535, 1024]  nk 1; as lim1 with padding INT32_MAX: positions down to -INT32_MAX
+  pack x in [0,8) y < 8 (full grid): 1000 events, match
+    param reads: matched 304, hoisted 0, reloaded 448; SPIR-V parameter uses logged 304, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x224, dims0[3]@iv0 x224
+  wg [0, 0, 0]: 2712 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 64, fetch:t_in 256, imst 64, membar 192, param 896, ret 64, shld 64, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1472 interpreted shared accesses, 1920 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 62359, 1023]: 2592 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 24, fetch:t_in 256, imst 24, membar 192, param 896, ret 64, shld 24, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1432 interpreted shared accesses, 1920 in Variant.events (488 guard-dropped drain reads only in the model), match
+  wg [0, 63947, 511]: 2712 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 64, fetch:t_in 256, imst 64, membar 192, param 896, ret 64, shld 64, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1472 interpreted shared accesses, 1920 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 65534, 1023]: 512 events in 1 intervals (param 448, ret 64), match
+    param reads: matched 448, hoisted 0, reloaded 0; SPIR-V parameter uses logged 448, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case alim3 [vAmd] shape [9, 9, 4, 9, 9, 67108859, 1, 1, 1, 1, 0, 0, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 16777215 packed_k4 8 num_k_steps 1 M 81 m_tiles 3 grid [1048576, 3, 1]  nk 1; packed_k4 * N4 * 16 at the F:227 limit: N4 = 16777215, C_out = 67108859 (last channel tile: fetch_w clamp at N4-1)
+  pack x in [0,16) y < 8 (columns read): 6144 events, match
+    param reads: matched 896, hoisted 0, reloaded 4352; SPIR-V parameter uses logged 896, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x2176, dims0[3]@iv0 x2176
+  pack x in [8388608,8388624) y < 8 (columns read): 6144 events, match
+    param reads: matched 896, hoisted 0, reloaded 4352; SPIR-V parameter uses logged 896, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x2176, dims0[3]@iv0 x2176
+  pack x in [16777200,16777215) y < 8 (columns read): 5684 events, match
+    param reads: matched 840, hoisted 0, reloaded 4008; SPIR-V parameter uses logged 840, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x2004, dims0[3]@iv0 x2004
+  wg [0, 0, 0]: 4056 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 512, fetch:t_in 256, imst 512, membar 192, param 896, ret 64, shld 512, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1920 interpreted shared accesses, 1920 in Variant.events (0 guard-dropped drain reads only in the model), match
+  wg [1048575, 2, 0]: 3285 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 255, fetch:t_in 256, imst 255, membar 192, param 896, ret 64, shld 255, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1663 interpreted shared accesses, 1920 in Variant.events (257 guard-dropped drain reads only in the model), match
+  wg [1048575, 0, 0]: 3960 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 480, fetch:t_in 256, imst 480, membar 192, param 896, ret 64, shld 480, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1888 interpreted shared accesses, 1920 in Variant.events (32 guard-dropped drain reads only in the model), match
+  wg [524288, 1, 0]: 4056 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 512, fetch:t_in 256, imst 512, membar 192, param 896, ret 64, shld 512, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 0; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1920 interpreted shared accesses, 1920 in Variant.events (0 guard-dropped drain reads only in the model), match
+case ubasic [vAmdU] shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 72 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; 3x3, padding 1 on every side of the 4x4 output (one tile)
+  pack x in [0,8) y < 72 (full grid): 15120 events, match
+    param reads: matched 2736, hoisted 0, reloaded 8928; SPIR-V parameter uses logged 2736, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x4464, dims0[3]@iv0 x4464
+  wg [0, 0, 0]: 14072 events in 12 intervals (bar 704, bufld:t_weight_packed 4608, cmld 144, cmst 8, fetch:t_bias 32, fetch:t_in 2304, imst 32, membar 704, param 1984, ret 64, shld 32, shst 3456), match
+    param reads: matched 1408, hoisted 576, reloaded 576; SPIR-V parameter uses logged 8704, in intervals without a model read 6720
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64
+      used without a model read: NumWorkgroups[1] x576, SubgroupId x640, WorkgroupId[0] x576, WorkgroupId[1] x576, WorkgroupId[2] x576, out_sizes[0] x576, out_sizes[1] x576, out_sizes[2] x576, padding_h x512, padding_w x512, stride_h x512, stride_w x512
+    races footprint: 8608 interpreted shared accesses, 9088 in Variant.events (480 guard-dropped drain reads only in the model), match
+case ustrided [vAmdU] shape [30, 20, 64, 11, 9, 70, 3, 2, 3, 2, 2, 1, 1, 2] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 18 packed_k4 96 num_k_steps 12 M 99 m_tiles 4 grid [2, 4, 1]  nk 12; stride (3,2), dilation (1,2), asymmetric padding, M tail (99 = 3*32+3), N4 18 (2 channel tiles, second partial, fetch_w clamp)
+  pack x in [0,24) y < 96 (full grid): 154560 events, match
+    param reads: matched 14400, hoisted 0, reloaded 104064; SPIR-V parameter uses logged 14400, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x52032, dims0[3]@iv0 x52032
+  wg [0, 0, 0]: 19784 events in 15 intervals (bar 896, bufld:t_weight_packed 6144, cmld 192, cmst 8, fetch:t_bias 512, fetch:t_in 3072, imst 512, membar 896, param 2368, ret 64, shld 512, shst 4608), match
+    param reads: matched 1600, hoisted 768, reloaded 768; SPIR-V parameter uses logged 11392, in intervals without a model read 9024
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv10 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv14 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64, LocalInvocationId[0]@iv9 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv10 x64, in_sizes@iv11 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64, in_sizes@iv9 x64
+      used without a model read: NumWorkgroups[1] x768, SubgroupId x832, WorkgroupId[0] x768, WorkgroupId[1] x768, WorkgroupId[2] x768, out_sizes[0] x768, out_sizes[1] x768, out_sizes[2] x768, padding_h x704, padding_w x704, stride_h x704, stride_w x704
+    races footprint: 11776 interpreted shared accesses, 11776 in Variant.events (0 guard-dropped drain reads only in the model), match
+  wg [1, 3, 0]: 18266 events in 15 intervals (bar 896, bufld:t_weight_packed 6144, cmld 192, cmst 8, fetch:t_bias 6, fetch:t_in 3072, imst 6, membar 896, param 2368, ret 64, shld 6, shst 4608), match
+    param reads: matched 1600, hoisted 768, reloaded 768; SPIR-V parameter uses logged 11392, in intervals without a model read 9024
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv10 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv14 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64, LocalInvocationId[0]@iv9 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv10 x64, in_sizes@iv11 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64, in_sizes@iv9 x64
+      used without a model read: NumWorkgroups[1] x768, SubgroupId x832, WorkgroupId[0] x768, WorkgroupId[1] x768, WorkgroupId[2] x768, out_sizes[0] x768, out_sizes[1] x768, out_sizes[2] x768, padding_h x704, padding_w x704, stride_h x704, stride_w x704
+    races footprint: 11270 interpreted shared accesses, 11776 in Variant.events (506 guard-dropped drain reads only in the model), match
+  wg [1, 0, 0]: 18440 events in 15 intervals (bar 896, bufld:t_weight_packed 6144, cmld 192, cmst 8, fetch:t_bias 64, fetch:t_in 3072, imst 64, membar 896, param 2368, ret 64, shld 64, shst 4608), match
+    param reads: matched 1600, hoisted 768, reloaded 768; SPIR-V parameter uses logged 11392, in intervals without a model read 9024
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv10 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv14 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64, LocalInvocationId[0]@iv9 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv10 x64, in_sizes@iv11 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64, in_sizes@iv9 x64
+      used without a model read: NumWorkgroups[1] x768, SubgroupId x832, WorkgroupId[0] x768, WorkgroupId[1] x768, WorkgroupId[2] x768, out_sizes[0] x768, out_sizes[1] x768, out_sizes[2] x768, padding_h x704, padding_w x704, stride_h x704, stride_w x704
+    races footprint: 11328 interpreted shared accesses, 11776 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [1, 2, 0]: 18440 events in 15 intervals (bar 896, bufld:t_weight_packed 6144, cmld 192, cmst 8, fetch:t_bias 64, fetch:t_in 3072, imst 64, membar 896, param 2368, ret 64, shld 64, shst 4608), match
+    param reads: matched 1600, hoisted 768, reloaded 768; SPIR-V parameter uses logged 11392, in intervals without a model read 9024
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv10 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv14 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64, LocalInvocationId[0]@iv9 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv10 x64, in_sizes@iv11 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64, in_sizes@iv9 x64
+      used without a model read: NumWorkgroups[1] x768, SubgroupId x832, WorkgroupId[0] x768, WorkgroupId[1] x768, WorkgroupId[2] x768, out_sizes[0] x768, out_sizes[1] x768, out_sizes[2] x768, padding_h x704, padding_w x704, stride_h x704, stride_w x704
+    races footprint: 11328 interpreted shared accesses, 11776 in Variant.events (448 guard-dropped drain reads only in the model), match
+case uearly [vAmdU] shape [5, 6, 32, 11, 12, 4, 3, 3, 1, 1, 4, 4, 1, 1] maxY 2 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 1 packed_k4 72 num_k_steps 9 M 132 m_tiles 5 grid [1, 2, 3]  nk 9; padding 4 > kernel: taps wholly outside on all sides; maxY 2: grid y 2, z 3 for 5 tiles, tile 5 returns early
+  pack x in [0,8) y < 72 (full grid): 9000 events, match
+    param reads: matched 2520, hoisted 0, reloaded 4464; SPIR-V parameter uses logged 2520, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x2232, dims0[3]@iv0 x2232
+  wg [0, 0, 0]: 14072 events in 12 intervals (bar 704, bufld:t_weight_packed 4608, cmld 144, cmst 8, fetch:t_bias 32, fetch:t_in 2304, imst 32, membar 704, param 1984, ret 64, shld 32, shst 3456), match
+    param reads: matched 1408, hoisted 576, reloaded 576; SPIR-V parameter uses logged 8704, in intervals without a model read 6720
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64
+      used without a model read: NumWorkgroups[1] x576, SubgroupId x640, WorkgroupId[0] x576, WorkgroupId[1] x576, WorkgroupId[2] x576, out_sizes[0] x576, out_sizes[1] x576, out_sizes[2] x576, padding_h x512, padding_w x512, stride_h x512, stride_w x512
+    races footprint: 8608 interpreted shared accesses, 9088 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 0, 2]: 13988 events in 12 intervals (bar 704, bufld:t_weight_packed 4608, cmld 144, cmst 8, fetch:t_bias 4, fetch:t_in 2304, imst 4, membar 704, param 1984, ret 64, shld 4, shst 3456), match
+    param reads: matched 1408, hoisted 576, reloaded 576; SPIR-V parameter uses logged 8704, in intervals without a model read 6720
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64
+      used without a model read: NumWorkgroups[1] x576, SubgroupId x640, WorkgroupId[0] x576, WorkgroupId[1] x576, WorkgroupId[2] x576, out_sizes[0] x576, out_sizes[1] x576, out_sizes[2] x576, padding_h x512, padding_w x512, stride_h x512, stride_w x512
+    races footprint: 8580 interpreted shared accesses, 9088 in Variant.events (508 guard-dropped drain reads only in the model), match
+  wg [0, 0, 1]: 14072 events in 12 intervals (bar 704, bufld:t_weight_packed 4608, cmld 144, cmst 8, fetch:t_bias 32, fetch:t_in 2304, imst 32, membar 704, param 1984, ret 64, shld 32, shst 3456), match
+    param reads: matched 1408, hoisted 576, reloaded 576; SPIR-V parameter uses logged 8704, in intervals without a model read 6720
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64
+      used without a model read: NumWorkgroups[1] x576, SubgroupId x640, WorkgroupId[0] x576, WorkgroupId[1] x576, WorkgroupId[2] x576, out_sizes[0] x576, out_sizes[1] x576, out_sizes[2] x576, padding_h x512, padding_w x512, stride_h x512, stride_w x512
+    races footprint: 8608 interpreted shared accesses, 9088 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 1, 2]: 512 events in 1 intervals (param 448, ret 64), match
+    param reads: matched 448, hoisted 0, reloaded 0; SPIR-V parameter uses logged 448, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case uearly32 [vAmdU] shape [10, 16, 32, 10, 16, 4, 1, 1, 1, 1, 0, 0, 1, 1] maxY 2 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 1 packed_k4 8 num_k_steps 1 M 160 m_tiles 5 grid [1, 2, 3]  nk 1; M = 160 = 5 * WG_TILE_M; maxY 2: grid y 2, z 3, tile 5 starts exactly at M and returns early (the M <= start boundary of G:448-450)
+  pack x in [0,8) y < 8 (full grid): 1000 events, match
+    param reads: matched 280, hoisted 0, reloaded 496; SPIR-V parameter uses logged 280, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x248, dims0[3]@iv0 x248
+  wg [0, 0, 0]: 2680 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 32, fetch:t_in 256, imst 32, membar 192, param 960, ret 64, shld 32, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 64; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      reloaded: in_sizes@iv0 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1440 interpreted shared accesses, 1920 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 0, 2]: 2680 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 32, fetch:t_in 256, imst 32, membar 192, param 960, ret 64, shld 32, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 64; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      reloaded: in_sizes@iv0 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1440 interpreted shared accesses, 1920 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 0, 1]: 2680 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 32, fetch:t_in 256, imst 32, membar 192, param 960, ret 64, shld 32, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 64; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      reloaded: in_sizes@iv0 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1440 interpreted shared accesses, 1920 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 1, 2]: 512 events in 1 intervals (param 448, ret 64), match
+    param reads: matched 448, hoisted 0, reloaded 0; SPIR-V parameter uses logged 448, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case udeepk [vAmdU] shape [6, 5, 64, 6, 5, 21, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 6 packed_k4 144 num_k_steps 18 M 30 m_tiles 1 grid [1, 1, 1]  nk 18; many K steps, C_out 21 (C_out = 1 mod 4: pack lanes 1-3 of the last texel zero)
+  pack x in [0,8) y < 144 (full grid): 70560 events, match
+    param reads: matched 7200, hoisted 0, reloaded 46656; SPIR-V parameter uses logged 7200, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x23328, dims0[3]@iv0 x23328
+  wg [0, 0, 0]: 27332 events in 21 intervals (bar 1280, bufld:t_weight_packed 9216, cmld 288, cmst 8, fetch:t_bias 180, fetch:t_in 4608, imst 180, membar 1280, param 3136, ret 64, shld 180, shst 6912), match
+    param reads: matched 1984, hoisted 1152, reloaded 1152; SPIR-V parameter uses logged 16768, in intervals without a model read 13632
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv10 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv12 x64, LocalInvocationId[0]@iv13 x64, LocalInvocationId[0]@iv14 x64, LocalInvocationId[0]@iv15 x64, LocalInvocationId[0]@iv16 x64, LocalInvocationId[0]@iv17 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv20 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64, LocalInvocationId[0]@iv9 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv10 x64, in_sizes@iv11 x64, in_sizes@iv12 x64, in_sizes@iv13 x64, in_sizes@iv14 x64, in_sizes@iv15 x64, in_sizes@iv16 x64, in_sizes@iv17 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64, in_sizes@iv9 x64
+      used without a model read: NumWorkgroups[1] x1152, SubgroupId x1216, WorkgroupId[0] x1152, WorkgroupId[1] x1152, WorkgroupId[2] x1152, out_sizes[0] x1152, out_sizes[1] x1152, out_sizes[2] x1152, padding_h x1088, padding_w x1088, stride_h x1088, stride_w x1088
+    races footprint: 16820 interpreted shared accesses, 17152 in Variant.events (332 guard-dropped drain reads only in the model), match
+case uonestep [vAmdU] shape [7, 7, 32, 4, 4, 3, 1, 1, 2, 2, 0, 0, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 1 packed_k4 8 num_k_steps 1 M 16 m_tiles 1 grid [1, 1, 1]  nk 1; 1x1, stride 2, no padding, C_out 3; num_k_steps 1: the K loop body never runs
+  pack x in [0,8) y < 8 (full grid): 840 events, match
+    param reads: matched 280, hoisted 0, reloaded 368; SPIR-V parameter uses logged 280, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x184, dims0[3]@iv0 x184
+  wg [0, 0, 0]: 2632 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 16, fetch:t_in 256, imst 16, membar 192, param 960, ret 64, shld 16, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 64; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      reloaded: in_sizes@iv0 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1424 interpreted shared accesses, 1920 in Variant.events (496 guard-dropped drain reads only in the model), match
+case uepi1 [vAmdU] shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: true, act_op: 15, has_res: true, has_scale: true, res_op: 0 }
+  N4 2 packed_k4 72 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 15, 1, 1, 0)
+  pack x in [0,8) y < 72 (full grid): 15120 events, match
+    param reads: matched 2736, hoisted 0, reloaded 8928; SPIR-V parameter uses logged 2736, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x4464, dims0[3]@iv0 x4464
+  wg [0, 0, 0]: 14200 events in 12 intervals (bar 704, bufld:t_weight_packed 4608, cmld 144, cmst 8, fetch:t_bias 32, fetch:t_in 2304, fetch:t_residual 32, fetch:t_scale 32, imst 32, membar 704, param 2048, ret 64, shld 32, shst 3456), match
+    param reads: matched 1424, hoisted 576, reloaded 624; SPIR-V parameter uses logged 8720, in intervals without a model read 6720
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64
+      reloaded: activation_a@iv11 x24, in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64, residual_alpha@iv11 x24
+      used without a model read: NumWorkgroups[1] x576, SubgroupId x640, WorkgroupId[0] x576, WorkgroupId[1] x576, WorkgroupId[2] x576, out_sizes[0] x576, out_sizes[1] x576, out_sizes[2] x576, padding_h x512, padding_w x512, stride_h x512, stride_w x512
+    races footprint: 8608 interpreted shared accesses, 9088 in Variant.events (480 guard-dropped drain reads only in the model), match
+case uepi2 [vAmdU] shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: true, act_op: 20, has_res: true, has_scale: false, res_op: 1 }
+  N4 2 packed_k4 72 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 20, 1, 0, 1)
+  pack x in [0,8) y < 72 (full grid): 15120 events, match
+    param reads: matched 2736, hoisted 0, reloaded 8928; SPIR-V parameter uses logged 2736, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x4464, dims0[3]@iv0 x4464
+  wg [0, 0, 0]: 14136 events in 12 intervals (bar 704, bufld:t_weight_packed 4608, cmld 144, cmst 8, fetch:t_bias 32, fetch:t_in 2304, fetch:t_residual 32, imst 32, membar 704, param 2016, ret 64, shld 32, shst 3456), match
+    param reads: matched 1416, hoisted 576, reloaded 600; SPIR-V parameter uses logged 8712, in intervals without a model read 6720
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64, residual_alpha@iv11 x24
+      used without a model read: NumWorkgroups[1] x576, SubgroupId x640, WorkgroupId[0] x576, WorkgroupId[1] x576, WorkgroupId[2] x576, out_sizes[0] x576, out_sizes[1] x576, out_sizes[2] x576, padding_h x512, padding_w x512, stride_h x512, stride_w x512
+    races footprint: 8608 interpreted shared accesses, 9088 in Variant.events (480 guard-dropped drain reads only in the model), match
+case uepi3 [vAmdU] shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: true, act_op: 3, has_res: true, has_scale: true, res_op: 2 }
+  N4 2 packed_k4 72 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 3, 1, 1, 2)
+  pack x in [0,8) y < 72 (full grid): 15120 events, match
+    param reads: matched 2736, hoisted 0, reloaded 8928; SPIR-V parameter uses logged 2736, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x4464, dims0[3]@iv0 x4464
+  wg [0, 0, 0]: 14200 events in 12 intervals (bar 704, bufld:t_weight_packed 4608, cmld 144, cmst 8, fetch:t_bias 32, fetch:t_in 2304, fetch:t_residual 32, fetch:t_scale 32, imst 32, membar 704, param 2048, ret 64, shld 32, shst 3456), match
+    param reads: matched 1424, hoisted 576, reloaded 624; SPIR-V parameter uses logged 8720, in intervals without a model read 6720
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64
+      reloaded: activation_a@iv11 x24, activation_b@iv11 x24, in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64
+      used without a model read: NumWorkgroups[1] x576, SubgroupId x640, WorkgroupId[0] x576, WorkgroupId[1] x576, WorkgroupId[2] x576, out_sizes[0] x576, out_sizes[1] x576, out_sizes[2] x576, padding_h x512, padding_w x512, stride_h x512, stride_w x512
+    races footprint: 8608 interpreted shared accesses, 9088 in Variant.events (480 guard-dropped drain reads only in the model), match
+case uepi4 [vAmdU] shape [4, 4, 32, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: true, res_op: 0 }
+  N4 2 packed_k4 72 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (0, 0, 0, 1, 0)
+  pack x in [0,8) y < 72 (full grid): 15120 events, match
+    param reads: matched 2736, hoisted 0, reloaded 8928; SPIR-V parameter uses logged 2736, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x4464, dims0[3]@iv0 x4464
+  wg [0, 0, 0]: 14104 events in 12 intervals (bar 704, bufld:t_weight_packed 4608, cmld 144, cmst 8, fetch:t_bias 32, fetch:t_in 2304, fetch:t_scale 32, imst 32, membar 704, param 1984, ret 64, shld 32, shst 3456), match
+    param reads: matched 1408, hoisted 576, reloaded 576; SPIR-V parameter uses logged 8704, in intervals without a model read 6720
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv11 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv4 x64, LocalInvocationId[0]@iv5 x64, LocalInvocationId[0]@iv6 x64, LocalInvocationId[0]@iv7 x64, LocalInvocationId[0]@iv8 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64, in_sizes@iv4 x64, in_sizes@iv5 x64, in_sizes@iv6 x64, in_sizes@iv7 x64, in_sizes@iv8 x64
+      used without a model read: NumWorkgroups[1] x576, SubgroupId x640, WorkgroupId[0] x576, WorkgroupId[1] x576, WorkgroupId[2] x576, out_sizes[0] x576, out_sizes[1] x576, out_sizes[2] x576, padding_h x512, padding_w x512, stride_h x512, stride_w x512
+    races footprint: 8608 interpreted shared accesses, 9088 in Variant.events (480 guard-dropped drain reads only in the model), match
+case ulim1 [vAmdU] shape [2147483647, 2147483647, 32, 46340, 46339, 6, 2, 2, 46341, 46341, 0, 0, 88048, 88048] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 32 num_k_steps 4 M 2147349260 m_tiles 67104665 grid [1, 65535, 1024]  nk 4; int32 limits: (W_out-1)*stride_w + (K_w-1)*dilation_w = INT32_MAX, input 2^31-1 wide; M = 2147349260; maxY 65535: grid y 65535, z 1025, last z partly early-return
+  pack x in [0,8) y < 32 (full grid): 5440 events, match
+    param reads: matched 1216, hoisted 0, reloaded 2944; SPIR-V parameter uses logged 1216, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x1472, dims0[3]@iv0 x1472
+  wg [0, 0, 0]: 7048 events in 7 intervals (bar 384, bufld:t_weight_packed 2048, cmld 64, cmst 8, fetch:t_bias 64, fetch:t_in 1024, imst 64, membar 384, param 1344, ret 64, shld 64, shst 1536), match
+    param reads: matched 1088, hoisted 256, reloaded 256; SPIR-V parameter uses logged 4224, in intervals without a model read 2880
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv6 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64
+      used without a model read: NumWorkgroups[1] x256, SubgroupId x320, WorkgroupId[0] x256, WorkgroupId[1] x256, WorkgroupId[2] x256, out_sizes[0] x256, out_sizes[1] x256, out_sizes[2] x256, padding_h x192, padding_w x192, stride_h x192, stride_w x192
+    races footprint: 4160 interpreted shared accesses, 4608 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 62359, 1023]: 6928 events in 7 intervals (bar 384, bufld:t_weight_packed 2048, cmld 64, cmst 8, fetch:t_bias 24, fetch:t_in 1024, imst 24, membar 384, param 1344, ret 64, shld 24, shst 1536), match
+    param reads: matched 1088, hoisted 256, reloaded 256; SPIR-V parameter uses logged 4224, in intervals without a model read 2880
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv6 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64
+      used without a model read: NumWorkgroups[1] x256, SubgroupId x320, WorkgroupId[0] x256, WorkgroupId[1] x256, WorkgroupId[2] x256, out_sizes[0] x256, out_sizes[1] x256, out_sizes[2] x256, padding_h x192, padding_w x192, stride_h x192, stride_w x192
+    races footprint: 4120 interpreted shared accesses, 4608 in Variant.events (488 guard-dropped drain reads only in the model), match
+  wg [0, 63947, 511]: 7048 events in 7 intervals (bar 384, bufld:t_weight_packed 2048, cmld 64, cmst 8, fetch:t_bias 64, fetch:t_in 1024, imst 64, membar 384, param 1344, ret 64, shld 64, shst 1536), match
+    param reads: matched 1088, hoisted 256, reloaded 256; SPIR-V parameter uses logged 4224, in intervals without a model read 2880
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv6 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64
+      used without a model read: NumWorkgroups[1] x256, SubgroupId x320, WorkgroupId[0] x256, WorkgroupId[1] x256, WorkgroupId[2] x256, out_sizes[0] x256, out_sizes[1] x256, out_sizes[2] x256, padding_h x192, padding_w x192, stride_h x192, stride_w x192
+    races footprint: 4160 interpreted shared accesses, 4608 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 65534, 1023]: 512 events in 1 intervals (param 448, ret 64), match
+    param reads: matched 448, hoisted 0, reloaded 0; SPIR-V parameter uses logged 448, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case ulim2 [vAmdU] shape [2147483647, 2147483647, 32, 46340, 46339, 6, 2, 2, 46341, 46341, 2147483647, 2147483647, 88048, 88048] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 32 num_k_steps 4 M 2147349260 m_tiles 67104665 grid [1, 65535, 1024]  nk 4; as lim1 with padding INT32_MAX: positions down to -INT32_MAX
+  pack x in [0,8) y < 32 (full grid): 5440 events, match
+    param reads: matched 1216, hoisted 0, reloaded 2944; SPIR-V parameter uses logged 1216, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x1472, dims0[3]@iv0 x1472
+  wg [0, 0, 0]: 7048 events in 7 intervals (bar 384, bufld:t_weight_packed 2048, cmld 64, cmst 8, fetch:t_bias 64, fetch:t_in 1024, imst 64, membar 384, param 1344, ret 64, shld 64, shst 1536), match
+    param reads: matched 1088, hoisted 256, reloaded 256; SPIR-V parameter uses logged 4224, in intervals without a model read 2880
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv6 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64
+      used without a model read: NumWorkgroups[1] x256, SubgroupId x320, WorkgroupId[0] x256, WorkgroupId[1] x256, WorkgroupId[2] x256, out_sizes[0] x256, out_sizes[1] x256, out_sizes[2] x256, padding_h x192, padding_w x192, stride_h x192, stride_w x192
+    races footprint: 4160 interpreted shared accesses, 4608 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 62359, 1023]: 6928 events in 7 intervals (bar 384, bufld:t_weight_packed 2048, cmld 64, cmst 8, fetch:t_bias 24, fetch:t_in 1024, imst 24, membar 384, param 1344, ret 64, shld 24, shst 1536), match
+    param reads: matched 1088, hoisted 256, reloaded 256; SPIR-V parameter uses logged 4224, in intervals without a model read 2880
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv6 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64
+      used without a model read: NumWorkgroups[1] x256, SubgroupId x320, WorkgroupId[0] x256, WorkgroupId[1] x256, WorkgroupId[2] x256, out_sizes[0] x256, out_sizes[1] x256, out_sizes[2] x256, padding_h x192, padding_w x192, stride_h x192, stride_w x192
+    races footprint: 4120 interpreted shared accesses, 4608 in Variant.events (488 guard-dropped drain reads only in the model), match
+  wg [0, 63947, 511]: 7048 events in 7 intervals (bar 384, bufld:t_weight_packed 2048, cmld 64, cmst 8, fetch:t_bias 64, fetch:t_in 1024, imst 64, membar 384, param 1344, ret 64, shld 64, shst 1536), match
+    param reads: matched 1088, hoisted 256, reloaded 256; SPIR-V parameter uses logged 4224, in intervals without a model read 2880
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv3 x64, LocalInvocationId[0]@iv6 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64, in_sizes@iv3 x64
+      used without a model read: NumWorkgroups[1] x256, SubgroupId x320, WorkgroupId[0] x256, WorkgroupId[1] x256, WorkgroupId[2] x256, out_sizes[0] x256, out_sizes[1] x256, out_sizes[2] x256, padding_h x192, padding_w x192, stride_h x192, stride_w x192
+    races footprint: 4160 interpreted shared accesses, 4608 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 65534, 1023]: 512 events in 1 intervals (param 448, ret 64), match
+    param reads: matched 448, hoisted 0, reloaded 0; SPIR-V parameter uses logged 448, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case ulim3 [vAmdU] shape [9, 9, 32, 9, 9, 67108859, 1, 1, 1, 1, 0, 0, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 16777215 packed_k4 8 num_k_steps 1 M 81 m_tiles 3 grid [1048576, 3, 1]  nk 1; packed_k4 * N4 * 16 at the F:227 limit: N4 = 16777215, C_out = 67108859 (last channel tile: fetch_w clamp at N4-1)
+  pack x in [0,16) y < 8 (columns read): 11520 events, match
+    param reads: matched 896, hoisted 0, reloaded 7936; SPIR-V parameter uses logged 896, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x3968, dims0[3]@iv0 x3968
+  pack x in [8388608,8388624) y < 8 (columns read): 11520 events, match
+    param reads: matched 896, hoisted 0, reloaded 7936; SPIR-V parameter uses logged 896, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x3968, dims0[3]@iv0 x3968
+  pack x in [16777200,16777215) y < 8 (columns read): 10640 events, match
+    param reads: matched 840, hoisted 0, reloaded 7312; SPIR-V parameter uses logged 840, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x3656, dims0[3]@iv0 x3656
+  wg [0, 0, 0]: 4120 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 512, fetch:t_in 256, imst 512, membar 192, param 960, ret 64, shld 512, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 64; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      reloaded: in_sizes@iv0 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1920 interpreted shared accesses, 1920 in Variant.events (0 guard-dropped drain reads only in the model), match
+  wg [1048575, 2, 0]: 3349 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 255, fetch:t_in 256, imst 255, membar 192, param 960, ret 64, shld 255, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 64; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      reloaded: in_sizes@iv0 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1663 interpreted shared accesses, 1920 in Variant.events (257 guard-dropped drain reads only in the model), match
+  wg [1048575, 0, 0]: 4024 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 480, fetch:t_in 256, imst 480, membar 192, param 960, ret 64, shld 480, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 64; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      reloaded: in_sizes@iv0 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1888 interpreted shared accesses, 1920 in Variant.events (32 guard-dropped drain reads only in the model), match
+  wg [524288, 1, 0]: 4120 events in 4 intervals (bar 192, bufld:t_weight_packed 512, cmld 16, cmst 8, fetch:t_bias 512, fetch:t_in 256, imst 512, membar 192, param 960, ret 64, shld 512, shst 384), match
+    param reads: matched 896, hoisted 64, reloaded 64; SPIR-V parameter uses logged 1536, in intervals without a model read 576
+      hoisted: LocalInvocationId[0]@iv3 x64
+      reloaded: in_sizes@iv0 x64
+      used without a model read: NumWorkgroups[1] x64, SubgroupId x128, WorkgroupId[0] x64, WorkgroupId[1] x64, WorkgroupId[2] x64, out_sizes[0] x64, out_sizes[1] x64, out_sizes[2] x64
+    races footprint: 1920 interpreted shared accesses, 1920 in Variant.events (0 guard-dropped drain reads only in the model), match
+case unoh3 [vAmdU] shape [4, 4, 5, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 24 num_k_steps 3 M 16 m_tiles 1 grid [1, 1, 1]  nk 3; expect: out-of-bounds; C_in 5 violates H3 (F:219): the TAP_UNIFORM path reads channel texels past C4 [outside the host checks: Shape.Ok True, VOk False]
+  pack x in [0,8) y < 24 (full grid): 3240 events, match
+    param reads: matched 912, hoisted 0, reloaded 1584; SPIR-V parameter uses logged 912, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x792, dims0[3]@iv0 x792
+  wg [0, 0, 0]: 5528 events in 6 intervals (bar 320, bufld:t_weight_packed 1536, cmld 48, cmst 8, fetch:t_bias 32, fetch:t_in 768, imst 32, membar 320, param 1216, ret 64, shld 32, shst 1152), match
+    param reads: matched 1024, hoisted 192, reloaded 192; SPIR-V parameter uses logged 3328, in intervals without a model read 2112
+      hoisted: LocalInvocationId[0]@iv1 x64, LocalInvocationId[0]@iv2 x64, LocalInvocationId[0]@iv5 x64
+      reloaded: in_sizes@iv0 x64, in_sizes@iv1 x64, in_sizes@iv2 x64
+      used without a model read: NumWorkgroups[1] x192, SubgroupId x256, WorkgroupId[0] x192, WorkgroupId[1] x192, WorkgroupId[2] x192, out_sizes[0] x192, out_sizes[1] x192, out_sizes[2] x192, padding_h x128, padding_w x128, stride_h x128, stride_w x128
+    expected: 576 out-of-bounds fetches of t_in, first out-of-bounds fetch of t_in at [0, 0, 4] (extent [4, 4, 2])
+    races footprint: 3232 interpreted shared accesses, 3712 in Variant.events (480 guard-dropped drain reads only in the model), match
+case xbasic [vXe2] shape [4, 4, 16, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 36 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; 3x3, padding 1 on every side of the 4x4 output (one tile)
+  pack x in [0,8) y < 36 (full grid): 7560 events, match
+    param reads: matched 1368, hoisted 0, reloaded 4464; SPIR-V parameter uses logged 1368, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x2232, dims0[3]@iv0 x2232
+  wg [0, 0, 0]: 12424 events in 12 intervals (bar 1408, bufld:t_weight_packed 2304, cmld 216, cmst 16, fetch:t_bias 32, fetch:t_in 2304, imst 32, membar 1408, param 2816, ret 128, shld 32, shst 1728), match
+    param reads: matched 2816, hoisted 1152, reloaded 0; SPIR-V parameter uses logged 17408, in intervals without a model read 13440
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128
+      used without a model read: NumWorkgroups[1] x1152, SubgroupId x1280, WorkgroupId[0] x1152, WorkgroupId[1] x1152, WorkgroupId[2] x1152, out_sizes[0] x1152, out_sizes[1] x1152, out_sizes[2] x1152, padding_h x1024, padding_w x1024, stride_h x1024, stride_w x1024
+    races footprint: 6880 interpreted shared accesses, 7360 in Variant.events (480 guard-dropped drain reads only in the model), match
+case xstrided [vXe2] shape [30, 20, 32, 11, 9, 70, 3, 2, 3, 2, 2, 1, 1, 2] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 18 packed_k4 48 num_k_steps 12 M 99 m_tiles 4 grid [2, 4, 1]  nk 12; stride (3,2), dilation (1,2), asymmetric padding, M tail (99 = 3*32+3), N4 18 (2 channel tiles, second partial, fetch_w clamp)
+  pack x in [0,24) y < 48 (full grid): 77280 events, match
+    param reads: matched 7200, hoisted 0, reloaded 52032; SPIR-V parameter uses logged 7200, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x26016, dims0[3]@iv0 x26016
+  wg [0, 0, 0]: 17200 events in 15 intervals (bar 1792, bufld:t_weight_packed 3072, cmld 288, cmst 16, fetch:t_bias 512, fetch:t_in 3072, imst 512, membar 1792, param 3200, ret 128, shld 512, shst 2304), match
+    param reads: matched 3200, hoisted 1536, reloaded 0; SPIR-V parameter uses logged 22784, in intervals without a model read 18048
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv10 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv14 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128, LocalInvocationId[0]@iv9 x128
+      used without a model read: NumWorkgroups[1] x1536, SubgroupId x1664, WorkgroupId[0] x1536, WorkgroupId[1] x1536, WorkgroupId[2] x1536, out_sizes[0] x1536, out_sizes[1] x1536, out_sizes[2] x1536, padding_h x1408, padding_w x1408, stride_h x1408, stride_w x1408
+    races footprint: 9472 interpreted shared accesses, 9472 in Variant.events (0 guard-dropped drain reads only in the model), match
+  wg [1, 3, 0]: 15682 events in 15 intervals (bar 1792, bufld:t_weight_packed 3072, cmld 288, cmst 16, fetch:t_bias 6, fetch:t_in 3072, imst 6, membar 1792, param 3200, ret 128, shld 6, shst 2304), match
+    param reads: matched 3200, hoisted 1536, reloaded 0; SPIR-V parameter uses logged 22784, in intervals without a model read 18048
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv10 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv14 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128, LocalInvocationId[0]@iv9 x128
+      used without a model read: NumWorkgroups[1] x1536, SubgroupId x1664, WorkgroupId[0] x1536, WorkgroupId[1] x1536, WorkgroupId[2] x1536, out_sizes[0] x1536, out_sizes[1] x1536, out_sizes[2] x1536, padding_h x1408, padding_w x1408, stride_h x1408, stride_w x1408
+    races footprint: 8966 interpreted shared accesses, 9472 in Variant.events (506 guard-dropped drain reads only in the model), match
+  wg [1, 0, 0]: 15856 events in 15 intervals (bar 1792, bufld:t_weight_packed 3072, cmld 288, cmst 16, fetch:t_bias 64, fetch:t_in 3072, imst 64, membar 1792, param 3200, ret 128, shld 64, shst 2304), match
+    param reads: matched 3200, hoisted 1536, reloaded 0; SPIR-V parameter uses logged 22784, in intervals without a model read 18048
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv10 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv14 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128, LocalInvocationId[0]@iv9 x128
+      used without a model read: NumWorkgroups[1] x1536, SubgroupId x1664, WorkgroupId[0] x1536, WorkgroupId[1] x1536, WorkgroupId[2] x1536, out_sizes[0] x1536, out_sizes[1] x1536, out_sizes[2] x1536, padding_h x1408, padding_w x1408, stride_h x1408, stride_w x1408
+    races footprint: 9024 interpreted shared accesses, 9472 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [1, 2, 0]: 15856 events in 15 intervals (bar 1792, bufld:t_weight_packed 3072, cmld 288, cmst 16, fetch:t_bias 64, fetch:t_in 3072, imst 64, membar 1792, param 3200, ret 128, shld 64, shst 2304), match
+    param reads: matched 3200, hoisted 1536, reloaded 0; SPIR-V parameter uses logged 22784, in intervals without a model read 18048
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv10 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv14 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128, LocalInvocationId[0]@iv9 x128
+      used without a model read: NumWorkgroups[1] x1536, SubgroupId x1664, WorkgroupId[0] x1536, WorkgroupId[1] x1536, WorkgroupId[2] x1536, out_sizes[0] x1536, out_sizes[1] x1536, out_sizes[2] x1536, padding_h x1408, padding_w x1408, stride_h x1408, stride_w x1408
+    races footprint: 9024 interpreted shared accesses, 9472 in Variant.events (448 guard-dropped drain reads only in the model), match
+case xearly [vXe2] shape [5, 6, 16, 11, 12, 4, 3, 3, 1, 1, 4, 4, 1, 1] maxY 2 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 1 packed_k4 36 num_k_steps 9 M 132 m_tiles 5 grid [1, 2, 3]  nk 9; padding 4 > kernel: taps wholly outside on all sides; maxY 2: grid y 2, z 3 for 5 tiles, tile 5 returns early
+  pack x in [0,8) y < 36 (full grid): 4500 events, match
+    param reads: matched 1260, hoisted 0, reloaded 2232; SPIR-V parameter uses logged 1260, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x1116, dims0[3]@iv0 x1116
+  wg [0, 0, 0]: 12424 events in 12 intervals (bar 1408, bufld:t_weight_packed 2304, cmld 216, cmst 16, fetch:t_bias 32, fetch:t_in 2304, imst 32, membar 1408, param 2816, ret 128, shld 32, shst 1728), match
+    param reads: matched 2816, hoisted 1152, reloaded 0; SPIR-V parameter uses logged 17408, in intervals without a model read 13440
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128
+      used without a model read: NumWorkgroups[1] x1152, SubgroupId x1280, WorkgroupId[0] x1152, WorkgroupId[1] x1152, WorkgroupId[2] x1152, out_sizes[0] x1152, out_sizes[1] x1152, out_sizes[2] x1152, padding_h x1024, padding_w x1024, stride_h x1024, stride_w x1024
+    races footprint: 6880 interpreted shared accesses, 7360 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 0, 2]: 12340 events in 12 intervals (bar 1408, bufld:t_weight_packed 2304, cmld 216, cmst 16, fetch:t_bias 4, fetch:t_in 2304, imst 4, membar 1408, param 2816, ret 128, shld 4, shst 1728), match
+    param reads: matched 2816, hoisted 1152, reloaded 0; SPIR-V parameter uses logged 17408, in intervals without a model read 13440
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128
+      used without a model read: NumWorkgroups[1] x1152, SubgroupId x1280, WorkgroupId[0] x1152, WorkgroupId[1] x1152, WorkgroupId[2] x1152, out_sizes[0] x1152, out_sizes[1] x1152, out_sizes[2] x1152, padding_h x1024, padding_w x1024, stride_h x1024, stride_w x1024
+    races footprint: 6852 interpreted shared accesses, 7360 in Variant.events (508 guard-dropped drain reads only in the model), match
+  wg [0, 0, 1]: 12424 events in 12 intervals (bar 1408, bufld:t_weight_packed 2304, cmld 216, cmst 16, fetch:t_bias 32, fetch:t_in 2304, imst 32, membar 1408, param 2816, ret 128, shld 32, shst 1728), match
+    param reads: matched 2816, hoisted 1152, reloaded 0; SPIR-V parameter uses logged 17408, in intervals without a model read 13440
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128
+      used without a model read: NumWorkgroups[1] x1152, SubgroupId x1280, WorkgroupId[0] x1152, WorkgroupId[1] x1152, WorkgroupId[2] x1152, out_sizes[0] x1152, out_sizes[1] x1152, out_sizes[2] x1152, padding_h x1024, padding_w x1024, stride_h x1024, stride_w x1024
+    races footprint: 6880 interpreted shared accesses, 7360 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 1, 2]: 1024 events in 1 intervals (param 896, ret 128), match
+    param reads: matched 896, hoisted 0, reloaded 0; SPIR-V parameter uses logged 896, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case xearly32 [vXe2] shape [10, 16, 16, 10, 16, 4, 1, 1, 1, 1, 0, 0, 1, 1] maxY 2 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 1 packed_k4 4 num_k_steps 1 M 160 m_tiles 5 grid [1, 2, 3]  nk 1; M = 160 = 5 * WG_TILE_M; maxY 2: grid y 2, z 3, tile 5 starts exactly at M and returns early (the M <= start boundary of G:448-450)
+  pack x in [0,8) y < 4 (full grid): 500 events, match
+    param reads: matched 140, hoisted 0, reloaded 248; SPIR-V parameter uses logged 140, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x124, dims0[3]@iv0 x124
+  wg [0, 0, 0]: 3528 events in 4 intervals (bar 384, bufld:t_weight_packed 256, cmld 24, cmst 16, fetch:t_bias 32, fetch:t_in 256, imst 32, membar 384, param 1792, ret 128, shld 32, shst 192), match
+    param reads: matched 1792, hoisted 128, reloaded 0; SPIR-V parameter uses logged 3072, in intervals without a model read 1152
+      hoisted: LocalInvocationId[0]@iv3 x128
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x256, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128
+    races footprint: 1248 interpreted shared accesses, 1728 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 0, 2]: 3528 events in 4 intervals (bar 384, bufld:t_weight_packed 256, cmld 24, cmst 16, fetch:t_bias 32, fetch:t_in 256, imst 32, membar 384, param 1792, ret 128, shld 32, shst 192), match
+    param reads: matched 1792, hoisted 128, reloaded 0; SPIR-V parameter uses logged 3072, in intervals without a model read 1152
+      hoisted: LocalInvocationId[0]@iv3 x128
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x256, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128
+    races footprint: 1248 interpreted shared accesses, 1728 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 0, 1]: 3528 events in 4 intervals (bar 384, bufld:t_weight_packed 256, cmld 24, cmst 16, fetch:t_bias 32, fetch:t_in 256, imst 32, membar 384, param 1792, ret 128, shld 32, shst 192), match
+    param reads: matched 1792, hoisted 128, reloaded 0; SPIR-V parameter uses logged 3072, in intervals without a model read 1152
+      hoisted: LocalInvocationId[0]@iv3 x128
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x256, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128
+    races footprint: 1248 interpreted shared accesses, 1728 in Variant.events (480 guard-dropped drain reads only in the model), match
+  wg [0, 1, 2]: 1024 events in 1 intervals (param 896, ret 128), match
+    param reads: matched 896, hoisted 0, reloaded 0; SPIR-V parameter uses logged 896, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case xdeepk [vXe2] shape [6, 5, 48, 6, 5, 21, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 6 packed_k4 108 num_k_steps 27 M 30 m_tiles 1 grid [1, 1, 1]  nk 27; many K steps, C_out 21 (C_out = 1 mod 4: pack lanes 1-3 of the last texel zero)
+  pack x in [0,8) y < 108 (full grid): 52920 events, match
+    param reads: matched 5400, hoisted 0, reloaded 34992; SPIR-V parameter uses logged 5400, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x17496, dims0[3]@iv0 x17496
+  wg [0, 0, 0]: 32884 events in 30 intervals (bar 3712, bufld:t_weight_packed 6912, cmld 648, cmst 16, fetch:t_bias 180, fetch:t_in 6912, imst 180, membar 3712, param 5120, ret 128, shld 180, shst 5184), match
+    param reads: matched 5120, hoisted 3456, reloaded 0; SPIR-V parameter uses logged 49664, in intervals without a model read 41088
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv10 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv12 x128, LocalInvocationId[0]@iv13 x128, LocalInvocationId[0]@iv14 x128, LocalInvocationId[0]@iv15 x128, LocalInvocationId[0]@iv16 x128, LocalInvocationId[0]@iv17 x128, LocalInvocationId[0]@iv18 x128, LocalInvocationId[0]@iv19 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv20 x128, LocalInvocationId[0]@iv21 x128, LocalInvocationId[0]@iv22 x128, LocalInvocationId[0]@iv23 x128, LocalInvocationId[0]@iv24 x128, LocalInvocationId[0]@iv25 x128, LocalInvocationId[0]@iv26 x128, LocalInvocationId[0]@iv29 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128, LocalInvocationId[0]@iv9 x128
+      used without a model read: NumWorkgroups[1] x3456, SubgroupId x3584, WorkgroupId[0] x3456, WorkgroupId[1] x3456, WorkgroupId[2] x3456, out_sizes[0] x3456, out_sizes[1] x3456, out_sizes[2] x3456, padding_h x3328, padding_w x3328, stride_h x3328, stride_w x3328
+    races footprint: 19700 interpreted shared accesses, 20032 in Variant.events (332 guard-dropped drain reads only in the model), match
+case xonestep [vXe2] shape [7, 7, 16, 4, 4, 3, 1, 1, 2, 2, 0, 0, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 1 packed_k4 4 num_k_steps 1 M 16 m_tiles 1 grid [1, 1, 1]  nk 1; 1x1, stride 2, no padding, C_out 3; num_k_steps 1: the K loop body never runs
+  pack x in [0,8) y < 4 (full grid): 420 events, match
+    param reads: matched 140, hoisted 0, reloaded 184; SPIR-V parameter uses logged 140, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x92, dims0[3]@iv0 x92
+  wg [0, 0, 0]: 3480 events in 4 intervals (bar 384, bufld:t_weight_packed 256, cmld 24, cmst 16, fetch:t_bias 16, fetch:t_in 256, imst 16, membar 384, param 1792, ret 128, shld 16, shst 192), match
+    param reads: matched 1792, hoisted 128, reloaded 0; SPIR-V parameter uses logged 3072, in intervals without a model read 1152
+      hoisted: LocalInvocationId[0]@iv3 x128
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x256, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128
+    races footprint: 1232 interpreted shared accesses, 1728 in Variant.events (496 guard-dropped drain reads only in the model), match
+case xepi1 [vXe2] shape [4, 4, 16, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: true, act_op: 15, has_res: true, has_scale: true, res_op: 0 }
+  N4 2 packed_k4 36 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 15, 1, 1, 0)
+  pack x in [0,8) y < 36 (full grid): 7560 events, match
+    param reads: matched 1368, hoisted 0, reloaded 4464; SPIR-V parameter uses logged 1368, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x2232, dims0[3]@iv0 x2232
+  wg [0, 0, 0]: 12552 events in 12 intervals (bar 1408, bufld:t_weight_packed 2304, cmld 216, cmst 16, fetch:t_bias 32, fetch:t_in 2304, fetch:t_residual 32, fetch:t_scale 32, imst 32, membar 1408, param 2880, ret 128, shld 32, shst 1728), match
+    param reads: matched 2848, hoisted 1152, reloaded 32; SPIR-V parameter uses logged 17440, in intervals without a model read 13440
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128
+      reloaded: activation_a@iv11 x16, residual_alpha@iv11 x16
+      used without a model read: NumWorkgroups[1] x1152, SubgroupId x1280, WorkgroupId[0] x1152, WorkgroupId[1] x1152, WorkgroupId[2] x1152, out_sizes[0] x1152, out_sizes[1] x1152, out_sizes[2] x1152, padding_h x1024, padding_w x1024, stride_h x1024, stride_w x1024
+    races footprint: 6880 interpreted shared accesses, 7360 in Variant.events (480 guard-dropped drain reads only in the model), match
+case xepi2 [vXe2] shape [4, 4, 16, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: true, act_op: 20, has_res: true, has_scale: false, res_op: 1 }
+  N4 2 packed_k4 36 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 20, 1, 0, 1)
+  pack x in [0,8) y < 36 (full grid): 7560 events, match
+    param reads: matched 1368, hoisted 0, reloaded 4464; SPIR-V parameter uses logged 1368, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x2232, dims0[3]@iv0 x2232
+  wg [0, 0, 0]: 12488 events in 12 intervals (bar 1408, bufld:t_weight_packed 2304, cmld 216, cmst 16, fetch:t_bias 32, fetch:t_in 2304, fetch:t_residual 32, imst 32, membar 1408, param 2848, ret 128, shld 32, shst 1728), match
+    param reads: matched 2832, hoisted 1152, reloaded 16; SPIR-V parameter uses logged 17424, in intervals without a model read 13440
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128
+      reloaded: residual_alpha@iv11 x16
+      used without a model read: NumWorkgroups[1] x1152, SubgroupId x1280, WorkgroupId[0] x1152, WorkgroupId[1] x1152, WorkgroupId[2] x1152, out_sizes[0] x1152, out_sizes[1] x1152, out_sizes[2] x1152, padding_h x1024, padding_w x1024, stride_h x1024, stride_w x1024
+    races footprint: 6880 interpreted shared accesses, 7360 in Variant.events (480 guard-dropped drain reads only in the model), match
+case xepi3 [vXe2] shape [4, 4, 16, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: true, act_op: 3, has_res: true, has_scale: true, res_op: 2 }
+  N4 2 packed_k4 36 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (1, 3, 1, 1, 2)
+  pack x in [0,8) y < 36 (full grid): 7560 events, match
+    param reads: matched 1368, hoisted 0, reloaded 4464; SPIR-V parameter uses logged 1368, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x2232, dims0[3]@iv0 x2232
+  wg [0, 0, 0]: 12552 events in 12 intervals (bar 1408, bufld:t_weight_packed 2304, cmld 216, cmst 16, fetch:t_bias 32, fetch:t_in 2304, fetch:t_residual 32, fetch:t_scale 32, imst 32, membar 1408, param 2880, ret 128, shld 32, shst 1728), match
+    param reads: matched 2848, hoisted 1152, reloaded 32; SPIR-V parameter uses logged 17440, in intervals without a model read 13440
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128
+      reloaded: activation_a@iv11 x16, activation_b@iv11 x16
+      used without a model read: NumWorkgroups[1] x1152, SubgroupId x1280, WorkgroupId[0] x1152, WorkgroupId[1] x1152, WorkgroupId[2] x1152, out_sizes[0] x1152, out_sizes[1] x1152, out_sizes[2] x1152, padding_h x1024, padding_w x1024, stride_h x1024, stride_w x1024
+    races footprint: 6880 interpreted shared accesses, 7360 in Variant.events (480 guard-dropped drain reads only in the model), match
+case xepi4 [vXe2] shape [4, 4, 16, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: true, res_op: 0 }
+  N4 2 packed_k4 36 num_k_steps 9 M 16 m_tiles 1 grid [1, 1, 1]  nk 9; epilogue spec constants (has_activation, activation_op, has_residual, has_scale, residual_op) = (0, 0, 0, 1, 0)
+  pack x in [0,8) y < 36 (full grid): 7560 events, match
+    param reads: matched 1368, hoisted 0, reloaded 4464; SPIR-V parameter uses logged 1368, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x2232, dims0[3]@iv0 x2232
+  wg [0, 0, 0]: 12456 events in 12 intervals (bar 1408, bufld:t_weight_packed 2304, cmld 216, cmst 16, fetch:t_bias 32, fetch:t_in 2304, fetch:t_scale 32, imst 32, membar 1408, param 2816, ret 128, shld 32, shst 1728), match
+    param reads: matched 2816, hoisted 1152, reloaded 0; SPIR-V parameter uses logged 17408, in intervals without a model read 13440
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv11 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv5 x128, LocalInvocationId[0]@iv6 x128, LocalInvocationId[0]@iv7 x128, LocalInvocationId[0]@iv8 x128
+      used without a model read: NumWorkgroups[1] x1152, SubgroupId x1280, WorkgroupId[0] x1152, WorkgroupId[1] x1152, WorkgroupId[2] x1152, out_sizes[0] x1152, out_sizes[1] x1152, out_sizes[2] x1152, padding_h x1024, padding_w x1024, stride_h x1024, stride_w x1024
+    races footprint: 6880 interpreted shared accesses, 7360 in Variant.events (480 guard-dropped drain reads only in the model), match
+case xlim1 [vXe2] shape [2147483647, 2147483647, 16, 46340, 46339, 6, 2, 2, 46341, 46341, 0, 0, 88048, 88048] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 16 num_k_steps 4 M 2147349260 m_tiles 67104665 grid [1, 65535, 1024]  nk 4; int32 limits: (W_out-1)*stride_w + (K_w-1)*dilation_w = INT32_MAX, input 2^31-1 wide; M = 2147349260; maxY 65535: grid y 65535, z 1025, last z partly early-return
+  pack x in [0,8) y < 16 (full grid): 2720 events, match
+    param reads: matched 608, hoisted 0, reloaded 1472; SPIR-V parameter uses logged 608, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x736, dims0[3]@iv0 x736
+  wg [0, 0, 0]: 6960 events in 7 intervals (bar 768, bufld:t_weight_packed 1024, cmld 96, cmst 16, fetch:t_bias 64, fetch:t_in 1024, imst 64, membar 768, param 2176, ret 128, shld 64, shst 768), match
+    param reads: matched 2176, hoisted 512, reloaded 0; SPIR-V parameter uses logged 8448, in intervals without a model read 5760
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv6 x128
+      used without a model read: NumWorkgroups[1] x512, SubgroupId x640, WorkgroupId[0] x512, WorkgroupId[1] x512, WorkgroupId[2] x512, out_sizes[0] x512, out_sizes[1] x512, out_sizes[2] x512, padding_h x384, padding_w x384, stride_h x384, stride_w x384
+    races footprint: 3392 interpreted shared accesses, 3840 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 62359, 1023]: 6840 events in 7 intervals (bar 768, bufld:t_weight_packed 1024, cmld 96, cmst 16, fetch:t_bias 24, fetch:t_in 1024, imst 24, membar 768, param 2176, ret 128, shld 24, shst 768), match
+    param reads: matched 2176, hoisted 512, reloaded 0; SPIR-V parameter uses logged 8448, in intervals without a model read 5760
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv6 x128
+      used without a model read: NumWorkgroups[1] x512, SubgroupId x640, WorkgroupId[0] x512, WorkgroupId[1] x512, WorkgroupId[2] x512, out_sizes[0] x512, out_sizes[1] x512, out_sizes[2] x512, padding_h x384, padding_w x384, stride_h x384, stride_w x384
+    races footprint: 3352 interpreted shared accesses, 3840 in Variant.events (488 guard-dropped drain reads only in the model), match
+  wg [0, 63947, 511]: 6960 events in 7 intervals (bar 768, bufld:t_weight_packed 1024, cmld 96, cmst 16, fetch:t_bias 64, fetch:t_in 1024, imst 64, membar 768, param 2176, ret 128, shld 64, shst 768), match
+    param reads: matched 2176, hoisted 512, reloaded 0; SPIR-V parameter uses logged 8448, in intervals without a model read 5760
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv6 x128
+      used without a model read: NumWorkgroups[1] x512, SubgroupId x640, WorkgroupId[0] x512, WorkgroupId[1] x512, WorkgroupId[2] x512, out_sizes[0] x512, out_sizes[1] x512, out_sizes[2] x512, padding_h x384, padding_w x384, stride_h x384, stride_w x384
+    races footprint: 3392 interpreted shared accesses, 3840 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 65534, 1023]: 1024 events in 1 intervals (param 896, ret 128), match
+    param reads: matched 896, hoisted 0, reloaded 0; SPIR-V parameter uses logged 896, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case xlim2 [vXe2] shape [2147483647, 2147483647, 16, 46340, 46339, 6, 2, 2, 46341, 46341, 2147483647, 2147483647, 88048, 88048] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 16 num_k_steps 4 M 2147349260 m_tiles 67104665 grid [1, 65535, 1024]  nk 4; as lim1 with padding INT32_MAX: positions down to -INT32_MAX
+  pack x in [0,8) y < 16 (full grid): 2720 events, match
+    param reads: matched 608, hoisted 0, reloaded 1472; SPIR-V parameter uses logged 608, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x736, dims0[3]@iv0 x736
+  wg [0, 0, 0]: 6960 events in 7 intervals (bar 768, bufld:t_weight_packed 1024, cmld 96, cmst 16, fetch:t_bias 64, fetch:t_in 1024, imst 64, membar 768, param 2176, ret 128, shld 64, shst 768), match
+    param reads: matched 2176, hoisted 512, reloaded 0; SPIR-V parameter uses logged 8448, in intervals without a model read 5760
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv6 x128
+      used without a model read: NumWorkgroups[1] x512, SubgroupId x640, WorkgroupId[0] x512, WorkgroupId[1] x512, WorkgroupId[2] x512, out_sizes[0] x512, out_sizes[1] x512, out_sizes[2] x512, padding_h x384, padding_w x384, stride_h x384, stride_w x384
+    races footprint: 3392 interpreted shared accesses, 3840 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 62359, 1023]: 6840 events in 7 intervals (bar 768, bufld:t_weight_packed 1024, cmld 96, cmst 16, fetch:t_bias 24, fetch:t_in 1024, imst 24, membar 768, param 2176, ret 128, shld 24, shst 768), match
+    param reads: matched 2176, hoisted 512, reloaded 0; SPIR-V parameter uses logged 8448, in intervals without a model read 5760
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv6 x128
+      used without a model read: NumWorkgroups[1] x512, SubgroupId x640, WorkgroupId[0] x512, WorkgroupId[1] x512, WorkgroupId[2] x512, out_sizes[0] x512, out_sizes[1] x512, out_sizes[2] x512, padding_h x384, padding_w x384, stride_h x384, stride_w x384
+    races footprint: 3352 interpreted shared accesses, 3840 in Variant.events (488 guard-dropped drain reads only in the model), match
+  wg [0, 63947, 511]: 6960 events in 7 intervals (bar 768, bufld:t_weight_packed 1024, cmld 96, cmst 16, fetch:t_bias 64, fetch:t_in 1024, imst 64, membar 768, param 2176, ret 128, shld 64, shst 768), match
+    param reads: matched 2176, hoisted 512, reloaded 0; SPIR-V parameter uses logged 8448, in intervals without a model read 5760
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv6 x128
+      used without a model read: NumWorkgroups[1] x512, SubgroupId x640, WorkgroupId[0] x512, WorkgroupId[1] x512, WorkgroupId[2] x512, out_sizes[0] x512, out_sizes[1] x512, out_sizes[2] x512, padding_h x384, padding_w x384, stride_h x384, stride_w x384
+    races footprint: 3392 interpreted shared accesses, 3840 in Variant.events (448 guard-dropped drain reads only in the model), match
+  wg [0, 65534, 1023]: 1024 events in 1 intervals (param 896, ret 128), match
+    param reads: matched 896, hoisted 0, reloaded 0; SPIR-V parameter uses logged 896, in intervals without a model read 0
+    races footprint: 0 interpreted shared accesses, 0 in Variant.events (0 guard-dropped drain reads only in the model), match
+case xlim3 [vXe2] shape [9, 9, 16, 9, 9, 134217723, 1, 1, 1, 1, 0, 0, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 33554431 packed_k4 4 num_k_steps 1 M 81 m_tiles 3 grid [2097152, 3, 1]  nk 1; packed_k4 * N4 * 16 at the F:227 limit: N4 = 33554431, C_out = 134217723 (last channel tile: fetch_w clamp at N4-1)
+  pack x in [0,16) y < 4 (columns read): 5760 events, match
+    param reads: matched 448, hoisted 0, reloaded 3968; SPIR-V parameter uses logged 448, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x1984, dims0[3]@iv0 x1984
+  pack x in [16777216,16777232) y < 4 (columns read): 5760 events, match
+    param reads: matched 448, hoisted 0, reloaded 3968; SPIR-V parameter uses logged 448, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x1984, dims0[3]@iv0 x1984
+  pack x in [33554416,33554431) y < 4 (columns read): 5320 events, match
+    param reads: matched 420, hoisted 0, reloaded 3656; SPIR-V parameter uses logged 420, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x1828, dims0[3]@iv0 x1828
+  wg [0, 0, 0]: 4968 events in 4 intervals (bar 384, bufld:t_weight_packed 256, cmld 24, cmst 16, fetch:t_bias 512, fetch:t_in 256, imst 512, membar 384, param 1792, ret 128, shld 512, shst 192), match
+    param reads: matched 1792, hoisted 128, reloaded 0; SPIR-V parameter uses logged 3072, in intervals without a model read 1152
+      hoisted: LocalInvocationId[0]@iv3 x128
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x256, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128
+    races footprint: 1728 interpreted shared accesses, 1728 in Variant.events (0 guard-dropped drain reads only in the model), match
+  wg [2097151, 2, 0]: 4197 events in 4 intervals (bar 384, bufld:t_weight_packed 256, cmld 24, cmst 16, fetch:t_bias 255, fetch:t_in 256, imst 255, membar 384, param 1792, ret 128, shld 255, shst 192), match
+    param reads: matched 1792, hoisted 128, reloaded 0; SPIR-V parameter uses logged 3072, in intervals without a model read 1152
+      hoisted: LocalInvocationId[0]@iv3 x128
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x256, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128
+    races footprint: 1471 interpreted shared accesses, 1728 in Variant.events (257 guard-dropped drain reads only in the model), match
+  wg [2097151, 0, 0]: 4872 events in 4 intervals (bar 384, bufld:t_weight_packed 256, cmld 24, cmst 16, fetch:t_bias 480, fetch:t_in 256, imst 480, membar 384, param 1792, ret 128, shld 480, shst 192), match
+    param reads: matched 1792, hoisted 128, reloaded 0; SPIR-V parameter uses logged 3072, in intervals without a model read 1152
+      hoisted: LocalInvocationId[0]@iv3 x128
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x256, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128
+    races footprint: 1696 interpreted shared accesses, 1728 in Variant.events (32 guard-dropped drain reads only in the model), match
+  wg [1048576, 1, 0]: 4968 events in 4 intervals (bar 384, bufld:t_weight_packed 256, cmld 24, cmst 16, fetch:t_bias 512, fetch:t_in 256, imst 512, membar 384, param 1792, ret 128, shld 512, shst 192), match
+    param reads: matched 1792, hoisted 128, reloaded 0; SPIR-V parameter uses logged 3072, in intervals without a model read 1152
+      hoisted: LocalInvocationId[0]@iv3 x128
+      used without a model read: NumWorkgroups[1] x128, SubgroupId x256, WorkgroupId[0] x128, WorkgroupId[1] x128, WorkgroupId[2] x128, out_sizes[0] x128, out_sizes[1] x128, out_sizes[2] x128
+    races footprint: 1728 interpreted shared accesses, 1728 in Variant.events (0 guard-dropped drain reads only in the model), match
+case xnoh3 [vXe2] shape [4, 4, 5, 4, 4, 8, 3, 3, 1, 1, 1, 1, 1, 1] maxY 65535 epi Epi { has_act: false, act_op: 0, has_res: false, has_scale: false, res_op: 0 }
+  N4 2 packed_k4 20 num_k_steps 5 M 16 m_tiles 1 grid [1, 1, 1]  nk 5; expect: out-of-bounds; C_in 5 violates H3 (F:219): the TAP_UNIFORM path reads channel texels past C4 [outside the host checks: Shape.Ok True, VOk False]
+  pack x in [0,8) y < 20 (full grid): 2880 events, match
+    param reads: matched 760, hoisted 0, reloaded 1440; SPIR-V parameter uses logged 760, in intervals without a model read 0
+      reloaded: dims0[2]@iv0 x720, dims0[3]@iv0 x720
+  wg [0, 0, 0]: 7976 events in 8 intervals (bar 896, bufld:t_weight_packed 1280, cmld 120, cmst 16, fetch:t_bias 32, fetch:t_in 1280, imst 32, membar 896, param 2304, ret 128, shld 32, shst 960), match
+    param reads: matched 2304, hoisted 640, reloaded 0; SPIR-V parameter uses logged 10240, in intervals without a model read 7296
+      hoisted: LocalInvocationId[0]@iv1 x128, LocalInvocationId[0]@iv2 x128, LocalInvocationId[0]@iv3 x128, LocalInvocationId[0]@iv4 x128, LocalInvocationId[0]@iv7 x128
+      used without a model read: NumWorkgroups[1] x640, SubgroupId x768, WorkgroupId[0] x640, WorkgroupId[1] x640, WorkgroupId[2] x640, out_sizes[0] x640, out_sizes[1] x640, out_sizes[2] x640, padding_h x512, padding_w x512, stride_h x512, stride_w x512
+    expected: 960 out-of-bounds fetches of t_in, first out-of-bounds fetch of t_in at [0, 0, 2] (extent [4, 4, 2])
+    races footprint: 4064 interpreted shared accesses, 4544 in Variant.events (480 guard-dropped drain reads only in the model), match
+barrier pairing vAmd: m1=G482 m2=G490 m3=G394 m4=G408 s1=G483 s2=G491 s3=G395 s4=G409
+barrier pairing vAmdU: m1=G482 m2=G490 m3=G394 m4=G408 s1=G483 s2=G491 s3=G395 s4=G409
+barrier pairing vXe2: m1=G482 m2=G490 m3=G394 m4=G408 s1=G483 s2=G491 s3=G395 s4=G409
+parameter reads (Input, Uniform, PushConstant: read-only; model reads matched by a SPIR-V load: 218840):
+  hoisted param reads: 39168 (model read with no load in its interval, served by a SPIR-V use there of a value loaded earlier)
+  reloaded param reads: 429554 (SPIR-V loads beyond the first of a field and value in an interval)
+  SPIR-V parameter uses logged: 689816; (agent, interval) pairs using a derived value of a field the model does not read there: 431808 (reported, not failures)
+    hoisted LocalInvocationId[0]@iv1 x4672
+    hoisted LocalInvocationId[0]@iv10 x1024
+    hoisted LocalInvocationId[0]@iv11 x2496
+    hoisted LocalInvocationId[0]@iv12 x192
+    hoisted LocalInvocationId[0]@iv13 x256
+    hoisted LocalInvocationId[0]@iv14 x960
+    hoisted LocalInvocationId[0]@iv15 x192
+    hoisted LocalInvocationId[0]@iv16 x192
+    hoisted LocalInvocationId[0]@iv17 x192
+    hoisted LocalInvocationId[0]@iv18 x128
+    hoisted LocalInvocationId[0]@iv19 x128
+    hoisted LocalInvocationId[0]@iv2 x3904
+    hoisted LocalInvocationId[0]@iv20 x192
+    hoisted LocalInvocationId[0]@iv21 x128
+    hoisted LocalInvocationId[0]@iv22 x128
+    hoisted LocalInvocationId[0]@iv23 x128
+    hoisted LocalInvocationId[0]@iv24 x128
+    hoisted LocalInvocationId[0]@iv25 x128
+    hoisted LocalInvocationId[0]@iv26 x128
+    hoisted LocalInvocationId[0]@iv29 x128
+    hoisted LocalInvocationId[0]@iv3 x6272
+    hoisted LocalInvocationId[0]@iv4 x3456
+    hoisted LocalInvocationId[0]@iv5 x2624
+    hoisted LocalInvocationId[0]@iv6 x3712
+    hoisted LocalInvocationId[0]@iv7 x2688
+    hoisted LocalInvocationId[0]@iv8 x2560
+    hoisted LocalInvocationId[0]@iv9 x1024
+    hoisted in_sizes@iv1 x832
+    hoisted in_sizes@iv10 x64
+    hoisted in_sizes@iv2 x64
+    hoisted in_sizes@iv3 x64
+    hoisted in_sizes@iv4 x64
+    hoisted in_sizes@iv5 x64
+    hoisted in_sizes@iv6 x64
+    hoisted in_sizes@iv7 x64
+    hoisted in_sizes@iv8 x64
+    hoisted in_sizes@iv9 x64
+    reloaded activation_a@iv11 x80
+    reloaded activation_a@iv4 x48
+    reloaded activation_b@iv11 x40
+    reloaded activation_b@iv4 x24
+    reloaded dims0[2]@iv0 x209081
+    reloaded dims0[3]@iv0 x209081
+    reloaded in_sizes@iv0 x1792
+    reloaded in_sizes@iv1 x1280
+    reloaded in_sizes@iv10 x320
+    reloaded in_sizes@iv11 x320
+    reloaded in_sizes@iv12 x64
+    reloaded in_sizes@iv13 x64
+    reloaded in_sizes@iv14 x64
+    reloaded in_sizes@iv15 x64
+    reloaded in_sizes@iv16 x64
+    reloaded in_sizes@iv17 x64
+    reloaded in_sizes@iv2 x1280
+    reloaded in_sizes@iv3 x1216
+    reloaded in_sizes@iv4 x832
+    reloaded in_sizes@iv5 x832
+    reloaded in_sizes@iv6 x832
+    reloaded in_sizes@iv7 x832
+    reloaded in_sizes@iv8 x832
+    reloaded in_sizes@iv9 x320
+    reloaded residual_alpha@iv11 x80
+    reloaded residual_alpha@iv4 x48
+    used without a model read NumWorkgroups[1] x37760
+    used without a model read SubgroupId x44864
+    used without a model read WorkgroupId[0] x37760
+    used without a model read WorkgroupId[1] x37760
+    used without a model read WorkgroupId[2] x37760
+    used without a model read out_sizes[0] x37760
+    used without a model read out_sizes[1] x37760
+    used without a model read out_sizes[2] x37760
+    used without a model read padding_h x30656
+    used without a model read padding_w x30656
+    used without a model read stride_h x30656
+    used without a model read stride_w x30656
+total events compared: 1334070; failures: 0

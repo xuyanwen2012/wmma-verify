@@ -1,0 +1,12 @@
+HOST_MAX_RANGE=134217728 host tv/host/range.txt (lengths in f16 elements, 2 bytes each):
+job dg_wr amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr
+tensor tmp7 buffer 67113824
+job dg_bt amd_t32x64_f32_alc_af_sd_dg_tu_bt
+tensor tmp7 buffer 67055616
+job dg_over amd_t32x64_f32_alc_af_sd_dg_tu_bt
+ineligible the packed weights take 134221824 bytes, more than maxStorageBufferRange 134217728
+job pw_wr amd_t32x64_f32_alc_af_sd_bt_wr
+tensor tmp7 buffer 67141632
+tensor tmp8 buffer 67174416
+job pw_sd amd_t32x64_f32_alc_af_sd
+tensor tmp7 buffer 67141632

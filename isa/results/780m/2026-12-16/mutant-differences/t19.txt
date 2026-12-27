@@ -1,0 +1,10 @@
+# check 3 differences of perturbation t19 (two buffer reads (bufld): data swapped) (case uearly32: wg: [category] ...)
+# 8 differences
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 0 read 0: SPIR-V w(0,8,0), ISA w(0,0,0)
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 2 read 0: SPIR-V w(1,8,0), ISA w(1,0,0)
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 4 read 0: SPIR-V w(2,8,0), ISA w(2,0,0)
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 6 read 0: SPIR-V w(3,8,0), ISA w(3,0,0)
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 64 read 0: SPIR-V w(0,0,0), ISA w(0,8,0)
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 66 read 0: SPIR-V w(1,0,0), ISA w(1,8,0)
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 68 read 0: SPIR-V w(2,0,0), ISA w(2,8,0)
+wg [0, 0, 0]: [buffer read data] interval 0 inv 0 t_weight_packed byte 70 read 0: SPIR-V w(3,0,0), ISA w(3,8,0)

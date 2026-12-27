@@ -1,0 +1,61 @@
+vAmd basic32 against the model of vAmd: pack: match; conv, work group (0,0,0): match (0 events only in the shader, 0 only in the model, 0 diagnostics)
+vAmd strided against the model of vAmd: pack: match; conv, work group (0,0,0): match (0 events only in the shader, 0 only in the model, 0 diagnostics)
+vAmd strided32 against the model of vAmd: pack: match; conv, work group (0,0,0): match (0 events only in the shader, 0 only in the model, 0 diagnostics)
+vAmdU basic32 against the model of vAmdU: pack: match; conv, work group (0,0,0): match (0 events only in the shader, 0 only in the model, 0 diagnostics)
+vAmdU strided32 against the model of vAmdU: pack: match; conv, work group (0,0,0): match (0 events only in the shader, 0 only in the model, 0 diagnostics)
+vXe2 basic32 against the model of vXe2: pack: match; conv, work group (0,0,0): match (0 events only in the shader, 0 only in the model, 0 diagnostics)
+vXe2 strided32 against the model of vXe2: pack: match; conv, work group (0,0,0): match (0 events only in the shader, 0 only in the model, 0 diagnostics)
+single_amd basic32 against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (12783 events only in the shader, 11631 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bar","b":"s1","ex":2,"mem":2,"sem":264}
+    only in the model: {"iv":0,"inv":0,"k":"bar","b":"G483","ex":2,"mem":2,"sem":264}
+single_amd strided against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (4000 events only in the shader, 3744 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bar","b":"s1","ex":2,"mem":2,"sem":264}
+    only in the model: {"iv":0,"inv":0,"k":"bar","b":"G483","ex":2,"mem":2,"sem":264}
+single_amd strided32 against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (9800 events only in the shader, 9032 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bar","b":"s1","ex":2,"mem":2,"sem":264}
+    only in the model: {"iv":0,"inv":0,"k":"bar","b":"G483","ex":2,"mem":2,"sem":264}
+single_xe2 basic32 against the model of vXe2: pack: match; conv, work group (0,0,0): MISMATCH (24552 events only in the shader, 19944 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bar","b":"s1","ex":2,"mem":2,"sem":264}
+    only in the model: {"iv":0,"inv":0,"k":"bar","b":"G483","ex":2,"mem":2,"sem":264}
+single_xe2 strided32 against the model of vXe2: pack: match; conv, work group (0,0,0): MISMATCH (17862 events only in the shader, 14790 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bar","b":"s1","ex":2,"mem":2,"sem":264}
+    only in the model: {"iv":0,"inv":0,"k":"bar","b":"G483","ex":2,"mem":2,"sem":264}
+tile16x32 basic32 against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (3652 events only in the shader, 8914 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"shst","at":160,"val":["w(0,0,0)","w(1,0,0)","w(2,0,0)","w(3,0,0)","w(4,0,0)","w(5,0,0)","w(6,0,0)","w(7,0,0)"]}
+    only in the model: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":16}
+tile16x32 strided against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (1192 events only in the shader, 3518 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"shst","at":160,"val":["w(0,0,0)","w(1,0,0)","w(2,0,0)","w(3,0,0)","w(4,0,0)","w(5,0,0)","w(6,0,0)","w(7,0,0)"]}
+    only in the model: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":144}
+tile16x32 strided32 against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (3106 events only in the shader, 7768 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"shst","at":160,"val":["w(0,0,0)","w(1,0,0)","w(2,0,0)","w(3,0,0)","w(4,0,0)","w(5,0,0)","w(6,0,0)","w(7,0,0)"]}
+    only in the model: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":144}
+revk basic32 against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (8808 events only in the shader, 8808 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":512}
+    only in the model: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":0}
+revk strided against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (2896 events only in the shader, 2896 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":1008}
+    only in the model: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":0}
+revk strided32 against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (7632 events only in the shader, 7632 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":2880}
+    only in the model: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":0}
+splitk basic32 against the model of vAmd: pack: match; conv: CANNOT HANDLE: OpFAdd on Acc { name: "0+A1.0*B1.320+A1.2*B1.464+A3.0*B3.320
+splitk strided against the model of vAmd: pack: match; conv: CANNOT HANDLE: OpFAdd on Acc { name: "0+A1.0*B1.320+A1.2*B1.464", init: "0"
+splitk strided32 against the model of vAmd: pack: match; conv: CANNOT HANDLE: OpFAdd on Acc { name: "0+A1.0*B1.320+A1.2*B1.464+A3.0*B3.320
+ntile basic32 against the model of vAmd: pack: MISMATCH (568 events only in the shader, 568 only in the model); conv, work group (0,0,0): MISMATCH (4464 events only in the shader, 4464 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":24}
+    only in the model: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":20}
+ntile strided against the model of vAmd: pack: MISMATCH (1144 events only in the shader, 1144 only in the model); conv, work group (0,0,0): MISMATCH (984 events only in the shader, 984 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":16}
+    only in the model: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":144}
+ntile strided32 against the model of vAmd: pack: MISMATCH (3448 events only in the shader, 3448 only in the model); conv, work group (0,0,0): MISMATCH (3048 events only in the shader, 3048 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":16}
+    only in the model: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":144}
+scalar basic32 against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (8037 events only in the shader, 13309 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"bufld","buf":"t_weight_packed","at":256}
+    only in the model: {"iv":0,"inv":0,"k":"bar","b":"G483","ex":2,"mem":2,"sem":264}
+scalar strided against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (1966 events only in the shader, 4702 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"fetch","img":"t_bias","at":[0,0]}
+    only in the model: {"iv":0,"inv":0,"k":"bar","b":"G483","ex":2,"mem":2,"sem":264}
+scalar strided32 against the model of vAmd: pack: match; conv, work group (0,0,0): MISMATCH (10420 events only in the shader, 10404 only in the model, 0 diagnostics)
+    only in the shader: {"iv":0,"inv":0,"k":"fetch","img":"t_bias","at":[0,0]}
+    only in the model: {"iv":0,"inv":0,"k":"bar","b":"G483","ex":2,"mem":2,"sem":264}

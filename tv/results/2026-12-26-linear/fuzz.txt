@@ -1,0 +1,192 @@
+seeds 1..500
+ACCEPT               22
+REJECT   bounds      83
+REJECT   ownership   11
+REJECT   race        68
+REJECT   uniformity  12
+REJECT   value       151
+UNKNOWN              153
+total 500
+
+CRASH:
+
+TIMEOUT:
+
+ACCEPT:
+  51 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 525 %3458: opcode 195 -> 194
+  55 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: instruction 329 (opcode 65, %535): operand 4 %1402 -> %259
+  82 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: constant %145: 2560 -> 2559
+  89 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %145: 2560 -> 2559
+  108 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: constant %3801: 2048 -> 2049
+  135 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %368: 32 -> 64
+  244 pack_q4_linear_weight_texture2d: instruction 188 (opcode 177, %1405): operands 3 and 4 swapped
+  245 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: constant %559: 1280 -> 1281
+  254 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 233 (opcode 65, %81): operands 4 and 5 swapped
+  263 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %368: 32 -> 64
+  268 pack_q4_linear_weight_texture2d: instruction 359 %878: opcode 197 -> 198
+  295 pack_q4_linear_weight_texture2d: instruction 412 %964: opcode 197 -> 198
+  311 pack_q4_linear_weight_texture2d: instruction 188 (opcode 177, %1405): operands 4 and 3 swapped
+  329 pack_q4_linear_weight_texture2d: instruction 230 (opcode 177, %1462): operands 4 and 3 swapped
+  362 pack_q4_linear_weight_texture2d: instruction 338 %691: opcode 197 -> 198
+  388 pack_q4_linear_weight_texture2d: instruction 174 (opcode 177, %1386): operands 3 and 4 swapped
+  402 pack_q4_linear_weight_texture2d: instruction 279 %578: opcode 194 -> 195
+  413 pack_q4_linear_weight_texture2d: instruction 433 %1028: opcode 197 -> 198
+  415 pack_q4_linear_weight_texture2d: instruction 532 %1218: opcode 194 -> 195
+  429 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: instruction 246 %557: opcode 197 -> 198
+  450 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: instruction 682 %1295: opcode 195 -> 194
+  483 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: instruction 164 %289: opcode 166 -> 167
+
+UNKNOWN:
+  2 pack_q4_linear_weight_texture2d: constant %137: 16 -> 32  | pack shader, shift by 32 (undefined) for some values of q[0][2] (OpShiftLeftLogical at word 1218)
+  6 pack_q4_linear_weight_texture2d: instruction 320 (opcode 196, %673): operand 4 %126 -> %297  | pack shader, shift by 103 (undefined) for some values of q[4][7] (OpShiftLeftLogical at word 1360)
+  10 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %79: 8 -> 9  | quantize shader, dot product of bytes that are not elements
+  12 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 719 (opcode 132, %1364): operand 4 %1575 -> %1360  | an int32 cooperative-matrix sum that may overflow (bound 4398046543872)
+  13 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %93: 3 -> 2  | cooperative matrix with a scope other than Subgroup
+  14 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %55: 1266679808 -> 0  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  16 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 669 (opcode 128, %2241): operand 3 %2209 -> %2564  | an address that depends on data
+  17 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %91: 24 -> 25  | quantize shader, dot product of bytes that are not elements
+  20 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %73: 255 -> 510  | quantize shader, dot product of bytes that are not elements
+  21 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 1050 (opcode 4457, %1711): operands 5 and 4 swapped  | cooperative-matrix layout 10
+  22 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: constant %69: 2147483648 -> 0  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  28 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %72: 2139095040 -> 2139095039  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  29 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %85: 16 -> 32  | quantize shader, shift by 32 (undefined) for some values of xq[0][2] (OpShiftLeftLogical at word 1043)
+  35 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %109: 127 -> 126  | quantize shader, dot product of bytes that are not elements
+  36 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %152: 1 -> 2  | cooperative-matrix layout 2
+  38 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %79: 8 -> 16  | quantize shader, dot product of bytes that are not elements
+  40 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 986 (opcode 169, %1403): operand 5 %1400 -> %50  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  42 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %91: 24 -> 23  | quantize shader, dot product of bytes that are not elements
+  44 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %57: 2147483648 -> 2147483647  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  48 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %85: 16 -> 15  | quantize shader, dot product of bytes that are not elements
+  50 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %46: 864026624 -> 864026623  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  52 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 857 (opcode 4458, %1441): operands 3 and 4 swapped  | a cooperative store to a buffer that is not f16 elements of the output
+  56 pack_q4_linear_weight_texture2d: constant %129: 24 -> 25  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  63 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %46: 864026624 -> 864026625  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  64 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %30: 13 -> 12  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  65 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %57: 2147483648 -> 2147483647  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  74 pack_q4_linear_weight_texture2d: instruction 335 %688: opcode 197 -> 199  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  81 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: instruction 276 (opcode 128, %366): operand 4 %85 -> %704  | quantize shader, comparison of integers that depend on data (OpSLessThan at word 769)
+  90 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: constant %58: 864026624 -> 0  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  93 pack_q4_linear_weight_texture2d: instruction 543 (opcode 196, %1246): operands 4 and 3 swapped  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  95 pack_q4_linear_weight_texture2d: instruction 335 %688: opcode 197 -> 199  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  104 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %72: 2139095040 -> 2139095041  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  110 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 988 (opcode 128, %1314): operand 3 %1437 -> %1327  | too many instructions (a loop that does not end?)
+  111 pack_q4_linear_weight_texture2d: instruction 543 (opcode 196, %1246): operand 4 %126 -> %1142  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  118 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %79: 8 -> 16  | quantize shader, dot product of bytes that are not elements
+  124 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 536 (opcode 128, %1794): operand 3 %2619 -> %2550  | an address that depends on data
+  126 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: instruction 250 %561: opcode 197 -> 199  | quantize shader, dot product of bytes that are not elements
+  127 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %167: 1 -> 2  | cooperative-matrix layout 2
+  129 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %127: 1065353216 -> 1065353215  | quantize shader, dot product of bytes that are not elements
+  130 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %73: 255 -> 254  | quantize shader, dot product of bytes that are not elements
+  131 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 732 (opcode 128, %991): operand 3 %987 -> %2536  | an address that depends on data
+  134 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %60: 2139095040 -> 2139095041  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  136 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: instruction 244 (opcode 199, %555): operand 4 %73 -> %301  | quantize shader, dot product of bytes that are not elements
+  145 pack_q4_linear_weight_texture2d: instruction 538 (opcode 194, %1236): operands 3 and 4 swapped  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  147 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %108: 4294967168 -> 0  | quantize shader, dot product of bytes that are not elements
+  148 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 771 (opcode 132, %1068): operand 4 %343 -> %2562  | an address that depends on data
+  150 pack_q4_linear_weight_texture2d: instruction 530 (opcode 194, %1212): operand 4 %133 -> %602  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  152 pack_q4_linear_weight_texture2d: instruction 480 (opcode 197, %1108): operand 3 %1105 -> %137  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  155 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: instruction 240 %551: opcode 199 -> 198  | quantize shader, dot product of bytes that are not elements
+  156 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 983 (opcode 186, %1399): operands 3 and 4 swapped  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  164 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %69: 2147483648 -> 0  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  167 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 426 (opcode 128, %1194): operand 3 %115 -> %3548  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: missing x[0][1]*q[0][1]*s[0][0], x[0][5]*q[0][5]*s[0][0], ... (8 terms); e
+  171 pack_q4_linear_weight_texture2d: instruction 485 (opcode 196, %1113): operand 3 %1112 -> %597  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  173 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %93: 3 -> 2  | cooperative matrix with a scope other than Subgroup
+  174 pack_q4_linear_weight_texture2d: instruction 530 (opcode 194, %1212): operand 4 %133 -> %1051  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  176 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: instruction 961 (opcode 128, %1540): operand 3 %1001 -> %1170  | an address that depends on data
+  178 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %132: 6 -> 12  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: missing x[0][3]*q[0][3]*s[0][0], x[0][7]*q[0][7]*s[0][0], ... (24 terms); 
+  180 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 469 (opcode 195, %3365): operand 4 %1204 -> %3635  | work group [0, 0, 0]: output y[0][1], written by invocation 0: differs in form from the definition, no numeric witness found: missing x[0][2]*q[1][2]*s[1][0], x[0][6]*q[1][6]*s[1][0], ... (8 terms); e
+  181 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %73: 255 -> 256  | quantize shader, dot product of bytes that are not elements
+  183 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: instruction 1050 (opcode 186, %1378): operand 4 %79 -> %1375  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  185 pack_q4_linear_weight_texture2d: instruction 315 (opcode 194, %658): operands 4 and 3 swapped  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  186 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %152: 1 -> 0  | too many instructions (a loop that does not end?)
+  188 pack_q4_linear_weight_texture2d: constant %129: 24 -> 48  | pack shader, shift by 48 (undefined) for some values of q[0][3] (OpShiftLeftLogical at word 1188)
+  191 pack_q4_linear_weight_texture2d: instruction 474 %1102: opcode 197 -> 199  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  193 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %109: 127 -> 254  | quantize shader, dot product of bytes that are not elements
+  195 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %108: 4294967168 -> 4294967167  | quantize shader, dot product of bytes that are not elements
+  196 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %109: 127 -> 128  | quantize shader, dot product of bytes that are not elements
+  200 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %43: 13 -> 12  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  202 pack_q4_linear_weight_texture2d: instruction 402 (opcode 196, %954): operands 4 and 3 swapped  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  203 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %43: 13 -> 12  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  207 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %85: 16 -> 15  | quantize shader, dot product of bytes that are not elements
+  212 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %38: 4294959104 -> 4294950912  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  216 pack_q4_linear_weight_texture2d: instruction 538 (opcode 194, %1236): operand 4 %126 -> %571  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  219 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %109: 127 -> 128  | quantize shader, dot product of bytes that are not elements
+  220 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %85: 16 -> 0  | quantize shader, dot product of bytes that are not elements
+  222 pack_q4_linear_weight_texture2d: constant %129: 24 -> 48  | pack shader, shift by 48 (undefined) for some values of q[0][3] (OpShiftLeftLogical at word 1188)
+  223 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 662 (opcode 65, %2215): operand 4 %2209 -> %2536  | an address that depends on data
+  225 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: instruction 241 (opcode 199, %552): operand 4 %73 -> %258  | quantize shader, dot product of bytes that are not elements
+  228 pack_q4_linear_weight_texture2d: constant %129: 24 -> 23  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  229 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %108: 4294967168 -> 4294967169  | quantize shader, dot product of bytes that are not elements
+  233 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %85: 16 -> 15  | quantize shader, dot product of bytes that are not elements
+  238 pack_q4_linear_weight_texture2d: instruction 357 %876: opcode 199 -> 197  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  239 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %78: 1199562752 -> 0  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  240 pack_q4_linear_weight_texture2d: instruction 560 (opcode 196, %1263): operand 4 %61 -> %555  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  252 pack_q4_linear_weight_texture2d: constant %137: 16 -> 15  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  253 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %127: 1065353216 -> 2130706432  | quantize shader, dot product of bytes that are not elements
+  261 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 631 (opcode 128, %1955): operand 4 %318 -> %2576  | an address that depends on data
+  265 pack_q4_linear_weight_texture2d: constant %129: 24 -> 23  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  270 pack_q4_linear_weight_texture2d: constant %137: 16 -> 17  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  271 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %208: 1 -> 2  | cooperative-matrix layout 2
+  272 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %60: 2139095040 -> 0  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  278 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 570 (opcode 132, %806): operand 3 %95 -> %2536  | an address that depends on data
+  280 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 883 (opcode 4458, %1572): operands 3 and 4 swapped  | a cooperative store to a buffer that is not f16 elements of the output
+  283 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %127: 1065353216 -> 0  | quantize shader, dot product of bytes that are not elements
+  285 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: instruction 233 (opcode 80, %537): operand 6 %536 -> %127  | quantize shader, dot product of bytes that are not elements
+  286 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %43: 1266679808 -> 1266679809  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  288 pack_q4_linear_weight_texture2d: instruction 555 (opcode 197, %1258): operand 4 %1257 -> %1111  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  292 pack_q4_linear_weight_texture2d: instruction 463 (opcode 194, %1086): operand 4 %126 -> %571  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  300 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %85: 16 -> 17  | quantize shader, dot product of bytes that are not elements
+  307 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %127: 1065353216 -> 1065353215  | quantize shader, dot product of bytes that are not elements
+  313 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %109: 127 -> 126  | quantize shader, dot product of bytes that are not elements
+  316 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: instruction 1046 (opcode 199, %1372): operand 3 %1349 -> %1352  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  318 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: instruction 242 (opcode 196, %553): operands 3 and 4 swapped  | quantize shader, shift by 128 (undefined) for some values of xq[0][1] (OpShiftLeftLogical at word 1027)
+  323 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %73: 255 -> 254  | quantize shader, dot product of bytes that are not elements
+  326 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: instruction 694 (opcode 132, %1309): operand 3 %96 -> %2654  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: missing x[0][34]*q[0][34]*s[0][1], x[0][38]*q[0][38]*s[0][1], ... (16 term
+  327 pack_q4_linear_weight_texture2d: instruction 501 (opcode 194, %1171): operand 4 %141 -> %943  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  331 pack_q4_linear_weight_texture2d: constant %141: 12 -> 11  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  337 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 956 (opcode 195, %3265): operand 4 %1309 -> %3203  | work group [0, 0, 0]: output y[0][2], written by invocation 0: differs in form from the definition, no numeric witness found: missing x[0][34]*q[2][34]*s[2][1], x[0][38]*q[2][38]*s[2][1], ... (16 term
+  338 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %167: 1 -> 0  | too many instructions (a loop that does not end?)
+  343 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 706 (opcode 4457, %2537): operand 5 %151 -> %3613  | a layout or stride that is not a known integer
+  348 pack_q4_linear_weight_texture2d: instruction 526 (opcode 194, %1200): operands 3 and 4 swapped  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  351 pack_q4_linear_weight_texture2d: instruction 366 %885: opcode 199 -> 198  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  356 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: instruction 246 (opcode 196, %557): operands 4 and 3 swapped  | quantize shader, shift by 128 (undefined) for some values of xq[0][2] (OpShiftLeftLogical at word 1047)
+  357 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 688 (opcode 4457, %764): operand 5 %151 -> %1169  | a layout or stride that is not a known integer
+  359 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: instruction 688 (opcode 124, %1302): operand 3 %1301 -> %1143  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: missing x[0][33]*q[0][33]*s[0][1], x[0][37]*q[0][37]*s[0][1], ... (16 term
+  360 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: constant %58: 864026624 -> 864026623  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  361 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: instruction 242 (opcode 197, %553): operand 3 %548 -> %277  | quantize shader, dot product of bytes that are not elements
+  367 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %58: 864026624 -> 864026623  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  369 pack_q4_linear_weight_texture2d: instruction 469 (opcode 199, %1097): operand 4 %65 -> %686  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  370 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %167: 1 -> 2  | cooperative-matrix layout 2
+  371 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %137: 0 -> 1  | work group [0, 0, 0]: output y[0][0], written by subgroup 0: differs in form from the definition, no numeric witness found: extra 0.000000000000000000000000000000000000000000001401298464324817*sx[0], 
+  373 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: instruction 803 (opcode 128, %2470): operand 4 %240 -> %2428  | an address that depends on data
+  375 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 704 (opcode 128, %2533): operand 4 %3785 -> %3649  | an address that depends on data
+  376 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %127: 1065353216 -> 0  | quantize shader, dot product of bytes that are not elements
+  383 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: instruction 210 (opcode 80, %742): operand 3 %665 -> %448  | quantize shader, dot product of bytes that are not elements
+  391 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 721 (opcode 65, %1012): operand 4 %1461 -> %2160  | an address that depends on data
+  395 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %461: 264 -> 265  | OpControlBarrier at word 1642: memory semantics 0x109
+  397 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %39: 4095 -> 8190  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  401 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %49: 947912704 -> 947912705  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  403 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: constant %253: 256 -> 0  | too many instructions (a loop that does not end?)
+  404 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %61: 947912704 -> 1895825408  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  420 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_: constant %69: 2147483648 -> 2147483649  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  425 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: instruction 400 (opcode 133, %500): operand 4 %499 -> %46  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: missing -sx[0]*zp[0]*q[0][0]*s[0][0], -sx[0]*zp[0]*q[0][1]*s[0][0], ... (2
+  426 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 913 (opcode 80, %1338): operand 3 %1334 -> %484  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: missing x[0][32]*q[0][32]*s[0][1], x[0][33]*q[0][33]*s[0][1], ... (32 term
+  430 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: instruction 795 (opcode 65, %1741): operand 4 %1740 -> %2564  | an address that depends on data
+  431 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %22: 134744072 -> 134744073  | an int32 cooperative-matrix sum that may overflow (bound 4398046511104)
+  436 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %49: 947912704 -> 947912705  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  443 pack_q4_linear_weight_texture2d: instruction 497 (opcode 194, %1159): operand 4 %78 -> %1081  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  445 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %91: 24 -> 0  | quantize shader, dot product of bytes that are not elements
+  446 pack_q4_linear_weight_texture2d: instruction 463 (opcode 194, %1086): operands 3 and 4 swapped  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  447 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_: constant %25: 4095 -> 0  | work group [0, 0, 0]: output y[0][0], written by invocation 0: differs in form from the definition, no numeric witness found: Unknown("Sel in an output")
+  448 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_hal: constant %22: 134744072 -> 134744073  | an int32 cooperative-matrix sum that may overflow (bound 4398046511104)
+  455 pack_q4_linear_weight_texture2d: constant %61: 4 -> 0  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  457 pack_q4_linear_weight_texture2d: constant %141: 12 -> 13  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  459 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: instruction 237 (opcode 12, %544): operand 7 %609 -> %314  | quantize shader, dot product of bytes that are not elements
+  461 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: instruction 212 (opcode 80, %740): operand 3 %645 -> %449  | quantize shader, dot product of bytes that are not elements
+  462 quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_hal: constant %79: 8 -> 9  | quantize shader, dot product of bytes that are not elements
+  472 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 1021 (opcode 132, %892): operand 4 %229 -> %1169  | an address that depends on data
+  479 pack_q4_linear_weight_texture2d: instruction 332 %685: opcode 197 -> 199  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  486 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 1196 (opcode 65, %1489): operand 5 %46 -> %3649  | an address that depends on data
+  489 linear_q4gsw_wmma_t256x128k32g18s32btf32c_texture3d_texture2d_: instruction 649 (opcode 80, %2446): operand 4 %2441 -> %548  | work group [0, 0, 0]: output y[192][0], written by invocation 0: differs in form from the definition, no numeric witness found: missing x[192][34]*q[0][34]*s[0][1], x[192][35]*q[0][35]*s[0][1], ... (1
+  492 pack_q4_linear_weight_texture2d: instruction 474 %1102: opcode 197 -> 199  | pack shader, work group [0, 0, 0]: a stored word whose form is not known
+  496 quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_hal: constant %85: 16 -> 15  | quantize shader, dot product of bytes that are not elements

@@ -1,0 +1,3 @@
+# check 3 differences of perturbation t25 (the first accumulator store (cmst): numeric values emptied) (case uearly32: wg: [category] ...)
+# 1 differences
+wg [0, 0, 0]: [accumulator values] interval 2 sg 0 cmst at 0: 0 numeric values (16x16 expected, none empty)

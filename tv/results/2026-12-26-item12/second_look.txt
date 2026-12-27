@@ -1,0 +1,20 @@
+rows.jobs shapes.jobs tiles.jobs:
+2004 jobs, 45739 values compared, 0 different
+largest packed weight, with the tail rows: 3136512 bytes (amd_t16x32_f16_alc_af_sk2_dg row165); maxStorageBufferRange of the 780M: 4294967295
+shared memory of 32 modules compared with shared_bytes, 0 different; largest 32768 bytes
+small_tiles.jobs, HOST_BUDGET=6000:
+112 jobs, 3168 values compared, 0 different
+largest packed weight, with the tail rows: 253536 bytes (amd_t16x32_f16_alc_sk2_i2c s5); maxStorageBufferRange of the 780M: 4294967295
+shared memory of 32 modules compared with shared_bytes, 0 different; largest 32768 bytes
+tall.jobs, HOST_MAX_Y=2:
+180 jobs, 4098 values compared, 0 different
+largest packed weight, with the tail rows: 308736 bytes (amd_t64x128_f32_alc_af_sd_dg_tu_bt t5); maxStorageBufferRange of the 780M: 4294967295
+shared memory of 32 modules compared with shared_bytes, 0 different; largest 32768 bytes
+full.txt (the 208 table rows as they are):
+208 jobs, 4695 values compared, 0 different
+largest packed weight, with the tail rows: 9437184 bytes (amd_t64x64_f32_alc_af_dg_tu_bt row154); maxStorageBufferRange of the 780M: 4294967295
+shared memory of 32 modules compared with shared_bytes, 0 different; largest 32768 bytes
+clamp.jobs:
+101 jobs, 2307 values compared, 0 different
+largest packed weight, with the tail rows: 17920 bytes (amd_t16x32_f16_alc_sk2_i2c s0_rev); maxStorageBufferRange of the 780M: 4294967295
+shared memory of 32 modules compared with shared_bytes, 0 different; largest 32768 bytes

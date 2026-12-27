@@ -1,0 +1,115 @@
+k01: ok (0.1s)
+k00: ok (0.1s)
+k13: ok (0.1s)
+k02: ok (0.2s)
+k12: ok (0.1s)
+k14: ok (0.1s)
+k05: ok (0.6s)
+k03: ok (0.9s)
+k04: ok (0.9s)
+k07: ok (1.4s)
+k10: ok (1.4s)
+k08: ok (1.5s)
+k17: ok (1.6s)
+k09: ok (2.0s)
+k24: ok (0.4s)
+k25: ok (0.4s)
+k26: ok (0.2s)
+k11: ok (2.5s)
+k15: ok (3.2s)
+k29: ok (1.2s)
+k16: ok (4.1s)
+k28: ok (2.6s)
+k27: ok (3.2s)
+k34: ok (0.1s)
+k18: ok (6.1s)
+k19: ok (6.1s)
+k30: ok (3.8s)
+k35: ok (1.7s)
+k31: ok (3.9s)
+k36: ok (1.2s)
+k32: ok (3.7s)
+k33: ok (2.9s)
+k38: ok (0.9s)
+k37: ok (1.1s)
+k39: ok (0.8s)
+k40: ok (1.4s)
+k46: ok (1.0s)
+k47: ok (0.1s)
+k48: ok (0.2s)
+k45: ok (2.2s)
+k49: ok (1.2s)
+k06: ok (10.9s)
+k52: ok (0.7s)
+k51: ok (3.0s)
+k53: ok (3.2s)
+k50: ok (4.8s)
+k41: ok (6.7s)
+k44: ok (10.6s)
+k43: ok (11.2s)
+k42: ok (12.1s)
+k22: ok (19.2s)
+k23: ok (19.3s)
+k54: ok (10.0s)
+k55: ok (9.1s)
+k20: ok (42.3s)
+k21: ok (42.9s)
+# item 9 / 4: interpreted 780M ISA (pack-8x8 + conv) on item 4's kmatch cases vs item 4's emulator and the saved device digests (kmatch.txt)
+# data: probes gen_data, seed 20261215 + 1000 * case; every work group of every dispatch
+k00 | conv2d_wmma_t32x64k32g21s32f32a | in 7x5x7 out 24x5x7 k 1x1 s 1,1 p 0,0 d 1,1 | dist normal bias on | grid [1, 2, 1] | ISA e259b08428b0704d | work groups run 2/2 | packed halves unwritten 0 | texels stored 210 | lanes compared 840 | differ from emulator 0 | digest 2ab809a783044d0e = saved device digest | insts 5108 | denormal f32/f16 results 0/0 | ok
+k01 | conv2d_wmma_t32x64k32g21s32f32a | in 32x8x8 out 64x8x8 k 1x1 s 1,1 p 0,0 d 1,1 | dist wide bias off | grid [1, 2, 1] | ISA 07a1ba698586a1fe | work groups run 2/2 | packed halves unwritten 0 | texels stored 1024 | lanes compared 4096 | differ from emulator 0 | digest 25484e8220ddcf21 = saved device digest | insts 7404 | denormal f32/f16 results 0/6 | ok
+k02 | conv2d_wmma_t32x64k32g21s32f32au | in 32x8x8 out 64x8x8 k 1x1 s 1,1 p 0,0 d 1,1 | dist wide bias on | grid [1, 2, 1] | ISA 1cfd5c4b8414abf5 | work groups run 2/2 | packed halves unwritten 0 | texels stored 1024 | lanes compared 4096 | differ from emulator 0 | digest ee39df2cb3fb2bff = saved device digest | insts 7008 | denormal f32/f16 results 0/0 | ok
+k03 | conv2d_wmma_t32x64k32g21s32f32a | in 13x9x9 out 40x9x9 k 3x3 s 1,1 p 1,1 d 1,1 | dist subnormal bias on | grid [1, 3, 1] | ISA 46cd101f4429528f | work groups run 3/3 | packed halves unwritten 0 | texels stored 810 | lanes compared 3240 | differ from emulator 0 | digest 7225b12e81578627 = saved device digest | insts 17836 | denormal f32/f16 results 0/0 | ok
+k04 | conv2d_wmma_t32x64k32g21s32f32a | in 33x10x9 out 72x5x5 k 3x3 s 2,2 p 1,1 d 1,1 | dist cancel bias off | grid [2, 1, 1] | ISA 0433aedd3479637d | work groups run 2/2 | packed halves unwritten 0 | texels stored 450 | lanes compared 1800 | differ from emulator 0 | digest c07f61caa3858dac = saved device digest | insts 20968 | denormal f32/f16 results 0/0 | ok
+k05 | conv2d_wmma_t32x64k32g21s32f32a | in 5x11x11 out 8x11x11 k 3x3 s 1,1 p 2,2 d 2,2 | dist cancel-x bias on | grid [1, 4, 1] | ISA e207d544c19d8b89 | work groups run 4/4 | packed halves unwritten 0 | texels stored 242 | lanes compared 968 | differ from emulator 0 | digest aa94a852e642abcf = saved device digest | insts 18410 | denormal f32/f16 results 0/0 | ok
+k06 | conv2d_wmma_t32x64k32g21s32f32a | in 40x12x12 out 100x12x12 k 5x5 s 1,1 p 2,2 d 1,1 | dist normal bias off | grid [2, 5, 1] | ISA 6cb28af74fc77df3 | work groups run 10/10 | packed halves unwritten 0 | texels stored 3600 | lanes compared 14400 | differ from emulator 0 | digest 5e4fd752065d452f = saved device digest | insts 254924 | denormal f32/f16 results 0/0 | ok
+k07 | conv2d_wmma_t32x64k32g21s32f32a | in 3x20x20 out 64x10x10 k 7x7 s 2,2 p 3,3 d 1,1 | dist wide bias on | grid [1, 4, 1] | ISA da56ae92c006c2c4 | work groups run 4/4 | packed halves unwritten 0 | texels stored 1600 | lanes compared 6400 | differ from emulator 0 | digest 8c8748744995628f = saved device digest | insts 23756 | denormal f32/f16 results 0/0 | ok
+k08 | conv2d_wmma_t32x64k32g21s32f32a | in 64x7x7 out 130x5x5 k 3x3 s 1,1 p 1,1 d 2,2 | dist subnormal bias off | grid [3, 1, 1] | ISA 0d65224ea28433af | work groups run 3/3 | packed halves unwritten 0 | texels stored 825 | lanes compared 3300 | differ from emulator 0 | digest b7f592bccf6e6541 = saved device digest | insts 46020 | denormal f32/f16 results 0/0 | ok
+k09 | conv2d_wmma_t32x64k32g21s32f32au | in 64x7x7 out 130x5x5 k 3x3 s 1,1 p 1,1 d 2,2 | dist subnormal bias on | grid [3, 1, 1] | ISA 7e9769b200eb7637 | work groups run 3/3 | packed halves unwritten 0 | texels stored 825 | lanes compared 3300 | differ from emulator 0 | digest a8bc8cdadae34d8a = saved device digest | insts 32358 | denormal f32/f16 results 0/0 | ok
+k10 | conv2d_wmma_t32x64k32g21s32f32a | in 96x9x11 out 64x5x9 k 3x3 s 2,1 p 1,0 d 1,1 | dist cancel bias on | grid [1, 2, 1] | ISA 5fedba65716f4f88 | work groups run 2/2 | packed halves unwritten 0 | texels stored 720 | lanes compared 2880 | differ from emulator 0 | digest be3d245363d73484 = saved device digest | insts 43186 | denormal f32/f16 results 0/0 | ok
+k11 | conv2d_wmma_t32x64k32g21s32f32au | in 96x9x11 out 64x5x9 k 3x3 s 2,1 p 1,0 d 1,1 | dist cancel bias off | grid [1, 2, 1] | ISA 0f932029e8b34d1b | work groups run 2/2 | packed halves unwritten 0 | texels stored 720 | lanes compared 2880 | differ from emulator 0 | digest 1695ffd393c3ae31 = saved device digest | insts 29374 | denormal f32/f16 results 0/0 | ok
+k12 | conv2d_wmma_t32x64k32g21s32f32a | in 1x6x5 out 4x7x7 k 2x3 s 1,1 p 1,2 d 1,1 | dist normal bias off | grid [1, 2, 1] | ISA 9ce21b31a6393391 | work groups run 2/2 | packed halves unwritten 0 | texels stored 49 | lanes compared 196 | differ from emulator 0 | digest f9d46e80e53666c3 = saved device digest | insts 6182 | denormal f32/f16 results 0/0 | ok
+k13 | conv2d_wmma_t32x64k32g21s32f32a | in 2x3x3 out 61x3x3 k 1x1 s 2,2 p 1,1 d 1,1 | dist wide bias on | grid [1, 1, 1] | ISA c788bed4d2f6c86c | work groups run 1/1 | packed halves unwritten 0 | texels stored 144 | lanes compared 576 | differ from emulator 0 | digest 74c51cbd937cfd30 = saved device digest | insts 1950 | denormal f32/f16 results 0/2 | ok
+k14 | conv2d_wmma_t32x64k32g21s32f32a | in 31x8x6 out 33x4x6 k 3x1 s 1,1 p 1,0 d 3,1 | dist cancel-x bias off | grid [1, 1, 1] | ISA a84562800cc24eb6 | work groups run 1/1 | packed halves unwritten 0 | texels stored 216 | lanes compared 864 | differ from emulator 0 | digest cc88a372e82b82a3 = saved device digest | insts 4270 | denormal f32/f16 results 0/0 | ok
+k15 | conv2d_wmma_t32x64k32g21s32f32a | in 128x14x14 out 192x14x14 k 1x1 s 1,1 p 0,0 d 1,1 | dist normal bias on | grid [3, 7, 1] | ISA 85e3dc2af07d3fa7 | work groups run 21/21 | packed halves unwritten 0 | texels stored 9408 | lanes compared 37632 | differ from emulator 0 | digest 68336f24578f2ae1 = saved device digest | insts 108654 | denormal f32/f16 results 0/6 | ok
+k16 | conv2d_wmma_t32x64k32g21s32f32au | in 128x14x14 out 192x14x14 k 1x1 s 1,1 p 0,0 d 1,1 | dist normal bias off | grid [3, 7, 1] | ISA 938055ea8f8c6f4c | work groups run 21/21 | packed halves unwritten 0 | texels stored 9408 | lanes compared 37632 | differ from emulator 0 | digest 61ac8a90273de39d = saved device digest | insts 87570 | denormal f32/f16 results 0/0 | ok
+k17 | conv2d_wmma_t32x64k32g21s32f32a | in 48x17x15 out 24x9x8 k 3x3 s 2,2 p 1,1 d 1,1 | dist subnormal bias off | grid [1, 3, 1] | ISA 450f37f5b2c98727 | work groups run 3/3 | packed halves unwritten 0 | texels stored 432 | lanes compared 1728 | differ from emulator 0 | digest 0fc8006813e27994 = saved device digest | insts 37194 | denormal f32/f16 results 0/0 | ok
+k18 | conv2d_wmma_t32x64k32g21s32f32a | in 256x8x8 out 64x8x8 k 3x3 s 1,1 p 1,1 d 1,1 | dist normal bias on | grid [1, 2, 1] | ISA be3533f767ebc035 | work groups run 2/2 | packed halves unwritten 0 | texels stored 1024 | lanes compared 4096 | differ from emulator 0 | digest ccd6b4eb60db2791 = saved device digest | insts 107228 | denormal f32/f16 results 0/0 | ok
+k19 | conv2d_wmma_t32x64k32g21s32f32au | in 256x8x8 out 64x8x8 k 3x3 s 1,1 p 1,1 d 1,1 | dist normal bias off | grid [1, 2, 1] | ISA e43554ea1c42a7f6 | work groups run 2/2 | packed halves unwritten 0 | texels stored 1024 | lanes compared 4096 | differ from emulator 0 | digest 5e069bdab8a25276 = saved device digest | insts 70980 | denormal f32/f16 results 0/0 | ok
+k20 | conv2d_wmma_t32x64k32g21s32f32a | in 2048x6x6 out 72x6x6 k 3x3 s 1,1 p 1,1 d 1,1 | dist normal bias off | grid [2, 2, 1] | ISA 97037a3db6a6f013 | work groups run 4/4 | packed halves unwritten 0 | texels stored 648 | lanes compared 2592 | differ from emulator 0 | digest 6142f2724ea2f140 = saved device digest | insts 1625600 | denormal f32/f16 results 0/0 | ok
+k21 | conv2d_wmma_t32x64k32g21s32f32au | in 2048x6x6 out 72x6x6 k 3x3 s 1,1 p 1,1 d 1,1 | dist normal bias on | grid [2, 2, 1] | ISA d8811cce8bde366b | work groups run 4/4 | packed halves unwritten 0 | texels stored 648 | lanes compared 2592 | differ from emulator 0 | digest 8d1ea5cad068e23a = saved device digest | insts 1045072 | denormal f32/f16 results 0/0 | ok
+k22 | conv2d_wmma_t32x64k32g21s32f32a | in 1820x5x5 out 40x5x5 k 3x3 s 1,1 p 1,1 d 1,1 | dist wide bias on | grid [1, 1, 1] | ISA 21521617547e1d2f | work groups run 1/1 | packed halves unwritten 0 | texels stored 250 | lanes compared 1000 | differ from emulator 0 | digest ee4f73c141591e16 = saved device digest | insts 375360 | denormal f32/f16 results 0/0 | ok
+k23 | conv2d_wmma_t32x64k32g21s32f32a | in 1023x5x5 out 16x2x2 k 4x4 s 1,1 p 0,0 d 1,1 | dist subnormal bias off | grid [1, 1, 1] | ISA 1613a3a09e065152 | work groups run 1/1 | packed halves unwritten 0 | texels stored 16 | lanes compared 64 | differ from emulator 0 | digest fa3933b1d2fc41df = saved device digest | insts 349192 | denormal f32/f16 results 0/0 | ok
+k24 | conv2d_wmma_t32x64k32g21s32f32a | in 9x13x9 out 3x9x4 k 5x5 s 1,2 p 2,1 d 2,1 | dist cancel bias on | grid [1, 2, 1] | ISA b2359b8d43334983 | work groups run 2/2 | packed halves unwritten 0 | texels stored 36 | lanes compared 144 | differ from emulator 0 | digest 4154669b45a875e7 = saved device digest | insts 18404 | denormal f32/f16 results 0/0 | ok
+k25 | conv2d_wmma_t32x64k32g21s32f32a | in 64x9x9 out 64x4x4 k 2x2 s 2,2 p 0,0 d 1,1 | dist cancel-x bias off | grid [1, 1, 1] | ISA 2c5b963a5eacdd44 | work groups run 1/1 | packed halves unwritten 0 | texels stored 256 | lanes compared 1024 | differ from emulator 0 | digest 73be02afb879b15d = saved device digest | insts 6856 | denormal f32/f16 results 0/0 | ok
+k26 | conv2d_wmma_t32x64k32g21s32f32au | in 64x9x9 out 64x4x4 k 2x2 s 2,2 p 0,0 d 1,1 | dist cancel-x bias on | grid [1, 1, 1] | ISA 4da12c10ed227200 | work groups run 1/1 | packed halves unwritten 0 | texels stored 256 | lanes compared 1024 | differ from emulator 0 | digest 23fad96882094957 = saved device digest | insts 4654 | denormal f32/f16 results 0/0 | ok
+k27 | conv2d_wmma_t32x64k32g21s32f32a | in 160x9x9 out 96x5x5 k 3x3 s 1,1 p 0,0 d 2,2 | dist wide bias on | grid [2, 1, 1] | ISA 86638a4bd8476213 | work groups run 2/2 | packed halves unwritten 0 | texels stored 600 | lanes compared 2400 | differ from emulator 0 | digest 3054f97521afe3a4 = saved device digest | insts 70228 | denormal f32/f16 results 0/0 | ok
+k28 | conv2d_wmma_t32x64k32g21s32f32au | in 160x9x9 out 96x5x5 k 3x3 s 1,1 p 0,0 d 2,2 | dist wide bias off | grid [2, 1, 1] | ISA d26f5b6ecd38d6fc | work groups run 2/2 | packed halves unwritten 0 | texels stored 600 | lanes compared 2400 | differ from emulator 0 | digest 583dcfbe579bab97 = saved device digest | insts 46332 | denormal f32/f16 results 0/2 | ok
+k29 | conv2d_wmma_t32x64k32g21s32f32a | in 6x6x6 out 250x6x6 k 3x3 s 1,1 p 1,1 d 1,1 | dist normal bias off | grid [4, 2, 1] | ISA 5aaa61411cb8df8d | work groups run 8/8 | packed halves unwritten 0 | texels stored 2268 | lanes compared 9072 | differ from emulator 0 | digest 4f8b3e26c38281cf = saved device digest | insts 29216 | denormal f32/f16 results 0/2 | ok
+k30 | conv2d_wmma_t32x64k32g21s32f32a | in 32x40x40 out 32x20x20 k 3x3 s 2,2 p 1,1 d 1,1 | dist subnormal bias on | grid [1, 13, 1] | ISA df307dfdfbe65cf1 | work groups run 13/13 | packed halves unwritten 0 | texels stored 3200 | lanes compared 12800 | differ from emulator 0 | digest 67425d1a71241a6b = saved device digest | insts 114142 | denormal f32/f16 results 0/2 | ok
+k31 | conv2d_wmma_t32x64k32g21s32f32au | in 32x40x40 out 32x20x20 k 3x3 s 2,2 p 1,1 d 1,1 | dist subnormal bias off | grid [1, 13, 1] | ISA 25c86de5ebd3303e | work groups run 13/13 | packed halves unwritten 0 | texels stored 3200 | lanes compared 12800 | differ from emulator 0 | digest 883ae6eece3823c0 = saved device digest | insts 79900 | denormal f32/f16 results 0/26 | ok
+k32 | conv2d_wmma_t32x64k32g21s32f32a | in 512x7x7 out 128x7x7 k 1x1 s 1,1 p 0,0 d 1,1 | dist cancel bias off | grid [2, 2, 1] | ISA 6447e4d6d56a4ff2 | work groups run 4/4 | packed halves unwritten 0 | texels stored 1568 | lanes compared 6272 | differ from emulator 0 | digest 03125acc6ca09284 = saved device digest | insts 51884 | denormal f32/f16 results 0/2 | ok
+k33 | conv2d_wmma_t32x64k32g21s32f32au | in 512x7x7 out 128x7x7 k 1x1 s 1,1 p 0,0 d 1,1 | dist cancel bias on | grid [2, 2, 1] | ISA aa8f87746ddb2516 | work groups run 4/4 | packed halves unwritten 0 | texels stored 1568 | lanes compared 6272 | differ from emulator 0 | digest 3021974bce42043d = saved device digest | insts 38308 | denormal f32/f16 results 0/0 | ok
+k34 | conv2d_wmma_t32x64k32g21s32f32a | in 11x33x1 out 17x33x1 k 1x1 s 1,1 p 0,0 d 1,1 | dist normal bias on | grid [1, 2, 1] | ISA fa3e9bd28ee8fb02 | work groups run 2/2 | packed halves unwritten 0 | texels stored 165 | lanes compared 660 | differ from emulator 0 | digest 1f0e9de7761bf6aa = saved device digest | insts 5246 | denormal f32/f16 results 0/0 | ok
+k35 | conv2d_wmma_t32x64k32g21s32f32a | in 64x8x8 out 64x8x8 k 3x3 s 1,1 p 1,1 d 1,1 | dist cancel-far bias off | grid [1, 2, 1] | ISA bd080a085a9fbb20 | work groups run 2/2 | packed halves unwritten 0 | texels stored 1024 | lanes compared 4096 | differ from emulator 0 | digest 21a0985a9788a762 = saved device digest | insts 31268 | denormal f32/f16 results 0/0 | ok
+k36 | conv2d_wmma_t32x64k32g21s32f32au | in 64x8x8 out 64x8x8 k 3x3 s 1,1 p 1,1 d 1,1 | dist cancel-far bias on | grid [1, 2, 1] | ISA 3c2396c415165a5a | work groups run 2/2 | packed halves unwritten 0 | texels stored 1024 | lanes compared 4096 | differ from emulator 0 | digest 66a1f41c86241cdb = saved device digest | insts 22380 | denormal f32/f16 results 0/0 | ok
+k37 | conv2d_wmma_t32x64k32g21s32f32a | in 37x9x7 out 40x5x7 k 3x3 s 2,1 p 1,1 d 1,1 | dist cancel-far bias on | grid [1, 2, 1] | ISA 8706c437bf6aac93 | work groups run 2/2 | packed halves unwritten 0 | texels stored 350 | lanes compared 1400 | differ from emulator 0 | digest 97389103a780a224 = saved device digest | insts 21148 | denormal f32/f16 results 0/0 | ok
+k38 | conv2d_wmma_t32x64k32g21s32f32a | in 256x6x6 out 72x6x6 k 1x1 s 1,1 p 0,0 d 1,1 | dist cancel-far bias off | grid [2, 2, 1] | ISA b816bbd0765af224 | work groups run 4/4 | packed halves unwritten 0 | texels stored 648 | lanes compared 2592 | differ from emulator 0 | digest 450385548df7a8b6 = saved device digest | insts 27456 | denormal f32/f16 results 0/2 | ok
+k39 | conv2d_wmma_t32x64k32g21s32f32au | in 256x6x6 out 72x6x6 k 1x1 s 1,1 p 0,0 d 1,1 | dist cancel-far bias on | grid [2, 2, 1] | ISA b1e280aa64fcd9fe | work groups run 4/4 | packed halves unwritten 0 | texels stored 648 | lanes compared 2592 | differ from emulator 0 | digest 399ca32bb6a3aec3 = saved device digest | insts 18920 | denormal f32/f16 results 0/0 | ok
+k40 | conv2d_wmma_t32x64k32g21s32f32a | in 18x10x10 out 24x6x6 k 5x5 s 1,1 p 2,2 d 2,2 | dist cancel-far bias on | grid [1, 2, 1] | ISA 4280f4e87b889c17 | work groups run 2/2 | packed halves unwritten 0 | texels stored 216 | lanes compared 864 | differ from emulator 0 | digest 66022e81e7ef892a = saved device digest | insts 26868 | denormal f32/f16 results 0/0 | ok
+k41 | conv2d_wmma_t32x64k32g21s32f32a | in 1024x4x4 out 16x4x4 k 3x3 s 1,1 p 1,1 d 1,1 | dist cancel-far bias off | grid [1, 1, 1] | ISA 8a4b65213b469aad | work groups run 1/1 | packed halves unwritten 0 | texels stored 64 | lanes compared 256 | differ from emulator 0 | digest f8156d15c6d6dd64 = saved device digest | insts 204078 | denormal f32/f16 results 0/0 | ok
+k42 | conv2d_wmma_t32x64k32g21s32f32au | in 1024x4x4 out 16x4x4 k 3x3 s 1,1 p 1,1 d 1,1 | dist cancel-far bias on | grid [1, 1, 1] | ISA 44008692ca02d894 | work groups run 1/1 | packed halves unwritten 0 | texels stored 64 | lanes compared 256 | differ from emulator 0 | digest a04e25300d5d6793 = saved device digest | insts 131522 | denormal f32/f16 results 0/0 | ok
+k43 | conv2d_wmma_t32x64k32g21s32f32a | in 4000x3x3 out 8x2x2 k 2x2 s 1,1 p 0,0 d 1,1 | dist cancel-far bias on | grid [1, 1, 1] | ISA 1992766d01657b71 | work groups run 1/1 | packed halves unwritten 0 | texels stored 8 | lanes compared 32 | differ from emulator 0 | digest d41a00a2eaaaa425 = saved device digest | insts 349038 | denormal f32/f16 results 0/0 | ok
+k44 | conv2d_wmma_t32x64k32g21s32f32au | in 4000x3x3 out 8x2x2 k 2x2 s 1,1 p 0,0 d 1,1 | dist cancel-far bias off | grid [1, 1, 1] | ISA 408203c0e8a50ffb | work groups run 1/1 | packed halves unwritten 0 | texels stored 8 | lanes compared 32 | differ from emulator 0 | digest 728eb42ad9e26bdb = saved device digest | insts 227044 | denormal f32/f16 results 0/0 | ok
+k45 | conv2d_wmma_t32x64k32g21s32f32a | in 64x8x8 out 64x8x8 k 3x3 s 1,1 p 1,1 d 1,1 | dist cancel-step bias off | grid [1, 2, 1] | ISA bd080a085a9fbb20 | work groups run 2/2 | packed halves unwritten 0 | texels stored 1024 | lanes compared 4096 | differ from emulator 0 | digest 0168ad1d11efc872 = saved device digest | insts 31268 | denormal f32/f16 results 0/0 | ok
+k46 | conv2d_wmma_t32x64k32g21s32f32au | in 64x8x8 out 64x8x8 k 3x3 s 1,1 p 1,1 d 1,1 | dist cancel-step bias on | grid [1, 2, 1] | ISA 3c2396c415165a5a | work groups run 2/2 | packed halves unwritten 0 | texels stored 1024 | lanes compared 4096 | differ from emulator 0 | digest fd44720e8cf33472 = saved device digest | insts 22380 | denormal f32/f16 results 0/0 | ok
+k47 | conv2d_wmma_t32x64k32g21s32f32a | in 32x9x9 out 40x9x9 k 1x1 s 1,1 p 0,0 d 1,1 | dist cancel-step bias on | grid [1, 3, 1] | ISA 07a1ba698586a1fe | work groups run 3/3 | packed halves unwritten 0 | texels stored 810 | lanes compared 3240 | differ from emulator 0 | digest 2a8597729cac8004 = saved device digest | insts 10084 | denormal f32/f16 results 0/0 | ok
+k48 | conv2d_wmma_t32x64k32g21s32f32au | in 32x9x9 out 40x9x9 k 1x1 s 1,1 p 0,0 d 1,1 | dist cancel-step bias off | grid [1, 3, 1] | ISA 1cfd5c4b8414abf5 | work groups run 3/3 | packed halves unwritten 0 | texels stored 810 | lanes compared 3240 | differ from emulator 0 | digest 8e348046f3852cbd = saved device digest | insts 9490 | denormal f32/f16 results 0/0 | ok
+k49 | conv2d_wmma_t32x64k32g21s32f32a | in 48x7x9 out 24x5x5 k 3x3 s 1,2 p 1,1 d 2,1 | dist cancel-step bias off | grid [1, 1, 1] | ISA 15c21ef8c99af51f | work groups run 1/1 | packed halves unwritten 0 | texels stored 150 | lanes compared 600 | differ from emulator 0 | digest d9be2496a84714ac = saved device digest | insts 12658 | denormal f32/f16 results 0/0 | ok
+k50 | conv2d_wmma_t32x64k32g21s32f32a | in 512x5x5 out 16x5x5 k 3x3 s 1,1 p 1,1 d 1,1 | dist cancel-step bias on | grid [1, 1, 1] | ISA 3e0e362e572c646a | work groups run 1/1 | packed halves unwritten 0 | texels stored 100 | lanes compared 400 | differ from emulator 0 | digest 41ad6847ce9c4850 = saved device digest | insts 103720 | denormal f32/f16 results 0/0 | ok
+k51 | conv2d_wmma_t32x64k32g21s32f32au | in 512x5x5 out 16x5x5 k 3x3 s 1,1 p 1,1 d 1,1 | dist cancel-step bias off | grid [1, 1, 1] | ISA e02a43fcd04afd7c | work groups run 1/1 | packed halves unwritten 0 | texels stored 100 | lanes compared 400 | differ from emulator 0 | digest 7e963d07583921c5 = saved device digest | insts 67452 | denormal f32/f16 results 0/0 | ok
+k52 | conv2d_wmma_t32x64k32g21s32f32a | in 40x16x16 out 48x16x16 k 1x1 s 1,1 p 0,0 d 1,1 | dist normal bias off | grid [1, 8, 1] | ISA 4b37470f08c036b3 | work groups run 8/8 | packed halves unwritten 0 | texels stored 3072 | lanes compared 12288 | differ from emulator 0 | digest 5d5f26f2708cb4a9 = saved device digest | insts 34336 | denormal f32/f16 results 0/0 | ok
+k53 | conv2d_wmma_t32x64k32g21s32f32a | in 100x10x12 out 200x10x12 k 1x1 s 1,1 p 0,0 d 1,1 | dist wide bias on | grid [4, 4, 1] | ISA cc5b18758bc0ac26 | work groups run 16/16 | packed halves unwritten 0 | texels stored 6000 | lanes compared 24000 | differ from emulator 0 | digest 6474d403f8d9c4d4 = saved device digest | insts 85696 | denormal f32/f16 results 0/0 | ok
+k54 | conv2d_wmma_t32x64k32g21s32f32a | in 24x24x24 out 96x24x24 k 3x3 s 1,1 p 1,1 d 1,1 | dist cancel bias off | grid [2, 18, 1] | ISA ecb0323d33728118 | work groups run 36/36 | packed halves unwritten 0 | texels stored 13824 | lanes compared 55296 | differ from emulator 0 | digest 728825c8b647f193 = saved device digest | insts 275256 | denormal f32/f16 results 0/4 | ok
+k55 | conv2d_wmma_t32x64k32g21s32f32a | in 50x30x24 out 64x28x22 k 3x3 s 1,1 p 1,1 d 2,2 | dist subnormal bias on | grid [1, 20, 1] | ISA 9b3c9f2ea7681f1d | work groups run 20/20 | packed halves unwritten 0 | texels stored 9856 | lanes compared 39424 | differ from emulator 0 | digest 8c7bab32bffbfd1e = saved device digest | insts 275688 | denormal f32/f16 results 0/4 | ok
+# 56 cases, 359432 output lanes compared with the emulator, 56 cases ran every work group, 56 of them digest = saved device digest; failing cases: 0

@@ -1,0 +1,444 @@
+# probe 9 (ISA), extracted by probes/tools/isa_extract.py radv from the run below
+# $ MESA_SHADER_CACHE_DISABLE=true RADV_DEBUG=shaders flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate isa > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/isa.stderr
+# raw dump (stderr): 1958 lines, sha256 78267cb0f0e6a2efc1c19b216b0e2961cdb294942548d94b0a219bbfb1db2679
+# isa.txt: fp32 steps=1: d=0x41800000 (1.6e1)
+# isa.txt: fp32 steps=4: d=0x42800000 (6.4e1)
+# isa.txt: fp16 steps=1: d=0x4c00 (1.6e1)
+# isa.txt: fp16 steps=4: d=0x5400 (6.4e1)
+# isa.txt: # dispatches: 4 (vkCmdDispatchBase, each one workgroup = one subgroup)
+# isa.txt: # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# isa.txt: # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+# native-code sections found: 4 (expected 4)
+# fp32 acc, steps=1: 1 matrix instructions ['v_wmma_f32_16x16x16_f16'] (expected 1) ok; dst<-acc v[16:23]<-v[16:23]: each accumulator is the previous destination
+# fp32 acc, steps=4: 4 matrix instructions ['v_wmma_f32_16x16x16_f16'] (expected 4) ok; dst<-acc v[16:23]<-v[16:23] v[16:23]<-v[16:23] v[16:23]<-v[16:23] v[16:23]<-v[16:23]: each accumulator is the previous destination
+# fp16 acc, steps=1: 1 matrix instructions ['v_wmma_f16_16x16x16_f16'] (expected 1) ok; dst<-acc v[16:23]<-v[16:23]: each accumulator is the previous destination
+# fp16 acc, steps=4: 4 matrix instructions ['v_wmma_f16_16x16x16_f16'] (expected 4) ok; dst<-acc v[16:23]<-v[16:23] v[16:23]<-v[16:23] v[16:23]<-v[16:23] v[16:23]<-v[16:23]: each accumulator is the previous destination
+# summary: one matrix instruction per coopMatMulAdd step in every pipeline
+
+## fp32 acc, steps=1
+disasm:
+BB0:
+	s_mov_b32 s0, s3                                            ; be800003
+	s_movk_i32 s3, 0x8000                                       ; b0038000
+	s_load_b512 s[16:31], s[2:3], null                          ; f4100401 f8000000
+	v_mbcnt_lo_u32_b32 v0, -1, 0                                ; d71f0000 000100c1
+	s_lshl_b32 s0, s0, 8                                        ; 84008800
+	s_delay_alu instid0(VALU_DEP_1) | instskip(SKIP_1) | instid1(VALU_DEP_2) ; bf870121
+	v_and_b32_e32 v1, -16, v0                                   ; 360200d0
+	v_and_b32_e32 v0, 15, v0                                    ; 3600008f
+	v_add3_u32 v7, s0, 0xa0, v1                                 ; d6550007 0405fe00 000000a0
+	v_add3_u32 v8, s0, 0xc0, v1                                 ; d6550008 0405fe00 000000c0
+	v_add3_u32 v3, s0, 32, v1                                   ; d6550003 04054000
+	v_add3_u32 v4, s0, 64, v1                                   ; d6550004 04058000
+	v_add3_u32 v5, s0, 0x60, v1                                 ; d6550005 0405fe00 00000060
+	v_add3_u32 v6, s0, 0x80, v1                                 ; d6550006 0405fe00 00000080
+	v_add3_u32 v2, v0, s0, v1                                   ; d6550002 04040100
+	v_add3_u32 v1, s0, 0xe0, v1                                 ; d6550001 0405fe00 000000e0
+	v_add_lshl_u32 v7, v7, v0, 2                                ; d6470007 020a0107
+	v_add_lshl_u32 v8, v8, v0, 2                                ; d6470008 020a0108
+	v_add_lshl_u32 v3, v3, v0, 2                                ; d6470003 020a0103
+	v_add_lshl_u32 v4, v4, v0, 2                                ; d6470004 020a0104
+	v_add_lshl_u32 v5, v5, v0, 2                                ; d6470005 020a0105
+	v_add_lshl_u32 v6, v6, v0, 2                                ; d6470006 020a0106
+	v_lshlrev_b32_e32 v2, 2, v2                                 ; 30040482
+	v_add_lshl_u32 v1, v1, v0, 2                                ; d6470001 020a0101
+	s_waitcnt lgkmcnt(0)                                        ; bf89fc07
+	s_clause 0x7                                                ; bf850007
+	buffer_load_b32 v16, v2, s[24:27], 0 offen                  ; e0500000 80461002
+	buffer_load_b32 v17, v3, s[24:27], 0 offen                  ; e0500000 80461103
+	buffer_load_b32 v18, v4, s[24:27], 0 offen                  ; e0500000 80461204
+	buffer_load_b32 v19, v5, s[24:27], 0 offen                  ; e0500000 80461305
+	buffer_load_b32 v20, v6, s[24:27], 0 offen                  ; e0500000 80461406
+	buffer_load_b32 v21, v7, s[24:27], 0 offen                  ; e0500000 80461507
+	buffer_load_b32 v22, v8, s[24:27], 0 offen                  ; e0500000 80461608
+	buffer_load_b32 v23, v1, s[24:27], 0 offen                  ; e0500000 80461701
+	v_lshl_add_u32 v9, v0, 4, s0                                ; d6460009 00010900
+	s_delay_alu instid0(VALU_DEP_1)                             ; bf870001
+	v_lshlrev_b32_e32 v9, 1, v9                                 ; 30121281
+	s_clause 0x1                                                ; bf850001
+	buffer_load_b128 v[24:27], v9, s[16:19], 0 offen            ; e05c0000 80441809
+	buffer_load_b128 v[28:31], v9, s[16:19], 0 offen offset:16  ; e05c0010 80441c09
+	v_add_lshl_u32 v0, s0, v0, 1                                ; d6470000 02060000
+	s_clause 0xf                                                ; bf85000f
+	buffer_load_d16_b16 v32, v0, s[20:23], 0 offen              ; e0800000 80452000
+	buffer_load_d16_hi_b16 v32, v0, s[20:23], 0 offen offset:32 ; e08c0020 80452000
+	buffer_load_d16_b16 v33, v0, s[20:23], 0 offen offset:64    ; e0800040 80452100
+	buffer_load_d16_hi_b16 v33, v0, s[20:23], 0 offen offset:96 ; e08c0060 80452100
+	buffer_load_d16_b16 v34, v0, s[20:23], 0 offen offset:128   ; e0800080 80452200
+	buffer_load_d16_hi_b16 v34, v0, s[20:23], 0 offen offset:160 ; e08c00a0 80452200
+	buffer_load_d16_b16 v35, v0, s[20:23], 0 offen offset:192   ; e08000c0 80452300
+	buffer_load_d16_hi_b16 v35, v0, s[20:23], 0 offen offset:224 ; e08c00e0 80452300
+	buffer_load_d16_b16 v36, v0, s[20:23], 0 offen offset:256   ; e0800100 80452400
+	buffer_load_d16_hi_b16 v36, v0, s[20:23], 0 offen offset:288 ; e08c0120 80452400
+	buffer_load_d16_b16 v37, v0, s[20:23], 0 offen offset:320   ; e0800140 80452500
+	buffer_load_d16_hi_b16 v37, v0, s[20:23], 0 offen offset:352 ; e08c0160 80452500
+	buffer_load_d16_b16 v38, v0, s[20:23], 0 offen offset:384   ; e0800180 80452600
+	buffer_load_d16_hi_b16 v38, v0, s[20:23], 0 offen offset:416 ; e08c01a0 80452600
+	buffer_load_d16_b16 v39, v0, s[20:23], 0 offen offset:448   ; e08001c0 80452700
+	buffer_load_d16_hi_b16 v39, v0, s[20:23], 0 offen offset:480 ; e08c01e0 80452700
+	s_waitcnt vmcnt(0)                                          ; bf8903f7
+	v_wmma_f32_16x16x16_f16 v[16:23], v[24:31], v[32:39], v[16:23] ; cc404010 1c424118
+	s_clause 0x7                                                ; bf850007
+	buffer_store_b32 v16, v2, s[28:31], 0 offen                 ; e0680000 80471002
+	buffer_store_b32 v17, v3, s[28:31], 0 offen                 ; e0680000 80471103
+	buffer_store_b32 v18, v4, s[28:31], 0 offen                 ; e0680000 80471204
+	buffer_store_b32 v19, v5, s[28:31], 0 offen                 ; e0680000 80471305
+	buffer_store_b32 v20, v6, s[28:31], 0 offen                 ; e0680000 80471406
+	buffer_store_b32 v21, v7, s[28:31], 0 offen                 ; e0680000 80471507
+	buffer_store_b32 v22, v8, s[28:31], 0 offen                 ; e0680000 80471608
+	buffer_store_b32 v23, v1, s[28:31], 0 offen                 ; e0680000 80471701
+	s_endpgm                                                    ; bfb00000
+
+## fp32 acc, steps=4
+disasm:
+BB0:
+	s_mov_b32 s0, s3                                            ; be800003
+	s_movk_i32 s3, 0x8000                                       ; b0038000
+	s_load_b512 s[16:31], s[2:3], null                          ; f4100401 f8000000
+	v_mbcnt_lo_u32_b32 v0, -1, 0                                ; d71f0000 000100c1
+	s_lshl_b32 s1, s0, 8                                        ; 84018800
+	s_delay_alu instid0(VALU_DEP_1) | instskip(SKIP_1) | instid1(VALU_DEP_2) ; bf870121
+	v_and_b32_e32 v1, -16, v0                                   ; 360200d0
+	v_and_b32_e32 v0, 15, v0                                    ; 3600008f
+	v_add3_u32 v7, s1, 0xa0, v1                                 ; d6550007 0405fe01 000000a0
+	v_add3_u32 v8, s1, 0xc0, v1                                 ; d6550008 0405fe01 000000c0
+	v_add3_u32 v3, s1, 32, v1                                   ; d6550003 04054001
+	v_add3_u32 v4, s1, 64, v1                                   ; d6550004 04058001
+	v_add3_u32 v5, s1, 0x60, v1                                 ; d6550005 0405fe01 00000060
+	v_add3_u32 v6, s1, 0x80, v1                                 ; d6550006 0405fe01 00000080
+	v_add3_u32 v2, v0, s1, v1                                   ; d6550002 04040300
+	v_add3_u32 v1, s1, 0xe0, v1                                 ; d6550001 0405fe01 000000e0
+	v_add_lshl_u32 v7, v7, v0, 2                                ; d6470007 020a0107
+	v_add_lshl_u32 v8, v8, v0, 2                                ; d6470008 020a0108
+	v_add_lshl_u32 v3, v3, v0, 2                                ; d6470003 020a0103
+	v_add_lshl_u32 v4, v4, v0, 2                                ; d6470004 020a0104
+	v_add_lshl_u32 v5, v5, v0, 2                                ; d6470005 020a0105
+	v_add_lshl_u32 v6, v6, v0, 2                                ; d6470006 020a0106
+	v_lshlrev_b32_e32 v2, 2, v2                                 ; 30040482
+	v_add_lshl_u32 v1, v1, v0, 2                                ; d6470001 020a0101
+	s_waitcnt lgkmcnt(0)                                        ; bf89fc07
+	s_clause 0x7                                                ; bf850007
+	buffer_load_b32 v16, v2, s[24:27], 0 offen                  ; e0500000 80461002
+	buffer_load_b32 v17, v3, s[24:27], 0 offen                  ; e0500000 80461103
+	buffer_load_b32 v18, v4, s[24:27], 0 offen                  ; e0500000 80461204
+	buffer_load_b32 v19, v5, s[24:27], 0 offen                  ; e0500000 80461305
+	buffer_load_b32 v20, v6, s[24:27], 0 offen                  ; e0500000 80461406
+	buffer_load_b32 v21, v7, s[24:27], 0 offen                  ; e0500000 80461507
+	buffer_load_b32 v22, v8, s[24:27], 0 offen                  ; e0500000 80461608
+	buffer_load_b32 v23, v1, s[24:27], 0 offen                  ; e0500000 80461701
+	s_lshl_b32 s0, s0, 10                                       ; 84008a00
+	s_delay_alu instid0(SALU_CYCLE_1) | instskip(NEXT) | instid1(VALU_DEP_1) ; bf870099
+	v_lshl_add_u32 v9, v0, 6, s0                                ; d6460009 00010d00
+	v_lshlrev_b32_e32 v9, 1, v9                                 ; 30121281
+	s_clause 0x3                                                ; bf850003
+	buffer_load_b128 v[24:27], v9, s[16:19], 0 offen            ; e05c0000 80441809
+	buffer_load_b128 v[28:31], v9, s[16:19], 0 offen offset:16  ; e05c0010 80441c09
+	buffer_load_b128 v[32:35], v9, s[16:19], 0 offen offset:32  ; e05c0020 80442009
+	buffer_load_b128 v[36:39], v9, s[16:19], 0 offen offset:48  ; e05c0030 80442409
+	v_add_lshl_u32 v0, s0, v0, 1                                ; d6470000 02060000
+	s_clause 0x1b                                               ; bf85001b
+	buffer_load_d16_b16 v40, v0, s[20:23], 0 offen              ; e0800000 80452800
+	buffer_load_d16_hi_b16 v40, v0, s[20:23], 0 offen offset:32 ; e08c0020 80452800
+	buffer_load_d16_b16 v41, v0, s[20:23], 0 offen offset:64    ; e0800040 80452900
+	buffer_load_d16_hi_b16 v41, v0, s[20:23], 0 offen offset:96 ; e08c0060 80452900
+	buffer_load_d16_b16 v42, v0, s[20:23], 0 offen offset:128   ; e0800080 80452a00
+	buffer_load_d16_hi_b16 v42, v0, s[20:23], 0 offen offset:160 ; e08c00a0 80452a00
+	buffer_load_d16_b16 v43, v0, s[20:23], 0 offen offset:192   ; e08000c0 80452b00
+	buffer_load_d16_hi_b16 v43, v0, s[20:23], 0 offen offset:224 ; e08c00e0 80452b00
+	buffer_load_d16_b16 v44, v0, s[20:23], 0 offen offset:256   ; e0800100 80452c00
+	buffer_load_d16_hi_b16 v44, v0, s[20:23], 0 offen offset:288 ; e08c0120 80452c00
+	buffer_load_d16_b16 v45, v0, s[20:23], 0 offen offset:320   ; e0800140 80452d00
+	buffer_load_d16_hi_b16 v45, v0, s[20:23], 0 offen offset:352 ; e08c0160 80452d00
+	buffer_load_d16_b16 v46, v0, s[20:23], 0 offen offset:384   ; e0800180 80452e00
+	buffer_load_d16_hi_b16 v46, v0, s[20:23], 0 offen offset:416 ; e08c01a0 80452e00
+	buffer_load_d16_b16 v47, v0, s[20:23], 0 offen offset:448   ; e08001c0 80452f00
+	buffer_load_d16_hi_b16 v47, v0, s[20:23], 0 offen offset:480 ; e08c01e0 80452f00
+	buffer_load_d16_b16 v48, v0, s[20:23], 0 offen offset:512   ; e0800200 80453000
+	buffer_load_d16_hi_b16 v48, v0, s[20:23], 0 offen offset:544 ; e08c0220 80453000
+	buffer_load_d16_b16 v49, v0, s[20:23], 0 offen offset:576   ; e0800240 80453100
+	buffer_load_d16_hi_b16 v49, v0, s[20:23], 0 offen offset:608 ; e08c0260 80453100
+	buffer_load_d16_b16 v50, v0, s[20:23], 0 offen offset:640   ; e0800280 80453200
+	buffer_load_d16_hi_b16 v50, v0, s[20:23], 0 offen offset:672 ; e08c02a0 80453200
+	buffer_load_d16_b16 v51, v0, s[20:23], 0 offen offset:704   ; e08002c0 80453300
+	buffer_load_d16_hi_b16 v51, v0, s[20:23], 0 offen offset:736 ; e08c02e0 80453300
+	buffer_load_d16_b16 v52, v0, s[20:23], 0 offen offset:768   ; e0800300 80453400
+	buffer_load_d16_hi_b16 v52, v0, s[20:23], 0 offen offset:800 ; e08c0320 80453400
+	buffer_load_d16_b16 v53, v0, s[20:23], 0 offen offset:832   ; e0800340 80453500
+	buffer_load_d16_hi_b16 v53, v0, s[20:23], 0 offen offset:864 ; e08c0360 80453500
+	s_waitcnt vmcnt(12)                                         ; bf8933f7
+	v_wmma_f32_16x16x16_f16 v[16:23], v[24:31], v[40:47], v[16:23] ; cc404010 1c425118
+	s_clause 0x1                                                ; bf850001
+	buffer_load_b128 v[24:27], v9, s[16:19], 0 offen offset:64  ; e05c0040 80441809
+	buffer_load_b128 v[28:31], v9, s[16:19], 0 offen offset:80  ; e05c0050 80441c09
+	s_clause 0xf                                                ; bf85000f
+	buffer_load_d16_b16 v54, v0, s[20:23], 0 offen offset:896   ; e0800380 80453600
+	buffer_load_d16_hi_b16 v54, v0, s[20:23], 0 offen offset:928 ; e08c03a0 80453600
+	buffer_load_d16_b16 v55, v0, s[20:23], 0 offen offset:960   ; e08003c0 80453700
+	buffer_load_d16_hi_b16 v55, v0, s[20:23], 0 offen offset:992 ; e08c03e0 80453700
+	buffer_load_d16_b16 v40, v0, s[20:23], 0 offen offset:1024  ; e0800400 80452800
+	buffer_load_d16_hi_b16 v40, v0, s[20:23], 0 offen offset:1056 ; e08c0420 80452800
+	buffer_load_d16_b16 v41, v0, s[20:23], 0 offen offset:1088  ; e0800440 80452900
+	buffer_load_d16_hi_b16 v41, v0, s[20:23], 0 offen offset:1120 ; e08c0460 80452900
+	buffer_load_d16_b16 v42, v0, s[20:23], 0 offen offset:1152  ; e0800480 80452a00
+	buffer_load_d16_hi_b16 v42, v0, s[20:23], 0 offen offset:1184 ; e08c04a0 80452a00
+	buffer_load_d16_b16 v43, v0, s[20:23], 0 offen offset:1216  ; e08004c0 80452b00
+	buffer_load_d16_hi_b16 v43, v0, s[20:23], 0 offen offset:1248 ; e08c04e0 80452b00
+	buffer_load_d16_b16 v44, v0, s[20:23], 0 offen offset:1280  ; e0800500 80452c00
+	buffer_load_d16_hi_b16 v44, v0, s[20:23], 0 offen offset:1312 ; e08c0520 80452c00
+	buffer_load_d16_b16 v45, v0, s[20:23], 0 offen offset:1344  ; e0800540 80452d00
+	buffer_load_d16_hi_b16 v45, v0, s[20:23], 0 offen offset:1376 ; e08c0560 80452d00
+	s_waitcnt vmcnt(12)                                         ; bf8933f7
+	v_wmma_f32_16x16x16_f16 v[16:23], v[32:39], v[48:55], v[16:23] ; cc404010 1c426120
+	s_clause 0x1                                                ; bf850001
+	buffer_load_b128 v[32:35], v9, s[16:19], 0 offen offset:96  ; e05c0060 80442009
+	buffer_load_b128 v[36:39], v9, s[16:19], 0 offen offset:112 ; e05c0070 80442409
+	s_clause 0x13                                               ; bf850013
+	buffer_load_d16_b16 v46, v0, s[20:23], 0 offen offset:1408  ; e0800580 80452e00
+	buffer_load_d16_hi_b16 v46, v0, s[20:23], 0 offen offset:1440 ; e08c05a0 80452e00
+	buffer_load_d16_b16 v47, v0, s[20:23], 0 offen offset:1472  ; e08005c0 80452f00
+	buffer_load_d16_hi_b16 v47, v0, s[20:23], 0 offen offset:1504 ; e08c05e0 80452f00
+	buffer_load_d16_b16 v48, v0, s[20:23], 0 offen offset:1536  ; e0800600 80453000
+	buffer_load_d16_hi_b16 v48, v0, s[20:23], 0 offen offset:1568 ; e08c0620 80453000
+	buffer_load_d16_b16 v49, v0, s[20:23], 0 offen offset:1600  ; e0800640 80453100
+	buffer_load_d16_hi_b16 v49, v0, s[20:23], 0 offen offset:1632 ; e08c0660 80453100
+	buffer_load_d16_b16 v50, v0, s[20:23], 0 offen offset:1664  ; e0800680 80453200
+	buffer_load_d16_hi_b16 v50, v0, s[20:23], 0 offen offset:1696 ; e08c06a0 80453200
+	buffer_load_d16_b16 v51, v0, s[20:23], 0 offen offset:1728  ; e08006c0 80453300
+	buffer_load_d16_hi_b16 v51, v0, s[20:23], 0 offen offset:1760 ; e08c06e0 80453300
+	buffer_load_d16_b16 v52, v0, s[20:23], 0 offen offset:1792  ; e0800700 80453400
+	buffer_load_d16_hi_b16 v52, v0, s[20:23], 0 offen offset:1824 ; e08c0720 80453400
+	buffer_load_d16_b16 v53, v0, s[20:23], 0 offen offset:1856  ; e0800740 80453500
+	buffer_load_d16_hi_b16 v53, v0, s[20:23], 0 offen offset:1888 ; e08c0760 80453500
+	buffer_load_d16_b16 v54, v0, s[20:23], 0 offen offset:1920  ; e0800780 80453600
+	buffer_load_d16_hi_b16 v54, v0, s[20:23], 0 offen offset:1952 ; e08c07a0 80453600
+	buffer_load_d16_b16 v55, v0, s[20:23], 0 offen offset:1984  ; e08007c0 80453700
+	buffer_load_d16_hi_b16 v55, v0, s[20:23], 0 offen offset:2016 ; e08c07e0 80453700
+	s_waitcnt vmcnt(16)                                         ; bf8943f7
+	v_wmma_f32_16x16x16_f16 v[16:23], v[24:31], v[40:47], v[16:23] ; cc404010 1c425118
+	s_waitcnt vmcnt(0)                                          ; bf8903f7
+	s_delay_alu instid0(VALU_DEP_1)                             ; bf870001
+	v_wmma_f32_16x16x16_f16 v[16:23], v[32:39], v[48:55], v[16:23] ; cc404010 1c426120
+	s_clause 0x7                                                ; bf850007
+	buffer_store_b32 v16, v2, s[28:31], 0 offen                 ; e0680000 80471002
+	buffer_store_b32 v17, v3, s[28:31], 0 offen                 ; e0680000 80471103
+	buffer_store_b32 v18, v4, s[28:31], 0 offen                 ; e0680000 80471204
+	buffer_store_b32 v19, v5, s[28:31], 0 offen                 ; e0680000 80471305
+	buffer_store_b32 v20, v6, s[28:31], 0 offen                 ; e0680000 80471406
+	buffer_store_b32 v21, v7, s[28:31], 0 offen                 ; e0680000 80471507
+	buffer_store_b32 v22, v8, s[28:31], 0 offen                 ; e0680000 80471608
+	buffer_store_b32 v23, v1, s[28:31], 0 offen                 ; e0680000 80471701
+	s_endpgm                                                    ; bfb00000
+
+## fp16 acc, steps=1
+disasm:
+BB0:
+	s_mov_b32 s0, s3                                            ; be800003
+	s_movk_i32 s3, 0x8000                                       ; b0038000
+	s_load_b512 s[16:31], s[2:3], null                          ; f4100401 f8000000
+	v_mbcnt_lo_u32_b32 v0, -1, 0                                ; d71f0000 000100c1
+	s_lshl_b32 s0, s0, 8                                        ; 84008800
+	s_delay_alu instid0(VALU_DEP_1) | instskip(SKIP_1) | instid1(VALU_DEP_2) ; bf870121
+	v_and_b32_e32 v1, -16, v0                                   ; 360200d0
+	v_and_b32_e32 v0, 15, v0                                    ; 3600008f
+	v_add3_u32 v7, s0, 0xa0, v1                                 ; d6550007 0405fe00 000000a0
+	v_add3_u32 v8, s0, 0xc0, v1                                 ; d6550008 0405fe00 000000c0
+	v_add3_u32 v3, s0, 32, v1                                   ; d6550003 04054000
+	v_add3_u32 v4, s0, 64, v1                                   ; d6550004 04058000
+	v_add3_u32 v5, s0, 0x60, v1                                 ; d6550005 0405fe00 00000060
+	v_add3_u32 v6, s0, 0x80, v1                                 ; d6550006 0405fe00 00000080
+	v_add3_u32 v2, v0, s0, v1                                   ; d6550002 04040100
+	v_add3_u32 v1, s0, 0xe0, v1                                 ; d6550001 0405fe00 000000e0
+	v_add_lshl_u32 v7, v7, v0, 1                                ; d6470007 02060107
+	v_add_lshl_u32 v8, v8, v0, 1                                ; d6470008 02060108
+	v_add_lshl_u32 v3, v3, v0, 1                                ; d6470003 02060103
+	v_add_lshl_u32 v4, v4, v0, 1                                ; d6470004 02060104
+	v_add_lshl_u32 v5, v5, v0, 1                                ; d6470005 02060105
+	v_add_lshl_u32 v6, v6, v0, 1                                ; d6470006 02060106
+	v_lshlrev_b32_e32 v2, 1, v2                                 ; 30040481
+	v_add_lshl_u32 v1, v1, v0, 1                                ; d6470001 02060101
+	s_waitcnt lgkmcnt(0)                                        ; bf89fc07
+	s_clause 0x7                                                ; bf850007
+	buffer_load_d16_b16 v16, v2, s[24:27], 0 offen              ; e0800000 80461002
+	buffer_load_d16_b16 v17, v3, s[24:27], 0 offen              ; e0800000 80461103
+	buffer_load_d16_b16 v18, v4, s[24:27], 0 offen              ; e0800000 80461204
+	buffer_load_d16_b16 v19, v5, s[24:27], 0 offen              ; e0800000 80461305
+	buffer_load_d16_b16 v20, v6, s[24:27], 0 offen              ; e0800000 80461406
+	buffer_load_d16_b16 v21, v7, s[24:27], 0 offen              ; e0800000 80461507
+	buffer_load_d16_b16 v22, v8, s[24:27], 0 offen              ; e0800000 80461608
+	buffer_load_d16_b16 v23, v1, s[24:27], 0 offen              ; e0800000 80461701
+	v_lshl_add_u32 v9, v0, 4, s0                                ; d6460009 00010900
+	s_delay_alu instid0(VALU_DEP_1)                             ; bf870001
+	v_lshlrev_b32_e32 v9, 1, v9                                 ; 30121281
+	s_clause 0x1                                                ; bf850001
+	buffer_load_b128 v[24:27], v9, s[16:19], 0 offen            ; e05c0000 80441809
+	buffer_load_b128 v[28:31], v9, s[16:19], 0 offen offset:16  ; e05c0010 80441c09
+	v_add_lshl_u32 v0, s0, v0, 1                                ; d6470000 02060000
+	s_clause 0xf                                                ; bf85000f
+	buffer_load_d16_b16 v32, v0, s[20:23], 0 offen              ; e0800000 80452000
+	buffer_load_d16_hi_b16 v32, v0, s[20:23], 0 offen offset:32 ; e08c0020 80452000
+	buffer_load_d16_b16 v33, v0, s[20:23], 0 offen offset:64    ; e0800040 80452100
+	buffer_load_d16_hi_b16 v33, v0, s[20:23], 0 offen offset:96 ; e08c0060 80452100
+	buffer_load_d16_b16 v34, v0, s[20:23], 0 offen offset:128   ; e0800080 80452200
+	buffer_load_d16_hi_b16 v34, v0, s[20:23], 0 offen offset:160 ; e08c00a0 80452200
+	buffer_load_d16_b16 v35, v0, s[20:23], 0 offen offset:192   ; e08000c0 80452300
+	buffer_load_d16_hi_b16 v35, v0, s[20:23], 0 offen offset:224 ; e08c00e0 80452300
+	buffer_load_d16_b16 v36, v0, s[20:23], 0 offen offset:256   ; e0800100 80452400
+	buffer_load_d16_hi_b16 v36, v0, s[20:23], 0 offen offset:288 ; e08c0120 80452400
+	buffer_load_d16_b16 v37, v0, s[20:23], 0 offen offset:320   ; e0800140 80452500
+	buffer_load_d16_hi_b16 v37, v0, s[20:23], 0 offen offset:352 ; e08c0160 80452500
+	buffer_load_d16_b16 v38, v0, s[20:23], 0 offen offset:384   ; e0800180 80452600
+	buffer_load_d16_hi_b16 v38, v0, s[20:23], 0 offen offset:416 ; e08c01a0 80452600
+	buffer_load_d16_b16 v39, v0, s[20:23], 0 offen offset:448   ; e08001c0 80452700
+	buffer_load_d16_hi_b16 v39, v0, s[20:23], 0 offen offset:480 ; e08c01e0 80452700
+	s_waitcnt vmcnt(0)                                          ; bf8903f7
+	v_wmma_f16_16x16x16_f16 v[16:23], v[24:31], v[32:39], v[16:23] ; cc424010 1c424118
+	s_clause 0x7                                                ; bf850007
+	buffer_store_b16 v16, v2, s[28:31], 0 offen                 ; e0640000 80471002
+	buffer_store_b16 v17, v3, s[28:31], 0 offen                 ; e0640000 80471103
+	buffer_store_b16 v18, v4, s[28:31], 0 offen                 ; e0640000 80471204
+	buffer_store_b16 v19, v5, s[28:31], 0 offen                 ; e0640000 80471305
+	buffer_store_b16 v20, v6, s[28:31], 0 offen                 ; e0640000 80471406
+	buffer_store_b16 v21, v7, s[28:31], 0 offen                 ; e0640000 80471507
+	buffer_store_b16 v22, v8, s[28:31], 0 offen                 ; e0640000 80471608
+	buffer_store_b16 v23, v1, s[28:31], 0 offen                 ; e0640000 80471701
+	s_endpgm                                                    ; bfb00000
+
+## fp16 acc, steps=4
+disasm:
+BB0:
+	s_mov_b32 s0, s3                                            ; be800003
+	s_movk_i32 s3, 0x8000                                       ; b0038000
+	s_load_b512 s[16:31], s[2:3], null                          ; f4100401 f8000000
+	v_mbcnt_lo_u32_b32 v0, -1, 0                                ; d71f0000 000100c1
+	s_lshl_b32 s1, s0, 8                                        ; 84018800
+	s_delay_alu instid0(VALU_DEP_1) | instskip(SKIP_1) | instid1(VALU_DEP_2) ; bf870121
+	v_and_b32_e32 v1, -16, v0                                   ; 360200d0
+	v_and_b32_e32 v0, 15, v0                                    ; 3600008f
+	v_add3_u32 v7, s1, 0xa0, v1                                 ; d6550007 0405fe01 000000a0
+	v_add3_u32 v8, s1, 0xc0, v1                                 ; d6550008 0405fe01 000000c0
+	v_add3_u32 v3, s1, 32, v1                                   ; d6550003 04054001
+	v_add3_u32 v4, s1, 64, v1                                   ; d6550004 04058001
+	v_add3_u32 v5, s1, 0x60, v1                                 ; d6550005 0405fe01 00000060
+	v_add3_u32 v6, s1, 0x80, v1                                 ; d6550006 0405fe01 00000080
+	v_add3_u32 v2, v0, s1, v1                                   ; d6550002 04040300
+	v_add3_u32 v1, s1, 0xe0, v1                                 ; d6550001 0405fe01 000000e0
+	v_add_lshl_u32 v7, v7, v0, 1                                ; d6470007 02060107
+	v_add_lshl_u32 v8, v8, v0, 1                                ; d6470008 02060108
+	v_add_lshl_u32 v3, v3, v0, 1                                ; d6470003 02060103
+	v_add_lshl_u32 v4, v4, v0, 1                                ; d6470004 02060104
+	v_add_lshl_u32 v5, v5, v0, 1                                ; d6470005 02060105
+	v_add_lshl_u32 v6, v6, v0, 1                                ; d6470006 02060106
+	v_lshlrev_b32_e32 v2, 1, v2                                 ; 30040481
+	v_add_lshl_u32 v1, v1, v0, 1                                ; d6470001 02060101
+	s_waitcnt lgkmcnt(0)                                        ; bf89fc07
+	s_clause 0x7                                                ; bf850007
+	buffer_load_d16_b16 v16, v2, s[24:27], 0 offen              ; e0800000 80461002
+	buffer_load_d16_b16 v17, v3, s[24:27], 0 offen              ; e0800000 80461103
+	buffer_load_d16_b16 v18, v4, s[24:27], 0 offen              ; e0800000 80461204
+	buffer_load_d16_b16 v19, v5, s[24:27], 0 offen              ; e0800000 80461305
+	buffer_load_d16_b16 v20, v6, s[24:27], 0 offen              ; e0800000 80461406
+	buffer_load_d16_b16 v21, v7, s[24:27], 0 offen              ; e0800000 80461507
+	buffer_load_d16_b16 v22, v8, s[24:27], 0 offen              ; e0800000 80461608
+	buffer_load_d16_b16 v23, v1, s[24:27], 0 offen              ; e0800000 80461701
+	s_lshl_b32 s0, s0, 10                                       ; 84008a00
+	s_delay_alu instid0(SALU_CYCLE_1) | instskip(NEXT) | instid1(VALU_DEP_1) ; bf870099
+	v_lshl_add_u32 v9, v0, 6, s0                                ; d6460009 00010d00
+	v_lshlrev_b32_e32 v9, 1, v9                                 ; 30121281
+	s_clause 0x3                                                ; bf850003
+	buffer_load_b128 v[24:27], v9, s[16:19], 0 offen            ; e05c0000 80441809
+	buffer_load_b128 v[28:31], v9, s[16:19], 0 offen offset:16  ; e05c0010 80441c09
+	buffer_load_b128 v[32:35], v9, s[16:19], 0 offen offset:32  ; e05c0020 80442009
+	buffer_load_b128 v[36:39], v9, s[16:19], 0 offen offset:48  ; e05c0030 80442409
+	v_add_lshl_u32 v0, s0, v0, 1                                ; d6470000 02060000
+	s_clause 0x1b                                               ; bf85001b
+	buffer_load_d16_b16 v40, v0, s[20:23], 0 offen              ; e0800000 80452800
+	buffer_load_d16_hi_b16 v40, v0, s[20:23], 0 offen offset:32 ; e08c0020 80452800
+	buffer_load_d16_b16 v41, v0, s[20:23], 0 offen offset:64    ; e0800040 80452900
+	buffer_load_d16_hi_b16 v41, v0, s[20:23], 0 offen offset:96 ; e08c0060 80452900
+	buffer_load_d16_b16 v42, v0, s[20:23], 0 offen offset:128   ; e0800080 80452a00
+	buffer_load_d16_hi_b16 v42, v0, s[20:23], 0 offen offset:160 ; e08c00a0 80452a00
+	buffer_load_d16_b16 v43, v0, s[20:23], 0 offen offset:192   ; e08000c0 80452b00
+	buffer_load_d16_hi_b16 v43, v0, s[20:23], 0 offen offset:224 ; e08c00e0 80452b00
+	buffer_load_d16_b16 v44, v0, s[20:23], 0 offen offset:256   ; e0800100 80452c00
+	buffer_load_d16_hi_b16 v44, v0, s[20:23], 0 offen offset:288 ; e08c0120 80452c00
+	buffer_load_d16_b16 v45, v0, s[20:23], 0 offen offset:320   ; e0800140 80452d00
+	buffer_load_d16_hi_b16 v45, v0, s[20:23], 0 offen offset:352 ; e08c0160 80452d00
+	buffer_load_d16_b16 v46, v0, s[20:23], 0 offen offset:384   ; e0800180 80452e00
+	buffer_load_d16_hi_b16 v46, v0, s[20:23], 0 offen offset:416 ; e08c01a0 80452e00
+	buffer_load_d16_b16 v47, v0, s[20:23], 0 offen offset:448   ; e08001c0 80452f00
+	buffer_load_d16_hi_b16 v47, v0, s[20:23], 0 offen offset:480 ; e08c01e0 80452f00
+	buffer_load_d16_b16 v48, v0, s[20:23], 0 offen offset:512   ; e0800200 80453000
+	buffer_load_d16_hi_b16 v48, v0, s[20:23], 0 offen offset:544 ; e08c0220 80453000
+	buffer_load_d16_b16 v49, v0, s[20:23], 0 offen offset:576   ; e0800240 80453100
+	buffer_load_d16_hi_b16 v49, v0, s[20:23], 0 offen offset:608 ; e08c0260 80453100
+	buffer_load_d16_b16 v50, v0, s[20:23], 0 offen offset:640   ; e0800280 80453200
+	buffer_load_d16_hi_b16 v50, v0, s[20:23], 0 offen offset:672 ; e08c02a0 80453200
+	buffer_load_d16_b16 v51, v0, s[20:23], 0 offen offset:704   ; e08002c0 80453300
+	buffer_load_d16_hi_b16 v51, v0, s[20:23], 0 offen offset:736 ; e08c02e0 80453300
+	buffer_load_d16_b16 v52, v0, s[20:23], 0 offen offset:768   ; e0800300 80453400
+	buffer_load_d16_hi_b16 v52, v0, s[20:23], 0 offen offset:800 ; e08c0320 80453400
+	buffer_load_d16_b16 v53, v0, s[20:23], 0 offen offset:832   ; e0800340 80453500
+	buffer_load_d16_hi_b16 v53, v0, s[20:23], 0 offen offset:864 ; e08c0360 80453500
+	s_waitcnt vmcnt(12)                                         ; bf8933f7
+	v_wmma_f16_16x16x16_f16 v[16:23], v[24:31], v[40:47], v[16:23] ; cc424010 1c425118
+	s_clause 0x1                                                ; bf850001
+	buffer_load_b128 v[24:27], v9, s[16:19], 0 offen offset:64  ; e05c0040 80441809
+	buffer_load_b128 v[28:31], v9, s[16:19], 0 offen offset:80  ; e05c0050 80441c09
+	s_clause 0xf                                                ; bf85000f
+	buffer_load_d16_b16 v54, v0, s[20:23], 0 offen offset:896   ; e0800380 80453600
+	buffer_load_d16_hi_b16 v54, v0, s[20:23], 0 offen offset:928 ; e08c03a0 80453600
+	buffer_load_d16_b16 v55, v0, s[20:23], 0 offen offset:960   ; e08003c0 80453700
+	buffer_load_d16_hi_b16 v55, v0, s[20:23], 0 offen offset:992 ; e08c03e0 80453700
+	buffer_load_d16_b16 v40, v0, s[20:23], 0 offen offset:1024  ; e0800400 80452800
+	buffer_load_d16_hi_b16 v40, v0, s[20:23], 0 offen offset:1056 ; e08c0420 80452800
+	buffer_load_d16_b16 v41, v0, s[20:23], 0 offen offset:1088  ; e0800440 80452900
+	buffer_load_d16_hi_b16 v41, v0, s[20:23], 0 offen offset:1120 ; e08c0460 80452900
+	buffer_load_d16_b16 v42, v0, s[20:23], 0 offen offset:1152  ; e0800480 80452a00
+	buffer_load_d16_hi_b16 v42, v0, s[20:23], 0 offen offset:1184 ; e08c04a0 80452a00
+	buffer_load_d16_b16 v43, v0, s[20:23], 0 offen offset:1216  ; e08004c0 80452b00
+	buffer_load_d16_hi_b16 v43, v0, s[20:23], 0 offen offset:1248 ; e08c04e0 80452b00
+	buffer_load_d16_b16 v44, v0, s[20:23], 0 offen offset:1280  ; e0800500 80452c00
+	buffer_load_d16_hi_b16 v44, v0, s[20:23], 0 offen offset:1312 ; e08c0520 80452c00
+	buffer_load_d16_b16 v45, v0, s[20:23], 0 offen offset:1344  ; e0800540 80452d00
+	buffer_load_d16_hi_b16 v45, v0, s[20:23], 0 offen offset:1376 ; e08c0560 80452d00
+	s_waitcnt vmcnt(12)                                         ; bf8933f7
+	v_wmma_f16_16x16x16_f16 v[16:23], v[32:39], v[48:55], v[16:23] ; cc424010 1c426120
+	s_clause 0x1                                                ; bf850001
+	buffer_load_b128 v[32:35], v9, s[16:19], 0 offen offset:96  ; e05c0060 80442009
+	buffer_load_b128 v[36:39], v9, s[16:19], 0 offen offset:112 ; e05c0070 80442409
+	s_clause 0x13                                               ; bf850013
+	buffer_load_d16_b16 v46, v0, s[20:23], 0 offen offset:1408  ; e0800580 80452e00
+	buffer_load_d16_hi_b16 v46, v0, s[20:23], 0 offen offset:1440 ; e08c05a0 80452e00
+	buffer_load_d16_b16 v47, v0, s[20:23], 0 offen offset:1472  ; e08005c0 80452f00
+	buffer_load_d16_hi_b16 v47, v0, s[20:23], 0 offen offset:1504 ; e08c05e0 80452f00
+	buffer_load_d16_b16 v48, v0, s[20:23], 0 offen offset:1536  ; e0800600 80453000
+	buffer_load_d16_hi_b16 v48, v0, s[20:23], 0 offen offset:1568 ; e08c0620 80453000
+	buffer_load_d16_b16 v49, v0, s[20:23], 0 offen offset:1600  ; e0800640 80453100
+	buffer_load_d16_hi_b16 v49, v0, s[20:23], 0 offen offset:1632 ; e08c0660 80453100
+	buffer_load_d16_b16 v50, v0, s[20:23], 0 offen offset:1664  ; e0800680 80453200
+	buffer_load_d16_hi_b16 v50, v0, s[20:23], 0 offen offset:1696 ; e08c06a0 80453200
+	buffer_load_d16_b16 v51, v0, s[20:23], 0 offen offset:1728  ; e08006c0 80453300
+	buffer_load_d16_hi_b16 v51, v0, s[20:23], 0 offen offset:1760 ; e08c06e0 80453300
+	buffer_load_d16_b16 v52, v0, s[20:23], 0 offen offset:1792  ; e0800700 80453400
+	buffer_load_d16_hi_b16 v52, v0, s[20:23], 0 offen offset:1824 ; e08c0720 80453400
+	buffer_load_d16_b16 v53, v0, s[20:23], 0 offen offset:1856  ; e0800740 80453500
+	buffer_load_d16_hi_b16 v53, v0, s[20:23], 0 offen offset:1888 ; e08c0760 80453500
+	buffer_load_d16_b16 v54, v0, s[20:23], 0 offen offset:1920  ; e0800780 80453600
+	buffer_load_d16_hi_b16 v54, v0, s[20:23], 0 offen offset:1952 ; e08c07a0 80453600
+	buffer_load_d16_b16 v55, v0, s[20:23], 0 offen offset:1984  ; e08007c0 80453700
+	buffer_load_d16_hi_b16 v55, v0, s[20:23], 0 offen offset:2016 ; e08c07e0 80453700
+	s_waitcnt vmcnt(16)                                         ; bf8943f7
+	v_wmma_f16_16x16x16_f16 v[16:23], v[24:31], v[40:47], v[16:23] ; cc424010 1c425118
+	s_waitcnt vmcnt(0)                                          ; bf8903f7
+	s_delay_alu instid0(VALU_DEP_1)                             ; bf870001
+	v_wmma_f16_16x16x16_f16 v[16:23], v[32:39], v[48:55], v[16:23] ; cc424010 1c426120
+	s_clause 0x7                                                ; bf850007
+	buffer_store_b16 v16, v2, s[28:31], 0 offen                 ; e0640000 80471002
+	buffer_store_b16 v17, v3, s[28:31], 0 offen                 ; e0640000 80471103
+	buffer_store_b16 v18, v4, s[28:31], 0 offen                 ; e0640000 80471204
+	buffer_store_b16 v19, v5, s[28:31], 0 offen                 ; e0640000 80471305
+	buffer_store_b16 v20, v6, s[28:31], 0 offen                 ; e0640000 80471406
+	buffer_store_b16 v21, v7, s[28:31], 0 offen                 ; e0640000 80471507
+	buffer_store_b16 v22, v8, s[28:31], 0 offen                 ; e0640000 80471608
+	buffer_store_b16 v23, v1, s[28:31], 0 offen                 ; e0640000 80471701
+	s_endpgm                                                    ; bfb00000

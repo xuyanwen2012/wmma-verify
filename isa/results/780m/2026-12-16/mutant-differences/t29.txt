@@ -1,0 +1,3 @@
+# check 3 differences of perturbation t29 (the first coopMatLoad (cmld): data not a list of labels) (case uearly32: wg: [category] ...)
+# 1 differences
+wg [0, 0, 0]: [coopMatLoad data] interval 1 sg 0 at 0: data is not a list of labels (16x16 elements)

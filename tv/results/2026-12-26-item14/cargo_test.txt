@@ -1,0 +1,221 @@
+cargo test --locked --release, one target at a time, on the binaries of README.txt
+
+== unit
+
+running 39 tests
+test attn::dom::tests::half_rounding ... ok
+test compare::tests::split_and_compare ... ok
+test compare::tests::params ... ok
+test interp::tests::mask_halves ... ok
+test interp::tests::int_semantics ... ok
+test linear::host::tests::selection ... ok
+test linear::floats::tests::steps_on_constants ... ok
+test compare::tests::barrier_bijection ... ok
+test attn::dom::tests::formal_muladd_is_the_sum_of_products ... ok
+test linear::val::tests::elements_of_matrices ... ok
+test attn::dom::tests::only_what_is_known_fits_fp16 ... ok
+test linear::val::tests::sums_near_int32_are_unknown ... ok
+test linear::val::tests::steps_in_fp16 ... ok
+test attn::dom::tests::exp_is_a_homomorphism ... ok
+test attn::dom::tests::constants_and_order ... ok
+test num::tests::rounding_sets ... ok
+test spec::sym::tests::exact_means_exact ... ok
+test linear::host::tests::local_sizes ... ok
+test attn::dom::tests::fields ... ok
+test spec::sym::tests::nothing_undefined_is_masked ... ok
+test spec::sym::tests::divisions_by_zero_are_undefined_behaviour ... ok
+test spec::sym::tests::open_expressions ... ok
+test attn::dom::tests::max_without_an_order ... ok
+test spec::sym::tests::epilogue_forms ... ok
+test attn::dom::tests::folding_is_mod ... ok
+test spec::operands::tests::promises_are_refused ... ok
+test spec::sym::tests::products_are_a_multiset ... ok
+test spec::sym::tests::nothing_undefined_cancels ... ok
+test spec::sym::tests::parameters_are_compared ... ok
+test spec::sym::tests::poison_is_not_masked ... ok
+test spec::sym::tests::rounding_is_erased_and_near_misses_are_not ... ok
+test spec::sym::tests::sums_in_fp16_are_doubted ... ok
+test spec::sym::tests::undefined_operands_are_not_decided ... ok
+test spirv::tests::sha256_vectors ... ok
+test value::tests::f16_roundtrip ... ok
+test spec::operands::tests::every_opcode_has_an_entry ... ok
+test linear::val::tests::sizes_of_integers_as_floats ... ok
+test linear::val::tests::words_agree_with_numbers ... ok
+test spec::sym::tests::round_template_rounds ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== doc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== spec
+
+running 12 tests
+test a_panic_is_unknown ... ok
+test subgroup_numberings ... ok
+test variant_modules_are_the_built_ones ... ok
+test definition_matches_lean ... ok
+test options_are_not_ignored ... ok
+test clamp_bounds_have_to_be_ordered ... ok
+test host_plan_matches_lean ... ok
+test wrong_questions_are_rejected ... ok
+test undefined_epilogues_are_unknown ... ok
+test wrong_shaders_are_rejected ... ok
+test regressions ... ok
+test right_shaders_are_accepted has been running for over 60 seconds
+test right_shaders_are_accepted ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 118.19s
+
+
+== host
+
+running 22 tests
+test jobs_match_their_cases ... ok
+test incomplete_jobs_are_unknown ... ok
+test reference_modules_are_unchanged ... ok
+test epilogue_precision_is_part_of_the_question ... ok
+test a_clamp_that_is_not_selected_does_not_count ... ok
+test invalid_integer_operations_are_wrong ... ok
+test rounding_a_parameter_gives_its_other_copy ... ok
+test half_matrices_in_float_words_have_the_bits ... ok
+test indices_in_too_few_bits_are_not_decided ... ok
+test cooperative_accesses_have_to_be_aligned ... ok
+test the_two_copies_of_a_parameter_are_related ... ok
+test undefined_and_packed_values_are_not_decided ... ok
+test subgroup_dependent_auxiliary_shaders_are_unknown ... ok
+test reversed_clamp_bounds_in_a_gather_are_undefined ... ok
+test counterexamples_have_the_hosts_parameters ... ok
+test a_missing_bias_is_zero ... ok
+test wr_kernels_do_not_depend_on_the_mapping ... ok
+test dropped_barriers_are_races has been running for over 60 seconds
+test inconsistent_bindings_are_unknown has been running for over 60 seconds
+test kernels_are_accepted has been running for over 60 seconds
+test reversed_clamp_bounds_are_undefined has been running for over 60 seconds
+test wrong_parameters_are_rejected has been running for over 60 seconds
+test inconsistent_bindings_are_unknown ... ok
+test wrong_parameters_are_rejected ... ok
+test dropped_barriers_are_races ... ok
+test reversed_clamp_bounds_are_undefined ... ok
+test kernels_are_accepted ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 357.57s
+
+
+== attn
+
+running 18 tests
+test attn_parser_matches_spirv_dis ... ok
+test unknown_arguments_are_errors ... ok
+test unknown_declarations_are_unknown ... ok
+test unsupported_is_unknown ... ok
+test variant_from_the_command_line ... ok
+test once_accepted ... ok
+test context_past_the_cache ... ok
+test shipped_modules_are_accepted ... ok
+test wrong_for_one_row ... ok
+test accepted_in_review ... ok
+test each_removed_barrier ... ok
+test wrong_start_value ... ok
+test undecided_is_not_rejected ... ok
+test declarations_are_not_ignored ... ok
+test exp_in_fp16 ... ok
+test each_removed_store has been running for over 60 seconds
+test fp16_overflow has been running for over 60 seconds
+test one_vote_missing has been running for over 60 seconds
+test fp16_overflow ... ok
+test one_vote_missing ... ok
+test each_removed_store ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 102.99s
+
+
+== item7
+
+running 5 tests
+test barriers_static ... ok
+test every_memory_instruction_has_an_obligation ... ok
+test parser_matches_spirv_dis ... ok
+test removed_barrier_is_a_race ... ok
+test shape_set_matches_lean has been running for over 60 seconds
+test shape_set_matches_lean ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 554.22s
+
+
+== linear
+
+running 10 tests
+test definition_matches_the_reference_loops ... ok
+test modules_are_the_shipped_ones ... ok
+test shape_set_covers_every_module ... ok
+test unsupported_is_unknown ... ok
+test wrong_parameters_are_rejected ... ok
+test early_return_is_reported ... ok
+test host_conditions ... ok
+test removed_instructions_are_rejected ... ok
+test regressions has been running for over 60 seconds
+test shipped_shaders_are_accepted has been running for over 60 seconds
+test shipped_shaders_are_accepted ... ok
+test regressions ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 673.08s
+
+
+== isa
+
+running 4 tests
+test statics::tests::undefined_and_unmodelled_forms ... ok
+test statics::tests::dual_cndmask_reads_vcc ... ok
+test asm::tests::operands ... ok
+test statics::tests::value_analysis_contains_the_interpreter ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.81s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 20 tests
+test check4_k02_all_work_groups_equal_device ... ok
+test check5_exec_refinement_needs_provenance ... ok
+test check5_exec_implicit_writes ... ok
+test check5_exec_refinement_stale_facts ... ok
+test check5_masked_shift_lds_bound ... ok
+test check5_exec_b64_write ... ok
+test mutant_text_is_guarded ... ok
+test replaced_text_is_parsed_again ... ok
+test check5_unmodelled_control_transfer ... ok
+test index_coding_is_distinct_normal_f16 ... ok
+test check5_crossed_accumulator_chains ... ok
+test check5_clobbered_accumulator_parts ... ok
+test check5_partial_and_unmodelled_lds_writes ... ok
+test check5_nonterminating_path ... ok
+test depctr_only_cited_encodings ... ok
+test check3_epilogue_value_mutants_caught ... ok
+test untested_branch_mutants_are_reachable ... ok
+test mutant_interpreter_errors ... ok
+test check3_uearly32_matches_and_perturbations_fail has been running for over 60 seconds
+test check5_shipped_ok_and_mutants_caught has been running for over 60 seconds
+test check5_shipped_ok_and_mutants_caught ... ok
+test check3_uearly32_matches_and_perturbations_fail ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 411.81s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,24 @@
+# Host conditions against shader needs (docs/FINDINGS-item13.md, "Host conditions").
+# --- layers the host gives to no family kernel; it keeps the existing kernels
+n1    4w     127  128   32  32  texture3d -
+n2    4w       1  128   32  32  texture3d -
+n3    4w     128   64   32  32  texture3d -
+n4    4w     128  128   40  40  texture3d -
+n5    4w     128  128   64  16  texture3d -
+n6    4w     128  128   32  32  texture3d - batch=2
+n7    4w     128  128   32  32  texture3d - bias
+n8    4w     128  128   32  32  buffer    -
+n9    8da4w  129   64  128  32  texture3d int8
+n10   8da4w  129   64  128  32  buffer    int8
+n11   8da4w  128   96  128  32  texture3d int8
+n12   8da4w  128   64  128  32  texture3d int8 bias
+n13   8da4w  128   64   48  48  texture3d int8
+# --- the same conditions violated, kernel forced: is the condition needed?
+x1    4w     127  128   32  32  texture3d - row=t128x128k32g24
+x3    4w     128   64   32  32  texture3d - row=t128x128k32g24
+x4    4w     128  128   40  40  texture3d - row=t128x128k32g24
+x5    4w     128  128   64  16  texture3d - row=t128x128k32g24
+x9    8da4w  129   64  128  32  texture3d int8 row=t128x64k32g22
+x10   8da4w  129   64  128  32  buffer    int8 row=t128x64k32g22
+x11   8da4w  128   96  128  32  texture3d int8 row=t128x64k32g22
+x11b  8da4w  128   96  128  32  buffer    int8 row=t128x64k32g22

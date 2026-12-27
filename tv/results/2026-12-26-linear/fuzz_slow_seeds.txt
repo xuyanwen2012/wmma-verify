@@ -1,0 +1,20 @@
+seed 73
+b2 8da4w zpint8 buffer M=256 N=128 K=256 g=64 t128x64k32g22: REJECT  (work groups: 8 pack, 64 quantize, 1 of 4 linear; 0 elements, 1024 group sums)
+    [uniformity] work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 2367 while invocation 32 has returned (96 of 128 have); the same in 1 of 1 work groups
+    apart from that: UNKNOWN
+        too many instructions (a loop that does not end?)
+c1 8da4w zpint8 buffer M=128 N=128 K=256 g=128 t128x64k32g22: REJECT  (work groups: 8 pack, 32 quantize, 1 of 2 linear; 0 elements, 256 group sums)
+    [uniformity] work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 2367 while invocation 32 has returned (96 of 128 have); the same in 1 of 1 work groups
+    apart from that: UNKNOWN
+        too many instructions (a loop that does not end?)
+total: 0 ACCEPT, 2 REJECT, 0 UNKNOWN; 0 not selected by the host
+seed 110
+t2 8da4w zpinherit texture3d M=256 N=128 K=256 g=64 t128x64k32g22: UNKNOWN  (work groups: 8 pack, 64 quantize, 1 of 4 linear; 0 elements, 1024 group sums)
+    too many instructions (a loop that does not end?)
+total: 0 ACCEPT, 0 REJECT, 1 UNKNOWN; 0 not selected by the host
+seed 186
+b2 8da4w zpint8 buffer M=256 N=128 K=256 g=64 t128x64k32g22: UNKNOWN  (work groups: 8 pack, 64 quantize, 1 of 4 linear; 0 elements, 1024 group sums)
+    too many instructions (a loop that does not end?)
+c1 8da4w zpint8 buffer M=128 N=128 K=256 g=128 t128x64k32g22: UNKNOWN  (work groups: 8 pack, 32 quantize, 1 of 2 linear; 0 elements, 256 group sums)
+    too many instructions (a loop that does not end?)
+total: 0 ACCEPT, 0 REJECT, 2 UNKNOWN; 0 not selected by the host

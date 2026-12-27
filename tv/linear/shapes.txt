@@ -1,0 +1,72 @@
+# Layers for `tv linear`: name op M N K group io zp   (format: tv/src/linear/cli.rs)
+# The kernel is the one the host chooses (tv/src/linear/host.rs). B is batch 1: an input of rank 3
+# or 4 with leading dimensions 1 gives the shaders the same sizes as rank 2, so it is the same case.
+
+# --- 4w, t128x128k32g24 (K < 3072): M a multiple of 128, one more, one less than the next, odd;
+#     1 to 5 N tiles; 1, 2, 3 and more K chunks; one chunk and several per group; one group
+s1    4w  128  128   32   32  texture3d -
+s2    4w  128  128   64   32  texture3d -
+s3    4w  129  128   96   32  texture3d -
+s4    4w  255  256   64   64  texture3d -
+s5    4w  257  128  128   64  texture3d -
+s6    4w  384  256  192   96  texture3d -
+s7    4w  200  384  160   32  texture3d -
+s8    4w  133  640  288   96  texture3d -
+s9    4w  256  128  512  128  texture3d -
+s10   4w  131  256  768  256  texture3d -
+s11   4w  128  128 2048 2048  texture3d -
+s12   4w  383 1024  224   32  texture3d -
+# --- the same kernel by the last row: K >= 3072 and N below 1024 or not a multiple of 256
+s13   4w  128  128 3072   32  texture3d -
+s14   4w  150  384 3104   32  texture3d -
+# --- t128x256k32g42: N >= 1024 a multiple of 256, K >= 3072, M rounded up not a multiple of 256
+m1    4w  128 1024 3072   64  texture3d -
+m2    4w  300 1280 3104   32  texture3d -
+# --- t256x128k32g18: N >= 1024, K >= 4096
+l1    4w  256 1024 4096   32  texture3d -
+l2    4w  129 1152 4128   96  texture3d -
+# --- t256x128k32g24: N >= 2048, 3072 <= K < 4096
+g1    4w  256 2048 3072   32  texture3d -
+g2    4w  135 2176 3136   64  texture3d -
+# --- t256x128k32g28: N >= 8192, K < 3072
+w1    4w  256 8192   32   32  texture3d -
+w2    4w  129 8192   96   32  texture3d -
+w3    4w  511 8320  128   64  texture3d -
+w4    4w  256 8192  256  128  texture3d -
+# --- the three 256-row kernels on small layers the host gives to another row: more shapes at
+#     their tile borders for little time
+f1    4w  256  128   32   32  texture3d - row=t256x128k32g18
+f2    4w  257  256   96   32  texture3d - row=t256x128k32g18
+f3    4w  129  128  320   64  texture3d - row=t256x128k32g18
+f4    4w  256  128   32   32  texture3d - row=t256x128k32g24
+f5    4w  300  384   96   96  texture3d - row=t256x128k32g24
+f6    4w  511  128  320   64  texture3d - row=t256x128k32g24
+f7    4w  256  128   64   32  texture3d - row=t256x128k32g28
+f8    4w  130  256  160   32  texture3d - row=t256x128k32g28
+f9    4w  128  256   32   32  texture3d - row=t128x256k32g42
+f10   4w  383  512   96   32  texture3d - row=t128x256k32g42
+
+# --- 8da4w, t128x64k32g22: both storages, both zero-point types. K / group a multiple of 4
+#     (group < 128) or of 2 (group >= 128): all invocations of the quantize shader reach its barriers
+d1    8da4w  128   64  128   32  buffer    int8
+d1i   8da4w  128   64  128   32  buffer    inherit
+d1t   8da4w  128   64  128   32  texture3d int8
+d1ti  8da4w  128   64  128   32  texture3d inherit
+d2    8da4w  256  128  256   64  buffer    int8
+d2i   8da4w  256  128  256   64  buffer    inherit
+d2t   8da4w  256  128  256   64  texture3d int8
+d2ti  8da4w  256  128  256   64  texture3d inherit
+d3    8da4w  384   64  384   96  buffer    int8
+d3ti  8da4w  384   64  384   96  texture3d inherit
+d4    8da4w  128  192  256  128  buffer    int8
+d4i   8da4w  128  192  256  128  buffer    inherit
+d4t   8da4w  128  192  256  128  texture3d int8
+d4ti  8da4w  128  192  256  128  texture3d inherit
+d5    8da4w  128   64  320  160  buffer    inherit
+d5t   8da4w  128   64  320  160  texture3d int8
+d6    8da4w  256   64 1024  256  buffer    int8
+d6ti  8da4w  256   64 1024  256  texture3d inherit
+d7    8da4w  128  320 1152   32  buffer    inherit
+d7t   8da4w  128  320 1152   32  texture3d int8
+d8    8da4w  128   64 4096 2048  buffer    int8
+d8ti  8da4w  128   64 4096 2048  texture3d inherit

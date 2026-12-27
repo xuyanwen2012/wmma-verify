@@ -1,0 +1,58 @@
+# cargo test --locked --release (tv/)
+     Running unittests src/lib.rs
+test attn::dom::tests::exp_is_a_homomorphism ... ok
+test attn::dom::tests::constants_and_order ... ok
+test attn::dom::tests::folding_is_mod ... ok
+test attn::dom::tests::fields ... ok
+test attn::dom::tests::formal_muladd_is_the_sum_of_products ... ok
+test attn::dom::tests::max_without_an_order ... ok
+test attn::dom::tests::only_what_is_known_fits_fp16 ... ok
+test attn::dom::tests::half_rounding ... ok
+test compare::tests::barrier_bijection ... ok
+test compare::tests::params ... ok
+test interp::tests::int_semantics ... ok
+test compare::tests::split_and_compare ... ok
+test interp::tests::mask_halves ... ok
+test num::tests::rounding_sets ... ok
+test value::tests::f16_roundtrip ... ok
+test spirv::tests::sha256_vectors ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running unittests src/main.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/attn.rs
+test attn_parser_matches_spirv_dis ... ok
+test context_past_the_cache ... ok
+test accepted_in_review ... ok
+test declarations_are_not_ignored ... ok
+test each_removed_barrier ... ok
+test exp_in_fp16 ... ok
+test fp16_overflow ... ok
+test each_removed_store ... ok
+test once_accepted ... ok
+test shipped_modules_are_accepted ... ok
+test undecided_is_not_rejected ... ok
+test unknown_arguments_are_errors ... ok
+test unknown_declarations_are_unknown ... ok
+test unsupported_is_unknown ... ok
+test variant_from_the_command_line ... ok
+test wrong_for_one_row ... ok
+test wrong_start_value ... ok
+test one_vote_missing ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/item7.rs
+test every_memory_instruction_has_an_obligation ... ok
+test barriers_static ... ok
+test parser_matches_spirv_dis ... ok
+test removed_barrier_is_a_race ... ok
+test shape_set_matches_lean has been running for over 60 seconds
+test shape_set_matches_lean ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+   Doc-tests tv
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+exit 0
+
+# item 7: tv check --out DIR, tv barriers, compared with results/2026-12-15/
+tv check exit 0
+summary.txt identical
+coverage.txt identical
+barriers.txt identical

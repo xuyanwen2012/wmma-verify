@@ -1,0 +1,2 @@
+# check 3: every difference between the ISA run and tv's log (case: wg: [category] ...)
+# 0 differences

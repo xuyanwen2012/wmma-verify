@@ -1,0 +1,131 @@
+# Shaders that an earlier version of `tv spec` accepted although they are wrong or not decidable, and
+# their controls (tests/spec.rs, `regressions`). Sources: build.py.
+# name | conv module | pack module (- : the shipped one; vAmd, pack) | shape (order of tv/shapes.txt) |
+#   groups | expected answer | a part of the text of the first fault or of the reason
+#   (work-group size 64, subgroup size 32, no epilogue, packed_k4 as the host computes it) |
+#   the work-group size of the pack shader, if the question gives it (--pack-local)
+control      | -            | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | ACCEPT  |
+control-8x4  | -            | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | ACCEPT  | | 8,4
+control32    | -            | -  | 1,1,1,1,1,32,1,1,1,1,0,0,1,1 | 1,1,1 | ACCEPT |
+control4     | -            | -  | 1,1,4,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | ACCEPT  |
+word-pool    | word-pool    | -  | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | is only known to start at a multiple of 4 bytes
+plain        | plain        | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | ACCEPT  |
+unroll       | unroll       | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | ACCEPT  |
+bump         | bump         | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | ACCEPT  |
+# controls: the invocations take different branches and meet at a merge block, or a whole subgroup takes one
+merge-barrier   | merge-barrier   | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | ACCEPT  |
+merge-barrier-O | merge-barrier-O | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | ACCEPT  |
+ret-barrier-O   | ret-barrier-O   | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | ACCEPT  |
+sub-mma-O       | sub-mma-O       | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | ACCEPT  |
+sub-merge-O     | sub-merge-O     | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | ACCEPT  |
+switch-break    | switch-break    | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | ACCEPT  |
+loop-merge      | loop-merge      | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | ACCEPT  |
+ret-merge       | ret-merge       | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | ACCEPT  |
+# found in review
+ash          | ash          | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | computation on the bits of a float
+sg           | -            | sg | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | depends on subgroups
+tiny         | tiny         | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | is not exact
+phi          | phi          | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | its predecessor is not the same in all invocations
+fclamp       | fclamp       | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | a clamp with minVal 1 > maxVal 0
+# of the same kinds, found while fixing those
+ash-store    | ash-store    | -  | 1,1,4,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | computation on the bits of a float
+select       | select       | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | OpSelect
+local-size   | -            | local-size | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the work-group size of this dispatch is not known
+local-id     | -            | local-id   | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the work-group size of this dispatch is not known
+arith        | arith        | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | OpFAdd
+construct    | construct    | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | OpCompositeConstruct
+copy         | copy         | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | handles a cooperative matrix
+relaxed      | relaxed      | -  | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | RelaxedPrecision
+# found before the review
+coop-pointer | coop-pointer | -  | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | REJECT  | both must be multiples of 16
+coop-stride  | coop-stride  | -  | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | REJECT  | both must be multiples of 16
+coop-overlap | coop-overlap | -  | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | REJECT  | rows of one coopMatStore overlap
+# found in the second review (private-size, pack-tail also with the size given)
+residual     | residual     | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | reads t_residual, which this question does not have
+private-size | -            | private-size | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the work-group size of this dispatch is not known
+private-4x4  | -            | private-size | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | the pack shader did not write | 4,4
+pack-tail    | -            | pack-tail    | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the answer depends on the work-group size
+pack-tail-16 | -            | pack-tail    | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | past its end | 8,16
+smod         | smod         | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | OpSMod of -1 and 2
+srem         | srem         | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | OpSRem of -1 and 2
+# of the same kinds, found while fixing those
+scale        | scale        | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | reads t_scale, which this question does not have
+fixed-size   | -            | fixed-size   | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | does not take its work-group size from the constants
+fixed-8x4    | -            | fixed-size   | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | its work-group size is [16, 16, 1] | 8,4
+beyond       | -            | beyond       | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the answer depends on the work-group size
+barrier      | -            | barrier      | 1,1,1,1,1,32,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | OpControlBarrier
+alias        | -            | alias        | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | two variables for the output
+sdiv         | sdiv         | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the rounding of the OpSDiv -1 / 2
+div-zero     | div-zero     | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | division by 0
+chain        | chain        | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | REJECT  | index 100 of %tab (size 4)
+round-int    | round-int    | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | is rounded in 32 bits
+round-half   | round-half   | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | is rounded in 16 bits
+non-writable | -            | non-writable | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | declared NonWritable
+non-readable | non-readable | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | declared NonReadable
+# found in the third review
+fdiv-row     | fdiv-row     | -            | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | float arithmetic on constants, Div(
+fdiv-half    | fdiv-half    | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | float arithmetic on constants, Div(
+dot          | dot          | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | float arithmetic on constants, Add(
+fma          | fma          | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | float arithmetic on constants, Add(
+denorm-cmp2  | denorm-cmp2  | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | as an operand
+zero-sign2   | zero-sign2   | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the sign of a zero
+relaxed-a    | relaxed-a    | -            | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the bits of a float in an integer with RelaxedPrecision
+sg-from-lid  | sg-from-lid  | -            | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | REJECT  | with interleaved subgroup numbers
+coop-empty   | coop-empty   | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | a cooperative matrix of 0 x 0
+# of the same kinds, found while fixing those (dot-int and fma-int reach the OpDot and the Fma)
+dot-int      | dot-int      | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | (OpDot
+fma-int      | fma-int      | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | (OpExtInst
+reorder      | reorder      | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | float arithmetic on constants, Add(
+denorm-half  | denorm-half  | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | is denormal in 16 bits
+zero-neg     | zero-neg     | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the sign of a zero
+relaxed-call | relaxed-call | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | RelaxedPrecision that is not in 0 to 32767
+relaxed-range | relaxed-range | -          | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | RelaxedPrecision of 2^14 or more
+sg-two       | sg-two       | -            | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | REJECT  | with shuffled subgroup numbers
+deep         | deep         | -            | 1,1,1,1,1,1,1,1,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | nested deeper than 50000
+# found in the fourth review
+amd-dep      | amd-dep      | -            | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | loop control 0x4
+amd-max      | amd-max      | -            | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | loop control 0x20
+dep-inf      | dep-inf      | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | loop control 0x4
+dep-len      | dep-len      | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | loop control 0x8
+max-it       | max-it       | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | loop control 0x20
+min-it       | min-it       | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | loop control 0x10
+mult-it      | mult-it      | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | loop control 0x40
+bump-const   | bump-const   | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | function control 0x8
+bump-pure    | bump-pure    | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | function control 0x4
+fn-const     | fn-const     | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | function control 0x8
+fn-pure      | fn-pure      | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | function control 0x4
+aligned-load | aligned-load | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | Aligned 4096 cannot be checked
+coop-aligned | coop-aligned | -            | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | Aligned 65536 cannot be checked
+uint-ext     | uint-ext     | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | RelaxedPrecision that is not in 0 to 32767
+umod         | umod         | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | RelaxedPrecision that is not in 0 to 32767
+shift        | shift        | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | a shift with RelaxedPrecision by 16 or more
+arr-spec     | arr-spec     | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | with the constants of this question, spirv-val
+# of the same kinds, found while fixing those
+aligned-store | aligned-store | -            | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | Aligned 4096 cannot be checked
+relaxed-spec | relaxed-spec | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | RelaxedPrecision
+arr-zero     | arr-zero     | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | array
+alias-param  | alias-param  | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | pointer
+alias-global | alias-global | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | pointer
+push-conv    | push-conv    | -            | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the push constant block has a member at byte 28
+push-pack    | -            | push-pack    | 4,4,8,2,2,8,3,3,1,1,0,0,1,1 | 1,1,1 | UNKNOWN | the push constant block has a member at byte 32
+wg-8x8       | wg-8x8       | -            | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | is not a multiple of the subgroup size
+# found in the fifth review
+fall-barrier    | fall-barrier    | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+fall-barrier-O  | fall-barrier-O  | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+cont-barrier    | cont-barrier    | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+cont-barrier-O  | cont-barrier-O  | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+fall-mma        | fall-mma        | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | on different ways
+fall-mma-O      | fall-mma-O      | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | on different ways
+sub-mma         | sub-mma         | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | on different ways
+ret-barrier     | ret-barrier     | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+# of the same kind, found while fixing those
+sub-live-O      | sub-live-O      | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | on different ways
+cont-target     | cont-target     | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+switch-cont     | switch-cont     | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+loop-inner      | loop-inner      | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+loop-ret        | loop-ret        | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+fall-store      | fall-store      | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | on different ways
+cont-edge       | cont-edge       | - | 4,4,64,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | the invocations of the work group reach OpControlBarrier
+half-acc        | half-acc        | - | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | computed in fp16, where the definition has fp32
+relaxed-acc     | relaxed-acc     | - | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | becomes fp16 without round_to_f16
+direct-round    | direct-round    | - | 4,4,4,4,4,8,3,3,1,1,1,1,1,1 | 1,1,1 | UNKNOWN | becomes fp16 without round_to_f16

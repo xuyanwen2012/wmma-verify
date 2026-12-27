@@ -1,0 +1,46 @@
+## 2026-12-15T16:10:35Z
+  binary sha256 3fca270bfb4ff76f, source commit 17bdd37
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=.scratch/tmp ./target/release/probes --dev B580 --out .scratch/item4/b580-final --validate kmatch > /dev/null 2> .scratch/item4/b580-final/kmatch.stderr
+  exit 0; output .scratch/item4/b580-final/kmatch.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # kmatch: device 'Intel(R) Arc(tm) B580 Graphics (BMG G21)', driver 'Intel open-source Mesa driver' 'Mesa 26.2.8', seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # total: 42 cases, 167388 outputs compared, 0 mismatches, 0 unwritten (sentinel) lanes
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 23.0 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T16:10:58Z
+  binary sha256 3fca270bfb4ff76f, source commit 17bdd37
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=.scratch/tmp ./target/release/probes --dev B580 --out .scratch/item4/b580-final --validate p10 > /dev/null 2> .scratch/item4/b580-final/p10.stderr
+  exit 0; output .scratch/item4/b580-final/p10.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # p10: device 'Intel(R) Arc(tm) B580 Graphics (BMG G21)', driver 'Intel open-source Mesa driver' 'Mesa 26.2.8', seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 21.4 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T16:11:19Z
+  binary sha256 3fca270bfb4ff76f, source commit 17bdd37
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=.scratch/tmp ./target/release/probes --dev B580 --out .scratch/item4/b580-final --n 1000000 kbound > /dev/null 2> .scratch/item4/b580-final/kbound.stderr
+  exit 0; output .scratch/item4/b580-final/kbound.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # kbound: property test of the item-4 bound against the emulator, 1000000 cases per device model, seed 20261215
+    Rdna3 | all | cases 1000000 | y = inf (excluded from the output check) 112 | violations acc 0 out 0 | max |acc-sum|/bound 0.2691 | max |y-y*|/bound 0.9963 | K' max 65664 mean 1358
+    # Rdna3: 33.0 s
+    Xe2 | all | cases 1000000 | y = inf (excluded from the output check) 112 | violations acc 0 out 0 | max |acc-sum|/bound 1.0000 | max |y-y*|/bound 0.9925 | K' max 65856 mean 1497
+    # Xe2: 35.9 s
+## 2026-12-15T16:43:51Z
+  binary sha256 c1c21fc97773e663, source commit 536d7aa
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=.scratch/tmp ./target/release/probes --dev B580 --out results/b580/2026-12-15-item4 --n 1000000 kbound > /dev/null 2> results/b580/2026-12-15-item4/kbound.stderr
+  exit 0; output results/b580/2026-12-15-item4/kbound.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # kbound: property test of the item-4 bound against the emulator, 1000000 cases per device model, seed 20261215
+    Rdna3 | all | cases 1000000 | y = inf (excluded from the output check) 131 | violations acc 0 out 0 | max |acc-sum|/bound 0.2034 | max |y-y*|/bound 0.9994 | K' max 65664 mean 1356
+    # Rdna3: 35.7 s
+    Xe2 | all | cases 1000000 | y = inf (excluded from the output check) 131 | violations acc 0 out 0 | max |acc-sum|/bound 1.0000 | max |y-y*|/bound 0.9924 | K' max 65856 mean 1496
+    # Xe2: 36.7 s
+## 2026-12-15T18:40:40Z (third kbound run, supersedes the 536d7aa run above: source 66aa3f6 replaces the y = inf draws so 10^6 cases are checked per model)
+  binary sha256 43ea726ad8a5ed3d, source commit 66aa3f6
+$ MESA_SHADER_CACHE_DISABLE=true TMPDIR=.scratch/tmp ./target/release/probes --dev B580 --out results/b580/2026-12-15-item4 --n 1000000 kbound > /dev/null 2> results/b580/2026-12-15-item4/kbound.stderr
+  exit 0; output results/b580/2026-12-15-item4/kbound.txt; stderr 0 lines
+    # kbound: property test of the item-4 bound against the emulator, 1000000 checked cases (finite fp16 output) per device model, seed 20261215
+    Rdna3 | all | cases drawn 1000131 | y = inf (precondition fails, replaced) 131 | violations acc 0 out 0 | max |acc-sum|/bound 0.2034 | max |y-y*|/bound 0.9994 | K' max 65664 mean 1356
+    # Rdna3: 35.3 s
+    Xe2 | all | cases drawn 1000131 | y = inf (precondition fails, replaced) 131 | violations acc 0 out 0 | max |acc-sum|/bound 1.0000 | max |y-y*|/bound 0.9924 | K' max 65856 mean 1496
+    # Xe2: 39.8 s

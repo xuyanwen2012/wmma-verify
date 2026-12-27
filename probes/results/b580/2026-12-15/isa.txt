@@ -1,0 +1,11 @@
+# probe isa: device 'Intel(R) Arc(tm) B580 Graphics (BMG G21)', driver 'Intel open-source Mesa driver' 'Mesa 26.2.8', shape 8x16x16, subgroup 16 (required, full subgroups), seed 20261215
+# MESA_SHADER_CACHE_DISABLE=true
+fp32 steps=1: d=0x41800000 (1.6e1)
+fp32 steps=4: d=0x42800000 (6.4e1)
+fp16 steps=1: d=0x4c00 (1.6e1)
+fp16 steps=4: d=0x5400 (6.4e1)
+# inconsistent tiles: 0
+# dispatches: 4 (vkCmdDispatchBase, each one workgroup = one subgroup)
+# validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# time 0.1 s
+# validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

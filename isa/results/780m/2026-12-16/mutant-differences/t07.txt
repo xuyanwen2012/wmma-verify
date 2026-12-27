@@ -1,0 +1,3 @@
+# check 3 differences of perturbation t07 (image read (fetch) moved to the previous interval) (case uearly32: wg: [category] ...)
+# 1 differences
+wg [0, 0, 0]: [image reads] inv 0 t_bias [0, 0]: ISA read in interval 3, after the SPIR-V read in 2

@@ -1,0 +1,21 @@
+# bash smem.sh over the shipped ISA texts (isa/results/780m/2026-12-16/isa/*.s), 2026-12-26: the three interpreter errors added at 6494e56
+# (VCC read by v_dual_cndmask_b32 while pending, scalar load destinations, VOPD in a wave64) cannot occur in them
+scalar loads by mnemonic and kind of destination, 71 ISAs:
+     69 s_buffer_load_b128 s[..]
+     69 s_buffer_load_b64 s[..]
+    103 s_load_b128 s[..]
+    286 s_load_b256 s[..]
+scalar loads into vcc, exec, m0 or null: 0
+scalar loads whose first SGPR is not a multiple of 2 (b64) or 4 (b128, b256): 0
+ISAs with v_dual_cndmask_b32: 70
+VOPD instructions in the wave64 ISA b3db34b6e2124cf4 (pack-8x8): 0
+
+# the script:
+# usage: smem.sh DIR_OF_.s_FILES
+cd "$1" || exit 1
+echo "scalar loads by mnemonic and kind of destination, $(ls *.s | wc -l) ISAs:"
+grep -hoE '\bs_(buffer_)?load_[a-z0-9]+ +[a-z_0-9]+' *.s | sed -E 's/ +(s)$/ \1[..]/' | sort | uniq -c
+echo "scalar loads into vcc, exec, m0 or null: $(grep -hE '\bs_(buffer_)?load_[a-z0-9]+ +(vcc|exec|m0|null)' *.s | wc -l)"
+echo "scalar loads whose first SGPR is not a multiple of 2 (b64) or 4 (b128, b256): $(grep -hoE '\bs_(buffer_)?load_b[0-9]+ +s\[[0-9]+' *.s | awk '{b=$1; sub(/.*_b/,"",b); n=$2; sub(/s\[/,"",n); if (n % (b=="64"?2:4)) k++} END{print k+0}')"
+echo "ISAs with v_dual_cndmask_b32: $(grep -l v_dual_cndmask_b32 *.s | wc -l)"
+echo "VOPD instructions in the wave64 ISA b3db34b6e2124cf4 (pack-8x8): $(grep -c v_dual b3db34b6e2124cf4.s)"

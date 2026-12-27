@@ -1,0 +1,40 @@
+test interp::tests::mask_halves ... ok
+test compare::tests::params ... ok
+test interp::tests::int_semantics ... ok
+test compare::tests::split_and_compare ... ok
+test compare::tests::barrier_bijection ... ok
+test num::tests::rounding_sets ... ok
+test spec::operands::tests::promises_are_refused ... ok
+test spec::sym::tests::products_are_a_multiset ... ok
+test spec::sym::tests::epilogue_forms ... ok
+test spirv::tests::sha256_vectors ... ok
+test spec::sym::tests::rounding_is_erased_and_near_misses_are_not ... ok
+test spec::sym::tests::nothing_undefined_cancels ... ok
+test value::tests::f16_roundtrip ... ok
+test spec::sym::tests::nothing_undefined_is_masked ... ok
+test spec::sym::tests::exact_means_exact ... ok
+test spec::operands::tests::every_opcode_has_an_entry ... ok
+test spec::sym::tests::round_template_rounds ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test barriers_static ... ok
+test every_memory_instruction_has_an_obligation ... ok
+test parser_matches_spirv_dis ... ok
+test removed_barrier_is_a_race ... ok
+test shape_set_matches_lean has been running for over 60 seconds
+test shape_set_matches_lean ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 196.32s
+test a_panic_is_unknown ... ok
+test subgroup_numberings ... ok
+test variant_modules_are_the_built_ones ... ok
+test definition_matches_lean ... ok
+test options_are_not_ignored ... ok
+test wrong_questions_are_rejected ... ok
+test host_plan_matches_lean ... ok
+test undefined_epilogues_are_unknown ... ok
+test wrong_shaders_are_rejected ... ok
+test regressions ... ok
+test right_shaders_are_accepted has been running for over 60 seconds
+test right_shaders_are_accepted ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.65s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

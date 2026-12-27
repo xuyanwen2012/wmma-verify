@@ -1,0 +1,93 @@
+# isadump: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', seed 20261215
+# MESA_SHADER_CACHE_DISABLE=true
+# limits: maxComputeWorkGroupCount [4294967295, 65535, 65535], maxImageDimension3D 8192
+# spv pack_conv2d_wmma_weight_half.spv: sha256 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55 (README match)
+# isadump: 85 pipelines (create only, no dispatch); shapes ../tv/shapes.txt
+pack-8x8 pack_conv2d_wmma_weight_half.spv sha256 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55 spec [8, 8, 1] push 32 req_sg 0 full_subgroups false
+pack-8x4 pack_conv2d_wmma_weight_half.spv sha256 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55 spec [8, 4, 1] push 32 req_sg 0 full_subgroups false
+abasic conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+astrided conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 3, 2, 2, 1] push 28 req_sg 32 full_subgroups true
+aearly conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 3, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+aearly32 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 3, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+adeepk conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 36, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+aonestep conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 13, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+aepi1 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 1, 15, 1, 1, 0, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+aepi2 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 1, 20, 1, 0, 1, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+aepi3 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 1, 3, 1, 1, 2, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+aepi4 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 1, 0, 4, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+alim1 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 2, 2, 88048, 88048] push 28 req_sg 32 full_subgroups true
+alim2 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 2, 2, 88048, 88048] push 28 req_sg 32 full_subgroups true
+alim3 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+ubasic conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+ustrided conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 2, 2, 1] push 28 req_sg 32 full_subgroups true
+uearly conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+uearly32 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+udeepk conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+uonestep conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+uepi1 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 1, 15, 1, 1, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+uepi2 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 1, 20, 1, 0, 1, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+uepi3 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 1, 3, 1, 1, 2, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+uepi4 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 1, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+ulim1 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 2, 2, 88048, 88048] push 28 req_sg 32 full_subgroups true
+ulim2 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 2, 2, 88048, 88048] push 28 req_sg 32 full_subgroups true
+ulim3 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+unoh3 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k00 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 7, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k01 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k02 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k03 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 13, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k04 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 33, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k05 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+k06 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 40, 5, 5, 1, 1] push 28 req_sg 32 full_subgroups true
+k07 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 3, 7, 7, 1, 1] push 28 req_sg 32 full_subgroups true
+k08 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+k09 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+k10 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 96, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k11 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 96, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k12 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 1, 2, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k13 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 2, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k14 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 31, 3, 1, 3, 1] push 28 req_sg 32 full_subgroups true
+k15 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 128, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k16 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 128, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k17 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 48, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k18 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k19 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k20 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 2048, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k21 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 2048, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k22 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 1820, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k23 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 1023, 4, 4, 1, 1] push 28 req_sg 32 full_subgroups true
+k24 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 9, 5, 5, 2, 1] push 28 req_sg 32 full_subgroups true
+k25 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 2, 2, 1, 1] push 28 req_sg 32 full_subgroups true
+k26 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 2, 2, 1, 1] push 28 req_sg 32 full_subgroups true
+k27 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 160, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+k28 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 160, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+k29 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 6, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k30 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k31 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k32 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k33 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k34 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 11, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k35 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k36 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k37 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 37, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k38 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k39 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k40 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 18, 5, 5, 2, 2] push 28 req_sg 32 full_subgroups true
+k41 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 1024, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k42 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 1024, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k43 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 4000, 2, 2, 1, 1] push 28 req_sg 32 full_subgroups true
+k44 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 4000, 2, 2, 1, 1] push 28 req_sg 32 full_subgroups true
+k45 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k46 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k47 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k48 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k49 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 48, 3, 3, 2, 1] push 28 req_sg 32 full_subgroups true
+k50 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k51 conv2d_wmma_t32x64k32g21s32f32au_half.spv sha256 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k52 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 40, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k53 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 100, 1, 1, 1, 1] push 28 req_sg 32 full_subgroups true
+k54 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 24, 3, 3, 1, 1] push 28 req_sg 32 full_subgroups true
+k55 conv2d_wmma_t32x64k32g21s32f32a_half.spv sha256 e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af spec [64, 1, 1, 0, 0, 0, 0, 0, 50, 3, 3, 2, 2] push 28 req_sg 32 full_subgroups true
+# validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# time 6.6 s
+# validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

@@ -1,0 +1,12 @@
+[package]
+name = "isa"
+version = "0.1.0"
+edition = "2024"
+description = "Item 9: interpreter of the RADV/ACO disassembly of conv2d_wmma on the Radeon 780M, compared with tv's SPIR-V events and item 4's emulator"
+
+[dependencies]
+tv = { path = "../tv" }
+probes = { path = "../probes" }
+
+[profile.release]
+debug = false

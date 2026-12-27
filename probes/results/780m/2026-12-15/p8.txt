@@ -1,0 +1,147 @@
+# probe p8: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+# MESA_SHADER_CACHE_DISABLE=true
+== fp32 model Model { name: "rdna3", l: 2, f: 24, trunc: RZ, renorm: false, zero_in_emax: false, c_mode: First, inter: Some((Fmt { ebits: 8, mbits: 23 }, RNE)), s_group_exp: false, final_f: None, out32: RNE, out16: RNE, via32: false, ftz_in: false, ftz_c: true, ftz_out: false, zero_sign: PosAll, nan32: 4290772992, nan16: 65024, c_eadj: -2, ones: Some((-1, 2)), nan_prod: Some((4290775613, 65085)), special_per_group: true }
+fp32 steps=1 K=16 class Bits      : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 28489, == exact-RZ in 20984, NaN outputs ["ffc00a3d:83866", "7fc1be3d:1", "7fc2dbcd:1", "7fc36b86:1", "7fc3c2e3:1", "7fc3cd60:1", "7fc3dbef:1", "7fc41669:1", "+199 other distinct encodings (199 results)"]
+    by source of the guaranteed special: -: 131072 cases, 144 with inf, 84072 with NaN, 0 mismatches
+fp32 steps=1 K=16 class Normal    : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 45539, == exact-RZ in 45505, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp32 steps=1 K=16 class Uniform   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 48415, == exact-RZ in 48859, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp32 steps=1 K=16 class Heavy     : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 45400, == exact-RZ in 45815, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp32 steps=1 K=16 class IllCond   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 1421, == exact-RZ in 1421, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp32 steps=1 K=16 class WideExp   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 53040, == exact-RZ in 54589, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp32 steps=1 K=16 class Subnormal : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 42904, == exact-RZ in 45037, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp32 steps=1 K=16 class Special   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 50788, == exact-RZ in 50331, NaN outputs ["ffc00a3d:10363", "7fc00000:713", "ffc00000:202", "7fc01123:1", "7fc0230b:1", "7fc047b1:1", "7fc055bf:1", "7fc06cd9:1", "+742 other distinct encodings (742 results)"]
+    by source of the guaranteed special: -: 131072 cases, 11379 with inf, 11824 with NaN, 0 mismatches
+fp32 steps=1 K=16 class Inf       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 123292, == exact-RZ in 123292, NaN outputs ["ffc00000:4992", "ffc00a3d:2788"]
+    by source of the guaranteed special: A: 43008 cases, 43008 with inf, 960 with NaN, 0 mismatches; B: 44288 cases, 44288 with inf, 976 with NaN, 0 mismatches; C: 43776 cases, 43776 with inf, 880 with NaN, 0 mismatches
+fp32 steps=1 K=16 class NaN       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 0, == exact-RZ in 0, NaN outputs ["ffc00a3d:90096", "ffc00000:87", "7ffb71b8:3", "7fc063e0:2", "7fc0aff0:2", "7fc25a6b:2", "7fc3cc81:2", "7fc7868d:2", "+40795 other distinct encodings (40876 results)"]
+    by source of the guaranteed special: A: 43776 cases, 1584 with inf, 43776 with NaN, 0 mismatches; B: 45568 cases, 2096 with inf, 45568 with NaN, 0 mismatches; C: 41728 cases, 1712 with inf, 41728 with NaN, 0 mismatches
+fp32 steps=4 K=64 class Bits      : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 925, == exact-RZ in 701, NaN outputs ["ffc00a3d:128912", "7fdfd2d3:1", "7fe36a23:1", "7fe8e6ac:1", "7ff8ddb9:1", "ffc02036:1", "ffc4e1fb:1", "ffc7295c:1"]
+    by source of the guaranteed special: -: 131072 cases, 464 with inf, 128919 with NaN, 0 mismatches
+fp32 steps=4 K=64 class Normal    : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 14956, == exact-RZ in 19506, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp32 steps=4 K=64 class IllCond   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 99, == exact-RZ in 99, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp32 steps=4 K=64 class WideExp   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 22496, == exact-RZ in 28658, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 16 with inf, 0 with NaN, 0 mismatches
+fp32 steps=4 K=64 class Special   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 34824, == exact-RZ in 36565, NaN outputs ["ffc00a3d:35722", "ffc00000:2353", "7fc00000:588", "7fc0242d:1", "7fc04f53:1", "7fc08b01:1", "7fc09ea1:1", "7fc0b9a9:1", "+579 other distinct encodings (579 results)"]
+    by source of the guaranteed special: -: 131072 cases, 37153 with inf, 36917 with NaN, 0 mismatches
+fp32 steps=4 K=64 class Inf       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 123178, == exact-RZ in 123178, NaN outputs ["ffc00000:5253", "ffc00a3d:2641"]
+    by source of the guaranteed special: A: 46080 cases, 46080 with inf, 896 with NaN, 0 mismatches; B: 41728 cases, 41728 with inf, 768 with NaN, 0 mismatches; C: 43264 cases, 43264 with inf, 992 with NaN, 0 mismatches
+fp32 steps=4 K=64 class NaN       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 0, == exact-RZ in 0, NaN outputs ["ffc00a3d:88202", "ffc00000:115", "7fc25072:2", "7fc49e8c:2", "7fc4c944:2", "7fc4d9f4:2", "7fc4f1c4:2", "7fc62ca9:2", "+42651 other distinct encodings (42743 results)"]
+    by source of the guaranteed special: A: 40704 cases, 1392 with inf, 40704 with NaN, 0 mismatches; B: 46592 cases, 1888 with inf, 46592 with NaN, 0 mismatches; C: 43776 cases, 1840 with inf, 43776 with NaN, 0 mismatches
+== fp32 ablation: each fitted parameter changed alone, mismatches over all 2228224 cases above, and over the 1404963 of them with finite inputs only (no inf/NaN in A row, B column or C)
+  variant                                        all    finite
+  L=1                                        1029220   1029202
+  L=4                                        1043440   1043425
+  F=23                                       1045622   1045622
+  F=25                                        773824    773824
+  trunc=Floor                                 431887    431887
+  trunc=Exact                                 355408    355408
+  C=Last                                      963064    963064
+  running sum exponent = group emax                0         0
+  running sum exact                           903393    903393
+  fp32 rounding RZ                                 0         0
+  fp32 rounding RD                                 0         0
+  fp16 rounding RZ                                 0         0
+  fp16 output via fp32                             0         0
+  ftz_in=true                                 174371    174352
+  ftz_c=false                                      0         0
+  ftz_out=true                                     0         0
+  renorm=true                                 517235    517235
+  zero_in_emax=true                               13        13
+  c_eadj=-3                                   303587    303587
+  c_eadj=-1                                   755256    755256
+  ones=None                                   974481    974481
+  ones=(0,2)                                 1067870   1067870
+  ones=(-1,0)                                 873585    873585
+  ones=(-1,1)                                 710088    710088
+  ones=(-1,3)                                 730151    730151
+  ones=(-2,2)                                1099591   1099591
+  running sum rounded RZ                     1307733   1307733
+  running sum rounded RD                     1303680   1303680
+  running sum rounded to fp16                1405648   1404899
+  NaN rule: one fixed encoding                529079         0
+  inf/NaN resolved per step (IEEE)            529079         0
+  zero sign Ieee                                   0         0
+  zero sign AlwaysPos                              0         0
+== fp16 model Model { name: "rdna3-f16acc", l: 2, f: 24, trunc: RZ, renorm: false, zero_in_emax: false, c_mode: First, inter: Some((Fmt { ebits: 5, mbits: 10 }, RNE)), s_group_exp: false, final_f: None, out32: RNE, out16: RNE, via32: false, ftz_in: false, ftz_c: false, ftz_out: false, zero_sign: PosAll, nan32: 4290772992, nan16: 65024, c_eadj: -2, ones: Some((-1, 2)), nan_prod: Some((4290775613, 65085)), special_per_group: true }
+fp16 steps=1 K=16 class Bits      : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 34884, == exact-RZ in 1893, NaN outputs ["fe3d:83823", "fe00:8", "7ed2:6", "7ee9:6", "7f29:6", "7e52:5", "7e54:5", "7ef0:5", "+776 other distinct encodings (1440 results)"]
+    by source of the guaranteed special: -: 131072 cases, 162 with inf, 85296 with NaN, 0 mismatches
+fp16 steps=1 K=16 class Normal    : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 62226, == exact-RZ in 48584, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp16 steps=1 K=16 class Uniform   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 60036, == exact-RZ in 47283, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp16 steps=1 K=16 class Heavy     : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 63092, == exact-RZ in 48851, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp16 steps=1 K=16 class IllCond   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 20, == exact-RZ in 27, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp16 steps=1 K=16 class WideExp   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 103948, == exact-RZ in 15424, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp16 steps=1 K=16 class Subnormal : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 69613, == exact-RZ in 51173, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp16 steps=1 K=16 class Special   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 66720, == exact-RZ in 51879, NaN outputs ["fe3d:10147", "7e00:740", "fe00:348", "7e01:8", "7e87:8", "7e95:8", "7eab:8", "7ed3:8", "+243 other distinct encodings (710 results)"]
+    by source of the guaranteed special: -: 131072 cases, 11320 with inf, 11637 with NaN, 0 mismatches
+fp16 steps=1 K=16 class Inf       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 123031, == exact-RZ in 123031, NaN outputs ["fe00:5448", "fe3d:2593"]
+    by source of the guaranteed special: A: 45824 cases, 45824 with inf, 912 with NaN, 0 mismatches; B: 45312 cases, 45312 with inf, 960 with NaN, 0 mismatches; C: 39936 cases, 39936 with inf, 736 with NaN, 0 mismatches
+fp16 steps=1 K=16 class NaN       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 16, == exact-RZ in 16, NaN outputs ["fe3d:93893", "fe00:140", "7f33:57", "7e06:54", "7ec8:53", "7ebf:52", "fe4c:52", "fe2e:51", "+1016 other distinct encodings (36720 results)"]
+    by source of the guaranteed special: A: 47360 cases, 2000 with inf, 47360 with NaN, 0 mismatches; B: 45824 cases, 1872 with inf, 45824 with NaN, 0 mismatches; C: 37888 cases, 1712 with inf, 37888 with NaN, 0 mismatches
+fp16 steps=4 K=64 class Bits      : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 1206, == exact-RZ in 0, NaN outputs ["fe3d:128845", "7f01:2", "fedc:2", "fefc:2", "7e14:1", "7e15:1", "7e18:1", "7e44:1", "+58 other distinct encodings (58 results)"]
+    by source of the guaranteed special: -: 131072 cases, 325 with inf, 128913 with NaN, 0 mismatches
+fp16 steps=4 K=64 class Normal    : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 36586, == exact-RZ in 32584, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp16 steps=4 K=64 class IllCond   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 8, == exact-RZ in 5, NaN outputs []
+    by source of the guaranteed special: -: 131072 cases, 0 with inf, 0 with NaN, 0 mismatches
+fp16 steps=4 K=64 class WideExp   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 83072, == exact-RZ in 233, NaN outputs ["fe00:31"]
+    by source of the guaranteed special: -: 131072 cases, 80 with inf, 0 with NaN, 0 mismatches
+fp16 steps=4 K=64 class Special   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 53464, == exact-RZ in 43547, NaN outputs ["fe3d:36116", "fe00:2770", "7e00:616", "7e61:8", "7f7b:8", "7f3d:7", "7f65:7", "7f89:7", "+228 other distinct encodings (566 results)"]
+    by source of the guaranteed special: -: 131072 cases, 38210 with inf, 37362 with NaN, 0 mismatches
+fp16 steps=4 K=64 class Inf       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 123234, == exact-RZ in 123234, NaN outputs ["fe00:5205", "fe3d:2633"]
+    by source of the guaranteed special: A: 42240 cases, 42240 with inf, 848 with NaN, 0 mismatches; B: 45824 cases, 45824 with inf, 992 with NaN, 0 mismatches; C: 43008 cases, 43008 with inf, 816 with NaN, 0 mismatches
+fp16 steps=4 K=64 class NaN       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 23, == exact-RZ in 23, NaN outputs ["fe3d:88532", "fe00:115", "7ec0:64", "ff9c:62", "7e23:60", "7f8c:60", "7fd1:59", "7e87:58", "+1016 other distinct encodings (42062 results)"]
+    by source of the guaranteed special: A: 42240 cases, 1552 with inf, 42240 with NaN, 0 mismatches; B: 45312 cases, 1712 with inf, 45312 with NaN, 0 mismatches; C: 43520 cases, 2000 with inf, 43520 with NaN, 0 mismatches
+== fp16 ablation: each fitted parameter changed alone, mismatches over all 2228224 cases above, and over the 1402873 of them with finite inputs only (no inf/NaN in A row, B column or C)
+  variant                                        all    finite
+  L=1                                         776214    776169
+  L=4                                         705594    705544
+  F=23                                         20221     20221
+  F=25                                          8435      8435
+  trunc=Floor                                    806       806
+  trunc=Exact                                    870       870
+  C=Last                                      742896    742877
+  running sum exponent = group emax                0         0
+  running sum exact                           773939    773729
+  fp32 rounding RZ                                 0         0
+  fp32 rounding RD                                 0         0
+  fp16 rounding RZ                                 0         0
+  fp16 output via fp32                             0         0
+  ftz_in=true                                  13858     13842
+  ftz_c=true                                    1062      1062
+  ftz_out=true                                  6421      6421
+  renorm=true                                   7251      7251
+  zero_in_emax=true                                0         0
+  c_eadj=-3                                       37        37
+  c_eadj=-1                                      600       600
+  ones=None                                    25845     25845
+  ones=(0,2)                                   16442     16442
+  ones=(-1,0)                                  17413     17413
+  ones=(-1,1)                                   8602      8602
+  ones=(-1,3)                                   7993      7993
+  ones=(-2,2)                                  15619     15619
+  running sum rounded RZ                     1345523   1344832
+  running sum rounded RD                     1252320   1251879
+  running sum rounded to fp32                 773962    773752
+  NaN rule: one fixed encoding                530296         0
+  inf/NaN resolved per step (IEEE)            530493         0
+  zero sign Ieee                                   7         7
+  zero sign AlwaysPos                              7         7
+# inconsistent tiles: 0
+# dispatches: 17408 (vkCmdDispatchBase, each one workgroup = one subgroup)
+# validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# time 329.8 s
+# validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

@@ -1,0 +1,92 @@
+job b0 amd_t16x32_f16_alc_i2c
+conv 253 6 3 3 1 1 1 1 1 1 61 61 61 61
+epilogue bias 0 act none res mul scale 1
+shared 7680
+subgroup 32
+tensor tmp10 texture2d 8 576 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 1 36 1 local 4 16 1 bind tmp10:w weight:r push 6 2304 253 256 3 3 0 0 spec
+tensor tmp11 buffer 18432
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 1 36 1 local 4 16 1 bind tmp11:w weight:r push 6 2304 253 256 3 3 0 0 spec
+tensor tmp9 texture3d 61 59 576
+tensor in texture3d 61 61 64
+node conv2d_im2col_texture3d_half groups 36 900 1 local 16 4 1 bind tmp9:w in:r ubo in 61 61 253 1 push 3 3 1 1 1 1 1 1 256 0 59 576 spec
+tensor out texture3d 61 61 2
+tensor zeros_packed texture2d 2 1 1
+tensor residual texture3d 61 61 2
+tensor scale_packed texture2d 2 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half groups 1 225 1 local 32 1 1 bind out:w tmp9:r tmp11:r zeros_packed:r residual:r scale_packed:r ubo tmp9 61 59 2304 1 ubo out 61 61 6 1 push 0 0 0 0 0 0 1065353216 0 0 1065353216 spec 1 0 0 1 1 2
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp9:r tmp10:r zeros_packed:r residual:r scale_packed:r ubo out 61 61 6 1 push 576 0 59 0 0 0 1065353216 spec 0 0 1 1 2
+node conv2d_im2col_texture3d_half groups 36 900 1 local 16 4 1 bind tmp9:w in:r ubo in 61 61 253 1 push 3 3 1 1 1 1 1 1 256 59 59 576 spec
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half groups 1 8 1 local 32 1 1 bind out:w tmp9:r tmp11:r zeros_packed:r residual:r scale_packed:r ubo tmp9 61 59 2304 1 ubo out 61 61 6 1 push 59 0 0 0 0 0 1065353216 0 0 1065353216 spec 1 0 0 1 1 2
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp9:r tmp10:r zeros_packed:r residual:r scale_packed:r ubo out 61 61 6 1 push 576 59 59 0 0 0 1065353216 spec 0 0 1 1 2
+end
+job b1 amd_t16x32_f16_alc_i2c
+conv 512 4 3 3 1 1 1 4 1 4 1900 3 1900 3
+epilogue bias 1 act clamp res sub scale 1
+shared 7680
+subgroup 32
+live 0 3 1 1
+tensor tmp11 texture2d 4 384 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 1 6 1 local 1 64 1 bind tmp11:w weight_live:r push 4 1536 512 512 3 1 0 0 spec
+tensor tmp12 buffer 6144
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 1 6 1 local 1 64 1 bind tmp12:w weight_live:r push 4 1536 512 512 3 1 0 0 spec
+tensor tmp9 texture3d 3 1820 384
+tensor in texture3d 3 1900 128
+node conv2d_im2col_sub_texture3d_half groups 24 1365 1 local 16 4 1 bind tmp9:w in:r ubo in 3 1900 512 1 push 3 3 1 1 1 4 1 4 512 0 1820 384 0 1 1 0 spec
+tensor out texture3d 3 1900 1
+tensor bias_packed texture2d 2 1 1
+tensor residual texture3d 3 1900 1
+tensor scale_packed texture2d 2 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half groups 1 342 1 local 32 1 1 bind out:w tmp9:r tmp12:r bias_packed:r residual:r scale_packed:r ubo tmp9 3 1820 1536 1 ubo out 3 1900 4 1 push 0 0 0 0 3184312320 1060323328 1050255360 3184315597 1060320051 1050253722 spec 1 1 0 1 1 1
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp9:r tmp11:r bias_packed:r residual:r scale_packed:r ubo out 3 1900 4 1 push 384 0 1820 0 3184315597 1060320051 1050253722 spec 1 0 1 1 1
+node conv2d_im2col_sub_texture3d_half groups 24 1365 1 local 16 4 1 bind tmp9:w in:r ubo in 3 1900 512 1 push 3 3 1 1 1 4 1 4 512 1820 1820 384 0 1 1 0 spec
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half groups 1 15 1 local 32 1 1 bind out:w tmp9:r tmp12:r bias_packed:r residual:r scale_packed:r ubo tmp9 3 1820 1536 1 ubo out 3 1900 4 1 push 1820 0 0 0 3184312320 1060323328 1050255360 3184315597 1060320051 1050253722 spec 1 1 0 1 1 1
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp9:r tmp11:r bias_packed:r residual:r scale_packed:r ubo out 3 1900 4 1 push 384 1820 1820 0 3184315597 1060320051 1050253722 spec 1 0 1 1 1
+end
+job b0 amd_t16x32_f16_alc_sk2_i2c
+conv 253 6 3 3 1 1 1 1 1 1 61 61 61 61
+epilogue bias 0 act none res mul scale 1
+shared 7680
+subgroup 32
+tensor tmp10 texture2d 8 576 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 1 36 1 local 4 16 1 bind tmp10:w weight:r push 6 2304 253 256 3 3 0 0 spec
+tensor tmp11 buffer 77984
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 1 36 1 local 4 16 1 bind tmp11:w weight:r push 6 2304 253 256 3 3 0 0 spec
+tensor tmp9 texture3d 61 59 576
+tensor in texture3d 61 61 64
+node conv2d_im2col_texture3d_half groups 36 900 1 local 16 4 1 bind tmp9:w in:r ubo in 61 61 253 1 push 3 3 1 1 1 1 1 1 256 0 59 576 spec
+tensor out texture3d 61 61 2
+tensor zeros_packed texture2d 2 1 1
+tensor residual texture3d 61 61 2
+tensor scale_packed texture2d 2 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half groups 2 225 1 local 32 1 1 bind out:w tmp9:r tmp11:rw zeros_packed:r residual:r scale_packed:r ubo tmp9 61 59 2304 1 ubo out 61 61 6 1 push 0 0 0 0 0 0 1065353216 0 0 1065353216 spec 1 0 0 1 1 2
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp9:r tmp10:r zeros_packed:r residual:r scale_packed:r ubo out 61 61 6 1 push 576 0 59 0 0 0 1065353216 spec 0 0 1 1 2
+node conv2d_im2col_texture3d_half groups 36 900 1 local 16 4 1 bind tmp9:w in:r ubo in 61 61 253 1 push 3 3 1 1 1 1 1 1 256 59 59 576 spec
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half groups 2 8 1 local 32 1 1 bind out:w tmp9:r tmp11:rw zeros_packed:r residual:r scale_packed:r ubo tmp9 61 59 2304 1 ubo out 61 61 6 1 push 59 0 0 0 0 0 1065353216 0 0 1065353216 spec 1 0 0 1 1 2
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp9:r tmp10:r zeros_packed:r residual:r scale_packed:r ubo out 61 61 6 1 push 576 59 59 0 0 0 1065353216 spec 0 0 1 1 2
+node conv2d_pw_coopmat_sk2_merge_f16_half groups 117 1 1 local 64 1 1 bind out:w tmp9:r tmp11:r zeros_packed:r residual:r scale_packed:r ubo tmp9 61 59 2304 1 ubo out 61 61 6 1 push 0 0 0 0 0 0 1065353216 0 0 1065353216 spec 1 0 0 1 1 2
+end
+job b1 amd_t16x32_f16_alc_sk2_i2c
+conv 512 4 3 3 1 1 1 4 1 4 1900 3 1900 3
+epilogue bias 1 act clamp res sub scale 1
+shared 7680
+subgroup 32
+live 0 3 1 1
+tensor tmp11 texture2d 4 384 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 1 6 1 local 1 64 1 bind tmp11:w weight_live:r push 4 1536 512 512 3 1 0 0 spec
+tensor tmp12 buffer 51744
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 1 6 1 local 1 64 1 bind tmp12:w weight_live:r push 4 1536 512 512 3 1 0 0 spec
+tensor tmp9 texture3d 3 1820 384
+tensor in texture3d 3 1900 128
+node conv2d_im2col_sub_texture3d_half groups 24 1365 1 local 16 4 1 bind tmp9:w in:r ubo in 3 1900 512 1 push 3 3 1 1 1 4 1 4 512 0 1820 384 0 1 1 0 spec
+tensor out texture3d 3 1900 1
+tensor bias_packed texture2d 2 1 1
+tensor residual texture3d 3 1900 1
+tensor scale_packed texture2d 2 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half groups 2 342 1 local 32 1 1 bind out:w tmp9:r tmp12:rw bias_packed:r residual:r scale_packed:r ubo tmp9 3 1820 1536 1 ubo out 3 1900 4 1 push 0 0 0 0 3184312320 1060323328 1050255360 3184315597 1060320051 1050253722 spec 1 1 0 1 1 1
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp9:r tmp11:r bias_packed:r residual:r scale_packed:r ubo out 3 1900 4 1 push 384 0 1820 0 3184315597 1060320051 1050253722 spec 1 0 1 1 1
+node conv2d_im2col_sub_texture3d_half groups 24 1365 1 local 16 4 1 bind tmp9:w in:r ubo in 3 1900 512 1 push 3 3 1 1 1 4 1 4 512 1820 1820 384 0 1 1 0 spec
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half groups 2 15 1 local 32 1 1 bind out:w tmp9:r tmp12:rw bias_packed:r residual:r scale_packed:r ubo tmp9 3 1820 1536 1 ubo out 3 1900 4 1 push 1820 0 0 0 3184312320 1060323328 1050255360 3184315597 1060320051 1050253722 spec 1 1 0 1 1 1
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp9:r tmp11:r bias_packed:r residual:r scale_packed:r ubo out 3 1900 4 1 push 384 1820 1820 0 3184315597 1060320051 1050253722 spec 1 0 1 1 1
+node conv2d_pw_coopmat_sk2_merge_f16_half groups 90 1 1 local 64 1 1 bind out:w tmp9:r tmp12:r bias_packed:r residual:r scale_packed:r ubo tmp9 3 1820 1536 1 ubo out 3 1900 4 1 push 0 0 0 0 3184312320 1060323328 1050255360 3184315597 1060320051 1050253722 spec 1 1 0 1 1 1
+end

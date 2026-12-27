@@ -1,0 +1,31 @@
+e1 8da4w zpint8 texture3d M=128 N=64 K=32 g=32 t128x64k32g22: REJECT  (work groups: 1 pack, 32 quantize, 1 of 1 linear; subgroup numberings: 3; 8192 elements, 128 group sums)
+    [uniformity] quantize shader, work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 1154 while invocation 1 has returned (48 of 64 have); the same in 32 of 32 work groups
+    apart from that: ACCEPT
+e1b 8da4w zpinherit buffer M=128 N=64 K=32 g=32 t128x64k32g22: REJECT  (work groups: 1 pack, 32 quantize, 1 of 1 linear; subgroup numberings: 3; 8192 elements, 128 group sums)
+    [uniformity] quantize shader, work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 1201 while invocation 1 has returned (48 of 64 have); the same in 32 of 32 work groups
+    apart from that: ACCEPT
+e2 8da4w zpint8 buffer M=256 N=64 K=64 g=32 t128x64k32g22: REJECT  (work groups: 1 pack, 64 quantize, 2 of 2 linear; subgroup numberings: 3; 16384 elements, 512 group sums)
+    [uniformity] quantize shader, work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 1213 while invocation 2 has returned (32 of 64 have); the same in 64 of 64 work groups
+    apart from that: ACCEPT
+e3 8da4w zpinherit texture3d M=128 N=128 K=96 g=32 t128x64k32g22: REJECT  (work groups: 4 pack, 32 quantize, 2 of 2 linear; subgroup numberings: 3; 16384 elements, 384 group sums)
+    [uniformity] quantize shader, work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 1142 while invocation 3 has returned (16 of 64 have); the same in 32 of 32 work groups
+    apart from that: ACCEPT
+e4 8da4w zpinherit buffer M=256 N=128 K=224 g=32 t128x64k32g22: REJECT  (work groups: 8 pack, 128 quantize, 4 of 4 linear; subgroup numberings: 3; 32768 elements, 1792 group sums)
+    [uniformity] quantize shader, work group [1, 0, 0]: invocation 0 waits at OpControlBarrier at word 1201 while invocation 3 has returned (16 of 64 have); the same in 64 of 128 work groups
+    apart from that: ACCEPT
+e5 8da4w zpint8 texture3d M=128 N=64 K=192 g=64 t128x64k32g22: REJECT  (work groups: 3 pack, 32 quantize, 1 of 1 linear; subgroup numberings: 3; 8192 elements, 384 group sums)
+    [uniformity] quantize shader, work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 1154 while invocation 3 has returned (16 of 64 have); the same in 32 of 32 work groups
+    apart from that: ACCEPT
+e6 8da4w zpint8 buffer M=128 N=64 K=128 g=128 t128x64k32g22: REJECT  (work groups: 2 pack, 32 quantize, 1 of 1 linear; subgroup numberings: 3; 8192 elements, 128 group sums)
+    [uniformity] quantize shader, work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 1217 while invocation 1 has returned (32 of 64 have); the same in 32 of 32 work groups
+    apart from that: ACCEPT
+e6t 8da4w zpinherit texture3d M=128 N=64 K=128 g=128 t128x64k32g22: REJECT  (work groups: 2 pack, 32 quantize, 1 of 1 linear; subgroup numberings: 3; 8192 elements, 128 group sums)
+    [uniformity] quantize shader, work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 1146 while invocation 1 has returned (32 of 64 have); the same in 32 of 32 work groups
+    apart from that: ACCEPT
+e7 8da4w zpint8 texture3d M=256 N=128 K=384 g=128 t128x64k32g22: REJECT  (work groups: 12 pack, 128 quantize, 4 of 4 linear; subgroup numberings: 3; 32768 elements, 768 group sums)
+    [uniformity] quantize shader, work group [1, 0, 0]: invocation 0 waits at OpControlBarrier at word 1158 while invocation 1 has returned (32 of 64 have); the same in 64 of 128 work groups
+    apart from that: ACCEPT
+e7b 8da4w zpint8 buffer M=128 N=64 K=896 g=128 t128x64k32g22: REJECT  (work groups: 14 pack, 128 quantize, 1 of 1 linear; subgroup numberings: 3; 8192 elements, 896 group sums)
+    [uniformity] quantize shader, work group [3, 0, 0]: invocation 0 waits at OpControlBarrier at word 1217 while invocation 1 has returned (32 of 64 have); the same in 32 of 128 work groups
+    apart from that: ACCEPT
+total: 0 ACCEPT, 10 REJECT, 0 UNKNOWN; 0 not selected by the host

@@ -1,0 +1,63 @@
+Running unittests src/lib.rs
+test compare::tests::barrier_bijection ... ok
+test compare::tests::split_and_compare ... ok
+test compare::tests::params ... ok
+test interp::tests::mask_halves ... ok
+test interp::tests::int_semantics ... ok
+test num::tests::rounding_sets ... ok
+test spec::sym::tests::divisions_by_zero_are_undefined_behaviour ... ok
+test spec::sym::tests::epilogue_forms ... ok
+test spec::sym::tests::poison_is_not_masked ... ok
+test spec::sym::tests::products_are_a_multiset ... ok
+test spec::sym::tests::open_expressions ... ok
+test spec::sym::tests::undefined_operands_are_not_decided ... ok
+test spec::sym::tests::parameters_are_compared ... ok
+test spirv::tests::sha256_vectors ... ok
+test spec::sym::tests::rounding_is_erased_and_near_misses_are_not ... ok
+test value::tests::f16_roundtrip ... ok
+test spec::sym::tests::round_template_rounds ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+Running unittests src/main.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/host.rs
+test a_clamp_that_is_not_selected_does_not_count ... ok
+test cooperative_accesses_have_to_be_aligned ... ok
+test epilogue_precision_is_part_of_the_question ... ok
+test counterexamples_have_the_hosts_parameters ... ok
+test half_matrices_in_float_words_have_the_bits ... ok
+test incomplete_jobs_are_unknown ... ok
+test a_missing_bias_is_zero ... ok
+test indices_in_too_few_bits_are_not_decided ... ok
+test jobs_match_their_cases ... ok
+test invalid_integer_operations_are_wrong ... ok
+test reference_modules_are_unchanged ... ok
+test inconsistent_bindings_are_unknown ... ok
+test reversed_clamp_bounds_in_a_gather_are_undefined ... ok
+test rounding_a_parameter_gives_its_other_copy ... ok
+test subgroup_dependent_auxiliary_shaders_are_unknown ... ok
+test the_two_copies_of_a_parameter_are_related ... ok
+test undefined_and_packed_values_are_not_decided ... ok
+test dropped_barriers_are_races ... ok
+test wr_kernels_do_not_depend_on_the_mapping ... ok
+test wrong_parameters_are_rejected ... ok
+test reversed_clamp_bounds_are_undefined ... ok
+test kernels_are_accepted ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.05s
+Running tests/item7.rs
+test barriers_static ... ok
+test every_memory_instruction_has_an_obligation ... ok
+test parser_matches_spirv_dis ... ok
+test removed_barrier_is_a_race ... ok
+test shape_set_matches_lean ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 109.56s
+Running tests/spec.rs
+test clamp_bounds_have_to_be_ordered ... ok
+test variant_modules_are_the_built_ones ... ok
+test definition_matches_lean ... ok
+test host_plan_matches_lean ... ok
+test wrong_questions_are_rejected ... ok
+test wrong_shaders_are_rejected ... ok
+test right_shaders_are_accepted ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.91s
+Doc-tests tv
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

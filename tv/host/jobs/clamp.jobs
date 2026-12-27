@@ -1,0 +1,1275 @@
+job row16_rev amd_t16x32_f16_alc_af_dg
+conv 120 32 1 1 1 1 0 0 1 1 1 1 1 1
+epilogue bias 0 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 4096
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 2 2 1 local 4 16 1 bind tmp7:w weight:r push 32 120 120 120 1 1 32 0 spec
+tensor out texture3d 1 1 8
+tensor in texture3d 1 1 30
+tensor zeros_packed texture2d 8 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half groups 1 1 1 local 32 1 1 bind out:w in:r tmp7:r zeros_packed:r in:r zeros_packed:r ubo in 1 1 120 1 ubo out 1 1 32 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 120 1 1 1 1
+end
+job row16_eq amd_t16x32_f16_alc_af_dg
+conv 120 32 1 1 1 1 0 0 1 1 1 1 1 1
+epilogue bias 0 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 4096
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 2 2 1 local 4 16 1 bind tmp7:w weight:r push 32 120 120 120 1 1 32 0 spec
+tensor out texture3d 1 1 8
+tensor in texture3d 1 1 30
+tensor zeros_packed texture2d 8 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half groups 1 1 1 local 32 1 1 bind out:w in:r tmp7:r zeros_packed:r in:r zeros_packed:r ubo in 1 1 120 1 ubo out 1 1 32 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 120 1 1 1 1
+end
+job row16_ord amd_t16x32_f16_alc_af_dg
+conv 120 32 1 1 1 1 0 0 1 1 1 1 1 1
+epilogue bias 0 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 4096
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 2 2 1 local 4 16 1 bind tmp7:w weight:r push 32 120 120 120 1 1 32 0 spec
+tensor out texture3d 1 1 8
+tensor in texture3d 1 1 30
+tensor zeros_packed texture2d 8 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half groups 1 1 1 local 32 1 1 bind out:w in:r tmp7:r zeros_packed:r in:r zeros_packed:r ubo in 1 1 120 1 ubo out 1 1 32 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 120 1 1 1 1
+end
+job row16_near amd_t16x32_f16_alc_af_dg
+conv 120 32 1 1 1 1 0 0 1 1 1 1 1 1
+epilogue bias 0 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 4096
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 2 2 1 local 4 16 1 bind tmp7:w weight:r push 32 120 120 120 1 1 32 0 spec
+tensor out texture3d 1 1 8
+tensor in texture3d 1 1 30
+tensor zeros_packed texture2d 8 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half groups 1 1 1 local 32 1 1 bind out:w in:r tmp7:r zeros_packed:r in:r zeros_packed:r ubo in 1 1 120 1 ubo out 1 1 32 1 push 1 1 0 0 1065353216 1065353216 1065353216 1065353300 1065353216 1065353216 spec 1 1 0 0 0 0 120 1 1 1 1
+end
+job s0_rev amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 5120
+subgroup 32
+tensor tmp7 buffer 3456
+prepack pack_conv2d_gemm_weight_padk_wr_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_eq amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 5120
+subgroup 32
+tensor tmp7 buffer 3456
+prepack pack_conv2d_gemm_weight_padk_wr_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_ord amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 5120
+subgroup 32
+tensor tmp7 buffer 3456
+prepack pack_conv2d_gemm_weight_padk_wr_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_rev amd_t32x64_f32_alc_af_sd_mk_bt_wr
+conv 1 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 5120
+subgroup 32
+tensor tmp7 buffer 288
+prepack pack_fp_linear_weight_buffer_half_half groups 2 1 1 local 16 1 1 bind tmp7:w weight:r push 70 1 1 1 spec
+tensor tmp8 buffer 3456
+prepack pack_conv2d_gemm_weight_padk_wr_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp8:w weight:r push 70 4 1 4 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 1
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_tiled_bufw_half groups 0 0 0 local 8 8 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 1 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_mk_bt_wr_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp8:r bias_packed:r in:r bias_packed:r ubo in 8 4 1 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t32x64_f32_alc_af_sd_mk_bt_wr
+conv 1 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 5120
+subgroup 32
+tensor tmp7 buffer 288
+prepack pack_fp_linear_weight_buffer_half_half groups 2 1 1 local 16 1 1 bind tmp7:w weight:r push 70 1 1 1 spec
+tensor tmp8 buffer 3456
+prepack pack_conv2d_gemm_weight_padk_wr_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp8:w weight:r push 70 4 1 4 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 1
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_tiled_bufw_half groups 0 0 0 local 8 8 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 1 1 ubo out 8 4 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_mk_bt_wr_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp8:r bias_packed:r in:r bias_packed:r ubo in 8 4 1 1 ubo out 8 4 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t32x64_f32_alc_af_sd_mk_bt_wr
+conv 1 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 5120
+subgroup 32
+tensor tmp7 buffer 288
+prepack pack_fp_linear_weight_buffer_half_half groups 2 1 1 local 16 1 1 bind tmp7:w weight:r push 70 1 1 1 spec
+tensor tmp8 buffer 3456
+prepack pack_conv2d_gemm_weight_padk_wr_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp8:w weight:r push 70 4 1 4 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 1
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_tiled_bufw_half groups 0 0 0 local 8 8 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 1 1 ubo out 8 4 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_mk_bt_wr_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp8:r bias_packed:r in:r bias_packed:r ubo in 8 4 1 1 ubo out 8 4 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t32x64_f32_alc_af_sd_bt_wr
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 5120
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor tmp8 buffer 3456
+prepack pack_conv2d_gemm_weight_padk_wr_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp8:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_tiled_bufw_half groups 0 0 0 local 8 8 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_bt_wr_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp8:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t32x64_f32_alc_af_sd_bt_wr
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 5120
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor tmp8 buffer 3456
+prepack pack_conv2d_gemm_weight_padk_wr_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp8:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_tiled_bufw_half groups 0 0 0 local 8 8 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_bt_wr_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp8:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t32x64_f32_alc_af_sd_bt_wr
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 5120
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor tmp8 buffer 3456
+prepack pack_conv2d_gemm_weight_padk_wr_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp8:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_tiled_bufw_half groups 0 0 0 local 8 8 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_bt_wr_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp8:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t16x32_f16_alc
+conv 32 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_fp_linear_weight_buffer_half_half groups 2 1 1 local 8 8 1 bind tmp7:w weight:r push 38 32 1 1 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 8
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 32 1 ubo out 4 4 38 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t16x32_f16_alc
+conv 32 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_fp_linear_weight_buffer_half_half groups 2 1 1 local 8 8 1 bind tmp7:w weight:r push 38 32 1 1 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 8
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 32 1 ubo out 4 4 38 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t16x32_f16_alc
+conv 32 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_fp_linear_weight_buffer_half_half groups 2 1 1 local 8 8 1 bind tmp7:w weight:r push 38 32 1 1 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 8
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 32 1 ubo out 4 4 38 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t16x32_f16_alc_af_dg_tu_bt
+conv 32 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 32 32 32 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 8
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 32 1 ubo out 4 4 38 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_eq amd_t16x32_f16_alc_af_dg_tu_bt
+conv 32 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 32 32 32 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 8
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 32 1 ubo out 4 4 38 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_ord amd_t16x32_f16_alc_af_dg_tu_bt
+conv 32 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 32 32 32 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 8
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 32 1 ubo out 4 4 38 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_rev nvidia_t16x32_f16_alc
+conv 16 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 4096
+subgroup 32
+tensor tmp7 buffer 640
+prepack pack_fp_linear_weight_buffer_half_half groups 2 1 1 local 8 4 1 bind tmp7:w weight:r push 38 16 1 1 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 4
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 16 1 ubo out 4 4 38 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq nvidia_t16x32_f16_alc
+conv 16 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 4096
+subgroup 32
+tensor tmp7 buffer 640
+prepack pack_fp_linear_weight_buffer_half_half groups 2 1 1 local 8 4 1 bind tmp7:w weight:r push 38 16 1 1 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 4
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 16 1 ubo out 4 4 38 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord nvidia_t16x32_f16_alc
+conv 16 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 4096
+subgroup 32
+tensor tmp7 buffer 640
+prepack pack_fp_linear_weight_buffer_half_half groups 2 1 1 local 8 4 1 bind tmp7:w weight:r push 38 16 1 1 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 4
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 16 1 ubo out 4 4 38 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t32x64_f32_alc_af_sd_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 15360
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_eq amd_t32x64_f32_alc_af_sd_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 15360
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_ord amd_t32x64_f32_alc_af_sd_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 15360
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_rev amd_t64x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t64x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t64x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev nvidia_t16x32_f16_alc_af_dg
+conv 3 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 4096
+subgroup 32
+tensor tmp7 buffer 640
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 4 3 4 1 1 4 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 1
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 3 1 ubo out 4 4 38 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_eq nvidia_t16x32_f16_alc_af_dg
+conv 3 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 4096
+subgroup 32
+tensor tmp7 buffer 640
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 4 3 4 1 1 4 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 1
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 3 1 ubo out 4 4 38 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_ord nvidia_t16x32_f16_alc_af_dg
+conv 3 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 4096
+subgroup 32
+tensor tmp7 buffer 640
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 4 3 4 1 1 4 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 1
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 3 1 ubo out 4 4 38 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_rev amd_t32x64_f32_alc_af_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 15360
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_eq amd_t32x64_f32_alc_af_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 15360
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_ord amd_t32x64_f32_alc_af_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 15360
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_rev amd_t32x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 14336
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t32x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 14336
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t32x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 14336
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_near amd_t32x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 14336
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 32 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 1065353216 1065353216 1065353300 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t16x32_f16_alc_af_dg
+conv 3 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 4 3 4 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 1
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 3 1 ubo out 4 4 38 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_eq amd_t16x32_f16_alc_af_dg
+conv 3 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 4 3 4 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 1
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 3 1 ubo out 4 4 38 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_ord amd_t16x32_f16_alc_af_dg
+conv 3 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 4 3 4 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 1
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 3 1 ubo out 4 4 38 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_rev amd_t64x128_f32_alc_af_sd_dg_tu_bt
+conv 32 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp7:w weight:r push 134 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_tu_bt_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 134 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_eq amd_t64x128_f32_alc_af_sd_dg_tu_bt
+conv 32 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp7:w weight:r push 134 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_tu_bt_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 134 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_ord amd_t64x128_f32_alc_af_sd_dg_tu_bt
+conv 32 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp7:w weight:r push 134 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_tu_bt_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 134 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_rev amd_t64x64_f32_alc_af_sd_dg
+conv 3 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 4 3 4 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 1
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 3 1 ubo out 8 8 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_eq amd_t64x64_f32_alc_af_sd_dg
+conv 3 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 4 3 4 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 1
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 3 1 ubo out 8 8 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_ord amd_t64x64_f32_alc_af_sd_dg
+conv 3 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 4 3 4 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 1
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 3 1 ubo out 8 8 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_rev amd_t16x32_f16_alc_af_dg_tu
+conv 32 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 32 32 32 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 8
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 32 1 ubo out 4 4 38 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_eq amd_t16x32_f16_alc_af_dg_tu
+conv 32 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 32 32 32 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 8
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 32 1 ubo out 4 4 38 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_ord amd_t16x32_f16_alc_af_dg_tu
+conv 32 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 32 32 32 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 8
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 32 1 ubo out 4 4 38 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_rev amd_t16x32_f16_alc_af_sk2_dg
+conv 97 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 6400
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 2 1 local 4 16 1 bind tmp7:w weight:r push 38 100 97 100 1 1 32 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 25
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_half groups 4 1 1 local 32 1 1 bind out:w in:r tmp7:rw bias_packed:r in:r bias_packed:r ubo in 4 4 97 1 ubo out 4 4 38 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 97 1 1 1 1
+node conv2d_pw_coopmat_skn_merge_f16_half groups 3 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 97 1 ubo out 4 4 38 1 push 2 32 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0
+end
+job s0_eq amd_t16x32_f16_alc_af_sk2_dg
+conv 97 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 6400
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 2 1 local 4 16 1 bind tmp7:w weight:r push 38 100 97 100 1 1 32 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 25
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_half groups 4 1 1 local 32 1 1 bind out:w in:r tmp7:rw bias_packed:r in:r bias_packed:r ubo in 4 4 97 1 ubo out 4 4 38 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 97 1 1 1 1
+node conv2d_pw_coopmat_skn_merge_f16_half groups 3 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 97 1 ubo out 4 4 38 1 push 2 32 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0
+end
+job s0_ord amd_t16x32_f16_alc_af_sk2_dg
+conv 97 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 6400
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 2 1 local 4 16 1 bind tmp7:w weight:r push 38 100 97 100 1 1 32 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 25
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_half groups 4 1 1 local 32 1 1 bind out:w in:r tmp7:rw bias_packed:r in:r bias_packed:r ubo in 4 4 97 1 ubo out 4 4 38 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 97 1 1 1 1
+node conv2d_pw_coopmat_skn_merge_f16_half groups 3 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 97 1 ubo out 4 4 38 1 push 2 32 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0
+end
+job s0_rev amd_t64x64_f32_alc_af_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 20480
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_tu_bt_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_eq amd_t64x64_f32_alc_af_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 20480
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_tu_bt_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_ord amd_t64x64_f32_alc_af_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 20480
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_tu_bt_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_rev amd_t64x64_f32_alc_af_sd_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 20480
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_eq amd_t64x64_f32_alc_af_sd_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 20480
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_ord amd_t64x64_f32_alc_af_sd_dg_tu_bt
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 20480
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_rev amd_t128x64_f32_alc_af
+conv 32 70 1 1 1 1 0 0 1 1 8 16 8 16
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 16 8 18
+tensor in texture3d 16 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 16 8 32 1 ubo out 16 8 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t128x64_f32_alc_af
+conv 32 70 1 1 1 1 0 0 1 1 8 16 8 16
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 16 8 18
+tensor in texture3d 16 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 16 8 32 1 ubo out 16 8 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t128x64_f32_alc_af
+conv 32 70 1 1 1 1 0 0 1 1 8 16 8 16
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 16 8 18
+tensor in texture3d 16 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 16 8 32 1 ubo out 16 8 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t128x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 8 16 8 16
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 16 8 18
+tensor in texture3d 16 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sd_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 16 8 32 1 ubo out 16 8 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t128x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 8 16 8 16
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 16 8 18
+tensor in texture3d 16 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sd_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 16 8 32 1 ubo out 16 8 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t128x64_f32_alc_af_sd
+conv 32 70 1 1 1 1 0 0 1 1 8 16 8 16
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 16 8 18
+tensor in texture3d 16 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sd_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 16 8 32 1 ubo out 16 8 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t16x32_f16_alc_af_dg_ti
+conv 8 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 8 8 8 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 2
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_ti_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 8 1 ubo out 4 4 38 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 8 1 1 1 1
+end
+job s0_eq amd_t16x32_f16_alc_af_dg_ti
+conv 8 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 8 8 8 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 2
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_ti_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 8 1 ubo out 4 4 38 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 8 1 1 1 1
+end
+job s0_ord amd_t16x32_f16_alc_af_dg_ti
+conv 8 38 1 1 1 1 0 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp7 buffer 1280
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 3 1 1 local 4 16 1 bind tmp7:w weight:r push 38 8 8 8 1 1 8 0 spec
+tensor out texture3d 4 4 10
+tensor in texture3d 4 4 2
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_ti_half groups 2 1 1 local 32 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 4 4 8 1 ubo out 4 4 38 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 8 1 1 1 1
+end
+job s0_rev amd_t32x64_f32_alc_af_sd_dg_ti
+conv 8 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 14336
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 8 8 8 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 2
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 8 1 ubo out 8 4 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 8 1 1 1 1
+end
+job s0_eq amd_t32x64_f32_alc_af_sd_dg_ti
+conv 8 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 14336
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 8 8 8 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 2
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 8 1 ubo out 8 4 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 8 1 1 1 1
+end
+job s0_ord amd_t32x64_f32_alc_af_sd_dg_ti
+conv 8 70 1 1 1 1 0 0 1 1 4 8 4 8
+epilogue bias 1 act clamp res none scale 0
+shared 14336
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 8 8 8 1 1 8 0 spec
+tensor out texture3d 8 4 18
+tensor in texture3d 8 4 2
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half groups 2 1 1 local 64 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 4 8 1 ubo out 8 4 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 8 1 1 1 1
+end
+job s0_rev amd_t64x128_f32_alc_af_dg
+conv 3 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp7:w weight:r push 134 4 3 4 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 1
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 3 1 ubo out 8 8 134 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_eq amd_t64x128_f32_alc_af_dg
+conv 3 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp7:w weight:r push 134 4 3 4 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 1
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 3 1 ubo out 8 8 134 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_ord amd_t64x128_f32_alc_af_dg
+conv 3 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp7:w weight:r push 134 4 3 4 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 1
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 3 1 ubo out 8 8 134 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_rev amd_t64x128_f32_alc_af_sd_bt
+conv 32 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_fp_linear_weight_buffer_half_half groups 5 1 1 local 8 8 1 bind tmp7:w weight:r push 134 32 1 1 spec
+tensor tmp8 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp8:w weight:r push 134 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_tiled_bufw_half groups 0 0 0 local 8 8 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 134 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp8:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 134 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t64x128_f32_alc_af_sd_bt
+conv 32 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_fp_linear_weight_buffer_half_half groups 5 1 1 local 8 8 1 bind tmp7:w weight:r push 134 32 1 1 spec
+tensor tmp8 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp8:w weight:r push 134 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_tiled_bufw_half groups 0 0 0 local 8 8 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 134 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp8:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 134 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t64x128_f32_alc_af_sd_bt
+conv 32 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_fp_linear_weight_buffer_half_half groups 5 1 1 local 8 8 1 bind tmp7:w weight:r push 134 32 1 1 spec
+tensor tmp8 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_bt_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp8:w weight:r push 134 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_tiled_bufw_half groups 0 0 0 local 8 8 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 134 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp8:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 134 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t64x128_f32_alc_af_sd_dg
+conv 3 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp7:w weight:r push 134 4 3 4 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 1
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 3 1 ubo out 8 8 134 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_eq amd_t64x128_f32_alc_af_sd_dg
+conv 3 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp7:w weight:r push 134 4 3 4 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 1
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 3 1 ubo out 8 8 134 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_ord amd_t64x128_f32_alc_af_sd_dg
+conv 3 134 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 9 1 1 local 4 16 1 bind tmp7:w weight:r push 134 4 3 4 1 1 8 0 spec
+tensor out texture3d 8 8 34
+tensor in texture3d 8 8 1
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 3 1 ubo out 8 8 134 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 3 1 1 1 1
+end
+job s0_rev amd_t64x64_f32_alc_af
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t64x64_f32_alc_af
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t64x64_f32_alc_af
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_fp_linear_weight_buffer_half_half groups 3 1 1 local 8 8 1 bind tmp7:w weight:r push 70 32 1 1 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t64x64_f32_alc_af_sd_dg_ti
+conv 8 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 8 8 8 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 2
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_ti_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 8 1 ubo out 8 8 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 8 1 1 1 1
+end
+job s0_eq amd_t64x64_f32_alc_af_sd_dg_ti
+conv 8 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 8 8 8 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 2
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_ti_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 8 1 ubo out 8 8 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 8 1 1 1 1
+end
+job s0_ord amd_t64x64_f32_alc_af_sd_dg_ti
+conv 8 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 8 8 8 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 2
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_ti_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 8 1 ubo out 8 8 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 8 1 1 1 1
+end
+job s0_rev amd_t64x64_f32_alc_af_sd_dg_tu
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_eq amd_t64x64_f32_alc_af_sd_dg_tu
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_ord amd_t64x64_f32_alc_af_sd_dg_tu
+conv 32 70 1 1 1 1 0 0 1 1 8 8 8 8
+epilogue bias 1 act clamp res none scale 0
+shared 19456
+subgroup 32
+tensor tmp7 buffer 2304
+prepack pack_conv2d_gemm_weight_padk_buffer_half_half groups 5 1 1 local 4 16 1 bind tmp7:w weight:r push 70 32 32 32 1 1 8 0 spec
+tensor out texture3d 8 8 18
+tensor in texture3d 8 8 8
+tensor bias_packed texture2d 18 1 1
+node conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_half groups 2 1 1 local 128 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 8 8 32 1 ubo out 8 8 70 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 32 1 1 1 1
+end
+job s0_rev amd_t96x128_f32_alc_af_ps
+conv 32 134 1 1 1 1 0 0 1 1 8 12 8 12
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_fp_linear_weight_buffer_half_half groups 5 1 1 local 8 8 1 bind tmp7:w weight:r push 134 32 1 1 spec
+tensor out texture3d 12 8 34
+tensor in texture3d 12 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 12 8 32 1 ubo out 12 8 134 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t96x128_f32_alc_af_ps
+conv 32 134 1 1 1 1 0 0 1 1 8 12 8 12
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_fp_linear_weight_buffer_half_half groups 5 1 1 local 8 8 1 bind tmp7:w weight:r push 134 32 1 1 spec
+tensor out texture3d 12 8 34
+tensor in texture3d 12 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 12 8 32 1 ubo out 12 8 134 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t96x128_f32_alc_af_ps
+conv 32 134 1 1 1 1 0 0 1 1 8 12 8 12
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_fp_linear_weight_buffer_half_half groups 5 1 1 local 8 8 1 bind tmp7:w weight:r push 134 32 1 1 spec
+tensor out texture3d 12 8 34
+tensor in texture3d 12 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 12 8 32 1 ubo out 12 8 134 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t96x128_f32_alc_af_ps_sd
+conv 32 134 1 1 1 1 0 0 1 1 8 12 8 12
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_fp_linear_weight_buffer_half_half groups 5 1 1 local 8 8 1 bind tmp7:w weight:r push 134 32 1 1 spec
+tensor out texture3d 12 8 34
+tensor in texture3d 12 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sd_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 12 8 32 1 ubo out 12 8 134 1 push 1 1 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_eq amd_t96x128_f32_alc_af_ps_sd
+conv 32 134 1 1 1 1 0 0 1 1 8 12 8 12
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_fp_linear_weight_buffer_half_half groups 5 1 1 local 8 8 1 bind tmp7:w weight:r push 134 32 1 1 spec
+tensor out texture3d 12 8 34
+tensor in texture3d 12 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sd_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 12 8 32 1 ubo out 12 8 134 1 push 1 1 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_ord amd_t96x128_f32_alc_af_ps_sd
+conv 32 134 1 1 1 1 0 0 1 1 8 12 8 12
+epilogue bias 1 act clamp res none scale 0
+shared 32768
+subgroup 32
+tensor tmp7 buffer 4352
+prepack pack_fp_linear_weight_buffer_half_half groups 5 1 1 local 8 8 1 bind tmp7:w weight:r push 134 32 1 1 spec
+tensor out texture3d 12 8 34
+tensor in texture3d 12 8 8
+tensor bias_packed texture2d 34 1 1
+node conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sd_half groups 2 1 1 local 256 1 1 bind out:w in:r tmp7:r bias_packed:r in:r bias_packed:r ubo in 12 8 32 1 ubo out 12 8 134 1 push 1 1 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0 0
+end
+job s0_rev amd_t16x32_f16_alc_i2c
+conv 61 38 3 1 1 1 1 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp8 texture2d 40 48 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 2 6 1 local 8 8 1 bind tmp8:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp9 buffer 7680
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 2 6 1 local 8 8 1 bind tmp9:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp7 texture3d 4 4 48
+tensor in texture3d 4 4 16
+node conv2d_im2col_texture3d_half groups 3 4 1 local 16 4 1 bind tmp7:w in:r ubo in 4 4 61 1 push 3 1 1 1 1 0 1 1 64 0 4 48 spec
+tensor out texture3d 4 4 10
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half groups 2 1 1 local 32 1 1 bind out:w tmp7:r tmp9:r bias_packed:r in:r bias_packed:r ubo tmp7 4 4 192 1 ubo out 4 4 38 1 push 0 0 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp7:r tmp8:r bias_packed:r in:r bias_packed:r ubo out 4 4 38 1 push 48 0 4 0 1065353216 0 1065353216 spec 1 0 0 0 0
+end
+job s0_eq amd_t16x32_f16_alc_i2c
+conv 61 38 3 1 1 1 1 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp8 texture2d 40 48 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 2 6 1 local 8 8 1 bind tmp8:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp9 buffer 7680
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 2 6 1 local 8 8 1 bind tmp9:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp7 texture3d 4 4 48
+tensor in texture3d 4 4 16
+node conv2d_im2col_texture3d_half groups 3 4 1 local 16 4 1 bind tmp7:w in:r ubo in 4 4 61 1 push 3 1 1 1 1 0 1 1 64 0 4 48 spec
+tensor out texture3d 4 4 10
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half groups 2 1 1 local 32 1 1 bind out:w tmp7:r tmp9:r bias_packed:r in:r bias_packed:r ubo tmp7 4 4 192 1 ubo out 4 4 38 1 push 0 0 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp7:r tmp8:r bias_packed:r in:r bias_packed:r ubo out 4 4 38 1 push 48 0 4 0 1056964608 1056964608 1065353216 spec 1 0 0 0 0
+end
+job s0_ord amd_t16x32_f16_alc_i2c
+conv 61 38 3 1 1 1 1 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp8 texture2d 40 48 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 2 6 1 local 8 8 1 bind tmp8:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp9 buffer 7680
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 2 6 1 local 8 8 1 bind tmp9:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp7 texture3d 4 4 48
+tensor in texture3d 4 4 16
+node conv2d_im2col_texture3d_half groups 3 4 1 local 16 4 1 bind tmp7:w in:r ubo in 4 4 61 1 push 3 1 1 1 1 0 1 1 64 0 4 48 spec
+tensor out texture3d 4 4 10
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half groups 2 1 1 local 32 1 1 bind out:w tmp7:r tmp9:r bias_packed:r in:r bias_packed:r ubo tmp7 4 4 192 1 ubo out 4 4 38 1 push 0 0 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp7:r tmp8:r bias_packed:r in:r bias_packed:r ubo out 4 4 38 1 push 48 0 4 0 0 1065353216 1065353216 spec 1 0 0 0 0
+end
+job s0_rev amd_t16x32_f16_alc_sk2_i2c
+conv 61 38 3 1 1 1 1 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp8 texture2d 40 48 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 2 6 1 local 8 8 1 bind tmp8:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp9 buffer 8960
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 2 6 1 local 8 8 1 bind tmp9:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp7 texture3d 4 4 48
+tensor in texture3d 4 4 16
+node conv2d_im2col_texture3d_half groups 3 4 1 local 16 4 1 bind tmp7:w in:r ubo in 4 4 61 1 push 3 1 1 1 1 0 1 1 64 0 4 48 spec
+tensor out texture3d 4 4 10
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half groups 4 1 1 local 32 1 1 bind out:w tmp7:r tmp9:rw bias_packed:r in:r bias_packed:r ubo tmp7 4 4 192 1 ubo out 4 4 38 1 push 0 0 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp7:r tmp8:r bias_packed:r in:r bias_packed:r ubo out 4 4 38 1 push 48 0 4 0 1065353216 0 1065353216 spec 1 0 0 0 0
+node conv2d_pw_coopmat_sk2_merge_f16_half groups 3 1 1 local 64 1 1 bind out:w tmp7:r tmp9:r bias_packed:r in:r bias_packed:r ubo tmp7 4 4 192 1 ubo out 4 4 38 1 push 0 0 0 0 1065353216 0 1065353216 1065353216 0 1065353216 spec 1 1 0 0 0 0
+end
+job s0_eq amd_t16x32_f16_alc_sk2_i2c
+conv 61 38 3 1 1 1 1 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp8 texture2d 40 48 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 2 6 1 local 8 8 1 bind tmp8:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp9 buffer 8960
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 2 6 1 local 8 8 1 bind tmp9:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp7 texture3d 4 4 48
+tensor in texture3d 4 4 16
+node conv2d_im2col_texture3d_half groups 3 4 1 local 16 4 1 bind tmp7:w in:r ubo in 4 4 61 1 push 3 1 1 1 1 0 1 1 64 0 4 48 spec
+tensor out texture3d 4 4 10
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half groups 4 1 1 local 32 1 1 bind out:w tmp7:r tmp9:rw bias_packed:r in:r bias_packed:r ubo tmp7 4 4 192 1 ubo out 4 4 38 1 push 0 0 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp7:r tmp8:r bias_packed:r in:r bias_packed:r ubo out 4 4 38 1 push 48 0 4 0 1056964608 1056964608 1065353216 spec 1 0 0 0 0
+node conv2d_pw_coopmat_sk2_merge_f16_half groups 3 1 1 local 64 1 1 bind out:w tmp7:r tmp9:r bias_packed:r in:r bias_packed:r ubo tmp7 4 4 192 1 ubo out 4 4 38 1 push 0 0 0 0 1056964608 1056964608 1065353216 1056964608 1056964608 1065353216 spec 1 1 0 0 0 0
+end
+job s0_ord amd_t16x32_f16_alc_sk2_i2c
+conv 61 38 3 1 1 1 1 0 1 1 4 4 4 4
+epilogue bias 1 act clamp res none scale 0
+shared 7680
+subgroup 32
+tensor tmp8 texture2d 40 48 1
+prepack pack_conv2d_gemm_weight_texture2d_half_half groups 2 6 1 local 8 8 1 bind tmp8:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp9 buffer 8960
+prepack pack_conv2d_gemm_weight_buffer_half_half groups 2 6 1 local 8 8 1 bind tmp9:w weight:r push 38 192 61 64 3 1 0 0 spec
+tensor tmp7 texture3d 4 4 48
+tensor in texture3d 4 4 16
+node conv2d_im2col_texture3d_half groups 3 4 1 local 16 4 1 bind tmp7:w in:r ubo in 4 4 61 1 push 3 1 1 1 1 0 1 1 64 0 4 48 spec
+tensor out texture3d 4 4 10
+tensor bias_packed texture2d 10 1 1
+node conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half groups 4 1 1 local 32 1 1 bind out:w tmp7:r tmp9:rw bias_packed:r in:r bias_packed:r ubo tmp7 4 4 192 1 ubo out 4 4 38 1 push 0 0 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0
+node conv2d_gemm_texture3d_half groups 0 0 0 local 8 8 1 bind out:w tmp7:r tmp8:r bias_packed:r in:r bias_packed:r ubo out 4 4 38 1 push 48 0 4 0 0 1065353216 1065353216 spec 1 0 0 0 0
+node conv2d_pw_coopmat_sk2_merge_f16_half groups 3 1 1 local 64 1 1 bind out:w tmp7:r tmp9:r bias_packed:r in:r bias_packed:r ubo tmp7 4 4 192 1 ubo out 4 4 38 1 push 0 0 0 0 0 1065353216 1065353216 0 1065353216 1065353216 spec 1 1 0 0 0 0
+end

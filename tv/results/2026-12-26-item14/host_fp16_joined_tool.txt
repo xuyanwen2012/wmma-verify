@@ -1,0 +1,20 @@
+base amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr [amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base amd_t32x64_f32_alc_af_sd_mk_bt_wr [amd_t32x64_f32_alc_af_sd_mk_bt_wr] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base amd_t32x64_f32_alc_af_sd_bt_wr [amd_t32x64_f32_alc_af_sd_bt_wr] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base amd_t16x32_f16_alc_af_dg [amd_t16x32_f16_alc_af_dg] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base amd_t32x64_f32_alc_af_sd_dg_ti [amd_t32x64_f32_alc_af_sd_dg_ti] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base amd_t64x64_f32_alc_af_dg_tu_bt [amd_t64x64_f32_alc_af_dg_tu_bt] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base amd_t16x32_f16_alc_af_sk2_dg [amd_t16x32_f16_alc_af_sk2_dg] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base amd_t16x32_f16_alc_i2c [amd_t16x32_f16_alc_i2c] the unchanged source: 56 ACCEPT, 0 REJECT, 0 UNKNOWN
+base amd_t16x32_f16_alc_sk2_i2c [amd_t16x32_f16_alc_sk2_i2c] the unchanged source: 56 ACCEPT, 0 REJECT, 0 UNKNOWN
+base pack_conv2d_gemm_weight_padk_wr_buffer_half_half [amd_t32x64_f32_alc_af_sd_dg_tu_bt_wr] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base pack_conv2d_gemm_weight_padk_buffer_half_half [amd_t16x32_f16_alc_af_dg] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base conv2d_pw_coopmat_skn_merge_f16_half [amd_t16x32_f16_alc_af_sk2_dg] the unchanged source: 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+base conv2d_im2col_texture3d_half [amd_t16x32_f16_alc_i2c] the unchanged source: 56 ACCEPT, 0 REJECT, 0 UNKNOWN
+base conv2d_im2col_sub_texture3d_half [amd_t16x32_f16_alc_i2c] the unchanged source: 56 ACCEPT, 0 REJECT, 0 UNKNOWN
+base pack_conv2d_gemm_weight_buffer_half_half [amd_t16x32_f16_alc_i2c] the unchanged source: 56 ACCEPT, 0 REJECT, 0 UNKNOWN
+base conv2d_pw_coopmat_sk2_merge_f16_half [amd_t16x32_f16_alc_sk2_i2c] the unchanged source: 56 ACCEPT, 0 REJECT, 0 UNKNOWN
+fp16-sum [amd_t64x64_f32_alc_af_dg_tu_bt] an fp32 kernel with the accumulator and epilogue types of an fp16 one (item 14): 5 ACCEPT, 23 REJECT, 0 UNKNOWN {'value': 91}
+    s1 (C 64->1 K 3x3 stride 1,1 pad 1,1 dil 1,1 in 5x13 out 5x13 bias 1 act clamp res sub scale 1): value: work group [0, 0, 0]: output element (x 0, y 0, channel 0), written by invocation 0: inside the epilogue: missing activation_b; extra activation_b[other precision]; e.g. with small integer data and the host's push constants the shader gives 0.7001953125, the definition 0.699999988079071
+fp16-bias [amd_t32x64_f32_alc_af_sd_bt_wr] an fp32 kernel that converts the sum to fp16 and adds the bias there (item 14): 28 ACCEPT, 0 REJECT, 0 UNKNOWN
+0 of 0 wrong shaders REJECT with a counterexample; not as expected: ['fp16-sum', 'fp16-bias']

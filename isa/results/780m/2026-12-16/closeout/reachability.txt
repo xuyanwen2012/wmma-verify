@@ -1,0 +1,24 @@
+# from cargo test --locked --release -- --nocapture (test untested_branch_mutants_are_reachable; closeout/tests.txt), at 0fbc555 (2026-12-26):
+# each untested-branch mutant on work group [1234, 0, 0] of ulim3, where the shipped ISA has 0 differences
+m57 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 381: v_add_co_u32_e64 v255, exec_lo, v0, v0: instruction v_add_co_u32_e64 has no implemented semantics
+m58 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 381: v_swap_b32 v255, v88: instruction v_swap_b32 has no implemented semantics
+m59 on ulim3 work group [1234, 0, 0]: 132 differences
+m60 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 371: v_pack_b32_f16 v24, -v24.l, v24.h: modifiers on v_pack_b32_f16 not modelled
+m61 on ulim3 work group [1234, 0, 0]: 1164 differences
+m62 on ulim3 work group [1234, 0, 0]: 1164 differences
+m63 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 377: v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] neg_lo:[1,0,0]: v_wmma_f32_16x16x16_f16: modifier neg_lo not modelled
+m64 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 390: ds_load_b64 v[252:253], v251: lane 0: LDS access [315904, 315912) outside the allocation of 14336 bytes
+m65 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 383: ds_load_b64 v[252:253], v250: misaligned LDS access of 8 bytes at 4294967295 (alignment modes not modelled)
+m66 on ulim3 work group [1234, 0, 0]: 1164 differences
+m67 on ulim3 work group [1234, 0, 0]: 1164 differences
+m68 on ulim3 work group [1234, 0, 0]: 1164 differences
+m69 on ulim3 work group [1234, 0, 0]: 1164 differences
+m70 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 383: ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2: VGPR access after MSG_DEALLOC_VGPRS
+m71 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 380: v_wmma_f32_16x16x16_f16 v[48:55], v[48:55], v[80:87], v[8:15]: WMMA D overlaps A or B (7.9)
+m72 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 381: v_dual_mov_b32 v88, 0 :: v_dual_mov_b32 v88, v88: VOPD halves write the same VGPR
+m73 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 372: ds_load_b64 v[252:253], v58 offset:4: misaligned LDS access of 8 bytes at 4 (alignment modes not modelled)
+m75 on ulim3 work group [1234, 0, 0]: ERROR case ulim3 wg [1234, 0, 0]: ISA: line 383: s_buffer_load_b64 exec, s[92:95], 0: scalar load into something else than aligned SGPRs or VCC (8.1)
+test untested_branch_mutants_are_reachable ... ok
+
+# m75 there on the interpreter before its fix (154d283, with this mutants.txt): the descriptor is valid, the load into EXEC was not seen
+m75 on ulim3 work group [1234, 0, 0]: 0 differences

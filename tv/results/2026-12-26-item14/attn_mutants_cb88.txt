@@ -1,0 +1,956 @@
+shader version cb889d560e: unchanged GLSL compiles to the shipped modules (3 of 3, sha256 equal)
+
+sync-1: synchronisation 1 removed: after Q into Psh
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 0 word 0: write by invocation 30 (OpStore at word 1382) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1648) in the same barrier interval (0), work group [0, 0, 0] (and 8191 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 0 word 0: write by invocation 30 (OpStore at word 1474) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1740) in the same barrier interval (0), work group [0, 0, 0] (and 8191 more)
+
+sync-2: synchronisation 2 removed: after the load of Q from Psh
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 105 word 0: read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1676) and write by invocation 0 (OpStore at word 1382) in the same barrier interval (1), work group [0, 0, 0] (and 5119 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 90 word 0: read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1747) and write by invocation 1 (OpStore at word 1474) in the same barrier interval (1), work group [0, 0, 0] (and 4607 more)
+
+sync-3: synchronisation 3 removed: after the scores into Psh
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 105 word 0: write by coopMatStore (OpCooperativeMatrixStoreKHR at word 2216) and read by invocation 0 (OpLoad at word 2249) in the same barrier interval (8), work group [0, 0, 0] (and 3071 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 49 word 0: write by coopMatStore (OpCooperativeMatrixStoreKHR at word 2879) and read by invocation 0 (OpLoad at word 2912) in the same barrier interval (16), work group [0, 0, 0] (and 2047 more)
+
+sync-4: synchronisation 4 removed: after the segment maxima into Rsh (SEGS > 1)
+  d64: ACCEPT; same SPIR-V as the shipped module (SEGS = 1)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared float[32] %697 element 10 word 0 is read before anything wrote it, OpLoad at word 3819, invocation 0 of work group [0, 0, 0] (and 191 more)
+
+sync-5: synchronisation 5 removed: after the read of the segment maxima (SEGS > 1)
+  d64: ACCEPT; same SPIR-V as the shipped module (SEGS = 1)
+  d128: ACCEPT; equivalent: Rsh is written again only in the next block or after the loop, after the synchronisations that follow e and av_block; between these reads and the next synchronisation an invocation writes only Dsh, which nobody reads there, and its own segment of Psh
+
+sync-6: synchronisation 6 removed: after the divisors into Dsh
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared vec4[128] %756 element 0 word 0: write by invocation 30 (OpStore at word 3238) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 3257) in the same barrier interval (9), work group [0, 0, 0] (and 3071 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared vec4[64] %757 element 0 word 0: write by invocation 30 (OpStore at word 3976) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 3995) in the same barrier interval (19), work group [0, 0, 0] (and 1023 more)
+
+sync-7: synchronisation 7 removed: after the load of the divisors from Dsh
+  d64: ACCEPT; equivalent: Dsh is written again only in the next block, after the synchronisations that follow e and av_block; until then only Psh is written, each invocation its own segment
+  d128: ACCEPT; equivalent: Dsh is written again only in the next block, after the synchronisations that follow e and av_block; until then only Psh is written, each invocation its own segment
+
+sync-8: synchronisation 8 removed: after e into Psh
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 0 word 0: write by invocation 30 (OpStore at word 3573) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 4076) in the same barrier interval (11), work group [0, 0, 0] (and 6143 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 0 word 0: write by invocation 30 (OpStore at word 4298) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 4801) in the same barrier interval (21), work group [0, 0, 0] (and 4095 more)
+
+sync-9: synchronisation 9 removed: after av_block (end of a block)
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 0 word 0: read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 4083) and write by coopMatStore (OpCooperativeMatrixStoreKHR at word 2174) in the same barrier interval (12), work group [0, 1, 0] (and 2047 more)
+  d128: REJECT (races)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 0 word 0: read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 4808) and write by coopMatStore (OpCooperativeMatrixStoreKHR at word 2837) in the same barrier interval (22), work group [0, 0, 0] (and 2047 more)
+
+sync-10: synchronisation 10 removed: after the segment sums into Rsh
+  d64: ACCEPT; equivalent: SEGS = 1, an invocation reads only the element of Rsh it wrote itself; the loads of e from Psh are before synchronisation 9
+  d128: REJECT (races, value)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared float[32] %697 element 10 word 0: read by invocation 0 (OpLoad at word 5717) and write by invocation 7 (OpStore at word 5707) in the same barrier interval (23), work group [0, 0, 0] (and 127 more)
+
+sync-11: synchronisation 11 removed: after the row sums into Psh
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 0 word 0: write by invocation 30 (OpStore at word 4534) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 4553) in the same barrier interval (14), work group [0, 0, 0] (and 2047 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 0 word 0: write by invocation 30 (OpStore at word 5805) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 5824) in the same barrier interval (24), work group [0, 0, 0] (and 1023 more)
+
+sync-12: synchronisation 12 removed: partial tile, before the store of the output tile into Psh
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 0 word 0: read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 4560) and write by coopMatStore (OpCooperativeMatrixStoreKHR at word 4929) in the same barrier interval (20), work group [0, 1, 0] (and 1119 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 0 word 0: read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 5831) and write by coopMatStore (OpCooperativeMatrixStoreKHR at word 6182) in the same barrier interval (25), work group [0, 1, 0] (and 735 more)
+
+sync-13: synchronisation 13 removed: partial tile, after the store of the output tile into Psh
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 0 word 0: write by coopMatStore (OpCooperativeMatrixStoreKHR at word 4936) and read by invocation 30 (OpLoad at word 4987) in the same barrier interval (21), work group [0, 1, 0] (and 63 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 0 word 0: write by coopMatStore (OpCooperativeMatrixStoreKHR at word 6189) and read by invocation 30 (OpLoad at word 6220) in the same barrier interval (26), work group [0, 1, 0] (and 127 more)
+
+sync-no-barrier: SH_SYNC is only memoryBarrierShared()
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 0 word 0: write by invocation 30 (OpStore at word 1382) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1651) in the same barrier interval (0), work group [0, 0, 0] (and 39999 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 0 word 0: write by invocation 30 (OpStore at word 1474) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1743) in the same barrier interval (0), work group [0, 0, 0] (and 28735 more)
+
+sync-no-membar: SH_SYNC is only barrier()
+  d64: ACCEPT; equivalent under the memory model (item 8, finding 1)
+  d128: ACCEPT; equivalent under the memory model (item 8, finding 1)
+
+mask-late: mask off by one: column input_pos + row + 1 visible
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (64 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=52] = 0.06299, expected -8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=11] = -0.44092, expected -8.00000
+
+mask-early: mask off by one: column input_pos + row masked
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (256 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=1][h=0][d=52] = -8.00000, expected 0.06250
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (512 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 0.00000, expected 8.00000
+
+mask-no-pos: mask without input_pos
+  d64: REJECT (value, numeric)
+      d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (64 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=52] = -8.00000, expected 2.45647
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (128 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=97] = -8.00000, expected 0.97948
+
+mask-hi-lane: lanes 4..7 masked like lanes 0..3
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (58 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=11] = -1.29688, expected -8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (60 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=111] = -0.24976, expected 8.00000
+
+rescale-no-acc: rescale of the accumulator left out
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=32][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (128 elements differ); the concrete run does not show it
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: output [s=1][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (3840 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=15][h=0][d=94] = -2.07422, expected -1.70948
+
+rescale-no-sum: rescale of the row sum left out
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order mixed: not decided in exact arithmetic (output [s=32][h=0][d=0] is made from the larger of two values whose order is not known (128 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_mixed(row, c), V integers): [s=32][h=0][d=19] = -1.38379, expected -3.48459
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=1][h=0][d=0] is made from the larger of two values whose order is not known (3840 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=15][h=0][d=94] = -1.44141, expected -1.70948
+
+rescale-wrong-row: divisors of row r applied to row r ^ 1
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=32][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (128 elements differ); the concrete run does not show it
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (3968 elements differ); the concrete run does not show it
+
+rescale-first-tile: divisors of rows 0..15 applied to every 16 rows
+  d64: REJECT (value, numeric)
+      d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+        value    REJECT order rising: output [s=16][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (1024 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=16][h=0][d=19] = -2.53125, expected -2.08331
+  d128: ACCEPT; same SPIR-V as the shipped module (one 16-row tile)
+
+rescale-all: rescale only when the maximum of every row rises
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=0][h=0][d=0] = NaN, expected 4.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=0][h=0][d=0] = NaN, expected 4.00000
+
+rescale-nonuniform: rescale branch taken per invocation
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: control flow is not uniform in work group [0, 1, 0]: invocation 0 is at OpControlBarrier at word 4072, invocation 30 is at OpControlBarrier at word 3248
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): prefill: control flow is not uniform in work group [0, 0, 0]: invocation 0 is at OpControlBarrier at word 3986, invocation 1 is at OpControlBarrier at word 4797
+
+rescale-last-col: divisors of columns 12..15 not written
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared vec4[128] %756 element 3 word 0 is read before anything wrote it, OpCooperativeMatrixLoadKHR at word 3264, coopmat access of work group [0, 0, 0] (and 767 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared vec4[64] %757 element 3 word 0 is read before anything wrote it, OpCooperativeMatrixLoadKHR at word 4002, coopmat access of work group [0, 0, 0] (and 255 more)
+
+max-from-block: maximum of the block instead of the running maximum
+  d64: REJECT (value, numeric)
+      d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+        value    REJECT order rising: output [s=0][h=0][d=0] is Nan (128 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=0] = NaN, expected 0.47619
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: output [s=0][h=0][d=0] is Nan (128 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=0] = NaN, expected 0.37627
+
+max-not-kept: running maximum not updated
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=0][h=0][d=0] is made from the larger of two values whose order is not known (4224 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=0] = NaN, expected 4.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=0][h=0][d=0] is made from the larger of two values whose order is not known (4352 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=0] = NaN, expected 4.00000
+
+max-lane: lanes 3 and 7 left out of the maximum
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order random: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_random(r, c) with r = row mod 32, moved to -65504 for (r + 2) mod 3 = 1 and to 65504 for 2, V integers): [s=7][h=0][d=0] = inf, expected 4.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order random: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_random(r, c) with r = row mod 16, moved to -65504 for (r + 2) mod 3 = 1 and to 65504 for 2, V integers): [s=7][h=0][d=0] = -inf, expected -7.00000
+
+max-segment: row maximum misses segment 1
+  d64: ACCEPT; same SPIR-V as the shipped module (SEGS = 1)
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: output [s=1][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (3840 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=1][h=0][d=118] = -0.41431, expected 0.02208
+
+sum-segment: row sum misses segment 1
+  d64: ACCEPT; same SPIR-V as the shipped module (SEGS = 1)
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=0][h=0][d=0] is made from the larger of two values whose order is not known (3968 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=94] = -5.17969, expected -1.95548
+
+sum-lane: row sum misses lane 7
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=7][h=0][d=0] is made from the larger of two values whose order is not known (3328 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=7][h=0][d=36] = -6.85156, expected -5.94636
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=7][h=0][d=0] is made from the larger of two values whose order is not known (2560 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=7][h=0][d=6] = 5.64844, expected 4.90232
+
+partial-full-path: last partial tile written with the full path
+  d64: REJECT (bounds, coverage)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: write of t_output[4224], 4224 elements, OpCooperativeMatrixStoreKHR at word 4486, coopmat access of work group [0, 1, 0] (and 3967 more)
+  d128: REJECT (bounds, coverage)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: write of t_output[4352], 4352 elements, OpCooperativeMatrixStoreKHR at word 5636, coopmat access of work group [0, 1, 0] (and 3839 more)
+
+partial-always: full tiles written with the partial path
+  d64: ACCEPT; equivalent: the partial path writes every valid row
+  d128: ACCEPT; equivalent: the partial path writes every valid row
+
+out-twice: partial tile written once per segment
+  d64: ACCEPT; same SPIR-V as the shipped module (SEGS = 1)
+  d128: REJECT (coverage)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        coverage REJECT order rising: prefill: t_output[4096] is written twice, the second time by OpStore at word 6263, invocation 30 of work group [0, 1, 0] (first by the same work group) (and 255 more)
+
+out-head: heads 2 h and 2 h + 1 use the same rows
+  d64: REJECT (races, coverage)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: t_output[0] is written twice, the second time by OpCooperativeMatrixStoreKHR at word 4705, coopmat access of work group [0, 0, 1] (first by another work group) (and 2111 more)
+  d128: REJECT (races, coverage)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: t_output[0] is written twice, the second time by OpCooperativeMatrixStoreKHR at word 5963, coopmat access of work group [0, 0, 1] (first by another work group) (and 2175 more)
+
+out-swap: swapped index: row and head of Q and output
+  d64: REJECT (races, bounds, coverage)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): prefill: t_output[2048] is written twice, the second time by OpStore at word 5040, invocation 30 of work group [0, 1, 0] (first by another work group)
+  d128: REJECT (races, bounds, coverage)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): prefill: t_output[2048] is written twice, the second time by OpStore at word 6273, invocation 30 of work group [0, 1, 0] (first by another work group)
+
+block-last: last block left out
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4096 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 0.00000, expected 8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4352 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 0.00000, expected 8.00000
+
+block-first: first block left out
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4224 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 0.00000, expected 8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4352 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 0.00000, expected 8.00000
+
+block-extra: one block too many
+  d64: REJECT (bounds, coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_kt[4096], 4096 elements, OpCooperativeMatrixLoadKHR at word 1827, coopmat access of work group [0, 1, 0] (and 8191 more)
+  d128: REJECT (bounds)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_kt[8192], 8192 elements, OpCooperativeMatrixLoadKHR at word 1898, coopmat access of work group [0, 0, 0] (and 65535 more)
+
+block-first-row: blocks counted for the first row of the tile
+  d64: REJECT (value, numeric)
+      d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=1][h=0][d=0] is made from the larger of two values whose order is not known (2432 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=23][h=0][d=52] = 2.45703, expected 0.41132
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=1][h=0][d=0] is made from the larger of two values whose order is not known (1920 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=15][h=0][d=3] = -0.12671, expected 0.87478
+
+row-valid: row S counts as valid
+  d64: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_q[4224], 4224 elements, OpLoad at word 1185, invocation 14 of work group [0, 1, 0] (and 255 more)
+  d128: REJECT (bounds)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_q[4352], 4352 elements, OpLoad at word 1277, invocation 14 of work group [0, 1, 0] (and 511 more)
+
+head-mod: K/V head q_h mod H_kv
+  d64: REJECT (value, numeric)
+      d64-s97-pos130-gqa: d64 S=97 H_q=6 H_kv=2 input_pos=130 C_max=300 (capacity 320)
+        value    REJECT order rising: not decided in exact arithmetic (1360 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=1][h=1][d=34] = 1.12891, expected -0.69207
+  d128: REJECT (value, numeric)
+      d128-s80-pos1-gqa: d128 S=80 H_q=6 H_kv=2 input_pos=1 C_max=300 (capacity 320)
+        value    REJECT order rising: not decided in exact arithmetic (448 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=1][d=30] = 4.01562, expected -8.00000
+
+k-tile-swap: swapped index: K tile column and depth
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=21][h=0][d=42] = -0.86377, expected -1.20606
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: not decided in exact arithmetic (124 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=7][h=0][d=63] = 1.62500, expected 1.00699
+
+k-row-major: K tile read transposed
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=14][h=0][d=36] = -2.46680, expected -2.19052
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=14][h=0][d=43] = -0.86670, expected -0.58375
+
+v-row-major: V tile read transposed
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=1] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4216 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=7] = 8.00000, expected -8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=1] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4336 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=17] = -7.00000, expected 8.00000
+
+v-tile: swapped index: V tile column and depth
+  d64: REJECT (bounds, coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_vt[4096], 4096 elements, OpCooperativeMatrixLoadKHR at word 4200, coopmat access of work group [0, 1, 0] (and 2047 more)
+  d128: REJECT (bounds, value)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_vt[8192], 8192 elements, OpCooperativeMatrixLoadKHR at word 4991, coopmat access of work group [0, 0, 0] (and 16383 more)
+
+scale: scale left out
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=21][h=0][d=42] = -1.54883, expected -1.20606
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=14][h=0][d=43] = -0.30444, expected -0.58375
+
+product-twice: the products of the first 16 columns of a block added twice
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4224 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 16.00000, expected 8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4352 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 16.00000, expected 8.00000
+
+capacity: head stride C_max instead of the padded capacity
+  d64: REJECT (coverage, value, numeric)
+      d64-s97-pos130-gqa: d64 S=97 H_q=6 H_kv=2 input_pos=130 C_max=300 (capacity 320)
+        coverage REJECT order rising: prefill: read of t_kt[19200], which no invocation of the pack pass wrote, OpCooperativeMatrixLoadKHR at word 1827, coopmat access of work group [0, 0, 3] (and 30719 more)
+  d128: REJECT (coverage, value)
+      d128-s80-pos1-gqa: d128 S=80 H_q=6 H_kv=2 input_pos=1 C_max=300 (capacity 320)
+        coverage REJECT order rising: prefill: read of t_kt[38400], which no invocation of the pack pass wrote, OpCooperativeMatrixLoadKHR at word 1898, coopmat access of work group [0, 0, 3] (and 76799 more)
+
+grow-always-exp: exp also for the rows that do not rise
+  d64: ACCEPT; equivalent in exact arithmetic: exp(0) = 1, and every row sees column 0 in block 0, so both maxima are finite
+  d128: ACCEPT; equivalent in exact arithmetic: exp(0) = 1, and every row sees column 0 in block 0, so both maxima are finite
+
+block-full-tile: blocks counted for a full tile also when the last one is partial
+  d64: REJECT (bounds, coverage, value)
+      d64-s70-pos50-mha: d64 S=70 H_q=3 H_kv=3 input_pos=50 C_max=120 (capacity 128)
+        bounds   REJECT order rising: prefill: read of t_kt[24576], 24576 elements, OpCooperativeMatrixLoadKHR at word 1824, coopmat access of work group [0, 2, 2] (and 4095 more)
+  d128: REJECT (bounds)
+      d128-s100-pos156-cap: d128 S=100 H_q=4 H_kv=2 input_pos=156 C_max=256 (capacity 256)
+        bounds   REJECT order rising: prefill: read of t_kt[65536], 65536 elements, OpCooperativeMatrixLoadKHR at word 1891, coopmat access of work group [0, 6, 2] (and 32767 more)
+
+q-past-s: rows past S read from Q
+  d64: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_q[6784], 4224 elements, OpLoad at word 1165, invocation 0 of work group [0, 1, 0] (and 3967 more)
+  d128: REJECT (bounds)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_q[6656], 4352 elements, OpLoad at word 1257, invocation 1 of work group [0, 1, 0] (and 3839 more)
+
+rescale-half: accumulator rescaled in rows 0..7 only
+  d64: REJECT (value, numeric)
+      d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+        value    REJECT order rising: output [s=8][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (1536 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=31][h=0][d=19] = -1.56055, expected -0.90506
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: output [s=8][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (1920 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=15][h=0][d=94] = -2.07422, expected -1.70948
+
+grow-finite: finite stand-in for the first maximum
+  d64: UNKNOWN (value); not wrong: 0 divided by anything is 0; UNKNOWN, because the exact domain has no constant of that size
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    UNKNOWN order rising: output [s, h, d] = (0, 0, 0) is not a number of the exact domain: Unsupported
+  d128: UNKNOWN (value); not wrong: 0 divided by anything is 0; UNKNOWN, because the exact domain has no constant of that size
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    UNKNOWN order rising: output [s, h, d] = (0, 0, 0) is not a number of the exact domain: Unsupported
+
+mask-finite: masked columns get score -20 instead of -inf
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=1][h=0][d=47] = -1.50000, expected 8.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=1][h=0][d=43] = 0.46875, expected -8.00000
+
+sync-iteration: every invocation reaches synchronisation 1 in another iteration of a loop
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: control flow is not uniform in work group [0, 0, 0]: OpControlBarrier at word 1681 is reached by invocation 0 in iteration 21 and by invocation 1 in iteration 10 of the loop %514
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: control flow is not uniform in work group [0, 0, 0]: OpControlBarrier at word 1773 is reached by invocation 0 in iteration 21 and by invocation 1 in iteration 10 of the loop %515
+
+id-segment: segment from the local id, row from the subgroup id
+  d64: ACCEPT; equivalent: SEGS = 1, the segment is 0 for both ids
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 45 word 0: write by invocation 0 (OpStore at word 1492) and write by invocation 7 (OpStore at word 1492) in the same barrier interval (0), work group [0, 0, 0] (and 4543 more)
+
+id-valid: valid rows from the local id, row from the subgroup id
+  d64: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_q[6784], 4224 elements, OpLoad at word 1213, invocation 0 of work group [0, 1, 0] (and 255 more)
+  d128: REJECT (bounds, coverage)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        bounds   REJECT order rising: prefill: read of t_q[3968], 3968 elements, OpLoad at word 1305, invocation 12 of work group [0, 1, 0] (and 255 more)
+
+write-input: one element of Q overwritten after its last read
+  d64: REJECT (coverage)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        coverage REJECT order rising: prefill: t_q[0] is an input and is written, OpStore at word 4460, invocation 30 of work group [0, 0, 0]
+  d128: REJECT (coverage)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        coverage REJECT order rising: prefill: t_q[0] is an input and is written, OpStore at word 5705, invocation 30 of work group [0, 0, 0]
+
+offset-t_output: t_output begins 16 bytes after the start of its buffer
+  d64: REJECT (bounds, coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: write of t_output[4224], 4224 elements, OpStore at word 5244, invocation 30 of work group [0, 1, 1] (and 7 more)
+  d128: REJECT (bounds, coverage, value)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: write of t_output[4352], 4352 elements, OpStore at word 6477, invocation 30 of work group [0, 1, 1] (and 7 more)
+
+offset-t_q: t_q begins 16 bytes after the start of its buffer
+  d64: REJECT (bounds, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): prefill: read of t_q[4224], 4224 elements, OpLoad at word 1427, invocation 30 of work group [0, 1, 1]
+  d128: REJECT (bounds, value)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): prefill: read of t_q[4352], 4352 elements, OpLoad at word 1519, invocation 30 of work group [0, 1, 1]
+
+offset-t_kt: t_kt begins 16 bytes after the start of its buffer
+  d64: REJECT (bounds, coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): prefill: read of t_kt[4096], 4096 elements, OpCooperativeMatrixLoadKHR at word 2133, coopmat access of work group [0, 1, 0]
+  d128: REJECT (bounds, value)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_kt[8192], 8192 elements, OpCooperativeMatrixLoadKHR at word 2806, coopmat access of work group [0, 0, 0] (and 31 more)
+
+offset-t_vt: t_vt begins 16 bytes after the start of its buffer
+  d64: REJECT (bounds, coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_vt[4096], 4096 elements, OpCooperativeMatrixLoadKHR at word 4394, coopmat access of work group [0, 1, 0] (and 15 more)
+  d128: REJECT (bounds, value)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_vt[8192], 8192 elements, OpCooperativeMatrixLoadKHR at word 5652, coopmat access of work group [0, 0, 0] (and 31 more)
+
+offset-q_sizes: q_sizes begins 16 bytes after the start of its uniform buffer
+  d64: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of byte 20 of uniform buffer 4, 16 bytes, OpLoad at word 875, invocation 0 of work group [0, 0, 0]
+  d128: REJECT (bounds)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of byte 20 of uniform buffer 4, 16 bytes, OpLoad at word 967, invocation 0 of work group [0, 0, 0]
+
+offset-k_sizes: k_sizes begins 16 bytes after the start of its uniform buffer
+  d64: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of byte 20 of uniform buffer 5, 16 bytes, OpLoad at word 903, invocation 0 of work group [0, 0, 0]
+  d128: REJECT (bounds)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of byte 20 of uniform buffer 5, 16 bytes, OpLoad at word 995, invocation 0 of work group [0, 0, 0]
+
+offset-input_pos: input_pos begins 4 bytes after the start of its uniform buffer
+  d64: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of byte 4 of uniform buffer 6, 4 bytes, OpLoad at word 1009, invocation 0 of work group [0, 0, 0]
+  d128: REJECT (bounds)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of byte 4 of uniform buffer 6, 4 bytes, OpLoad at word 1101, invocation 0 of work group [0, 0, 0]
+
+bindings-sizes: bindings of q_sizes and k_sizes exchanged
+  d64: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_q[4736], 4224 elements, OpLoad at word 1185, invocation 0 of work group [0, 1, 0] (and 16127 more)
+  d128: REJECT (bounds)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_q[4608], 4352 elements, OpLoad at word 1277, invocation 1 of work group [0, 1, 0] (and 36351 more)
+
+bindings-t_kt-t_vt: bindings of t_kt and t_vt exchanged
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=30] = 0.43750, expected -8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=11] = 0.34375, expected -8.00000
+
+set-1: binding 0 in descriptor set 1
+  d64: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: wrong, the host binds nothing there; the tool has no contents for it
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: execution stopped: buffer %1039 in descriptor set Some(1), the host binds set 0
+  d128: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: wrong, the host binds nothing there; the tool has no contents for it
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: execution stopped: buffer %1040 in descriptor set Some(1), the host binds set 0
+
+pack-offset-t_kt: t_kt begins 16 bytes after the start of its buffer
+  pack: REJECT (bounds, coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order random: pack: write of t_kt[4096], 4096 elements, OpStore at word 1135, invocation 55 of work group [1, 1, 0] (and 7 more)
+
+pack-offset-t_vt: t_vt begins 16 bytes after the start of its buffer
+  pack: REJECT (bounds, coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order random: pack: write of t_vt[4096], 4096 elements, OpStore at word 1374, invocation 62 of work group [1, 1, 0] (and 7 more)
+
+pack-offset-t_k: t_k begins 16 bytes after the start of its buffer
+  pack: REJECT (bounds, value, numeric)
+      d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+        bounds   REJECT order random: pack: read of t_k[4544], 4544 elements, OpLoad at word 956, invocation 49 of work group [2, 1, 0] (and 7 more)
+
+pack-offset-t_v: t_v begins 16 bytes after the start of its buffer
+  pack: REJECT (bounds, value, numeric)
+      d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+        bounds   REJECT order random: pack: read of t_v[4544], 4544 elements, OpLoad at word 966, invocation 49 of work group [2, 1, 0] (and 7 more)
+
+pack-offset-q_sizes: q_sizes begins 16 bytes after the start of its uniform buffer
+  pack: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order random: pack: read of byte 24 of uniform buffer 4, 16 bytes, OpLoad at word 546, invocation 0 of work group [0, 0, 0]
+
+pack-offset-v_sizes: v_sizes begins 16 bytes after the start of its uniform buffer
+  pack: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order random: pack: read of byte 16 of uniform buffer 5, 16 bytes, OpLoad at word 505, invocation 0 of work group [0, 0, 0]
+
+pack-offset-input_pos: input_pos begins 4 bytes after the start of its uniform buffer
+  pack: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order random: pack: read of byte 4 of uniform buffer 6, 4 bytes, OpLoad at word 532, invocation 0 of work group [0, 0, 0]
+
+pack-bindings-sizes: bindings of q_sizes and v_sizes exchanged
+  pack: REJECT (bounds, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order random: pack: read of t_k[4096], 4096 elements, OpLoad at word 704, invocation 0 of work group [1, 0, 0] (and 4095 more)
+
+pack-bindings-t_k-t_v: bindings of t_k and t_v exchanged
+  pack: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order random: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_random(row, c), V integers): [s=1][h=0][d=25] = 7.70312, expected -6.33633
+
+pack-set-1: binding 0 in descriptor set 1
+  pack: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: wrong, the host binds nothing there; the tool has no contents for it
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order random: execution stopped: buffer %145 in descriptor set Some(1), the host binds set 0
+
+pack-local-4x8x1: work group of 4 x 8 x 1 fixed in the shader, the host counts work groups of 8 x 8 x 1
+  pack: REJECT (coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        coverage REJECT order random: prefill: read of t_kt[2048], which no invocation of the pack pass wrote, OpCooperativeMatrixLoadKHR at word 1827, coopmat access of work group [0, 1, 0] (and 8191 more)
+
+pack-local-8x4x1: work group of 8 x 4 x 1 fixed in the shader, the host counts work groups of 8 x 8 x 1
+  pack: REJECT (coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        coverage REJECT order random: prefill: read of t_kt[512], which no invocation of the pack pass wrote, OpCooperativeMatrixLoadKHR at word 1999, coopmat access of work group [0, 0, 0] (and 12287 more)
+
+pack-local-1x1x1: work group of 1 x 1 x 1 fixed in the shader, the host counts work groups of 8 x 8 x 1
+  pack: REJECT (coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        coverage REJECT order random: prefill: read of t_kt[128], which no invocation of the pack pass wrote, OpCooperativeMatrixLoadKHR at word 1827, coopmat access of work group [0, 0, 0] (and 24063 more)
+
+local-16: work group of 16 invocations, half a subgroup
+  d64: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: wrong, the pipeline requires full subgroups of 32; the tool runs a work group only if it is one subgroup
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: execution stopped: cooperative matrices in a work group of [16, 1, 1], which is not one subgroup in x (subgroup size Some(32))
+  d128: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: wrong, the pipeline requires full subgroups of 32; the tool runs a work group only if it is one subgroup
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: execution stopped: cooperative matrices in a work group of [16, 1, 1], which is not one subgroup in x (subgroup size Some(32))
+
+spec-ids: specialization constants q_row_stride and context_capacity exchanged
+  d64: REJECT (races, bounds, coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): prefill: t_output[64] is written twice, the second time by OpCooperativeMatrixStoreKHR at word 4700, coopmat access of work group [0, 0, 1] (first by another work group)
+  d128: REJECT (races, coverage, value)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): prefill: t_output[128] is written twice, the second time by OpCooperativeMatrixStoreKHR at word 5958, coopmat access of work group [0, 0, 1] (first by another work group)
+
+spec-id-fixed: context capacity fixed to 128 in the shader
+  d64: REJECT (coverage, value)
+      d64-s97-pos130-gqa: d64 S=97 H_q=6 H_kv=2 input_pos=130 C_max=300 (capacity 320)
+        coverage REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): prefill: read of t_kt[16384], which no invocation of the pack pass wrote, OpCooperativeMatrixLoadKHR at word 1812, coopmat access of work group [0, 0, 3]
+  d128: REJECT (bounds, coverage, value, numeric)
+      d128-s31-pos5: d128 S=31 H_q=2 H_kv=2 input_pos=5 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: read of t_kt[16384], 16384 elements, OpCooperativeMatrixLoadKHR at word 1883, coopmat access of work group [0, 0, 1] (and 32767 more)
+
+pack-spec-id-fixed: context capacity fixed to 128 in the shader
+  pack: REJECT (bounds, coverage, value)
+      d128-s31-pos5: d128 S=31 H_q=2 H_kv=2 input_pos=5 C_max=64 (capacity 64)
+        bounds   REJECT order random: pack: write of t_kt[16384], 16384 elements, OpStore at word 769, invocation 0 of work group [0, 0, 1] (and 16383 more)
+
+start-row-0-cb: running maximum starts at -60000 in row 0 only
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order falling: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_falling(r, c) with r = row mod 32, moved to -65504 for (r + 1) mod 3 = 1 and to 65504 for 2, V integers): [s=0][h=0][d=2] = 0.00000, expected 8.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order falling: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_falling(r, c) with r = row mod 16, moved to -65504 for (r + 1) mod 3 = 1 and to 65504 for 2, V integers): [s=0][h=0][d=2] = 0.00000, expected 8.00000
+
+vote-one-row: row 5 has no vote in the rescale
+  d64: REJECT (numeric)
+      d64-s97-pos130-gqa: d64 S=97 H_q=6 H_kv=2 input_pos=130 C_max=300 (capacity 320)
+        numeric  REJECT order one-row: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_one-row(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=37][h=0][d=0] = NaN, expected -1.25000
+  d128: REJECT (numeric)
+      d128-s16-pos4150: d128 S=16 H_q=1 H_kv=1 input_pos=4150 C_max=4200 (capacity 4224)
+        numeric  REJECT order one-row: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_one-row(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=5][h=0][d=0] = NaN, expected 0.31250
+
+vote-tile-1: row 27 (d64) or 11 (d128) of the second tile has no vote in the rescale
+  d64: REJECT (numeric)
+      d64-s95-pos70: d64 S=95 H_q=2 H_kv=1 input_pos=70 C_max=200 (capacity 256)
+        numeric  REJECT order alone-27: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_alone-27(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=59][h=0][d=0] = NaN, expected -2.88815
+  d128: REJECT (numeric)
+      d128-s47-pos130: d128 S=47 H_q=2 H_kv=1 input_pos=130 C_max=200 (capacity 256)
+        numeric  REJECT order alone-11: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_alone-11(r, c) with r = row mod 16, moved to -65504 for (r + 1) mod 3 = 1 and to 65504 for 2, V integers): [s=27][h=0][d=0] = NaN, expected -1.82055
+
+vote-head-1: row 29 (d64) or 13 (d128) of every tile of head 1 has no vote in the rescale
+  d64: REJECT (numeric)
+      d64-s95-pos70: d64 S=95 H_q=2 H_kv=1 input_pos=70 C_max=200 (capacity 256)
+        numeric  REJECT order alone-29: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_alone-29(r, c) with r = row mod 32, moved to -65504 for (r + 1) mod 3 = 1 and to 65504 for 2, V integers): [s=29][h=1][d=0] = NaN, expected -3.53682
+  d128: REJECT (numeric)
+      d128-s47-pos130: d128 S=47 H_q=2 H_kv=1 input_pos=130 C_max=200 (capacity 256)
+        numeric  REJECT order alone-13: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_alone-13(r, c) with r = row mod 16, moved to -65504 for (r + 2) mod 3 = 1 and to 65504 for 2, V integers): [s=13][h=1][d=0] = NaN, expected -3.44219
+
+max-one-column: column 4 of a block left out of the maximum of row 5
+  d64: REJECT (numeric)
+      d64-s32-pos1060: d64 S=32 H_q=1 H_kv=1 input_pos=1060 C_max=1100 (capacity 1152)
+        numeric  REJECT order peaks: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_peaks(r, c) with r = row mod 32, moved to -65504 for (r + 1) mod 3 = 1 and to 65504 for 2, V integers): [s=5][h=0][d=0] = inf, expected 0.00383
+  d128: REJECT (numeric)
+      d128-s16-pos4150: d128 S=16 H_q=1 H_kv=1 input_pos=4150 C_max=4200 (capacity 4224)
+        numeric  REJECT order peaks: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_peaks(r, c) with r = row mod 16, moved to -65504 for (r + 1) mod 3 = 1 and to 65504 for 2, V integers): [s=5][h=0][d=0] = inf, expected -2.00000
+
+rescale-one-row: accumulator of row 5 not rescaled
+  d64: REJECT (value, numeric)
+      d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+        value    REJECT order rising: output [s=5][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (128 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=5][h=0][d=19] = -2.57031, expected -2.38694
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: output [s=5][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (256 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=5][h=0][d=94] = -1.73340, expected -1.59256
+
+mask-one-row: mask off by one in row 5 only
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (2 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=5][h=0][d=30] = -3.65039, expected -5.34974
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (4 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=5][h=0][d=36] = -3.87109, expected -5.96103
+
+max-other-row: row 0 also takes a score of row 1 into its maximum
+  d64: REJECT (races, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order some-rows: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_some-rows(r, c) with r = row mod 32, moved to -65504 for (r + 2) mod 3 = 1 and to 65504 for 2, V integers): prefill: shared uvec4[160] %183 element 5 word 0: read by invocation 30 (OpLoad at word 2285) and write by invocation 14 (OpStore at word 3644) in the same barrier interval (14), work group [0, 1, 0]
+  d128: REJECT (numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        numeric  REJECT order falling: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_falling(r, c) with r = row mod 16, moved to -65504 for (r + 1) mod 3 = 1 and to 65504 for 2, V integers): [s=0][h=0][d=26] = 0.00000, expected -2.26667
+
+max-masked-column: the maximum of row 5 includes the first masked column
+  d64: UNKNOWN (races, bounds, coverage, value); UNKNOWN: wrong when the masked score is much larger, then every weight of the row is 0
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: the path depends on 2 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504
+  d128: UNKNOWN (races, bounds, coverage, value); UNKNOWN: wrong when the masked score is much larger, then every weight of the row is 0
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: the path depends on 4 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504
+
+drop-lowest: a score of exactly -65504 gets weight 0
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=4][h=0][d=10] = 8.00000, expected -0.60000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=4][h=0][d=93] = -7.00000, expected 3.20000
+
+div16: the last division in fp16: the sum before it may be above 65504
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V between 51808 and 60000 in magnitude): [s=1][h=0][d=0] = inf, expected 56416.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V between 51808 and 60000 in magnitude): [s=1][h=0][d=0] = inf, expected 57184.00000
+
+acc16: accumulator rounded to fp16 after every product
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V between 51808 and 60000 in magnitude): [s=1][h=0][d=0] = inf, expected 56416.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V between 51808 and 60000 in magnitude): [s=1][h=0][d=0] = inf, expected 57184.00000
+
+rescale16: accumulator rounded to fp16 after a rescale
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V between 51808 and 60000 in magnitude): [s=32][h=0][d=0] = inf, expected 56163.55876
+  d128: REJECT (numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V between 51808 and 60000 in magnitude): [s=0][h=0][d=0] = inf, expected 57556.14081
+
+dot16: Q K^T rounded to fp16 before the multiplication by scale
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=2][h=0][d=0] = NaN, expected 1.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=2][h=0][d=0] = NaN, expected 2.66667
+
+exp16-max-lane: exp computed in fp16, and lanes 3 and 7 left out of the maximum
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order random: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_random(r, c) with r = row mod 32, moved to -65504 for (r + 2) mod 3 = 1 and to 65504 for 2, V integers): [s=7][h=0][d=0] = NaN, expected 4.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order random: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_random(r, c) with r = row mod 16, moved to -65504 for (r + 2) mod 3 = 1 and to 65504 for 2, V integers): [s=7][h=0][d=0] = NaN, expected -7.00000
+
+exp16-ok: exp computed in fp16, with the full maximum
+  d64: UNKNOWN (value); UNKNOWN: not wrong, exp(x) with x at most 0 fits; but score - max is converted to fp16 before it, and may be as low as -131008
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    UNKNOWN order rising: output [s=1][h=0][d=0] is made from a number converted to fp16 that is not known to fit (4096 elements)
+  d128: UNKNOWN (value); UNKNOWN: not wrong, exp(x) with x at most 0 fits; but score - max is converted to fp16 before it, and may be as low as -131008
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    UNKNOWN order rising: output [s=1][h=0][d=0] is made from a number converted to fp16 that is not known to fit (4096 elements)
+
+sum16: row sum rounded to fp16 once, at the end
+  d64: UNKNOWN (value); UNKNOWN: not wrong beyond rounding, the sum is at most the number of visible columns; the tool does not know this bound
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    UNKNOWN order rising: output [s=1][h=0][d=0] is made from a number converted to fp16 that is not known to fit (4096 elements)
+  d128: UNKNOWN (value); UNKNOWN: not wrong beyond rounding, the sum is at most the number of visible columns; the tool does not know this bound
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    UNKNOWN order rising: output [s=1][h=0][d=0] is made from a number converted to fp16 that is not known to fit (4096 elements)
+
+start-minus-1: running maximum starts at -1.0
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=1][h=0][d=47] = 0.00000, expected 8.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=1][h=0][d=43] = 0.00000, expected -8.00000
+
+start-0: running maximum starts at 0.0
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order peaks: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of 0 with a score of row 21), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_peaks(row, c), V integers): [s=1][h=0][d=47] = 3.58398, expected 8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order peaks: not decided in exact arithmetic (68 comparisons that the order of the scores does not decide, the first: comparison of 0 with a score of row 10), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_peaks(row, c), V integers): [s=1][h=0][d=43] = -3.57812, expected -8.00000
+
+start-minus-60000: running maximum starts at -60000.0
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=1][h=0][d=47] = 0.00000, expected 8.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=1][h=0][d=43] = 0.00000, expected -8.00000
+
+start-minus-65500: running maximum starts at -65500.0
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 32, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=1][h=0][d=47] = 0.29297, expected 8.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order rising: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_rising(r, c) with r = row mod 16, moved to -65504 for (r + 0) mod 3 = 1 and to 65504 for 2, V integers): [s=1][h=0][d=43] = -0.29297, expected -8.00000
+
+start-next-fp32: running maximum starts one fp32 step above -65504
+  d64: UNKNOWN (races, bounds, coverage, value); UNKNOWN: a row whose only score is -65504 is wrong by 0.4 %; the divisor is then no sum the tool knows to be at least 1
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: the path depends on 68 comparisons that the order of the scores does not decide, the first: comparison of -65503.99609375 with a score of row 21
+  d128: UNKNOWN (races, bounds, coverage, value); UNKNOWN: a row whose only score is -65504 is wrong by 0.4 %; the divisor is then no sum the tool knows to be at least 1
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: the path depends on 68 comparisons that the order of the scores does not decide, the first: comparison of -65503.99609375 with a score of row 10
+
+start-lower: running maximum starts below every fp16 score
+  d64: ACCEPT; equivalent: every finite score still raises the maximum in the first block that holds one
+  d128: ACCEPT; equivalent: every finite score still raises the maximum in the first block that holds one
+
+divisor-2: divisor at least 2
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (128 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 4.00000, expected 8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (256 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 4.00000, expected 8.00000
+
+divisor-1.0001: divisor at least 1.0001
+  d64: REJECT (value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (128 elements differ); the concrete run does not show it
+  d128: REJECT (value)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (256 elements differ); the concrete run does not show it
+
+divisor-half: divisor at least 0.5
+  d64: ACCEPT; equivalent: the sum is at least 1 when a visible score is finite; otherwise it is 0, and so is the accumulator
+  d128: ACCEPT; equivalent: the sum is at least 1 when a visible score is finite; otherwise it is 0, and so is the accumulator
+
+divisor-fp16: row sum converted to fp16 for the divisor
+  d64: UNKNOWN (value); UNKNOWN: not wrong beyond rounding, as sum16
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    UNKNOWN order rising: output [s=1][h=0][d=0] is made from a number converted to fp16 that is not known to fit (4096 elements)
+  d128: UNKNOWN (value); UNKNOWN: not wrong beyond rounding, as sum16
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    UNKNOWN order rising: output [s=1][h=0][d=0] is made from a number converted to fp16 that is not known to fit (4096 elements)
+
+exp16-max-lane-plain: exp16-max-lane, and the divisor without the lower bound
+  d64: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order random: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_random(r, c) with r = row mod 32, moved to -65504 for (r + 2) mod 3 = 1 and to 65504 for 2, V integers): [s=7][h=0][d=0] = NaN, expected 4.00000
+  d128: REJECT (numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order random: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_random(r, c) with r = row mod 16, moved to -65504 for (r + 2) mod 3 = 1 and to 65504 for 2, V integers): [s=7][h=0][d=0] = NaN, expected -7.00000
+
+divisor-plus-1: 1 added to the divisor
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4224 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 4.00000, expected 8.00000
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: output [s=0][h=0][d=0] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4352 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=2] = 4.00000, expected 8.00000
+
+divisor-row-max: maximum of the row as divisor
+  d64: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=0][h=0][d=0] is made from the larger of two values whose order is not known (4224 elements), the first: comparison of a score of row 21 with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=29][h=0][d=19] = -81.37500, expected -3.37164
+  d128: REJECT (value, numeric)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=0][h=0][d=0] is made from the larger of two values whose order is not known (4352 elements), the first: comparison of a score of row 5 with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=14][h=0][d=19] = -45.90625, expected -3.40596
+
+divisor-segment: divisor from segment 0 only
+  d64: ACCEPT; equivalent: SEGS = 1
+  d128: REJECT (value, numeric)
+      d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+        value    REJECT order rising: not decided in exact arithmetic (output [s=0][h=0][d=0] is made from the larger of two values whose order is not known (3968 elements), the first: comparison of a value that is no score with 1), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_rising(row, c), V integers): [s=0][h=0][d=94] = -5.17969, expected -1.95548
+
+divisor-min: min in place of max
+  d64: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: wrong, but the tool does not execute min on floats
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: execution stopped: prefill: extended instruction 37 on these operands, OpExtInst at word 4511
+  d128: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: wrong, but the tool does not execute min on floats
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: execution stopped: prefill: extended instruction 37 on these operands, OpExtInst at word 5782
+
+divisor-plain: divisor without the lower bound
+  d64: ACCEPT; equivalent when a visible score is finite; a row with only -inf scores gives NaN instead of 0, and the runs hold finite scores only
+  d128: ACCEPT; equivalent when a visible score is finite; a row with only -inf scores gives NaN instead of 0, and the runs hold finite scores only
+
+pack-no-zero: columns past the context copied from the cache
+  pack: REJECT (bounds, value, numeric)
+      d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+        bounds   REJECT order random: pack: read of t_k[4544], 4544 elements, OpLoad at word 838, invocation 1 of work group [2, 0, 0] (and 3199 more)
+
+pack-short: last context column zeroed
+  pack: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order random: not decided in exact arithmetic (2 comparisons that the order of the scores does not decide, the first: comparison of a score of row 32 with 0), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_random(row, c), V integers): [s=32][h=0][d=23] = -1.67969, expected -1.62801
+
+pack-v-double: V doubled and halved in fp16
+  pack: REJECT (numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        numeric  REJECT order random: concrete run (Q = 2 x unit rows, scale 1/2, K = 16 score_random(r, c) with r = row mod 32, moved to -65504 for (r + 2) mod 3 = 1 and to 65504 for 2, V between 51808 and 60000 in magnitude): [s=0][h=0][d=0] = NaN, expected 57952.00000
+
+pack-k-transposed: K tile written transposed
+  pack: REJECT (coverage, value)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        coverage REJECT order random: pack: t_kt[0] is written twice, the second time by OpStore at word 888, invocation 0 of work group [0, 0, 0] (first by the same work group) (and 12287 more)
+
+pack-v-lanes: V 4 x 4 block not transposed
+  pack: REJECT (value, numeric)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        value    REJECT order random: output [s=0][h=0][d=1] is another expression than sum exp(s_c) V[c] / sum exp(s_c) (4192 elements differ); concrete run (Q = unit rows, scale 1/2, K = 2 score_random(row, c), V integers): [s=0][h=0][d=22] = -8.00000, expected 6.00000
+
+pack-head: head stride of the copies from the context length
+  pack: REJECT (races, coverage, value)
+      d64-s97-pos130-gqa: d64 S=97 H_q=6 H_kv=2 input_pos=130 C_max=300 (capacity 320)
+        races    REJECT order random: pack: t_kt[14336] is written twice, the second time by OpStore at word 780, invocation 0 of work group [0, 0, 1] (first by another work group) (and 4095 more)
+
+pack-src-swap: swapped index: cache column and head
+  pack: REJECT (value, numeric)
+      d64-s64-pos64-cap: d64 S=64 H_q=2 H_kv=2 input_pos=64 C_max=128 (capacity 128)
+        value    REJECT order random: not decided in exact arithmetic (448 comparisons that the order of the scores does not decide, the first: comparison of a value that is Range with -65504), but wrong in the concrete run (Q = unit rows, scale 1/2, K = 2 score_random(row, c), V integers): [s=14][h=0][d=14] = 2.32422, expected -0.49259
+
+spv-no-available: first coopMatStore into Psh without MakePointerAvailable | NonPrivatePointer
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 50 word 0: write by coopMatStore (OpCooperativeMatrixStoreKHR at word 2174) and read by invocation 1 (OpLoad at word 2254) without availability / visibility operands, work group [0, 0, 0] (and 1535 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 90 word 0: write by coopMatStore (OpCooperativeMatrixStoreKHR at word 2837) and read by invocation 1 (OpLoad at word 2917) without availability / visibility operands, work group [0, 0, 0] (and 1023 more)
+
+spv-no-visible: first OpLoad from Psh without MakePointerVisible | NonPrivatePointer
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 105 word 0: write by coopMatStore (OpCooperativeMatrixStoreKHR at word 2216) and read by invocation 0 (OpLoad at word 2256) without availability / visibility operands, work group [0, 0, 0] (and 767 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 49 word 0: write by coopMatStore (OpCooperativeMatrixStoreKHR at word 2879) and read by invocation 0 (OpLoad at word 2919) without availability / visibility operands, work group [0, 0, 0] (and 511 more)
+
+spv-weak-barrier-no-membar: every OpControlBarrier without memory semantics, no OpMemoryBarrier
+  d64: REJECT (races)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[160] %183 element 0 word 0: write by invocation 30 (OpStore at word 1382) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1652) in the same barrier interval (0), work group [0, 0, 0] (and 39999 more)
+  d128: REJECT (races)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    REJECT order rising: prefill: shared uvec4[144] %184 element 0 word 0: write by invocation 30 (OpStore at word 1474) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1744) in the same barrier interval (0), work group [0, 0, 0] (and 28671 more)
+
+spv-weak-barrier: every OpControlBarrier without memory semantics, OpMemoryBarrier kept
+  d64: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: the tool does not decide synchronisation through separate memory barriers
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: ordered only by a barrier without memory semantics and separate memory barriers: prefill: shared uvec4[160] %183 element 0 word 0: write by invocation 30 (OpStore at word 1382) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1655) in the same barrier interval (0), work group [0, 0, 0]
+  d128: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: the tool does not decide synchronisation through separate memory barriers
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: ordered only by a barrier without memory semantics and separate memory barriers: prefill: shared uvec4[144] %184 element 0 word 0: write by invocation 30 (OpStore at word 1474) and read by coopMatLoad (OpCooperativeMatrixLoadKHR at word 1747) in the same barrier interval (0), work group [0, 0, 0]
+
+spv-loop-le: SPIR-V: the last loop of the partial path runs once more
+  d64: REJECT (bounds)
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: index 4 into a private array of 4, OpLoad at word 4928, invocation 0 of work group [0, 1, 0]
+  d128: REJECT (bounds)
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        bounds   REJECT order rising: prefill: index 8 into a private array of 8, OpLoad at word 6181, invocation 0 of work group [0, 1, 0]
+
+spv-relaxed: SPIR-V: an index into a buffer has RelaxedPrecision, 16 bits are enough for a driver
+  d64: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: wrong above 65535; the tool supports the decoration only on the subgroup invocation id
+      d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: execution stopped: RelaxedPrecision of %347
+  d128: UNKNOWN (races, bounds, coverage, value, numeric); UNKNOWN: wrong above 65535; the tool supports the decoration only on the subgroup invocation id
+      d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+        races    UNKNOWN order rising: execution stopped: RelaxedPrecision of %347
+
+cb889d560e: 113 of 113 wrong shaders rejected on every variant they change; not counted: 20 (sync-5, sync-7, sync-no-membar, partial-always, grow-always-exp, grow-finite, set-1, pack-set-1, local-16, max-masked-column, exp16-ok, sum16, start-next-fp32, start-lower, divisor-half, divisor-fp16, divisor-min, divisor-plain, spv-weak-barrier, spv-relaxed); unexpected answers: 0

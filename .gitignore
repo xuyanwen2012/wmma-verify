@@ -1,0 +1,10 @@
+/lean/.lake/
+/probes/target/
+/wt/
+/probes/.cargo-home/
+/probes/.scratch/
+/tv/target/
+/tv/.cargo-home/
+/.scratch/
+/isa/target/
+/isa/.cargo-home/

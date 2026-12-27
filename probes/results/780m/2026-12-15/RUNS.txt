@@ -1,0 +1,271 @@
+# 780M rerun with the final harness; input checksums (sha256) of the case files on this host:
+#   5d4f49774769a4e371b4d8db5069121f531db48597343ae587ab4c5bde8f53c3  r1.txt
+#   d6605a17b89482e10fbfcd4dd22ed52b2e8f656648281a8b025d34e7ea4666de  pos.txt
+#   286f8060fc831e71c07a2262eeb7c6c9052c0f5f8bb2dcfd437f35594daee15c  canc.txt
+#   1db8dc093b1f76aa7a4b3119a90fee2811a9fc6242b5e06587b1a842d6ad7010  r16.txt
+#   d64301ddff9fc94608afc195a744a4546882656980d992dadcf9b01d20d392ae  nan.txt
+## 2026-12-15T09:51:27Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true RADV_DEBUG=shaders flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate isa > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/isa.stderr
+  lock file content before: '3800487'
+  lock acquired after 18 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/isa.txt; stderr 1958 lines, sha256 78267cb0f0e6a2ef
+    # probe isa: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # inconsistent tiles: 0
+    # dispatches: 4 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.1 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:51:27Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate info > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/info.stderr
+  lock file content before: '3800487'
+  lock acquired after 14 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/info.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe info: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # inconsistent tiles: 0
+    # dispatches: 0 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.0 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:51:27Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate p1 > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/p1.stderr
+  lock file content before: '3800487'
+  lock acquired after 18 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/p1.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe p1: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # inconsistent tiles: 0
+    # dispatches: 6144 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.1 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:51:28Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate p2 > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/p2.stderr
+  lock file content before: '3800487'
+  lock acquired after 15 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/p2.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe p2: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # inconsistent tiles: 0
+    # dispatches: 8120 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 4.1 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:51:32Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate p3 > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/p3.stderr
+  lock file content before: '3800487'
+  lock acquired after 16 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/p3.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe p3: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+      -> eps exact for t = 0..Some(1) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..Some(1) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..Some(1) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..None (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..None (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..Some(1) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..Some(1) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..None (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..Some(0) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..None (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..None (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/59
+      -> eps exact for t = 0..Some(12) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+      -> eps exact for t = 0..Some(13) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+      -> eps exact for t = 0..Some(12) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+      -> eps exact for t = 0..Some(12) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+      -> eps exact for t = 0..Some(12) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+      -> eps exact for t = 0..Some(13) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+      -> eps exact for t = 0..Some(13) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+      -> eps exact for t = 0..Some(10) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+      -> eps exact for t = 0..Some(11) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+      -> eps exact for t = 0..Some(11) (largest t with all smaller t kept); fitted model mismatches over the whole sweep: 0/39
+    # inconsistent tiles: 0
+    # dispatches: 1054 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.0 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:51:32Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate p4 > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/p4.stderr
+  lock file content before: '3800487'
+  lock acquired after 11 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/p4.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe p4: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    == fp32 odd symmetry (normal, 8192 cases): f(-a,b,-c) != -f(a,b,c) in 0 cases (0 with nonzero result); d equals exact rounded with RZ/RNE/RNA/RD/RU in [2886, 2839, 2805, 2398, 2499] cases; fitted model mismatches (both runs) 0
+    == fp32 odd symmetry (wide-exponent, 8192 cases): f(-a,b,-c) != -f(a,b,c) in 0 cases (0 with nonzero result); d equals exact rounded with RZ/RNE/RNA/RD/RU in [3035, 3105, 3105, 2669, 2763] cases; fitted model mismatches (both runs) 0
+    == fp16 odd symmetry (normal, 8192 cases): f(-a,b,-c) != -f(a,b,c) in 0 cases (0 with nonzero result); d equals exact rounded with RZ/RNE/RNA/RD/RU in [3041, 3898, 3898, 2997, 3034] cases; fitted model mismatches (both runs) 0
+    == fp16 odd symmetry (wide-exponent, 8192 cases): f(-a,b,-c) != -f(a,b,c) in 0 cases (0 with nonzero result); d equals exact rounded with RZ/RNE/RNA/RD/RU in [1612, 6309, 6309, 3604, 3671] cases; fitted model mismatches (both runs) 0
+    # inconsistent tiles: 0
+    # dispatches: 65688 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.6 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:51:33Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate p5 > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/p5.stderr
+  lock file content before: '3800487'
+  lock acquired after 13 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/p5.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe p5: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # inconsistent tiles: 0
+    # dispatches: 18 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.0 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:51:33Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate p6 > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/p6.stderr
+  lock file content before: '3800487'
+  lock acquired after 12 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/p6.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe p6: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    == fp32 U = 2^eu (1 x 1 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(1); fitted model mismatches over the sweep: 0/59
+    == fp32 U = 2.25 x 2^eu (1.5 x 1.5 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(1); fitted model mismatches over the sweep: 0/59
+    == fp32 U = 3.9 x 2^eu (1.97 x 1.97 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(1); fitted model mismatches over the sweep: 0/59
+    == fp16 U = 2^eu (1 x 1 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(12); fitted model mismatches over the sweep: 0/39
+    == fp16 U = 2.25 x 2^eu (1.5 x 1.5 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(12); fitted model mismatches over the sweep: 0/39
+    == fp16 U = 3.9 x 2^eu (1.97 x 1.97 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(12); fitted model mismatches over the sweep: 0/39
+    # inconsistent tiles: 0
+    # dispatches: 294 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.0 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:51:33Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate p7 > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/p7.stderr
+  lock file content before: '3800487'
+  lock acquired after 10 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/p7.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe p7: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # inconsistent tiles: 0
+    # dispatches: 106 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.0 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:51:33Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final --validate p8 > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/p8.stderr
+  lock file content before: '3800487'
+  lock acquired after 12 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/p8.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe p8: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    fp32 steps=1 K=16 class Bits      : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 28489, == exact-RZ in 20984, NaN outputs ["ffc00a3d:83866", "7fc1be3d:1", "7fc2dbcd:1"
+    fp32 steps=1 K=16 class Normal    : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 45539, == exact-RZ in 45505, NaN outputs []
+    fp32 steps=1 K=16 class Uniform   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 48415, == exact-RZ in 48859, NaN outputs []
+    fp32 steps=1 K=16 class Heavy     : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 45400, == exact-RZ in 45815, NaN outputs []
+    fp32 steps=1 K=16 class IllCond   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 1421, == exact-RZ in 1421, NaN outputs []
+    fp32 steps=1 K=16 class WideExp   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 53040, == exact-RZ in 54589, NaN outputs []
+    fp32 steps=1 K=16 class Subnormal : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 42904, == exact-RZ in 45037, NaN outputs []
+    fp32 steps=1 K=16 class Special   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 50788, == exact-RZ in 50331, NaN outputs ["ffc00a3d:10363", "7fc00000:713", "ffc00000:
+    fp32 steps=1 K=16 class Inf       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 123292, == exact-RZ in 123292, NaN outputs ["ffc00000:4992", "ffc00a3d:2788"]
+    fp32 steps=1 K=16 class NaN       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 0, == exact-RZ in 0, NaN outputs ["ffc00a3d:90096", "ffc00000:87", "7ffb71b8:3", "7fc0
+    fp32 steps=4 K=64 class Bits      : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 925, == exact-RZ in 701, NaN outputs ["ffc00a3d:128912", "7fdfd2d3:1", "7fe36a23:1", "
+    fp32 steps=4 K=64 class Normal    : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 14956, == exact-RZ in 19506, NaN outputs []
+    fp32 steps=4 K=64 class IllCond   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 99, == exact-RZ in 99, NaN outputs []
+    fp32 steps=4 K=64 class WideExp   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 22496, == exact-RZ in 28658, NaN outputs []
+    fp32 steps=4 K=64 class Special   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 34824, == exact-RZ in 36565, NaN outputs ["ffc00a3d:35722", "ffc00000:2353", "7fc00000
+    fp32 steps=4 K=64 class Inf       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 123178, == exact-RZ in 123178, NaN outputs ["ffc00000:5253", "ffc00a3d:2641"]
+    fp32 steps=4 K=64 class NaN       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 0, == exact-RZ in 0, NaN outputs ["ffc00a3d:88202", "ffc00000:115", "7fc25072:2", "7fc
+    fp16 steps=1 K=16 class Bits      : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 34884, == exact-RZ in 1893, NaN outputs ["fe3d:83823", "fe00:8", "7ed2:6", "7ee9:6", "
+    fp16 steps=1 K=16 class Normal    : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 62226, == exact-RZ in 48584, NaN outputs []
+    fp16 steps=1 K=16 class Uniform   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 60036, == exact-RZ in 47283, NaN outputs []
+    fp16 steps=1 K=16 class Heavy     : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 63092, == exact-RZ in 48851, NaN outputs []
+    fp16 steps=1 K=16 class IllCond   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 20, == exact-RZ in 27, NaN outputs []
+    fp16 steps=1 K=16 class WideExp   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 103948, == exact-RZ in 15424, NaN outputs []
+    fp16 steps=1 K=16 class Subnormal : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 69613, == exact-RZ in 51173, NaN outputs []
+    fp16 steps=1 K=16 class Special   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 66720, == exact-RZ in 51879, NaN outputs ["fe3d:10147", "7e00:740", "fe00:348", "7e01:
+    fp16 steps=1 K=16 class Inf       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 123031, == exact-RZ in 123031, NaN outputs ["fe00:5448", "fe3d:2593"]
+    fp16 steps=1 K=16 class NaN       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 16, == exact-RZ in 16, NaN outputs ["fe3d:93893", "fe00:140", "7f33:57", "7e06:54", "7
+    fp16 steps=4 K=64 class Bits      : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 1206, == exact-RZ in 0, NaN outputs ["fe3d:128845", "7f01:2", "fedc:2", "fefc:2", "7e1
+    fp16 steps=4 K=64 class Normal    : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 36586, == exact-RZ in 32584, NaN outputs []
+    fp16 steps=4 K=64 class IllCond   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 8, == exact-RZ in 5, NaN outputs []
+    fp16 steps=4 K=64 class WideExp   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 83072, == exact-RZ in 233, NaN outputs ["fe00:31"]
+    fp16 steps=4 K=64 class Special   : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 53464, == exact-RZ in 43547, NaN outputs ["fe3d:36116", "fe00:2770", "7e00:616", "7e61
+    fp16 steps=4 K=64 class Inf       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 123234, == exact-RZ in 123234, NaN outputs ["fe00:5205", "fe3d:2633"]
+    fp16 steps=4 K=64 class NaN       : 131072 cases, model mismatches 0 (strict bits; 0 of them differ only in the NaN encoding), device == exact-RNE in 23, == exact-RZ in 23, NaN outputs ["fe3d:88532", "fe00:115", "7ec0:64", "ff9c:62", "7
+    # inconsistent tiles: 0
+    # dispatches: 17408 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 329.8 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:57:03Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_r1 --validate cases=../cases/r1.txt > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_r1/cases.stderr
+  lock file content before: '3800487'
+  lock acquired after 11 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_r1/cases.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe cases=../cases/r1.txt: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # 60000 cases, 0 model mismatches, 0 without a device result
+    # inconsistent tiles: 0
+    # dispatches: 60000 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.6 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:57:03Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_pos --validate cases=../cases/pos.txt > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_pos/cases.stderr
+  lock file content before: '3800487'
+  lock acquired after 10 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_pos/cases.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe cases=../cases/pos.txt: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # 6667 cases, 0 model mismatches, 0 without a device result
+    # inconsistent tiles: 0
+    # dispatches: 6667 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.1 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:57:04Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_canc --validate cases=../cases/canc.txt > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_canc/cases.stderr
+  lock file content before: '3800487'
+  lock acquired after 12 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_canc/cases.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe cases=../cases/canc.txt: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # 24000 cases, 0 model mismatches, 0 without a device result
+    # inconsistent tiles: 0
+    # dispatches: 24000 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.2 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:57:04Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_r16 --validate cases=../cases/r16.txt > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_r16/cases.stderr
+  lock file content before: '3800487'
+  lock acquired after 12 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_r16/cases.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe cases=../cases/r16.txt: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # 30000 cases, 0 model mismatches, 0 without a device result
+    # inconsistent tiles: 0
+    # dispatches: 30000 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.2 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0
+## 2026-12-15T09:57:04Z
+$ cd ~/wmma-verify-probes/probes
+$ MESA_SHADER_CACHE_DISABLE=true flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_nan --validate cases=../cases/nan.txt > /dev/null 2> ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_nan/cases.stderr
+  lock file content before: '3800487'
+  lock acquired after 12 ms
+  exit 0; output ~/wmma-verify-probes/results/780m/2026-12-15-final/cases_nan/cases.txt; stderr 0 lines, sha256 e3b0c44298fc1c14
+    # probe cases=../cases/nan.txt: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+    # MESA_SHADER_CACHE_DISABLE=true
+    # 357 cases, 0 model mismatches, 0 without a device result
+    # inconsistent tiles: 0
+    # dispatches: 357 (vkCmdDispatchBase, each one workgroup = one subgroup)
+    # validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+    # time 0.0 s
+    # validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

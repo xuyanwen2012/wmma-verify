@@ -1,0 +1,561 @@
+shapes
+a1 4w    129 128  96  32 texture3d -
+a2 4w    128 256 128  64 texture3d -
+a3 4w    250 128 192  96 texture3d -
+b1 8da4w 128  64 128  32 buffer    int8
+b2 8da4w 256 128 256  64 buffer    int8
+c1 8da4w 128 128 256 128 buffer    int8
+t1 8da4w 128  64 128  32 texture3d inherit
+t2 8da4w 256 128 256  64 texture3d inherit
+
+base-0  ACCEPT  unchanged
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 cf8e89580a9d171110e217c2ce7e46f63184eb5441269b86e2bc94a9956d5562
+  a1 ACCEPT, a2 ACCEPT, a3 ACCEPT
+
+base-1  ACCEPT  unchanged
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 94e01b1faa3e3264c1d3af9480f73b783f0345d004a09dc81c6870c00598c272
+  b1 ACCEPT, b2 ACCEPT, c1 ACCEPT
+
+base-2  ACCEPT  unchanged
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_half_zpinherit, module sha256 e46db1ac5f2531cf7ccc7910527141b03dc26b65fc0a60a55c61c5428f264234
+  t1 ACCEPT, t2 ACCEPT
+
+base-3  ACCEPT  unchanged
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 7fe16f87258147a06cf3e6eff971d2f0645ceec6d952b71d46916d364c4715fe
+  b1 ACCEPT, b2 ACCEPT
+
+base-4  ACCEPT  unchanged
+  quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_half_zpint8, module sha256 b056c1e76e7a3f5d066c37580d24bad0245c6de5feaf6127fb6d93ab9f5068fe
+  c1 ACCEPT
+
+base-5  ACCEPT  unchanged
+  pack_q4_linear_weight_texture2d, module sha256 69bbd96c47bb94db2935669727ba43a634328bbe7e894b9ed4c4f0876c93c70f
+  a1 ACCEPT, a2 ACCEPT, b1 ACCEPT, b2 ACCEPT
+
+base-spv  ACCEPT  disassembled and assembled again
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 194a84298d173af618239e3ddb8f1a096976a35715346e7389513a245927f49c
+  b1 ACCEPT, b2 ACCEPT, c1 ACCEPT
+
+w-nibble-swap  REJECT  high and low nibble swapped
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 0837bf11b8872699daf3f02e882666976dd8454f0300692d426083c67c1dd02a
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][0]*q[0][0]*s[0][0], x[0][1]*q[0][1]*s[0][0], ... (96 terms); extra x[0][0]*q[4][0]*s[0][0], x[0][1]*q[4][1]*s[0][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -324, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][0]*q[1][0]*s[1][0], x[0][1]*q[1][1]*s[1][0], ... (96 terms); extra x[0][0]*q[5][0]*s[1][0], x[0][1]*q[5][1]*s[1][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -904, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][0]*q[2][0]*s[2][0], x[0][1]*q[2][1]*s[2][0], ... (96 terms); extra x[0][0]*q[6][0]*s[2][0], x[0][1]*q[6][1]*s[2][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -896, the definition -416
+
+w-offset-missing  REJECT  stored value q + 8 used as q (the sign of the 4-bit weight is lost)
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 69f881c345b38e47f1fe75c085ace086d3b625cfe4133edc3861224bc34c8fe0
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: extra 8*x[0][0]*s[0][0], 8*x[0][1]*s[0][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -776, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: extra 8*x[0][0]*s[1][0], 8*x[0][1]*s[1][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives 1476, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: extra 8*x[0][0]*s[2][0], 8*x[0][1]*s[2][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -576, the definition -416
+
+w-k-reversed  REJECT  two K values of a weight texel swapped
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 6a4d8d496d193929bac900675fa16909294a2d870c6b8903c73c897208f5eed7
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][0]*q[0][0]*s[0][0], x[0][1]*q[0][1]*s[0][0], ... (48 terms); extra x[0][0]*q[0][1]*s[0][0], x[0][1]*q[0][0]*s[0][0], ... (48 terms); e.g. with integer data (trial 0) the shader gives 84, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][0]*q[1][0]*s[1][0], x[0][1]*q[1][1]*s[1][0], ... (48 terms); extra x[0][0]*q[1][1]*s[1][0], x[0][1]*q[1][0]*s[1][0], ... (48 terms); e.g. with integer data (trial 0) the shader gives 2444, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][0]*q[2][0]*s[2][0], x[0][1]*q[2][1]*s[2][0], ... (48 terms); extra x[0][0]*q[2][1]*s[2][0], x[0][1]*q[2][0]*s[2][0], ... (48 terms); e.g. with integer data (trial 0) the shader gives 1292, the definition -416
+
+w-scale-group-next  REJECT  scale of the neighbour group (the one before)
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 c928cf8d5ed47af20737a0446d53feaba5bb20ddda741b5cf8649e10c86583a5
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][32]*q[0][32]*s[0][1], x[0][33]*q[0][33]*s[0][1], ... (64 terms); extra x[0][32]*q[0][32]*s[0][0], x[0][33]*q[0][33]*s[0][0], ... (64 terms); e.g. with integer data (trial 0) the shader gives -408, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][32]*q[1][32]*s[1][1], x[0][33]*q[1][33]*s[1][1], ... (64 terms); extra x[0][32]*q[1][32]*s[1][0], x[0][33]*q[1][33]*s[1][0], ... (64 terms); e.g. with integer data (trial 0) the shader gives 1124, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][32]*q[2][32]*s[2][1], x[0][33]*q[2][33]*s[2][1], ... (64 terms); extra x[0][32]*q[2][32]*s[2][0], x[0][33]*q[2][33]*s[2][0], ... (64 terms); e.g. with integer data (trial 0) the shader gives -536, the definition -416
+
+w-scale-stale  REJECT  scale of group 0 kept for all groups
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 2a5bb99cec83f9d5afe27ef30449486c19eaf0749794713b3031dc433c8c34a7
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][32]*q[0][32]*s[0][1], x[0][33]*q[0][33]*s[0][1], ... (64 terms); extra x[0][32]*q[0][32]*s[0][0], x[0][33]*q[0][33]*s[0][0], ... (64 terms); e.g. with integer data (trial 0) the shader gives -576, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][32]*q[1][32]*s[1][1], x[0][33]*q[1][33]*s[1][1], ... (64 terms); extra x[0][32]*q[1][32]*s[1][0], x[0][33]*q[1][33]*s[1][0], ... (64 terms); e.g. with integer data (trial 0) the shader gives 660, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][32]*q[2][32]*s[2][1], x[0][33]*q[2][33]*s[2][1], ... (64 terms); extra x[0][32]*q[2][32]*s[2][0], x[0][33]*q[2][33]*s[2][0], ... (64 terms); e.g. with integer data (trial 0) the shader gives -552, the definition -416
+
+w-scale-half  REJECT  scales of the neighbour four output channels
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 ba564c71ae65d2cba17cb1aea601123b14e64b728a94c5d80efd660d6ac9e661
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][32]*q[0][32]*s[0][1], x[0][33]*q[0][33]*s[0][1], ... (64 terms); extra x[0][32]*q[0][32]*s[4][1], x[0][33]*q[0][33]*s[4][1], ... (64 terms); e.g. with integer data (trial 0) the shader gives -952, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][32]*q[1][32]*s[1][1], x[0][33]*q[1][33]*s[1][1], ... (64 terms); extra x[0][32]*q[1][32]*s[5][1], x[0][33]*q[1][33]*s[5][1], ... (64 terms); e.g. with integer data (trial 0) the shader gives 972, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][32]*q[2][32]*s[2][1], x[0][33]*q[2][33]*s[2][1], ... (64 terms); extra x[0][32]*q[2][32]*s[6][1], x[0][33]*q[2][33]*s[6][1], ... (64 terms); e.g. with integer data (trial 0) the shader gives -508, the definition -416
+
+w-scale-column  REJECT  scale of the neighbour output channel
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 58e9a5f587a6af2e2c1b66887bbc65045a2c945bbedc9d417282dd9ad9701919
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][0]*q[0][0]*s[0][0], x[0][1]*q[0][1]*s[0][0], ... (96 terms); extra x[0][0]*q[0][0]*s[1][0], x[0][1]*q[0][1]*s[1][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -1000, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][0]*q[1][0]*s[1][0], x[0][1]*q[1][1]*s[1][0], ... (96 terms); extra x[0][0]*q[1][0]*s[0][0], x[0][1]*q[1][1]*s[0][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives 668, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][0]*q[2][0]*s[2][0], x[0][1]*q[2][1]*s[2][0], ... (96 terms); extra x[0][0]*q[2][0]*s[3][0], x[0][1]*q[2][1]*s[3][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -484, the definition -416
+
+w-chunk-left-out  REJECT  a K step left out
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 2396bb54c131aa57f0676e3e4d4f23fc25baf8a234330e05a44ce722d23f7ea3
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][64]*q[0][64]*s[0][2], x[0][65]*q[0][65]*s[0][2], ... (32 terms); e.g. with integer data (trial 0) the shader gives -532, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][64]*q[1][64]*s[1][2], x[0][65]*q[1][65]*s[1][2], ... (32 terms); e.g. with integer data (trial 0) the shader gives 1628, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][64]*q[2][64]*s[2][2], x[0][65]*q[2][65]*s[2][2], ... (32 terms); e.g. with integer data (trial 0) the shader gives -408, the definition -416
+
+w-slab-left-out  REJECT  the last 16 K of the last chunk left out
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 fc3073291be2612bd191cb8975f6d1221cb40af130c1d8501e2096569b3a8cf5
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][80]*q[0][80]*s[0][2], x[0][81]*q[0][81]*s[0][2], ... (16 terms); e.g. with integer data (trial 0) the shader gives -628, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][80]*q[1][80]*s[1][2], x[0][81]*q[1][81]*s[1][2], ... (16 terms); e.g. with integer data (trial 0) the shader gives 1496, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][80]*q[2][80]*s[2][2], x[0][81]*q[2][81]*s[2][2], ... (16 terms); e.g. with integer data (trial 0) the shader gives -324, the definition -416
+
+w-a-not-advanced  REJECT  activations of chunk 0 used for every chunk
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 eaf109b4a2fee254f95787331e925886c1de1ee5809bb311db6f78a4a047252c
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][32]*q[0][32]*s[0][1], x[0][33]*q[0][33]*s[0][1], ... (64 terms); extra x[0][0]*q[0][32]*s[0][1], x[0][0]*q[0][64]*s[0][2], ... (64 terms); e.g. with integer data (trial 0) the shader gives -268, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][32]*q[1][32]*s[1][1], x[0][33]*q[1][33]*s[1][1], ... (64 terms); extra x[0][0]*q[1][32]*s[1][1], x[0][0]*q[1][64]*s[1][2], ... (64 terms); e.g. with integer data (trial 0) the shader gives 1604, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][32]*q[2][32]*s[2][1], x[0][33]*q[2][33]*s[2][1], ... (64 terms); extra x[0][0]*q[2][32]*s[2][1], x[0][0]*q[2][64]*s[2][2], ... (64 terms); e.g. with integer data (trial 0) the shader gives 52, the definition -416
+
+w-slice-wrong  REJECT  last chunk multiplied with the other slice of A
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 622772921bee6a58995fb45a67aa1357a71dac9e09553b399bd3e626379ca55f
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][64]*q[0][64]*s[0][2], x[0][65]*q[0][65]*s[0][2], ... (32 terms); extra x[0][32]*q[0][64]*s[0][2], x[0][33]*q[0][65]*s[0][2], ... (32 terms); e.g. with integer data (trial 0) the shader gives -648, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][64]*q[1][64]*s[1][2], x[0][65]*q[1][65]*s[1][2], ... (32 terms); extra x[0][32]*q[1][64]*s[1][2], x[0][33]*q[1][65]*s[1][2], ... (32 terms); e.g. with integer data (trial 0) the shader gives 2408, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][64]*q[2][64]*s[2][2], x[0][65]*q[2][65]*s[2][2], ... (32 terms); extra x[0][32]*q[2][64]*s[2][2], x[0][33]*q[2][65]*s[2][2], ... (32 terms); e.g. with integer data (trial 0) the shader gives -208, the definition -416
+
+w-read-past-m  REJECT  last partial tile read past row M - 1
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 2e670536187971c08cf22e77cb6fb794fdb4457ee5cd88163a3c213f1cc46123
+  a1 REJECT, a2 ACCEPT, a3 REJECT
+  a1: [bounds] work group [0, 1, 0]: invocation 0: OpImageFetch at word 1110 reads t_input at [0, 192, 0], outside its size [24, 129, 1]
+  a1: [bounds] work group [0, 1, 0]: invocation 0: OpImageFetch at word 1135 reads t_input at [1, 192, 0], outside its size [24, 129, 1]
+  a1: [bounds] work group [0, 1, 0]: invocation 1: OpImageFetch at word 1110 reads t_input at [2, 192, 0], outside its size [24, 129, 1]
+
+w-write-past-m  REJECT  last partial tile written past row M - 1
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 f27b5be659c0ac3c2b0470d0e11ee808377df32dea17435710dcea5ce07dbe89
+  a1 REJECT, a2 ACCEPT, a3 REJECT
+  a1: [bounds] work group [0, 1, 0]: invocation 0: OpImageWrite at word 4949 writes t_output at [0, 136, 0], outside its size [32, 129, 1]
+  a1: [bounds] work group [0, 1, 0]: invocation 0: OpImageWrite at word 4949 writes t_output at [0, 160, 0], outside its size [32, 129, 1]
+  a1: [bounds] work group [0, 1, 0]: invocation 0: OpImageWrite at word 4949 writes t_output at [0, 168, 0], outside its size [32, 129, 1]
+
+w-skip-one-row  REJECT  last row not written
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 09106593fa294d1ee39e0e921999b1e0d2f3f09d61572943a3a9ad54ac782408
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [ownership] output y[128][0] is never written; 128 of 16512 elements are missing
+
+w-clamp-row  REJECT  last row computed from row M - 2
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 d9d357bba374bcb01ba7b58be15f9650e9286b681a59f0fb64e13cf028b19a54
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 1, 0]: output y[128][0], written by invocation 0: missing x[128][0]*q[0][0]*s[0][0], x[128][1]*q[0][1]*s[0][0], ... (96 terms); extra x[127][0]*q[0][0]*s[0][0], x[127][1]*q[0][1]*s[0][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -212, the definition 168
+  a1: [value] work group [0, 1, 0]: output y[128][1], written by invocation 0: missing x[128][0]*q[1][0]*s[1][0], x[128][1]*q[1][1]*s[1][0], ... (96 terms); extra x[127][0]*q[1][0]*s[1][0], x[127][1]*q[1][1]*s[1][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives 3572, the definition 1260
+  a1: [value] work group [0, 1, 0]: output y[128][2], written by invocation 0: missing x[128][0]*q[2][0]*s[2][0], x[128][1]*q[2][1]*s[2][0], ... (96 terms); extra x[127][0]*q[2][0]*s[2][0], x[127][1]*q[2][1]*s[2][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -32, the definition -212
+
+w-barrier-loop  REJECT  barrier at the start of the K loop dropped
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 271a3131030c27ce08357a15774c27aafc754b964885dbc1a403ac22115776aa
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [race] work group [0, 0, 0]: race on %479[0].x: invocation 0 (OpStore at word 1364) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 2581, cooperative access 1) reads it, in the same barrier interval (interval 0)
+
+w-barrier-last  REJECT  barrier before the last chunk dropped
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 f00289a739a1da80bd29d8be6daa28dc766ec78abe2c830e5efa3eb94920d1c0
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [race] work group [0, 0, 0]: race on %479[0].x: invocation 0 (OpStore at word 3067) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 3915, cooperative access 25) reads it, in the same barrier interval (interval 2)
+
+w-barrier-drain  REJECT  barrier between staging and image writes dropped
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 4fa007a036203f67f3874a6b079f8175018d9a2060f7e76d373405a2962fcaa3
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [race] work group [0, 0, 0]: race on %479[0].x: subgroup 0 (OpCooperativeMatrixStoreKHR at word 4473, cooperative access 37) writes it, invocation 0 (OpLoad at word 4716) reads it, in the same barrier interval (interval 4)
+
+w-barrier-stage  REJECT  barrier before a band is staged dropped
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 2e29fee9369e53a9a0b7cd594c0c9990c46265074e259395c565da7fb4b4f572
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [race] work group [0, 0, 0]: race on %479[0].x: subgroup 0 (OpCooperativeMatrixLoadKHR at word 3922, cooperative access 25) reads it, subgroup 0 (OpCooperativeMatrixStoreKHR at word 4466, cooperative access 37) writes it, in the same barrier interval (interval 3)
+
+w-written-twice  REJECT  every texel written by two invocations with the same value
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 b290652415238b78e5c1977d1e6d8e91e31b75e2b6184ccc2b14e73de6cf36e3
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [ownership] output y[0][0] is written twice: by invocation 0 of work group [0, 0, 0] and by invocation 128 of work group [0, 0, 0]
+
+w-half-texel  REJECT  the two texels of a staged word swapped
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 fd26c6dde628eb253fe4c5c36c44fb4c6dabb7388abee5d0dad56f778546a408
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][0]*q[0][0]*s[0][0], x[0][1]*q[0][1]*s[0][0], ... (96 terms); extra x[0][0]*q[4][0]*s[4][0], x[0][1]*q[4][1]*s[4][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -196, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][0]*q[1][0]*s[1][0], x[0][1]*q[1][1]*s[1][0], ... (96 terms); extra x[0][0]*q[5][0]*s[5][0], x[0][1]*q[5][1]*s[5][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -780, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][0]*q[2][0]*s[2][0], x[0][1]*q[2][1]*s[2][0], ... (96 terms); extra x[0][0]*q[6][0]*s[6][0], x[0][1]*q[6][1]*s[6][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives 1752, the definition -416
+
+w-band-row  REJECT  bands of 16 rows written to the wrong rows
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 1df1576a7a7a86fdb42db1661b25c8011e8f2823428539a6f7ba33aa7aef4fef
+  a1 REJECT, a2 REJECT, a3 REJECT
+  a1: [value] work group [0, 0, 0]: output y[16][0], written by invocation 0: missing x[16][0]*q[0][0]*s[0][0], x[16][1]*q[0][1]*s[0][0], ... (96 terms); extra x[0][0]*q[0][0]*s[0][0], x[0][1]*q[0][1]*s[0][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -616, the definition 548
+  a1: [value] work group [0, 0, 0]: output y[16][1], written by invocation 0: missing x[16][0]*q[1][0]*s[1][0], x[16][1]*q[1][1]*s[1][0], ... (96 terms); extra x[0][0]*q[1][0]*s[1][0], x[0][1]*q[1][1]*s[1][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives 932, the definition -360
+  a1: [value] work group [0, 0, 0]: output y[16][2], written by invocation 0: missing x[16][0]*q[2][0]*s[2][0], x[16][1]*q[2][1]*s[2][0], ... (96 terms); extra x[0][0]*q[2][0]*s[2][0], x[0][1]*q[2][1]*s[2][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -416, the definition 488
+
+d-nibble-swap  REJECT  high and low nibble swapped
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 179ef242e757808291ce32d67b024644b047e7850156fe84cd715ed3c5d92f1a
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing xq[0][0]*sx[0]*q[0][0]*s[0][0], xq[0][1]*sx[0]*q[0][1]*s[0][0], ... (128 terms); extra xq[0][0]*sx[0]*q[4][0]*s[0][0], xq[0][1]*sx[0]*q[4][1]*s[0][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives -11204, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing xq[0][0]*sx[0]*q[1][0]*s[1][0], xq[0][1]*sx[0]*q[1][1]*s[1][0], ... (128 terms); extra xq[0][0]*sx[0]*q[5][0]*s[1][0], xq[0][1]*sx[0]*q[5][1]*s[1][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 13656, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing xq[0][0]*sx[0]*q[2][0]*s[2][0], xq[0][1]*sx[0]*q[2][1]*s[2][0], ... (128 terms); extra xq[0][0]*sx[0]*q[6][0]*s[2][0], xq[0][1]*sx[0]*q[6][1]*s[2][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives -31828, the definition -296
+
+d-sign-missing  REJECT  sign extension of the 4-bit weight missing
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 21e6305523761b669a2e3aa91454d54be9b75d86d7a5ce0eef6b042c9a119e9a
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing xq[0][0]*sx[0]*q[0][0]*s[0][0], xq[0][1]*sx[0]*q[0][1]*s[0][0], ... (128 terms); extra xq[0][0]*sx[0]*s[0][0]*integer#3340, xq[0][1]*sx[0]*s[0][0]*integer#3357, ... (128 terms); e.g. with integer data (trial 0) the shader gives -491472, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing xq[0][0]*sx[0]*q[1][0]*s[1][0], xq[0][1]*sx[0]*q[1][1]*s[1][0], ... (128 terms); extra xq[0][0]*sx[0]*s[1][0]*integer#3341, xq[0][1]*sx[0]*s[1][0]*integer#3359, ... (128 terms); e.g. with integer data (trial 0) the shader gives -591284, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing xq[0][0]*sx[0]*q[2][0]*s[2][0], xq[0][1]*sx[0]*q[2][1]*s[2][0], ... (128 terms); extra xq[0][0]*sx[0]*s[2][0]*integer#3342, xq[0][1]*sx[0]*s[2][0]*integer#3361, ... (128 terms); e.g. with integer data (trial 0) the shader gives -323112, the definition -296
+
+d-sign-half  REJECT  sign extension stops one bit short
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 a55ffd1287759fa73aa7d036247fb6d1dbffb6f3179389d5b49445424d4ba574
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing xq[0][0]*sx[0]*q[0][0]*s[0][0], xq[0][1]*sx[0]*q[0][1]*s[0][0], ... (128 terms); extra xq[0][0]*sx[0]*s[0][0]*integer#4876, xq[0][1]*sx[0]*s[0][0]*integer#4893, ... (128 terms); e.g. with integer data (trial 0) the shader gives -3927184, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing xq[0][0]*sx[0]*q[1][0]*s[1][0], xq[0][1]*sx[0]*q[1][1]*s[1][0], ... (128 terms); extra xq[0][0]*sx[0]*s[1][0]*integer#4877, xq[0][1]*sx[0]*s[1][0]*integer#4895, ... (128 terms); e.g. with integer data (trial 0) the shader gives -4737524, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing xq[0][0]*sx[0]*q[2][0]*s[2][0], xq[0][1]*sx[0]*q[2][1]*s[2][0], ... (128 terms); extra xq[0][0]*sx[0]*s[2][0]*integer#4878, xq[0][1]*sx[0]*s[2][0]*integer#4897, ... (128 terms); e.g. with integer data (trial 0) the shader gives -2582824, the definition -296
+
+d-offset-missing  REJECT  stored value q + 8 read as two's complement
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 902fd79e2ddd9b2756f3ca6b3d04c1cd917741961a181dc8428800a83ca1a83b
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing xq[0][0]*sx[0]*q[0][0]*s[0][0], xq[0][1]*sx[0]*q[0][1]*s[0][0], ... (128 terms); extra xq[0][0]*sx[0]*s[0][0]*integer#4364, xq[0][1]*sx[0]*s[0][0]*integer#4381, ... (128 terms); e.g. with integer data (trial 0) the shader gives -27472, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing xq[0][0]*sx[0]*q[1][0]*s[1][0], xq[0][1]*sx[0]*q[1][1]*s[1][0], ... (128 terms); extra xq[0][0]*sx[0]*s[1][0]*integer#4365, xq[0][1]*sx[0]*s[1][0]*integer#4383, ... (128 terms); e.g. with integer data (trial 0) the shader gives 8428, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing xq[0][0]*sx[0]*q[2][0]*s[2][0], xq[0][1]*sx[0]*q[2][1]*s[2][0], ... (128 terms); extra xq[0][0]*sx[0]*s[2][0]*integer#4366, xq[0][1]*sx[0]*s[2][0]*integer#4385, ... (128 terms); e.g. with integer data (trial 0) the shader gives -45864, the definition -296
+
+d-scale-group  REJECT  scale of the neighbour group
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 f42aa097b10e04b4a48107f7016d1fed40d9abfbf469d3c49218898471271ccd
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing xq[0][32]*sx[0]*q[0][32]*s[0][1], xq[0][33]*sx[0]*q[0][33]*s[0][1], ... (96 terms); extra xq[0][32]*sx[0]*q[0][32]*s[0][0], xq[0][33]*sx[0]*q[0][33]*s[0][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -7976, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing xq[0][32]*sx[0]*q[1][32]*s[1][1], xq[0][33]*sx[0]*q[1][33]*s[1][1], ... (96 terms); extra xq[0][32]*sx[0]*q[1][32]*s[1][0], xq[0][33]*sx[0]*q[1][33]*s[1][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives 14240, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing xq[0][32]*sx[0]*q[2][32]*s[2][1], xq[0][33]*sx[0]*q[2][33]*s[2][1], ... (96 terms); extra xq[0][32]*sx[0]*q[2][32]*s[2][0], xq[0][33]*sx[0]*q[2][33]*s[2][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives 21904, the definition -296
+
+d-scale-slice  REJECT  the other slice of the group scales
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 28482d90c58003a5f5704fcb834662d96d66cf31b727c7b1815e74ce1251e25c
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [race] work group [0, 0, 0]: race on %400[64]: invocation 0 (OpStore at word 3408) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 3474, cooperative access 13) reads it, in the same barrier interval (interval 2)
+
+d-zp-left-out  REJECT  zero-point correction left out
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 e53787ef3391ee3bd6516b6ce28115eda8a4bafe0b50cb42b67f3bc23b57c2fe
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing -sx[0]*zp[0]*q[0][0]*s[0][0], -sx[0]*zp[0]*q[0][1]*s[0][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 34624, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing -sx[0]*zp[0]*q[1][0]*s[1][0], -sx[0]*zp[0]*q[1][1]*s[1][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 28216, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing -sx[0]*zp[0]*q[2][0]*s[2][0], -sx[0]*zp[0]*q[2][1]*s[2][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 40024, the definition -296
+
+d-zp-sign  REJECT  zero-point correction added
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 d8c4b0261286eae219e466272df502d5f49e2742fa706c1aa749a8495da4917e
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: sx[0]*zp[0]*q[0][0]*s[0][0] 1 times instead of -1, sx[0]*zp[0]*q[0][1]*s[0][0] 1 times instead of -1, ... (128 terms); e.g. with integer data (trial 0) the shader gives 69904, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: sx[0]*zp[0]*q[1][0]*s[1][0] 1 times instead of -1, sx[0]*zp[0]*q[1][1]*s[1][0] 1 times instead of -1, ... (128 terms); e.g. with integer data (trial 0) the shader gives 55396, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: sx[0]*zp[0]*q[2][0]*s[2][0] 1 times instead of -1, sx[0]*zp[0]*q[2][1]*s[2][0] 1 times instead of -1, ... (128 terms); e.g. with integer data (trial 0) the shader gives 80344, the definition -296
+
+d-zp-row  REJECT  zero point of the neighbour row
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_half_zpinherit, module sha256 84c5893246530901f483e75d828f2722a2b6fc5d99b895aa8d807988c19ab83f
+  t1 REJECT, t2 REJECT
+  t1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing -sx[0]*zp[0]*q[0][0]*s[0][0], -sx[0]*zp[0]*q[0][1]*s[0][0], ... (128 terms); extra -sx[0]*zp[1]*q[0][0]*s[0][0], -sx[0]*zp[1]*q[0][1]*s[0][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 71472, the definition -656
+  t1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing -sx[0]*zp[0]*q[1][0]*s[1][0], -sx[0]*zp[0]*q[1][1]*s[1][0], ... (128 terms); extra -sx[0]*zp[1]*q[1][0]*s[1][0], -sx[0]*zp[1]*q[1][1]*s[1][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 56604, the definition 1036
+  t1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing -sx[0]*zp[0]*q[2][0]*s[2][0], -sx[0]*zp[0]*q[2][1]*s[2][0], ... (128 terms); extra -sx[0]*zp[1]*q[2][0]*s[2][0], -sx[0]*zp[1]*q[2][1]*s[2][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 82136, the definition -296
+
+d-sx-row  REJECT  activation scale of the neighbour row
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_half_zpinherit, module sha256 2ddc4c58b320d1d4a69fba72e52f77afe0f68884551bb20c76f399e6b3a85186
+  t1 REJECT, t2 REJECT
+  t1: [value] work group [0, 0, 0]: output y[2][0], written by invocation 32: missing xq[2][0]*sx[2]*q[0][0]*s[0][0], xq[2][1]*sx[2]*q[0][1]*s[0][0], ... (256 terms); extra xq[2][0]*sx[3]*q[0][0]*s[0][0], xq[2][1]*sx[3]*q[0][1]*s[0][0], ... (256 terms); e.g. with integer data (trial 1) the shader gives 1782, the definition 3564
+  t1: [value] work group [0, 0, 0]: output y[2][1], written by invocation 32: missing xq[2][0]*sx[2]*q[1][0]*s[1][0], xq[2][1]*sx[2]*q[1][1]*s[1][0], ... (256 terms); extra xq[2][0]*sx[3]*q[1][0]*s[1][0], xq[2][1]*sx[3]*q[1][1]*s[1][0], ... (256 terms); e.g. with integer data (trial 1) the shader gives 1296, the definition 2592
+  t1: [value] work group [0, 0, 0]: output y[2][2], written by invocation 32: missing xq[2][0]*sx[2]*q[2][0]*s[2][0], xq[2][1]*sx[2]*q[2][1]*s[2][0], ... (256 terms); extra xq[2][0]*sx[3]*q[2][0]*s[2][0], xq[2][1]*sx[3]*q[2][1]*s[2][0], ... (256 terms); e.g. with integer data (trial 1) the shader gives 670, the definition 1340
+
+d-corr-last-group  REJECT  correction without the last group
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 17ed990a1f13b49dc3c06967626d19be7a95a32fe4a243534b18b88151b6c2dc
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing -sx[0]*zp[0]*q[0][96]*s[0][3], -sx[0]*zp[0]*q[0][97]*s[0][3], ... (32 terms); e.g. with integer data (trial 0) the shader gives 13744, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing -sx[0]*zp[0]*q[1][96]*s[1][3], -sx[0]*zp[0]*q[1][97]*s[1][3], ... (32 terms); e.g. with integer data (trial 0) the shader gives 5356, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing -sx[0]*zp[0]*q[2][96]*s[2][3], -sx[0]*zp[0]*q[2][97]*s[2][3], ... (32 terms); e.g. with integer data (trial 0) the shader gives 4924, the definition -296
+
+d-corr-sum-group  REJECT  weight sum of group 0 for every group
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 98525529f89a8d8d39d9fe60a287d6ed1f202a5d6623a7d429cecceab1ad2e10
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing -sx[0]*zp[0]*q[0][32]*s[0][1], -sx[0]*zp[0]*q[0][33]*s[0][1], ... (96 terms); extra -sx[0]*zp[0]*q[0][0]*s[0][1], -sx[0]*zp[0]*q[0][0]*s[0][2], ... (96 terms); e.g. with integer data (trial 0) the shader gives -26576, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing -sx[0]*zp[0]*q[1][32]*s[1][1], -sx[0]*zp[0]*q[1][33]*s[1][1], ... (96 terms); extra -sx[0]*zp[0]*q[1][0]*s[1][1], -sx[0]*zp[0]*q[1][0]*s[1][2], ... (96 terms); e.g. with integer data (trial 0) the shader gives 37576, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing -sx[0]*zp[0]*q[2][32]*s[2][1], -sx[0]*zp[0]*q[2][33]*s[2][1], ... (96 terms); extra -sx[0]*zp[0]*q[2][0]*s[2][1], -sx[0]*zp[0]*q[2][0]*s[2][2], ... (96 terms); e.g. with integer data (trial 0) the shader gives 6544, the definition -296
+
+d-corr-sum-column  REJECT  weight sum of the neighbour output channel
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 5e512d0a6d5fb0606e7f0ceabbd29d1d967fb16b28ddbc498d8935526be3b29c
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing -sx[0]*zp[0]*q[0][0]*s[0][0], -sx[0]*zp[0]*q[0][1]*s[0][0], ... (128 terms); extra -sx[0]*zp[0]*q[1][0]*s[0][0], -sx[0]*zp[0]*q[1][1]*s[0][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 17164, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing -sx[0]*zp[0]*q[1][0]*s[1][0], -sx[0]*zp[0]*q[1][1]*s[1][0], ... (128 terms); extra -sx[0]*zp[0]*q[0][0]*s[1][0], -sx[0]*zp[0]*q[0][1]*s[1][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives -15704, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing -sx[0]*zp[0]*q[2][0]*s[2][0], -sx[0]*zp[0]*q[2][1]*s[2][0], ... (128 terms); extra -sx[0]*zp[0]*q[3][0]*s[2][0], -sx[0]*zp[0]*q[3][1]*s[2][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives 25804, the definition -296
+
+d-acc-not-reset  REJECT  int32 sum not reset between groups
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 4d3329c5b472efd3e6cf6aa4613c6443c1d990a5d622fc983146c22ff60ed1b3
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: extra xq[0][0]*sx[0]*q[0][0]*s[0][1], xq[0][0]*sx[0]*q[0][0]*s[0][2], ... (192 terms); e.g. with integer data (trial 0) the shader gives 55484, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: extra xq[0][0]*sx[0]*q[1][0]*s[1][1], xq[0][0]*sx[0]*q[1][0]*s[1][2], ... (192 terms); e.g. with integer data (trial 0) the shader gives 31276, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: extra xq[0][0]*sx[0]*q[2][0]*s[2][1], xq[0][0]*sx[0]*q[2][0]*s[2][2], ... (192 terms); e.g. with integer data (trial 0) the shader gives 45488, the definition -296
+
+d-slab-left-out  REJECT  the second 16 K of each chunk left out
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 f10b62038c3537ce502edcc25804842c21000a7a4f1f360000326c49f6e903c0
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing xq[0][16]*sx[0]*q[0][16]*s[0][0], xq[0][17]*sx[0]*q[0][17]*s[0][0], ... (64 terms); e.g. with integer data (trial 0) the shader gives -3500, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing xq[0][16]*sx[0]*q[1][16]*s[1][0], xq[0][17]*sx[0]*q[1][17]*s[1][0], ... (64 terms); e.g. with integer data (trial 0) the shader gives -19316, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing xq[0][16]*sx[0]*q[2][16]*s[2][0], xq[0][17]*sx[0]*q[2][17]*s[2][0], ... (64 terms); e.g. with integer data (trial 0) the shader gives -25868, the definition -296
+
+d-k-not-advanced  REJECT  activations of chunk 0 used for every chunk
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 48b3988b0fd1a28c6fb4880d17d5122da2c64f2a5e49175dd8fc02b6ac6871cc
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing xq[0][32]*sx[0]*q[0][32]*s[0][1], xq[0][33]*sx[0]*q[0][33]*s[0][1], ... (96 terms); extra xq[0][0]*sx[0]*q[0][32]*s[0][1], xq[0][0]*sx[0]*q[0][64]*s[0][2], ... (96 terms); e.g. with integer data (trial 0) the shader gives 72, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing xq[0][32]*sx[0]*q[1][32]*s[1][1], xq[0][33]*sx[0]*q[1][33]*s[1][1], ... (96 terms); extra xq[0][0]*sx[0]*q[1][32]*s[1][1], xq[0][0]*sx[0]*q[1][64]*s[1][2], ... (96 terms); e.g. with integer data (trial 0) the shader gives 1540, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing xq[0][32]*sx[0]*q[2][32]*s[2][1], xq[0][33]*sx[0]*q[2][33]*s[2][1], ... (96 terms); extra xq[0][0]*sx[0]*q[2][32]*s[2][1], xq[0][0]*sx[0]*q[2][64]*s[2][2], ... (96 terms); e.g. with integer data (trial 0) the shader gives 176, the definition -296
+
+d-prefetch-short  REJECT  last chunk not loaded
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 8ef5018e266d8d846c7692e69900e91554dd1aa434dbca1bea5adc59b569ea8d
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing xq[0][96]*sx[0]*q[0][96]*s[0][3], xq[0][97]*sx[0]*q[0][97]*s[0][3], ... (32 terms); xq[0][32]*sx[0]*q[0][32]*s[0][1] 2 times instead of 1, xq[0][33]*sx[0]*q[0][33]*s[0][1] 2 times instead of 1, ... (32 terms); e.g. with integer data (trial 0) the shader gives -12932, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing xq[0][96]*sx[0]*q[1][96]*s[1][3], xq[0][97]*sx[0]*q[1][97]*s[1][3], ... (32 terms); xq[0][32]*sx[0]*q[1][32]*s[1][1] 2 times instead of 1, xq[0][33]*sx[0]*q[1][33]*s[1][1] 2 times instead of 1, ... (32 terms); e.g. with integer data (trial 0) the shader gives 13100, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing xq[0][96]*sx[0]*q[2][96]*s[2][3], xq[0][97]*sx[0]*q[2][97]*s[2][3], ... (32 terms); xq[0][32]*sx[0]*q[2][32]*s[2][1] 2 times instead of 1, xq[0][33]*sx[0]*q[2][33]*s[2][1] 2 times instead of 1, ... (32 terms); e.g. with integer data (trial 0) the shader gives 5464, the definition -296
+
+d-prefetch-long  REJECT  one chunk read past the end of K
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 4588f9e3dde33b2f4d039aef87ca20b35cab15e35376be4f9e305fe8c42112da
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [bounds] work group [0, 0, 0]: invocation 0: OpImageFetch at word 2374 reads t_packed_weight at [32, 0], outside its size [32, 8]
+  b1: [bounds] work group [0, 0, 0]: invocation 0: OpLoad at word 2430 reads t_weight_scales at byte 512, past its end
+  b1: [bounds] work group [0, 0, 0]: invocation 0: OpLoad at word 2430 reads t_weight_scales at byte 514, past its end
+
+d-barrier-loop  REJECT  barrier of the K loop dropped
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 4c936bdb80326411971637e4ab53ef66f050920a756eb9e8df0c1645b3bb4467
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [race] work group [0, 0, 0]: race on %553[0]: invocation 0 (OpStore at word 1716) writes it, subgroup 0 (OpCooperativeMatrixLoadKHR at word 2572, cooperative access 1) reads it, in the same barrier interval (interval 1)
+
+d-barrier-drain  REJECT  barrier between staging and image writes dropped
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_half_zpinherit, module sha256 6aad6ef2c9082525f99e77331ffa9fd503295535e10b1de080b64e4b53dc5858
+  t1 REJECT, t2 REJECT
+  t1: [race] work group [0, 0, 0]: race on %1219[0]: subgroup 0 (OpCooperativeMatrixStoreKHR at word 4231, cooperative access 67) writes it, invocation 0 (OpLoad at word 4388) reads it, in the same barrier interval (interval 6)
+
+d-barrier-stage  REJECT  barrier before a band is staged dropped
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_half_zpinherit, module sha256 e8348d8b14ba1e9687161f759fe69726ebf09aa444b527194c9c225b5c2cf226
+  t1 REJECT, t2 REJECT
+  t1: [race] work group [0, 0, 0]: race on %1219[0]: invocation 0 (OpLoad at word 4388) reads it, subgroup 0 (OpCooperativeMatrixStoreKHR at word 4224, cooperative access 69) writes it, in the same barrier interval (interval 6)
+
+d-out-column  REJECT  two 16-column blocks of the output swapped
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 13b9c268257297f14ffe484c31796242cf1666d2decb6563e06d38f41c2d595c
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][16], written by subgroup 0: missing xq[0][0]*sx[0]*q[16][0]*s[16][0], xq[0][1]*sx[0]*q[16][1]*s[16][0], ... (256 terms); extra xq[0][0]*sx[0]*q[0][0]*s[0][0], xq[0][1]*sx[0]*q[0][1]*s[0][0], ... (256 terms); e.g. with integer data (trial 0) the shader gives -656, the definition -780
+  b1: [value] work group [0, 0, 0]: output y[0][17], written by subgroup 0: missing xq[0][0]*sx[0]*q[17][0]*s[17][0], xq[0][1]*sx[0]*q[17][1]*s[17][0], ... (256 terms); extra xq[0][0]*sx[0]*q[1][0]*s[1][0], xq[0][1]*sx[0]*q[1][1]*s[1][0], ... (256 terms); e.g. with integer data (trial 0) the shader gives 1036, the definition -2148
+  b1: [value] work group [0, 0, 0]: output y[0][18], written by subgroup 0: missing xq[0][0]*sx[0]*q[18][0]*s[18][0], xq[0][1]*sx[0]*q[18][1]*s[18][0], ... (256 terms); extra xq[0][0]*sx[0]*q[2][0]*s[2][0], xq[0][1]*sx[0]*q[2][1]*s[2][0], ... (256 terms); e.g. with integer data (trial 0) the shader gives -296, the definition 612
+
+d-out-twice  REJECT  half of the output written by two subgroups, half not written
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 d3a480c174df11d6c98ffb176550949f6494d31f658df1973ef6f14b51664b86
+  b1 REJECT, b2 REJECT, c1 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 1: missing xq[0][0]*sx[0]*q[0][0]*s[0][0], xq[0][1]*sx[0]*q[0][1]*s[0][0], ... (256 terms); extra xq[0][0]*sx[0]*q[32][0]*s[32][0], xq[0][1]*sx[0]*q[32][1]*s[32][0], ... (256 terms); e.g. with integer data (trial 0) the shader gives 72, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 1: missing xq[0][0]*sx[0]*q[1][0]*s[1][0], xq[0][1]*sx[0]*q[1][1]*s[1][0], ... (256 terms); extra xq[0][0]*sx[0]*q[33][0]*s[33][0], xq[0][1]*sx[0]*q[33][1]*s[33][0], ... (256 terms); e.g. with integer data (trial 0) the shader gives -1212, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 1: missing xq[0][0]*sx[0]*q[2][0]*s[2][0], xq[0][1]*sx[0]*q[2][1]*s[2][0], ... (256 terms); extra xq[0][0]*sx[0]*q[34][0]*s[34][0], xq[0][1]*sx[0]*q[34][1]*s[34][0], ... (256 terms); e.g. with integer data (trial 0) the shader gives 28, the definition -296
+
+d-tile-repeat  REJECT  every work group of a row computes the first tile
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 b0bbf535d932bd6e14c271293481af1729c3d0c6ff7c492d5af7caf8d629a838
+  b1 ACCEPT, b2 REJECT, c1 REJECT
+  b2: [ownership] output y[0][0] is written twice: by subgroup 0 of work group [0, 0, 0] and by subgroup 0 of work group [1, 0, 0]
+
+q-sum-wrong-row  REJECT  group sum of the wrong row
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 48b4f9fcaa560947a69a3d8af7c520db439e9a0772645345ddd8fb0055a73cc8
+  b1 REJECT, b2 REJECT
+  b1: [value] quantize shader: sum of row 0, group 0: missing xq[0][0], xq[0][1], ... (32 terms); extra xq[1][0], xq[1][1], ... (32 terms); e.g. with integer data (trial 0) the shader gives 1514, the definition -1448
+
+q-sum-wrong-block  REJECT  group sums stored with rows and groups exchanged
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 bcc8f0b70b05feff8f1e737a74979e148eb82e8fe99534904234c13332d6ffda
+  b1 REJECT, b2 REJECT
+  b1: [value] quantize shader: sum of row 4, group 0: missing xq[4][0], xq[4][1], ... (32 terms); extra xq[0][32], xq[0][33], ... (32 terms); e.g. with integer data (trial 0) the shader gives -1433, the definition 1359
+
+q-sum-three-k  REJECT  every fourth K left out of the group sum
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 a3bbe6cdc658d01fe6d579682c9a5cdcfa6f80255b4e08f84ba43fd876119c83
+  b1 REJECT, b2 REJECT
+  b1: [value] quantize shader: sum of row 0, group 0: missing xq[0][3], xq[0][7], ... (8 terms); e.g. with integer data (trial 0) the shader gives -1084, the definition -1448
+
+q-sum-tree-short  REJECT  last step of the sum reduction left out
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 07e51e9a97fd966bc7b14c94406882661ede271dd2986ee69ad80f7d9aad8c56
+  b1 REJECT, b2 REJECT
+  b1: [value] quantize shader: sum of row 0, group 0: missing xq[0][4], xq[0][5], ... (16 terms); e.g. with integer data (trial 0) the shader gives -730, the definition -1448
+
+q-pack-order  REJECT  two rows of a packed block swapped
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 b4f5fc68aa19d4bc72cc7764c6bed417d15d88901787e7f031d9fa4072f73959
+  b1 REJECT, b2 REJECT
+  b1: [value] work group [0, 0, 0]: output y[0][0], written by subgroup 0: missing xq[0][0]*sx[0]*q[0][0]*s[0][0], xq[0][1]*sx[0]*q[0][1]*s[0][0], ... (128 terms); extra xq[1][0]*sx[0]*q[0][0]*s[0][0], xq[1][1]*sx[0]*q[0][1]*s[0][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives -70216, the definition -656
+  b1: [value] work group [0, 0, 0]: output y[0][1], written by subgroup 0: missing xq[0][0]*sx[0]*q[1][0]*s[1][0], xq[0][1]*sx[0]*q[1][1]*s[1][0], ... (128 terms); extra xq[1][0]*sx[0]*q[1][0]*s[1][0], xq[1][1]*sx[0]*q[1][1]*s[1][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives -58744, the definition 1036
+  b1: [value] work group [0, 0, 0]: output y[0][2], written by subgroup 0: missing xq[0][0]*sx[0]*q[2][0]*s[2][0], xq[0][1]*sx[0]*q[2][1]*s[2][0], ... (128 terms); extra xq[1][0]*sx[0]*q[2][0]*s[2][0], xq[1][1]*sx[0]*q[2][1]*s[2][0], ... (128 terms); e.g. with integer data (trial 0) the shader gives -83168, the definition -296
+
+q-pack-k-step  REJECT  last K block of a group not written
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 8abd6cedf756256108bcf20094cb512ab7cb3acdc7b79be22f69aea90b5d3352
+  b1 REJECT, b2 REJECT
+  b1: [value] quantize shader: sum of row 0, group 0: missing xq[0][28], xq[0][29], ... (4 terms); e.g. with integer data (trial 0) the shader gives -1268, the definition -1448
+
+q-zp-row  REJECT  row quantized with the zero point of the neighbour row
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 e3158ea259e14da8388ff37e6a46eb6546914a601811def7cb614b70781e550d
+  b1 REJECT, b2 REJECT
+  b1: [value] quantize shader: sum of row 0, group 0: missing xq[0][0], xq[0][1], ... (32 terms); extra (x[0][0] quantized with sx[0], zp[1]), (x[0][1] quantized with sx[0], zp[1]), ... (32 terms); e.g. with integer data (trial 0) the shader gives 1496, the definition -1448
+
+q-scale-row  REJECT  row quantized with the scale of the neighbour row
+  quantize_and_pack_4h4w_with_group_sums_o2w32_buffer_buffer_half_zpint8, module sha256 f5a0882f49ed0c0214a926c4a9fbd61db6e26771bf707172f255cab3c6b6d8ee
+  c1 REJECT
+  c1: [value] quantize shader: sum of row 0, group 0: missing xq[0][0], xq[0][1], ... (128 terms); extra (x[0][0] quantized with sx[1], zp[0]), (x[0][1] quantized with sx[1], zp[0]), ... (128 terms); e.g. with integer data (trial 0) the shader gives -5776, the definition -5768
+
+q-barrier-first  REJECT  barrier before the sum reduction dropped
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 d9a97cd9fa5df1d771bd86b85d8f482151fdd0787402f2b6a0eaa6f18ea1a180
+  b1 REJECT, b2 REJECT
+  b1: [race] quantize shader, work group [0, 0, 0]: race on %371[32]: invocation 0 (OpLoad at word 1265) reads it, invocation 32 (OpStore at word 1207) writes it, in the same barrier interval (interval 0)
+
+q-barrier-tree  REJECT  barrier in the sum reduction dropped
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 b35605723b1dcd9e10822df0bf44d7af7a33d58803ae5a3f5407121d0f983cd0
+  b1 REJECT, b2 REJECT
+  b1: [race] quantize shader, work group [0, 0, 0]: race on %371[4]: invocation 0 (OpLoad at word 1272) reads it, invocation 4 (OpStore at word 1281) writes it, in the same barrier interval (interval 1)
+
+p-nibble-swap  REJECT  high and low nibble of the first byte swapped
+  pack_q4_linear_weight_texture2d, module sha256 9ae3634e7224f7a429101f2b670cae69432f3582c83e208bf1877685369fddc0
+  a1 REJECT, a2 REJECT, b1 REJECT, b2 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][0]*q[0][0]*s[0][0], x[0][4]*q[0][4]*s[0][0], ... (24 terms); extra x[0][0]*q[4][0]*s[0][0], x[0][4]*q[4][4]*s[0][0], ... (24 terms); e.g. with integer data (trial 0) the shader gives -300, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][0]*q[1][0]*s[1][0], x[0][4]*q[1][4]*s[1][0], ... (24 terms); extra x[0][0]*q[5][0]*s[1][0], x[0][4]*q[5][4]*s[1][0], ... (24 terms); e.g. with integer data (trial 0) the shader gives 1024, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][0]*q[2][0]*s[2][0], x[0][4]*q[2][4]*s[2][0], ... (24 terms); extra x[0][0]*q[6][0]*s[2][0], x[0][4]*q[6][4]*s[2][0], ... (24 terms); e.g. with integer data (trial 0) the shader gives -536, the definition -416
+
+p-k-block  REJECT  first K of the second block taken from the first
+  pack_q4_linear_weight_texture2d, module sha256 5604af2d67107005c14a6c5493fcc41f52c052bcb39c86b8212c791045ca4aa3
+  a1 REJECT, a2 REJECT, b1 REJECT, b2 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: missing x[0][4]*q[0][4]*s[0][0], x[0][12]*q[0][12]*s[0][0], ... (12 terms); extra x[0][4]*q[0][0]*s[0][0], x[0][12]*q[0][8]*s[0][0], ... (12 terms); e.g. with integer data (trial 0) the shader gives -232, the definition -616
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: missing x[0][4]*q[1][4]*s[1][0], x[0][12]*q[1][12]*s[1][0], ... (12 terms); extra x[0][4]*q[1][0]*s[1][0], x[0][12]*q[1][8]*s[1][0], ... (12 terms); e.g. with integer data (trial 0) the shader gives 908, the definition 932
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: missing x[0][4]*q[2][4]*s[2][0], x[0][12]*q[2][12]*s[2][0], ... (12 terms); extra x[0][4]*q[2][0]*s[2][0], x[0][12]*q[2][8]*s[2][0], ... (12 terms); e.g. with integer data (trial 0) the shader gives -228, the definition -416
+
+p-row  REJECT  output channels 4 to 7 in reverse order
+  pack_q4_linear_weight_texture2d, module sha256 684e3c162269e257b704c43a14a2627d047e8a7fba6b4e96d33e586f4b6d3355
+  a1 REJECT, a2 REJECT, b1 REJECT, b2 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][4], written by invocation 1: missing x[0][0]*q[4][0]*s[4][0], x[0][1]*q[4][1]*s[4][0], ... (96 terms); extra x[0][0]*q[7][0]*s[4][0], x[0][1]*q[7][1]*s[4][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -892, the definition -196
+  a1: [value] work group [0, 0, 0]: output y[0][5], written by invocation 1: missing x[0][0]*q[5][0]*s[5][0], x[0][1]*q[5][1]*s[5][0], ... (96 terms); extra x[0][0]*q[6][0]*s[5][0], x[0][1]*q[6][1]*s[5][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -448, the definition -780
+  a1: [value] work group [0, 0, 0]: output y[0][6], written by invocation 1: missing x[0][0]*q[6][0]*s[6][0], x[0][1]*q[6][1]*s[6][0], ... (96 terms); extra x[0][0]*q[5][0]*s[6][0], x[0][1]*q[5][1]*s[6][0], ... (96 terms); e.g. with integer data (trial 0) the shader gives -468, the definition 1752
+
+p-written-twice  REJECT  both blocks written to the same texel
+  pack_q4_linear_weight_texture2d, module sha256 021d93be8194c6800f4e05eaa783ce9a5659c5f85e466774e28cb93343d2d919
+  a1 REJECT, a2 REJECT, b1 REJECT, b2 REJECT
+  a1: [value] work group [0, 0, 0]: output y[0][0], written by invocation 0: a word of t_packed_weight that no shader wrote
+  a1: [value] work group [0, 0, 0]: output y[0][1], written by invocation 0: a word of t_packed_weight that no shader wrote
+  a1: [value] work group [0, 0, 0]: output y[0][2], written by invocation 0: a word of t_packed_weight that no shader wrote
+
+p-stride  REJECT  source row stride twice as large
+  pack_q4_linear_weight_texture2d, module sha256 c7c51562798bc260546e8bfad9cd83aa5490564aed428b6cec9d52d479a07d45
+  a1 REJECT, a2 REJECT, b1 REJECT, b2 REJECT
+  a1: [bounds] pack shader, work group [0, 1, 0]: invocation 0: OpLoad at word 451 reads t_int4_weight at byte 6144, past its end
+  a1: [bounds] pack shader, work group [0, 1, 0]: invocation 0: OpLoad at word 476 reads t_int4_weight at byte 6240, past its end
+  a1: [bounds] pack shader, work group [0, 1, 0]: invocation 0: OpLoad at word 501 reads t_int4_weight at byte 6336, past its end
+
+d-unsigned-a  UNKNOWN  int8 activations multiplied as unsigned
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 2ce028f94118bcac0e5c1c6220e6ffcc7e811e652b006e6cbba213999dabd5e6
+  b1 UNKNOWN, b2 UNKNOWN, c1 UNKNOWN
+  b1: coopMatMulAdd with other element types or operands
+
+d-unsigned-b  UNKNOWN  int8 weights multiplied as unsigned
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 9af8c0d43686ead025f7ba04dfb0bd6d31a993f11e3c5ff8cbfd4ce1beb6b13f
+  b1 UNKNOWN, b2 UNKNOWN, c1 UNKNOWN
+  b1: coopMatMulAdd with other element types or operands
+
+q-pack-no-mask  UNKNOWN  sign bits of the first byte run into the other three
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 5b7b3162ffdc81a246d37c925705aa3a280b621f092e516b1357d2bc891697b5
+  b1 UNKNOWN, b2 UNKNOWN
+  b1: quantize shader, dot product of bytes that are not elements
+
+e-acc-half  ACCEPT  fp16 sums: the same sum in exact arithmetic, rounding is outside this check
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 48c694b9a479608361b87f66ee50f49870e7769b5f4e2d028c54e91615f32229
+  a1 ACCEPT, a2 ACCEPT, a3 ACCEPT
+
+e-row-limit  ACCEPT  input and output have the same M
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 814efaea94a030d2c7d01da594e4271b5ce9a1f8068c3c96845597c8f6c38a33
+  a1 ACCEPT, a2 ACCEPT, a3 ACCEPT
+
+e-memory-barrier  ACCEPT  barrier() alone already has acquire-release semantics on shared memory
+  linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half, module sha256 5aa77abf95bae3002676ee1035e2402acd809ae5aca47d4bdba74881d1bdac09
+  a1 ACCEPT, a2 ACCEPT, a3 ACCEPT
+
+e-barrier-prologue  ACCEPT  nothing written before this barrier is read before the next one, at the start of the K loop
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 e62335a762b20b5eccb17ea09d804f1fb30d507f7d08cfa0fdda609be3789531
+  b1 ACCEPT, b2 ACCEPT, c1 ACCEPT
+
+e-tile-order  ACCEPT  the tiles in another order, each still once
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 e2b7a2a15d785d730f3f7cad76726b90bb6e80c0c81c13aed646ac31adefa76b
+  b1 ACCEPT, b2 ACCEPT, c1 ACCEPT
+
+e-corr-order  ACCEPT  correction summed from the last group: the same sum in exact arithmetic
+  linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8, module sha256 b0c883a754459a3307909fe852db78e14a6fd5a531d1b7c1fabb2355a90662ee
+  b1 ACCEPT, b2 ACCEPT, c1 ACCEPT
+
+e-pack-padding  ACCEPT  padding for N not a multiple of 8, which these kernels never get
+  pack_q4_linear_weight_texture2d, module sha256 f5200baf5e55500f8c9446eeeeabd5a40e63a5d1913582a61a2dcb77241bbad0
+  a1 ACCEPT, a2 ACCEPT, b1 ACCEPT, b2 ACCEPT
+
+e-pack-checks  ACCEPT  the checked loader reads the same values
+  pack_q4_linear_weight_texture2d, module sha256 b833dcd101fb68337fac4f1024c437f10a1fb7c205692696a32baf1e8197c2df
+  a1 ACCEPT, a2 ACCEPT, b1 ACCEPT, b2 ACCEPT
+
+e-reduce-swap  ACCEPT  integer addition commutes
+  quantize_and_pack_4h4w_with_group_sums_o4w16_buffer_buffer_half_zpint8, module sha256 5f21666e7ec1e60696c6b01e34ec957a6acf89a2a97b343c9265045a681ccd1b
+  b1 ACCEPT, b2 ACCEPT
+
+summary (name, verdict, shapes with REJECT / shapes run, part of the check)
+base: 7 of 7 ACCEPT
+  base-0               ACCEPT   0/3  
+  base-1               ACCEPT   0/3  
+  base-2               ACCEPT   0/2  
+  base-3               ACCEPT   0/2  
+  base-4               ACCEPT   0/1  
+  base-5               ACCEPT   0/4  
+  base-spv             ACCEPT   0/3  
+wrong: 61 of 61 REJECT
+  w-nibble-swap        REJECT   3/3  value
+  w-offset-missing     REJECT   3/3  value
+  w-k-reversed         REJECT   3/3  value
+  w-scale-group-next   REJECT   3/3  value
+  w-scale-stale        REJECT   3/3  value
+  w-scale-half         REJECT   3/3  value
+  w-scale-column       REJECT   3/3  value
+  w-chunk-left-out     REJECT   3/3  value
+  w-slab-left-out      REJECT   3/3  value
+  w-a-not-advanced     REJECT   3/3  value
+  w-slice-wrong        REJECT   3/3  value
+  w-read-past-m        REJECT   2/3  bounds
+  w-write-past-m       REJECT   2/3  bounds
+  w-skip-one-row       REJECT   3/3  ownership
+  w-clamp-row          REJECT   3/3  value
+  w-barrier-loop       REJECT   3/3  race
+  w-barrier-last       REJECT   3/3  race
+  w-barrier-drain      REJECT   3/3  race
+  w-barrier-stage      REJECT   3/3  race
+  w-written-twice      REJECT   3/3  ownership
+  w-half-texel         REJECT   3/3  value
+  w-band-row           REJECT   3/3  value
+  d-nibble-swap        REJECT   3/3  value
+  d-sign-missing       REJECT   3/3  value
+  d-sign-half          REJECT   3/3  value
+  d-offset-missing     REJECT   3/3  value
+  d-scale-group        REJECT   3/3  value
+  d-scale-slice        REJECT   3/3  race
+  d-zp-left-out        REJECT   3/3  value
+  d-zp-sign            REJECT   3/3  value
+  d-zp-row             REJECT   2/2  value
+  d-sx-row             REJECT   2/2  value
+  d-corr-last-group    REJECT   3/3  value
+  d-corr-sum-group     REJECT   3/3  value
+  d-corr-sum-column    REJECT   3/3  value
+  d-acc-not-reset      REJECT   3/3  value
+  d-slab-left-out      REJECT   3/3  value
+  d-k-not-advanced     REJECT   3/3  value
+  d-prefetch-short     REJECT   3/3  value
+  d-prefetch-long      REJECT   3/3  bounds
+  d-barrier-loop       REJECT   3/3  race
+  d-barrier-drain      REJECT   2/2  race
+  d-barrier-stage      REJECT   2/2  race
+  d-out-column         REJECT   3/3  value
+  d-out-twice          REJECT   3/3  value
+  d-tile-repeat        REJECT   2/3  ownership
+  q-sum-wrong-row      REJECT   2/2  value
+  q-sum-wrong-block    REJECT   2/2  value
+  q-sum-three-k        REJECT   2/2  value
+  q-sum-tree-short     REJECT   2/2  value
+  q-pack-order         REJECT   2/2  value
+  q-pack-k-step        REJECT   2/2  value
+  q-zp-row             REJECT   2/2  value
+  q-scale-row          REJECT   1/1  value
+  q-barrier-first      REJECT   2/2  race
+  q-barrier-tree       REJECT   2/2  race
+  p-nibble-swap        REJECT   4/4  value
+  p-k-block            REJECT   4/4  value
+  p-row                REJECT   4/4  value
+  p-written-twice      REJECT   4/4  value
+  p-stride             REJECT   4/4  bounds
+undecided: 3 of 3 UNKNOWN
+  d-unsigned-a         UNKNOWN  0/3  
+  d-unsigned-b         UNKNOWN  0/3  
+  q-pack-no-mask       UNKNOWN  0/2  
+equivalent: 9 of 9 ACCEPT
+  e-acc-half           ACCEPT   0/3  
+  e-row-limit          ACCEPT   0/3  
+  e-memory-barrier     ACCEPT   0/3  
+  e-barrier-prologue   ACCEPT   0/3  
+  e-tile-order         ACCEPT   0/3  
+  e-corr-order         ACCEPT   0/3  
+  e-pack-padding       ACCEPT   0/4  
+  e-pack-checks        ACCEPT   0/4  
+  e-reduce-swap        ACCEPT   0/2  

@@ -1,0 +1,49 @@
+# probe p6: device 'AMD Radeon 780M Graphics (RADV PHOENIX)', driver 'radv' 'Mesa 26.1.1', shape 16x16x16, subgroup 32 (required, full subgroups), seed 20261215
+# MESA_SHADER_CACHE_DISABLE=true
+== fp32 U = 2^eu (1 x 1 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(1); fitted model mismatches over the sweep: 0/59
+  t= 0 d=0x4e800000 (1.073741824e9) kept
+  t= 1 d=0x4e000000 (5.36870912e8) kept
+  t= 2 d=0x4d7ffffe (2.68435424e8) lost
+  t= 3 d=0x4cfffffa (1.3421768e8) lost
+  t= 4 d=0x4c7ffff2 (6.7108808e7) lost
+== fp32 U = 2.25 x 2^eu (1.5 x 1.5 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(1); fitted model mismatches over the sweep: 0/59
+  t= 0 d=0x4e800000 (1.073741824e9) kept
+  t= 1 d=0x4e000000 (5.36870912e8) kept
+  t= 2 d=0x4d7ffffe (2.68435424e8) lost
+  t= 3 d=0x4cfffffa (1.3421768e8) lost
+  t= 4 d=0x4c7ffff2 (6.7108808e7) lost
+== fp32 U = 3.9 x 2^eu (1.97 x 1.97 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(1); fitted model mismatches over the sweep: 0/59
+  t= 0 d=0x4e800000 (1.073741824e9) kept
+  t= 1 d=0x4e000000 (5.36870912e8) kept
+  t= 2 d=0x4d7ffffe (2.68435424e8) lost
+  t= 3 d=0x4cfffffa (1.3421768e8) lost
+  t= 4 d=0x4c7ffff2 (6.7108808e7) lost
+== fp16 U = 2^eu (1 x 1 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(12); fitted model mismatches over the sweep: 0/39
+  t= 9 d=0x5000 (3.2e1) kept
+  t=10 d=0x4c00 (1.6e1) kept
+  t=11 d=0x4800 (8e0) kept
+  t=12 d=0x4400 (4e0) kept
+  t=13 d=0x3fff (1.9990234375e0) lost
+  t=14 d=0x3bfe (9.990234375e-1) lost
+  t=15 d=0x37fc (4.990234375e-1) lost
+== fp16 U = 2.25 x 2^eu (1.5 x 1.5 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(12); fitted model mismatches over the sweep: 0/39
+  t= 9 d=0x5000 (3.2e1) kept
+  t=10 d=0x4c00 (1.6e1) kept
+  t=11 d=0x4800 (8e0) kept
+  t=12 d=0x4400 (4e0) kept
+  t=13 d=0x3fff (1.9990234375e0) lost
+  t=14 d=0x3bfe (9.990234375e-1) lost
+  t=15 d=0x37fc (4.990234375e-1) lost
+== fp16 U = 3.9 x 2^eu (1.97 x 1.97 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(12); fitted model mismatches over the sweep: 0/39
+  t= 9 d=0x5000 (3.2e1) kept
+  t=10 d=0x4c00 (1.6e1) kept
+  t=11 d=0x4800 (8e0) kept
+  t=12 d=0x4400 (4e0) kept
+  t=13 d=0x3fff (1.9990234375e0) lost
+  t=14 d=0x3bfe (9.990234375e-1) lost
+  t=15 d=0x37fc (4.990234375e-1) lost
+# inconsistent tiles: 0
+# dispatches: 294 (vkCmdDispatchBase, each one workgroup = one subgroup)
+# validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# time 0.0 s
+# validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

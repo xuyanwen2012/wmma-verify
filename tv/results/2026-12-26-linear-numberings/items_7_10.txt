@@ -1,0 +1,24 @@
+Saved results of items 7 and 10, run again on 2026-12-26 with the tool of commit 5615985 (cmp: byte-identical):
+tv/results/2026-12-15  barriers.txt (tv barriers); summary.txt, coverage.txt (tv check --out DIR)
+tv/results/2026-12-26  spec_shapes.txt, spec_shapes_interleaved.txt (tv spec --kernels .. --shapes .. [--sgmap interleaved]),
+                       spec_mutants.txt (tv/spec_mutants.py), variant_events.txt (tv events --only basic32,strided,strided32)
+Run again later with the tool of commit 389096d, which differs from 5615985 in tv/src/linear/exec.rs only:
+tv/results/2026-12-26  spec_not_covered.txt (tv spec on the nine limit shapes of tv/shapes.txt, and unoh3, xnoh3 in the raw form
+                       with --packed-k4 24 and 20): byte-identical
+                       spec_fuzz.txt (tv/spec_fuzz.py 5000 700): 694 of 700 edits the same line. The other six (seeds 5010, 5403,
+                       5526, 5537, 5540, 5630) are endless loops: TIMEOUT instead of UNKNOWN, because they hit the script's
+                       limit of 60 s on this loaded machine. The same six modules without that limit: UNKNOWN,
+                       "too many instructions (a loop that does not end?)", as saved. The 39 with ACCEPT are the same.
+The later commits up to 3779619 change tv/src/linear/ only (git diff 5615985 3779619 -- tv/src), which tv check, tv barriers,
+tv spec and tv events do not use, so their outputs were not run again for them; their tests were (cargo_test.txt).
+Not run again: mutants.txt of item 7 (rebuilds changed Lean models) and spec_timing.txt (times). The code
+of items 7 and 10 is unchanged but for one more name of a fault (Kind::Align in tv/src/spec/mod.rs), which tv spec never gives.
+sha256:
+d7aea5a91cd30a971d6450619616cc95d19aa4c6b40515336c389c0b7552d926  barriers.txt
+e43bfd5cf86ed1f1ed74672bbff377cc3f97bd8fc3be2582a274265676efed37  summary.txt
+1d1c6ac210208b3465143445a1ed1a22ce1eb7f567e8d4fd68c994ee03051ec3  coverage.txt
+1fb5bf47c9d90d932c42976d7d47f2361ab4fbfa450fbc083e5165aa2204befe  spec_shapes.txt
+1fb5bf47c9d90d932c42976d7d47f2361ab4fbfa450fbc083e5165aa2204befe  spec_shapes_interleaved.txt
+eea57e5e1640fdf94c6e62ba689f2264909577f92a900d57fc4c51f8333b534b  spec_mutants.txt
+5b20e09f1446b24b905d208bd8d0dc54aee3caea7318a6df84d0db9a250d03f7  variant_events.txt
+8d316107bee8eb830df152300e689a054af05bcac02f6927ae1f4f7c25b90ce8  spec_not_covered.txt

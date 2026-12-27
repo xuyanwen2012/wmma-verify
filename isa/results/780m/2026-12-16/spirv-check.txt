@@ -1,0 +1,6 @@
+# SPIR-V used by the dumped pipelines: sha256 recorded by the device run (cases.txt), sha256 listed in
+# ref/a6ac00794b/build/README.md, sha256 of the file in ref/a6ac00794b/build/ (computed by this check)
+conv2d_wmma_t32x64k32g21s32f32a_half.spv: run e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af readme e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af file e2ff8ea4a448ab6b492bb44c37a8dd6e4db337a35fd631be34b683f5372d31af OK (52 cases)
+conv2d_wmma_t32x64k32g21s32f32au_half.spv: run 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d readme 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d file 8e374b2e891145686054cd6f5eaba0b2a3c9c79ae194845673e3962b8c68221d OK (31 cases)
+pack_conv2d_wmma_weight_half.spv: run 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55 readme 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55 file 1f4d5c4d6bcaa329388283fe4bb8f18e28f7ede9e95fc62539cdee8c0dd7ec55 OK (2 cases)
+# mismatches: 0

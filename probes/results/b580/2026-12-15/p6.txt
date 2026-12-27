@@ -1,0 +1,55 @@
+# probe p6: device 'Intel(R) Arc(tm) B580 Graphics (BMG G21)', driver 'Intel open-source Mesa driver' 'Mesa 26.2.8', shape 8x16x16, subgroup 16 (required, full subgroups), seed 20261215
+# MESA_SHADER_CACHE_DISABLE=true
+== fp32 U = 2^eu (1 x 1 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(27); fitted model mismatches over the sweep: 0/59
+  t=24 d=0x42800000 (6.4e1) kept
+  t=25 d=0x42000000 (3.2e1) kept
+  t=26 d=0x41800000 (1.6e1) kept
+  t=27 d=0x41000000 (8e0) kept
+  t=28 d=0x00000000 (0e0) lost
+  t=29 d=0x00000000 (0e0) lost
+  t=30 d=0x00000000 (0e0) lost
+== fp32 U = 2.25 x 2^eu (1.5 x 1.5 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(27); fitted model mismatches over the sweep: 0/59
+  t=24 d=0x42800000 (6.4e1) kept
+  t=25 d=0x42000000 (3.2e1) kept
+  t=26 d=0x41800000 (1.6e1) kept
+  t=27 d=0x41000000 (8e0) kept
+  t=28 d=0x00000000 (0e0) lost
+  t=29 d=0x00000000 (0e0) lost
+  t=30 d=0x00000000 (0e0) lost
+== fp32 U = 3.9 x 2^eu (1.97 x 1.97 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(27); fitted model mismatches over the sweep: 0/59
+  t=24 d=0x42800000 (6.4e1) kept
+  t=25 d=0x42000000 (3.2e1) kept
+  t=26 d=0x41800000 (1.6e1) kept
+  t=27 d=0x41000000 (8e0) kept
+  t=28 d=0x00000000 (0e0) lost
+  t=29 d=0x00000000 (0e0) lost
+  t=30 d=0x00000000 (0e0) lost
+== fp16 U = 2^eu (1 x 1 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(27); fitted model mismatches over the sweep: 0/39
+  t=24 d=0x1400 (9.765625e-4) kept
+  t=25 d=0x1000 (4.8828125e-4) kept
+  t=26 d=0x0c00 (2.44140625e-4) kept
+  t=27 d=0x0800 (1.220703125e-4) kept
+  t=28 d=0x0000 (0e0) lost
+  t=29 d=0x0000 (0e0) lost
+  t=30 d=0x0000 (0e0) lost
+== fp16 U = 2.25 x 2^eu (1.5 x 1.5 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(27); fitted model mismatches over the sweep: 0/39
+  t=24 d=0x1400 (9.765625e-4) kept
+  t=25 d=0x1000 (4.8828125e-4) kept
+  t=26 d=0x0c00 (2.44140625e-4) kept
+  t=27 d=0x0800 (1.220703125e-4) kept
+  t=28 d=0x0000 (0e0) lost
+  t=29 d=0x0000 (0e0) lost
+  t=30 d=0x0000 (0e0) lost
+== fp16 U = 3.9 x 2^eu (1.97 x 1.97 x 2^eu), p0=+U p1=-U p2=eps=2^(eu-t): eps kept for t = 0..Some(27); fitted model mismatches over the sweep: 0/39
+  t=24 d=0x1400 (9.765625e-4) kept
+  t=25 d=0x1000 (4.8828125e-4) kept
+  t=26 d=0x0c00 (2.44140625e-4) kept
+  t=27 d=0x0800 (1.220703125e-4) kept
+  t=28 d=0x0000 (0e0) lost
+  t=29 d=0x0000 (0e0) lost
+  t=30 d=0x0000 (0e0) lost
+# inconsistent tiles: 0
+# dispatches: 294 (vkCmdDispatchBase, each one workgroup = one subgroup)
+# validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# time 0.0 s
+# validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

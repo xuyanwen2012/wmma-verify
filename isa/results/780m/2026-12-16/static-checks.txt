@@ -1,0 +1,637 @@
+# item 9 / 5: static checks of every distinct ISA (isa/src/statics.rs), all CFG paths
+
+ISA 0433aedd3479637d (cases k04)
+  1066 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1254 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 33, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^10 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (1904 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (156 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 711 -> acc 1 (22 steps), line 712 -> acc 3 (22 steps), line 714 -> acc 2 (22 steps), line 715 -> acc 4 (22 steps); wave 1: 2 path ends (2 distinct logs), line 711 -> acc 1 (22 steps), line 712 -> acc 3 (22 steps), line 714 -> acc 2 (22 steps), line 715 -> acc 4 (22 steps)
+
+ISA 07a1ba698586a1fe (cases k01 k47)
+  665 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 665 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (184 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 463 -> acc 1 (2 steps), line 464 -> acc 3 (2 steps), line 467 -> acc 2 (2 steps), line 468 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 463 -> acc 1 (2 steps), line 464 -> acc 3 (2 steps), line 467 -> acc 2 (2 steps), line 468 -> acc 4 (2 steps)
+
+ISA 0d65224ea28433af (cases k08)
+  1065 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1243 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 2, 2]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^17 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (3108 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (198 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 706 -> acc 1 (36 steps), line 707 -> acc 3 (36 steps), line 709 -> acc 2 (36 steps), line 710 -> acc 4 (36 steps); wave 1: 2 path ends (2 distinct logs), line 706 -> acc 1 (36 steps), line 707 -> acc 3 (36 steps), line 709 -> acc 2 (36 steps), line 710 -> acc 4 (36 steps)
+
+ISA 0f932029e8b34d1b (cases k11)
+  814 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 903 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 96, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^26 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (236 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (252 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 456 -> acc 1 (54 steps), line 457 -> acc 3 (54 steps), line 460 -> acc 2 (54 steps), line 461 -> acc 4 (54 steps); wave 1: 2 path ends (2 distinct logs), line 456 -> acc 1 (54 steps), line 457 -> acc 3 (54 steps), line 460 -> acc 2 (54 steps), line 461 -> acc 4 (54 steps)
+
+ISA 15c21ef8c99af51f (cases k49)
+  1070 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1259 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 48, 3, 3, 2, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^13 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (2420 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (174 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 715 -> acc 1 (28 steps), line 716 -> acc 3 (28 steps), line 718 -> acc 2 (28 steps), line 719 -> acc 4 (28 steps); wave 1: 2 path ends (2 distinct logs), line 715 -> acc 1 (28 steps), line 716 -> acc 3 (28 steps), line 718 -> acc 2 (28 steps), line 719 -> acc 4 (28 steps)
+
+ISA 1613a3a09e065152 (cases k23)
+  1036 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1207 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 1023, 4, 4, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^511 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (88076 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (3162 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 678 -> acc 1 (1024 steps), line 679 -> acc 3 (1024 steps), line 681 -> acc 2 (1024 steps), line 682 -> acc 4 (1024 steps); wave 1: 2 path ends (2 distinct logs), line 678 -> acc 1 (1024 steps), line 679 -> acc 3 (1024 steps), line 681 -> acc 2 (1024 steps), line 682 -> acc 4 (1024 steps)
+
+ISA 1992766d01657b71 (cases k43)
+  1055 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1234 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 4000, 2, 2, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^499 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (86012 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (3090 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 700 -> acc 1 (1000 steps), line 701 -> acc 3 (1000 steps), line 703 -> acc 2 (1000 steps), line 704 -> acc 4 (1000 steps); wave 1: 2 path ends (2 distinct logs), line 700 -> acc 1 (1000 steps), line 701 -> acc 3 (1000 steps), line 703 -> acc 2 (1000 steps), line 704 -> acc 4 (1000 steps)
+
+ISA 1cdc23cbb0a0c837 (cases aepi2)
+  860 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 860 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 1, 20, 1, 0, 1, 4, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (364 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (98 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 545 -> acc 2 (4 steps), line 546 -> acc 4 (4 steps); wave 1: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 545 -> acc 2 (4 steps), line 546 -> acc 4 (4 steps)
+
+ISA 1cfd5c4b8414abf5 (cases k02 k48 uearly32 ulim3 uonestep)
+  566 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 566 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (28 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 369 -> acc 1 (2 steps), line 370 -> acc 3 (2 steps), line 373 -> acc 2 (2 steps), line 374 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 369 -> acc 1 (2 steps), line 370 -> acc 3 (2 steps), line 373 -> acc 2 (2 steps), line 374 -> acc 4 (2 steps)
+
+ISA 21521617547e1d2f (cases k22)
+  1081 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1272 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 1820, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^511 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (88076 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (3162 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 724 -> acc 1 (1024 steps), line 725 -> acc 3 (1024 steps), line 727 -> acc 2 (1024 steps), line 728 -> acc 4 (1024 steps); wave 1: 2 path ends (2 distinct logs), line 724 -> acc 1 (1024 steps), line 725 -> acc 3 (1024 steps), line 727 -> acc 2 (1024 steps), line 728 -> acc 4 (1024 steps)
+
+ISA 230b69163fece4be (cases unoh3)
+  914 instructions, 5 s_barrier, 24 WMMA, 276 LDS ops
+  (b) counter analysis over all paths: 914 (instruction, outstanding-queue) states, at most 104 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 276 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^2 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (44 blocks explored)
+  (a) 5 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (100 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 24 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 493 -> acc 1 (6 steps), line 494 -> acc 3 (6 steps), line 506 -> acc 2 (6 steps), line 507 -> acc 4 (6 steps); wave 1: 2 path ends (2 distinct logs), line 493 -> acc 1 (6 steps), line 494 -> acc 3 (6 steps), line 506 -> acc 2 (6 steps), line 507 -> acc 4 (6 steps)
+
+ISA 25c86de5ebd3303e (cases k31 ubasic uearly uepi4)
+  1932 instructions, 11 s_barrier, 72 WMMA, 792 LDS ops
+  (b) counter analysis over all paths: 1932 (instruction, outstanding-queue) states, at most 120 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 792 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^8 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (92 blocks explored)
+  (a) 11 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (112 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 72 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 529 -> acc 1 (18 steps), line 530 -> acc 3 (18 steps), line 542 -> acc 2 (18 steps), line 543 -> acc 4 (18 steps); wave 1: 2 path ends (2 distinct logs), line 529 -> acc 1 (18 steps), line 530 -> acc 3 (18 steps), line 542 -> acc 2 (18 steps), line 543 -> acc 4 (18 steps)
+
+ISA 28b77b73543359aa (cases ulim1 ulim2)
+  1066 instructions, 6 s_barrier, 32 WMMA, 362 LDS ops
+  (b) counter analysis over all paths: 1066 (instruction, outstanding-queue) states, at most 116 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 362 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 2, 2, 88048, 88048]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^3 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (52 blocks explored)
+  (a) 6 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (102 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 32 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 523 -> acc 1 (8 steps), line 524 -> acc 3 (8 steps), line 536 -> acc 2 (8 steps), line 537 -> acc 4 (8 steps); wave 1: 2 path ends (2 distinct logs), line 523 -> acc 1 (8 steps), line 524 -> acc 3 (8 steps), line 536 -> acc 2 (8 steps), line 537 -> acc 4 (8 steps)
+
+ISA 2c5b963a5eacdd44 (cases k25)
+  2826 instructions, 10 s_barrier, 64 WMMA, 706 LDS ops
+  (b) counter analysis over all paths: 2826 (instruction, outstanding-queue) states, at most 116 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 706 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 2, 2, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^7 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (1388 blocks explored)
+  (a) 10 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (110 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 64 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 959 -> acc 1 (16 steps), line 960 -> acc 3 (16 steps), line 969 -> acc 2 (16 steps), line 970 -> acc 4 (16 steps); wave 1: 2 path ends (2 distinct logs), line 959 -> acc 1 (16 steps), line 960 -> acc 3 (16 steps), line 969 -> acc 2 (16 steps), line 970 -> acc 4 (16 steps)
+
+ISA 3c2396c415165a5a (cases k36 k46 udeepk)
+  812 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 899 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^17 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (164 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (198 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 454 -> acc 1 (36 steps), line 455 -> acc 3 (36 steps), line 458 -> acc 2 (36 steps), line 459 -> acc 4 (36 steps); wave 1: 2 path ends (2 distinct logs), line 454 -> acc 1 (36 steps), line 455 -> acc 3 (36 steps), line 458 -> acc 2 (36 steps), line 459 -> acc 4 (36 steps)
+
+ISA 3e0e362e572c646a (cases k50)
+  1055 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1237 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^143 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (24780 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (954 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 700 -> acc 1 (288 steps), line 701 -> acc 3 (288 steps), line 703 -> acc 2 (288 steps), line 704 -> acc 4 (288 steps); wave 1: 2 path ends (2 distinct logs), line 700 -> acc 1 (288 steps), line 701 -> acc 3 (288 steps), line 703 -> acc 2 (288 steps), line 704 -> acc 4 (288 steps)
+
+ISA 408203c0e8a50ffb (cases k44)
+  813 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 901 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 4000, 2, 2, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^499 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (4020 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (3090 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 455 -> acc 1 (1000 steps), line 456 -> acc 3 (1000 steps), line 459 -> acc 2 (1000 steps), line 460 -> acc 4 (1000 steps); wave 1: 2 path ends (2 distinct logs), line 455 -> acc 1 (1000 steps), line 456 -> acc 3 (1000 steps), line 459 -> acc 2 (1000 steps), line 460 -> acc 4 (1000 steps)
+
+ISA 4280f4e87b889c17 (cases k40)
+  1062 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1249 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 18, 5, 5, 2, 2]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^15 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (2764 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (186 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 707 -> acc 1 (32 steps), line 708 -> acc 3 (32 steps), line 710 -> acc 2 (32 steps), line 711 -> acc 4 (32 steps); wave 1: 2 path ends (2 distinct logs), line 707 -> acc 1 (32 steps), line 708 -> acc 3 (32 steps), line 710 -> acc 2 (32 steps), line 711 -> acc 4 (32 steps)
+
+ISA 44008692ca02d894 (cases k42)
+  812 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 899 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 1024, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^287 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (2324 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (1818 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 454 -> acc 1 (576 steps), line 455 -> acc 3 (576 steps), line 458 -> acc 2 (576 steps), line 459 -> acc 4 (576 steps); wave 1: 2 path ends (2 distinct logs), line 454 -> acc 1 (576 steps), line 455 -> acc 3 (576 steps), line 458 -> acc 2 (576 steps), line 459 -> acc 4 (576 steps)
+
+ISA 450f37f5b2c98727 (cases k17)
+  1061 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1246 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 48, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^13 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (2420 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (174 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 706 -> acc 1 (28 steps), line 707 -> acc 3 (28 steps), line 709 -> acc 2 (28 steps), line 710 -> acc 4 (28 steps); wave 1: 2 path ends (2 distinct logs), line 706 -> acc 1 (28 steps), line 707 -> acc 3 (28 steps), line 709 -> acc 2 (28 steps), line 710 -> acc 4 (28 steps)
+
+ISA 46cd101f4429528f (cases k03)
+  1957 instructions, 7 s_barrier, 40 WMMA, 448 LDS ops
+  (b) counter analysis over all paths: 1957 (instruction, outstanding-queue) states, at most 116 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 448 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 13, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^4 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (872 blocks explored)
+  (a) 7 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (104 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 40 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 1007 -> acc 1 (10 steps), line 1008 -> acc 3 (10 steps), line 1017 -> acc 2 (10 steps), line 1018 -> acc 4 (10 steps); wave 1: 2 path ends (2 distinct logs), line 1007 -> acc 1 (10 steps), line 1008 -> acc 3 (10 steps), line 1017 -> acc 2 (10 steps), line 1018 -> acc 4 (10 steps)
+
+ISA 4b37470f08c036b3 (cases k52)
+  960 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 960 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 40, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (356 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (98 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 616 -> acc 1 (4 steps), line 617 -> acc 3 (4 steps), line 626 -> acc 2 (4 steps), line 627 -> acc 4 (4 steps); wave 1: 2 path ends (2 distinct logs), line 616 -> acc 1 (4 steps), line 617 -> acc 3 (4 steps), line 626 -> acc 2 (4 steps), line 627 -> acc 4 (4 steps)
+
+ISA 4da12c10ed227200 (cases k26)
+  1725 instructions, 10 s_barrier, 64 WMMA, 706 LDS ops
+  (b) counter analysis over all paths: 1725 (instruction, outstanding-queue) states, at most 117 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 706 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 2, 2, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^7 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (84 blocks explored)
+  (a) 10 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (110 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 64 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 531 -> acc 1 (16 steps), line 532 -> acc 3 (16 steps), line 540 -> acc 2 (16 steps), line 541 -> acc 4 (16 steps); wave 1: 2 path ends (2 distinct logs), line 531 -> acc 1 (16 steps), line 532 -> acc 3 (16 steps), line 540 -> acc 2 (16 steps), line 541 -> acc 4 (16 steps)
+
+ISA 5031837e0d300750 (cases aearly32)
+  597 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 597 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 3, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (184 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 400 -> acc 1 (2 steps), line 401 -> acc 3 (2 steps), line 404 -> acc 2 (2 steps), line 405 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 400 -> acc 1 (2 steps), line 401 -> acc 3 (2 steps), line 404 -> acc 2 (2 steps), line 405 -> acc 4 (2 steps)
+
+ISA 5aaa61411cb8df8d (cases k29)
+  1151 instructions, 5 s_barrier, 24 WMMA, 276 LDS ops
+  (b) counter analysis over all paths: 1151 (instruction, outstanding-queue) states, at most 104 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 276 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 6, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^2 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (528 blocks explored)
+  (a) 5 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (100 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 24 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 688 -> acc 1 (6 steps), line 689 -> acc 3 (6 steps), line 691 -> acc 2 (6 steps), line 692 -> acc 4 (6 steps); wave 1: 2 path ends (2 distinct logs), line 688 -> acc 1 (6 steps), line 689 -> acc 3 (6 steps), line 691 -> acc 2 (6 steps), line 692 -> acc 4 (6 steps)
+
+ISA 5c47e6ff76044e23 (cases astrided)
+  878 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 878 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 3, 2, 2, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (356 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (98 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 570 -> acc 1 (4 steps), line 571 -> acc 3 (4 steps), line 573 -> acc 2 (4 steps), line 574 -> acc 4 (4 steps); wave 1: 2 path ends (2 distinct logs), line 570 -> acc 1 (4 steps), line 571 -> acc 3 (4 steps), line 573 -> acc 2 (4 steps), line 574 -> acc 4 (4 steps)
+
+ISA 5e8dc8ec70fe8189 (cases aepi3)
+  875 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 875 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 1, 3, 1, 1, 2, 4, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (365 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (98 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 545 -> acc 2 (4 steps), line 546 -> acc 4 (4 steps); wave 1: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 545 -> acc 2 (4 steps), line 546 -> acc 4 (4 steps)
+
+ISA 5fedba65716f4f88 (cases k10)
+  1068 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1254 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 96, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^26 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (4656 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (252 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 708 -> acc 1 (54 steps), line 709 -> acc 3 (54 steps), line 711 -> acc 2 (54 steps), line 712 -> acc 4 (54 steps); wave 1: 2 path ends (2 distinct logs), line 708 -> acc 1 (54 steps), line 709 -> acc 3 (54 steps), line 711 -> acc 2 (54 steps), line 712 -> acc 4 (54 steps)
+
+ISA 62b72dcb7ace4ec0 (cases aonestep)
+  665 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 665 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 13, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (184 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 463 -> acc 1 (2 steps), line 464 -> acc 3 (2 steps), line 467 -> acc 2 (2 steps), line 468 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 463 -> acc 1 (2 steps), line 464 -> acc 3 (2 steps), line 467 -> acc 2 (2 steps), line 468 -> acc 4 (2 steps)
+
+ISA 6447e4d6d56a4ff2 (cases k32)
+  1012 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1165 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^15 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (2764 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (186 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 650 -> acc 1 (32 steps), line 651 -> acc 3 (32 steps), line 653 -> acc 2 (32 steps), line 654 -> acc 4 (32 steps); wave 1: 2 path ends (2 distinct logs), line 650 -> acc 1 (32 steps), line 651 -> acc 3 (32 steps), line 653 -> acc 2 (32 steps), line 654 -> acc 4 (32 steps)
+
+ISA 6587c799e302c4f0 (cases alim1 alim2)
+  620 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 620 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 2, 2, 88048, 88048]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (184 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 423 -> acc 1 (2 steps), line 424 -> acc 3 (2 steps), line 427 -> acc 2 (2 steps), line 428 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 423 -> acc 1 (2 steps), line 424 -> acc 3 (2 steps), line 427 -> acc 2 (2 steps), line 428 -> acc 4 (2 steps)
+
+ISA 6cb28af74fc77df3 (cases k06)
+  1061 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1246 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 40, 5, 5, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^31 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (5516 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (282 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 706 -> acc 1 (64 steps), line 707 -> acc 3 (64 steps), line 709 -> acc 2 (64 steps), line 710 -> acc 4 (64 steps); wave 1: 2 path ends (2 distinct logs), line 706 -> acc 1 (64 steps), line 707 -> acc 3 (64 steps), line 709 -> acc 2 (64 steps), line 710 -> acc 4 (64 steps)
+
+ISA 70389404cfc7afd5 (cases adeepk)
+  1066 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1254 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 36, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^10 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (1904 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (156 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 711 -> acc 1 (22 steps), line 712 -> acc 3 (22 steps), line 714 -> acc 2 (22 steps), line 715 -> acc 4 (22 steps); wave 1: 2 path ends (2 distinct logs), line 711 -> acc 1 (22 steps), line 712 -> acc 3 (22 steps), line 714 -> acc 2 (22 steps), line 715 -> acc 4 (22 steps)
+
+ISA 7e9769b200eb7637 (cases k09)
+  813 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 901 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 2, 2]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^17 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (164 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (198 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 455 -> acc 1 (36 steps), line 456 -> acc 3 (36 steps), line 459 -> acc 2 (36 steps), line 460 -> acc 4 (36 steps); wave 1: 2 path ends (2 distinct logs), line 455 -> acc 1 (36 steps), line 456 -> acc 3 (36 steps), line 459 -> acc 2 (36 steps), line 460 -> acc 4 (36 steps)
+
+ISA 7fefa3bc0dde7eab (cases ustrided)
+  2393 instructions, 14 s_barrier, 96 WMMA, 1050 LDS ops
+  (b) counter analysis over all paths: 2393 (instruction, outstanding-queue) states, at most 120 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 1050 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 2, 2, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^11 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (116 blocks explored)
+  (a) 14 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (118 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 96 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 532 -> acc 1 (24 steps), line 533 -> acc 3 (24 steps), line 541 -> acc 2 (24 steps), line 542 -> acc 4 (24 steps); wave 1: 2 path ends (2 distinct logs), line 532 -> acc 1 (24 steps), line 533 -> acc 3 (24 steps), line 541 -> acc 2 (24 steps), line 542 -> acc 4 (24 steps)
+
+ISA 85e3dc2af07d3fa7 (cases k15)
+  1547 instructions, 6 s_barrier, 32 WMMA, 362 LDS ops
+  (b) counter analysis over all paths: 1547 (instruction, outstanding-queue) states, at most 116 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 362 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 128, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^3 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (700 blocks explored)
+  (a) 6 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (102 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 32 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 931 -> acc 1 (8 steps), line 932 -> acc 3 (8 steps), line 940 -> acc 2 (8 steps), line 941 -> acc 4 (8 steps); wave 1: 2 path ends (2 distinct logs), line 931 -> acc 1 (8 steps), line 932 -> acc 3 (8 steps), line 940 -> acc 2 (8 steps), line 941 -> acc 4 (8 steps)
+
+ISA 86638a4bd8476213 (cases k27)
+  1078 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1263 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 160, 3, 3, 2, 2]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^44 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (7752 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (360 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 718 -> acc 1 (90 steps), line 719 -> acc 3 (90 steps), line 721 -> acc 2 (90 steps), line 722 -> acc 4 (90 steps); wave 1: 2 path ends (2 distinct logs), line 718 -> acc 1 (90 steps), line 719 -> acc 3 (90 steps), line 721 -> acc 2 (90 steps), line 722 -> acc 4 (90 steps)
+
+ISA 8706c437bf6aac93 (cases k37)
+  1066 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1252 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 37, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^11 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (2076 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (162 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 707 -> acc 1 (24 steps), line 708 -> acc 3 (24 steps), line 710 -> acc 2 (24 steps), line 711 -> acc 4 (24 steps); wave 1: 2 path ends (2 distinct logs), line 707 -> acc 1 (24 steps), line 708 -> acc 3 (24 steps), line 710 -> acc 2 (24 steps), line 711 -> acc 4 (24 steps)
+
+ISA 8a4b65213b469aad (cases k41)
+  1055 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1237 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 1024, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^287 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (49548 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (1818 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 700 -> acc 1 (576 steps), line 701 -> acc 3 (576 steps), line 703 -> acc 2 (576 steps), line 704 -> acc 4 (576 steps); wave 1: 2 path ends (2 distinct logs), line 700 -> acc 1 (576 steps), line 701 -> acc 3 (576 steps), line 703 -> acc 2 (576 steps), line 704 -> acc 4 (576 steps)
+
+ISA 938055ea8f8c6f4c (cases k16)
+  1045 instructions, 6 s_barrier, 32 WMMA, 362 LDS ops
+  (b) counter analysis over all paths: 1045 (instruction, outstanding-queue) states, at most 104 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 362 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 128, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^3 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (52 blocks explored)
+  (a) 6 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (102 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 32 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 526 -> acc 1 (8 steps), line 527 -> acc 3 (8 steps), line 532 -> acc 2 (8 steps), line 533 -> acc 4 (8 steps); wave 1: 2 path ends (2 distinct logs), line 526 -> acc 1 (8 steps), line 527 -> acc 3 (8 steps), line 532 -> acc 2 (8 steps), line 533 -> acc 4 (8 steps)
+
+ISA 97037a3db6a6f013 (cases k20)
+  1055 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1237 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 2048, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^575 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (99084 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (3546 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 700 -> acc 1 (1152 steps), line 701 -> acc 3 (1152 steps), line 703 -> acc 2 (1152 steps), line 704 -> acc 4 (1152 steps); wave 1: 2 path ends (2 distinct logs), line 700 -> acc 1 (1152 steps), line 701 -> acc 3 (1152 steps), line 703 -> acc 2 (1152 steps), line 704 -> acc 4 (1152 steps)
+
+ISA 9b3c9f2ea7681f1d (cases k55)
+  1074 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1265 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 50, 3, 3, 2, 2]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^14 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (2592 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (180 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 714 -> acc 1 (30 steps), line 715 -> acc 3 (30 steps), line 717 -> acc 2 (30 steps), line 718 -> acc 4 (30 steps); wave 1: 2 path ends (2 distinct logs), line 714 -> acc 1 (30 steps), line 715 -> acc 3 (30 steps), line 717 -> acc 2 (30 steps), line 718 -> acc 4 (30 steps)
+
+ISA 9ce21b31a6393391 (cases k12)
+  615 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 615 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 1, 2, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (184 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 414 -> acc 1 (2 steps), line 415 -> acc 3 (2 steps), line 418 -> acc 2 (2 steps), line 419 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 414 -> acc 1 (2 steps), line 415 -> acc 3 (2 steps), line 418 -> acc 2 (2 steps), line 419 -> acc 4 (2 steps)
+
+ISA a6ad44ae6b91c188 (cases uepi2)
+  1942 instructions, 11 s_barrier, 72 WMMA, 792 LDS ops
+  (b) counter analysis over all paths: 1942 (instruction, outstanding-queue) states, at most 120 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 792 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 1, 20, 1, 0, 1, 32, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^8 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (100 blocks explored)
+  (a) 11 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (112 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 72 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 529 -> acc 1 (18 steps), line 530 -> acc 3 (18 steps), line 542 -> acc 2 (18 steps), line 543 -> acc 4 (18 steps); wave 1: 2 path ends (2 distinct logs), line 529 -> acc 1 (18 steps), line 530 -> acc 3 (18 steps), line 542 -> acc 2 (18 steps), line 543 -> acc 4 (18 steps)
+
+ISA a84562800cc24eb6 (cases k14)
+  1241 instructions, 5 s_barrier, 24 WMMA, 276 LDS ops
+  (b) counter analysis over all paths: 1241 (instruction, outstanding-queue) states, at most 104 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 276 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 31, 3, 1, 3, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^2 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (528 blocks explored)
+  (a) 5 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (100 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 24 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 764 -> acc 1 (6 steps), line 765 -> acc 3 (6 steps), line 774 -> acc 2 (6 steps), line 775 -> acc 4 (6 steps); wave 1: 2 path ends (2 distinct logs), line 764 -> acc 1 (6 steps), line 765 -> acc 3 (6 steps), line 774 -> acc 2 (6 steps), line 775 -> acc 4 (6 steps)
+
+ISA aa8f87746ddb2516 (cases k33)
+  808 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 887 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^15 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (148 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (186 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 448 -> acc 1 (32 steps), line 449 -> acc 3 (32 steps), line 452 -> acc 2 (32 steps), line 453 -> acc 4 (32 steps); wave 1: 2 path ends (2 distinct logs), line 448 -> acc 1 (32 steps), line 449 -> acc 3 (32 steps), line 452 -> acc 2 (32 steps), line 453 -> acc 4 (32 steps)
+
+ISA b1e280aa64fcd9fe (cases k39)
+  1690 instructions, 10 s_barrier, 64 WMMA, 706 LDS ops
+  (b) counter analysis over all paths: 1690 (instruction, outstanding-queue) states, at most 112 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 706 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^7 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (84 blocks explored)
+  (a) 10 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (110 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 64 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 528 -> acc 1 (16 steps), line 529 -> acc 3 (16 steps), line 534 -> acc 2 (16 steps), line 535 -> acc 4 (16 steps); wave 1: 2 path ends (2 distinct logs), line 528 -> acc 1 (16 steps), line 529 -> acc 3 (16 steps), line 534 -> acc 2 (16 steps), line 535 -> acc 4 (16 steps)
+
+ISA b2359b8d43334983 (cases k24)
+  1066 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1255 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 9, 5, 5, 2, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^9 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (1732 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (150 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 711 -> acc 1 (20 steps), line 712 -> acc 3 (20 steps), line 714 -> acc 2 (20 steps), line 715 -> acc 4 (20 steps); wave 1: 2 path ends (2 distinct logs), line 711 -> acc 1 (20 steps), line 712 -> acc 3 (20 steps), line 714 -> acc 2 (20 steps), line 715 -> acc 4 (20 steps)
+
+ISA b3db34b6e2124cf4 (cases pack-8x8)
+  404 instructions, 0 s_barrier, 0 WMMA, 0 LDS ops
+  (b) counter analysis over all paths: 1416 (instruction, outstanding-queue) states, at most 5 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (a) no s_barrier, no loop: every path ends at s_endpgm
+
+ISA b56a4a0b49ebe143 (cases alim3)
+  597 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 597 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (184 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 400 -> acc 1 (2 steps), line 401 -> acc 3 (2 steps), line 404 -> acc 2 (2 steps), line 405 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 400 -> acc 1 (2 steps), line 401 -> acc 3 (2 steps), line 404 -> acc 2 (2 steps), line 405 -> acc 4 (2 steps)
+
+ISA b816bbd0765af224 (cases k38)
+  2757 instructions, 10 s_barrier, 64 WMMA, 706 LDS ops
+  (b) counter analysis over all paths: 2757 (instruction, outstanding-queue) states, at most 116 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 706 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^7 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (1388 blocks explored)
+  (a) 10 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (110 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 64 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 931 -> acc 1 (16 steps), line 932 -> acc 3 (16 steps), line 941 -> acc 2 (16 steps), line 942 -> acc 4 (16 steps); wave 1: 2 path ends (2 distinct logs), line 931 -> acc 1 (16 steps), line 932 -> acc 3 (16 steps), line 941 -> acc 2 (16 steps), line 942 -> acc 4 (16 steps)
+
+ISA bd080a085a9fbb20 (cases k35 k45)
+  1051 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1231 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 64, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^17 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (3108 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (198 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 696 -> acc 1 (36 steps), line 697 -> acc 3 (36 steps), line 699 -> acc 2 (36 steps), line 700 -> acc 4 (36 steps); wave 1: 2 path ends (2 distinct logs), line 696 -> acc 1 (36 steps), line 697 -> acc 3 (36 steps), line 699 -> acc 2 (36 steps), line 700 -> acc 4 (36 steps)
+
+ISA be3533f767ebc035 (cases k18)
+  1055 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 1237 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^71 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (12396 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (522 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 700 -> acc 1 (144 steps), line 701 -> acc 3 (144 steps), line 703 -> acc 2 (144 steps), line 704 -> acc 4 (144 steps); wave 1: 2 path ends (2 distinct logs), line 700 -> acc 1 (144 steps), line 701 -> acc 3 (144 steps), line 703 -> acc 2 (144 steps), line 704 -> acc 4 (144 steps)
+
+ISA c61fb1b89a13b581 (cases uepi3)
+  1957 instructions, 11 s_barrier, 72 WMMA, 792 LDS ops
+  (b) counter analysis over all paths: 1957 (instruction, outstanding-queue) states, at most 120 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 792 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 1, 3, 1, 1, 2, 32, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^8 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (101 blocks explored)
+  (a) 11 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (112 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 72 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 529 -> acc 1 (18 steps), line 530 -> acc 3 (18 steps), line 542 -> acc 2 (18 steps), line 543 -> acc 4 (18 steps); wave 1: 2 path ends (2 distinct logs), line 529 -> acc 1 (18 steps), line 530 -> acc 3 (18 steps), line 542 -> acc 2 (18 steps), line 543 -> acc 4 (18 steps)
+
+ISA c788bed4d2f6c86c (cases k13)
+  592 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 592 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 2, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (184 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 395 -> acc 1 (2 steps), line 396 -> acc 3 (2 steps), line 399 -> acc 2 (2 steps), line 400 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 395 -> acc 1 (2 steps), line 396 -> acc 3 (2 steps), line 399 -> acc 2 (2 steps), line 400 -> acc 4 (2 steps)
+
+ISA cc5b18758bc0ac26 (cases k53)
+  1565 instructions, 6 s_barrier, 32 WMMA, 362 LDS ops
+  (b) counter analysis over all paths: 1565 (instruction, outstanding-queue) states, at most 116 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 362 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 100, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^3 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (700 blocks explored)
+  (a) 6 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (102 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 32 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 950 -> acc 1 (8 steps), line 951 -> acc 3 (8 steps), line 959 -> acc 2 (8 steps), line 960 -> acc 4 (8 steps); wave 1: 2 path ends (2 distinct logs), line 950 -> acc 1 (8 steps), line 951 -> acc 3 (8 steps), line 959 -> acc 2 (8 steps), line 960 -> acc 4 (8 steps)
+
+ISA d0ff06fc123d3106 (cases abasic aepi4)
+  850 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 850 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 4, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (356 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (98 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 545 -> acc 2 (4 steps), line 546 -> acc 4 (4 steps); wave 1: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 545 -> acc 2 (4 steps), line 546 -> acc 4 (4 steps)
+
+ISA d26f5b6ecd38d6fc (cases k28)
+  814 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 905 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 160, 3, 3, 2, 2]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^44 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (380 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (360 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 456 -> acc 1 (90 steps), line 457 -> acc 3 (90 steps), line 460 -> acc 2 (90 steps), line 461 -> acc 4 (90 steps); wave 1: 2 path ends (2 distinct logs), line 456 -> acc 1 (90 steps), line 457 -> acc 3 (90 steps), line 460 -> acc 2 (90 steps), line 461 -> acc 4 (90 steps)
+
+ISA d8811cce8bde366b (cases k21)
+  812 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 899 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 2048, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^575 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (4628 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (3546 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 454 -> acc 1 (1152 steps), line 455 -> acc 3 (1152 steps), line 458 -> acc 2 (1152 steps), line 459 -> acc 4 (1152 steps); wave 1: 2 path ends (2 distinct logs), line 454 -> acc 1 (1152 steps), line 455 -> acc 3 (1152 steps), line 458 -> acc 2 (1152 steps), line 459 -> acc 4 (1152 steps)
+
+ISA da56ae92c006c2c4 (cases k07)
+  2039 instructions, 9 s_barrier, 56 WMMA, 620 LDS ops
+  (b) counter analysis over all paths: 2039 (instruction, outstanding-queue) states, at most 116 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 620 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 3, 7, 7, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^6 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (1216 blocks explored)
+  (a) 9 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (108 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 56 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 726 -> acc 1 (14 steps), line 727 -> acc 3 (14 steps), line 737 -> acc 2 (14 steps), line 738 -> acc 4 (14 steps); wave 1: 2 path ends (2 distinct logs), line 726 -> acc 1 (14 steps), line 727 -> acc 3 (14 steps), line 737 -> acc 2 (14 steps), line 738 -> acc 4 (14 steps)
+
+ISA db26e0f64dea1536 (cases aearly)
+  850 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 850 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 3, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (356 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (98 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 544 -> acc 2 (4 steps), line 545 -> acc 4 (4 steps); wave 1: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 544 -> acc 2 (4 steps), line 545 -> acc 4 (4 steps)
+
+ISA dd80bd31caf45d6c (cases uepi1)
+  1964 instructions, 11 s_barrier, 72 WMMA, 792 LDS ops
+  (b) counter analysis over all paths: 1964 (instruction, outstanding-queue) states, at most 120 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 792 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 1, 15, 1, 1, 0, 32, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^8 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (101 blocks explored)
+  (a) 11 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (112 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 72 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 529 -> acc 1 (18 steps), line 530 -> acc 3 (18 steps), line 542 -> acc 2 (18 steps), line 543 -> acc 4 (18 steps); wave 1: 2 path ends (2 distinct logs), line 529 -> acc 1 (18 steps), line 530 -> acc 3 (18 steps), line 542 -> acc 2 (18 steps), line 543 -> acc 4 (18 steps)
+
+ISA df307dfdfbe65cf1 (cases k30)
+  3249 instructions, 11 s_barrier, 72 WMMA, 792 LDS ops
+  (b) counter analysis over all paths: 3249 (instruction, outstanding-queue) states, at most 116 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 792 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 32, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^8 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (1560 blocks explored)
+  (a) 11 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (112 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 72 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 1005 -> acc 1 (18 steps), line 1006 -> acc 3 (18 steps), line 1015 -> acc 2 (18 steps), line 1016 -> acc 4 (18 steps); wave 1: 2 path ends (2 distinct logs), line 1005 -> acc 1 (18 steps), line 1006 -> acc 3 (18 steps), line 1015 -> acc 2 (18 steps), line 1016 -> acc 4 (18 steps)
+
+ISA e021c177448ffdc1 (cases aepi1)
+  882 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 882 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 1, 15, 1, 1, 0, 4, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (365 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (98 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 545 -> acc 2 (4 steps), line 546 -> acc 4 (4 steps); wave 1: 2 path ends (2 distinct logs), line 539 -> acc 1 (4 steps), line 540 -> acc 3 (4 steps), line 545 -> acc 2 (4 steps), line 546 -> acc 4 (4 steps)
+
+ISA e02a43fcd04afd7c (cases k51)
+  812 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 899 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 512, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^143 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (1172 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (954 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 454 -> acc 1 (288 steps), line 455 -> acc 3 (288 steps), line 458 -> acc 2 (288 steps), line 459 -> acc 4 (288 steps); wave 1: 2 path ends (2 distinct logs), line 454 -> acc 1 (288 steps), line 455 -> acc 3 (288 steps), line 458 -> acc 2 (288 steps), line 459 -> acc 4 (288 steps)
+
+ISA e207d544c19d8b89 (cases k05)
+  1170 instructions, 5 s_barrier, 24 WMMA, 276 LDS ops
+  (b) counter analysis over all paths: 1170 (instruction, outstanding-queue) states, at most 104 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 276 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 5, 3, 3, 2, 2]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^2 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (528 blocks explored)
+  (a) 5 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (100 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 24 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 706 -> acc 1 (6 steps), line 707 -> acc 3 (6 steps), line 709 -> acc 2 (6 steps), line 710 -> acc 4 (6 steps); wave 1: 2 path ends (2 distinct logs), line 706 -> acc 1 (6 steps), line 707 -> acc 3 (6 steps), line 709 -> acc 2 (6 steps), line 710 -> acc 4 (6 steps)
+
+ISA e259b08428b0704d (cases k00)
+  602 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 602 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 7, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (184 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 404 -> acc 1 (2 steps), line 405 -> acc 3 (2 steps), line 408 -> acc 2 (2 steps), line 409 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 404 -> acc 1 (2 steps), line 405 -> acc 3 (2 steps), line 408 -> acc 2 (2 steps), line 409 -> acc 4 (2 steps)
+
+ISA e43554ea1c42a7f6 (cases k19)
+  812 instructions, 4 s_barrier, 16 WMMA, 190 LDS ops
+  (b) counter analysis over all paths: 899 (instruction, outstanding-queue) states, at most 92 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 190 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 256, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^71 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (596 blocks explored)
+  (a) 4 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (522 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 16 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 454 -> acc 1 (144 steps), line 455 -> acc 3 (144 steps), line 458 -> acc 2 (144 steps), line 459 -> acc 4 (144 steps); wave 1: 2 path ends (2 distinct logs), line 454 -> acc 1 (144 steps), line 455 -> acc 3 (144 steps), line 458 -> acc 2 (144 steps), line 459 -> acc 4 (144 steps)
+
+ISA ecb0323d33728118 (cases k54)
+  2637 instructions, 9 s_barrier, 56 WMMA, 620 LDS ops
+  (b) counter analysis over all paths: 2637 (instruction, outstanding-queue) states, at most 116 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 620 LDS accesses, highest byte bound 14320 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 24, 3, 3, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s1^6 s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (1216 blocks explored)
+  (a) 9 s_barrier paired with SPIR-V {"s1", "s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (108 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 56 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 1031 -> acc 1 (14 steps), line 1032 -> acc 3 (14 steps), line 1041 -> acc 2 (14 steps), line 1042 -> acc 4 (14 steps); wave 1: 2 path ends (2 distinct logs), line 1031 -> acc 1 (14 steps), line 1032 -> acc 3 (14 steps), line 1041 -> acc 2 (14 steps), line 1042 -> acc 4 (14 steps)
+
+ISA f0278b313369084f (cases pack-8x4)
+  393 instructions, 0 s_barrier, 0 WMMA, 0 LDS ops
+  (b) counter analysis over all paths: 1420 (instruction, outstanding-queue) states, at most 5 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (a) no s_barrier, no loop: every path ends at s_endpgm
+
+ISA fa3e9bd28ee8fb02 (cases k34)
+  673 instructions, 3 s_barrier, 8 WMMA, 104 LDS ops
+  (b) counter analysis over all paths: 673 (instruction, outstanding-queue) states, at most 80 operations outstanding; 0 reads or overwrites of a register of an outstanding load
+  (d) 104 LDS accesses, highest byte bound 9712 <= shared size 14336
+  (a) SPIR-V under spec [64, 1, 1, 0, 0, 0, 0, 0, 11, 1, 1, 1, 1]: barrier words () [if 32*nwg1*wg2 + 32*wg1 >=u ubo7.0*ubo7.1] | s2 s3 s4 [if 32*nwg1*wg2 + 32*wg1 <u ubo7.0*ubo7.1] (184 blocks explored)
+  (a) 3 s_barrier paired with SPIR-V {"s2", "s3", "s4"}; every wave's barrier words and their work-group conditions equal the SPIR-V's (96 blocks explored over 2 waves, 4 path ends); no LDS operation outstanding at any s_barrier
+  (c) 8 WMMA v_wmma_f32_16x16x16_f16 (SPIR-V: 16 OpCooperativeMatrixMulAddKHR, f16 A/B, f32 C); per path end, every accumulator chain matched to one SPIR-V accumulator slot by slot and lane by lane (A/B elements, versions, final stores): wave 0: 2 path ends (2 distinct logs), line 473 -> acc 1 (2 steps), line 474 -> acc 3 (2 steps), line 477 -> acc 2 (2 steps), line 478 -> acc 4 (2 steps); wave 1: 2 path ends (2 distinct logs), line 473 -> acc 1 (2 steps), line 474 -> acc 3 (2 steps), line 477 -> acc 2 (2 steps), line 478 -> acc 4 (2 steps)
+
+# table: ISA | first case | (a) barriers | (b) counters | (c) WMMA | (d) LDS bounds
+0433aedd3479637d | k04 | ok | ok | ok | ok
+07a1ba698586a1fe | k01 | ok | ok | ok | ok
+0d65224ea28433af | k08 | ok | ok | ok | ok
+0f932029e8b34d1b | k11 | ok | ok | ok | ok
+15c21ef8c99af51f | k49 | ok | ok | ok | ok
+1613a3a09e065152 | k23 | ok | ok | ok | ok
+1992766d01657b71 | k43 | ok | ok | ok | ok
+1cdc23cbb0a0c837 | aepi2 | ok | ok | ok | ok
+1cfd5c4b8414abf5 | k02 | ok | ok | ok | ok
+21521617547e1d2f | k22 | ok | ok | ok | ok
+230b69163fece4be | unoh3 | ok | ok | ok | ok
+25c86de5ebd3303e | k31 | ok | ok | ok | ok
+28b77b73543359aa | ulim1 | ok | ok | ok | ok
+2c5b963a5eacdd44 | k25 | ok | ok | ok | ok
+3c2396c415165a5a | k36 | ok | ok | ok | ok
+3e0e362e572c646a | k50 | ok | ok | ok | ok
+408203c0e8a50ffb | k44 | ok | ok | ok | ok
+4280f4e87b889c17 | k40 | ok | ok | ok | ok
+44008692ca02d894 | k42 | ok | ok | ok | ok
+450f37f5b2c98727 | k17 | ok | ok | ok | ok
+46cd101f4429528f | k03 | ok | ok | ok | ok
+4b37470f08c036b3 | k52 | ok | ok | ok | ok
+4da12c10ed227200 | k26 | ok | ok | ok | ok
+5031837e0d300750 | aearly32 | ok | ok | ok | ok
+5aaa61411cb8df8d | k29 | ok | ok | ok | ok
+5c47e6ff76044e23 | astrided | ok | ok | ok | ok
+5e8dc8ec70fe8189 | aepi3 | ok | ok | ok | ok
+5fedba65716f4f88 | k10 | ok | ok | ok | ok
+62b72dcb7ace4ec0 | aonestep | ok | ok | ok | ok
+6447e4d6d56a4ff2 | k32 | ok | ok | ok | ok
+6587c799e302c4f0 | alim1 | ok | ok | ok | ok
+6cb28af74fc77df3 | k06 | ok | ok | ok | ok
+70389404cfc7afd5 | adeepk | ok | ok | ok | ok
+7e9769b200eb7637 | k09 | ok | ok | ok | ok
+7fefa3bc0dde7eab | ustrided | ok | ok | ok | ok
+85e3dc2af07d3fa7 | k15 | ok | ok | ok | ok
+86638a4bd8476213 | k27 | ok | ok | ok | ok
+8706c437bf6aac93 | k37 | ok | ok | ok | ok
+8a4b65213b469aad | k41 | ok | ok | ok | ok
+938055ea8f8c6f4c | k16 | ok | ok | ok | ok
+97037a3db6a6f013 | k20 | ok | ok | ok | ok
+9b3c9f2ea7681f1d | k55 | ok | ok | ok | ok
+9ce21b31a6393391 | k12 | ok | ok | ok | ok
+a6ad44ae6b91c188 | uepi2 | ok | ok | ok | ok
+a84562800cc24eb6 | k14 | ok | ok | ok | ok
+aa8f87746ddb2516 | k33 | ok | ok | ok | ok
+b1e280aa64fcd9fe | k39 | ok | ok | ok | ok
+b2359b8d43334983 | k24 | ok | ok | ok | ok
+b3db34b6e2124cf4 | pack-8x8 | ok | ok | n/a | n/a
+b56a4a0b49ebe143 | alim3 | ok | ok | ok | ok
+b816bbd0765af224 | k38 | ok | ok | ok | ok
+bd080a085a9fbb20 | k35 | ok | ok | ok | ok
+be3533f767ebc035 | k18 | ok | ok | ok | ok
+c61fb1b89a13b581 | uepi3 | ok | ok | ok | ok
+c788bed4d2f6c86c | k13 | ok | ok | ok | ok
+cc5b18758bc0ac26 | k53 | ok | ok | ok | ok
+d0ff06fc123d3106 | abasic | ok | ok | ok | ok
+d26f5b6ecd38d6fc | k28 | ok | ok | ok | ok
+d8811cce8bde366b | k21 | ok | ok | ok | ok
+da56ae92c006c2c4 | k07 | ok | ok | ok | ok
+db26e0f64dea1536 | aearly | ok | ok | ok | ok
+dd80bd31caf45d6c | uepi1 | ok | ok | ok | ok
+df307dfdfbe65cf1 | k30 | ok | ok | ok | ok
+e021c177448ffdc1 | aepi1 | ok | ok | ok | ok
+e02a43fcd04afd7c | k51 | ok | ok | ok | ok
+e207d544c19d8b89 | k05 | ok | ok | ok | ok
+e259b08428b0704d | k00 | ok | ok | ok | ok
+e43554ea1c42a7f6 | k19 | ok | ok | ok | ok
+ecb0323d33728118 | k54 | ok | ok | ok | ok
+f0278b313369084f | pack-8x4 | ok | ok | n/a | n/a
+fa3e9bd28ee8fb02 | k34 | ok | ok | ok | ok
+# 71 ISAs, failing checks: 0

@@ -1,0 +1,26 @@
+# cargo test --locked --release -- --nocapture, 2026-12-15T18:43:56Z, source 66aa3f6
+     Running unittests src/main.rs (target/release/build/probes/1767d00d54b2729b/out/probes-1767d00d54b2729b)
+running 18 tests
+test fitted::tests::rdna3_ablations_keep_special_values ... ok
+test conv::tests::rules ... ok
+test fitted::tests::rdna3_c_last_ablation_finite ... ok
+test fitted::tests::rdna3_c_only_pairs_return_c ... ok
+test model::tests::exact_dot ... ok
+test fitted::tests::rdna3_reproduces_saved_rows ... ok
+test sha256::tests::vectors ... ok
+test fitted::tests::xe2_reproduces_saved_rows ... ok
+test wide::tests::basics ... ok
+test model::tests::round_basics ... ok
+test model::tests::exact_zero_sign ... ok
+rdna3: acc 140874793091072 naive ceiling 140874692493312
+test bound::tests::rdna3_accumulator_exceeds_naive_ceiling ... ok
+test conv::tests::gather_is_conv ... ok
+test conv::tests::round_to_f16_is_rne ... ok
+test conv::tests::k_order_is_one_chain ... ok
+rdna3 pair lemma: 1000000 pairs, worst err/bound 0.9908
+test bound::tests::rdna3_pair_lemma ... ok
+xe2 step lemma: 1000000 steps, worst err/bound 0.9983, steps with a zero-sum group 577768
+test bound::tests::xe2_step_lemma_nonmonotone_exponents ... ok
+test bound::tests::bound_holds has been running for over 60 seconds
+test bound::tests::bound_holds ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 75.73s

@@ -1,0 +1,4 @@
+# check 3 differences of perturbation t21 (two image stores (imst): numeric values swapped) (case uearly32: wg: [category] ...)
+# 2 differences
+wg [0, 0, 0]: [image store values] interval 3 inv 0 t_out [0, 0, 0]: channel 0: SPIR-V permits 50e6, ISA 50d9; channel 1: SPIR-V permits 50eb, ISA 50de; channel 2: SPIR-V permits 50ef, ISA 50e3; channel 3: SPIR-V permits 50f4, ISA 50e7
+wg [0, 0, 0]: [image store values] interval 3 inv 0 t_out [4, 0, 0]: channel 0: SPIR-V permits 50d9, ISA 50e6; channel 1: SPIR-V permits 50de, ISA 50eb; channel 2: SPIR-V permits 50e3, ISA 50ef; channel 3: SPIR-V permits 50e7, ISA 50f4

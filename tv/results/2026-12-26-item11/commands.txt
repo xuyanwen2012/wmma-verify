@@ -1,0 +1,12 @@
+From tv/, after `CARGO_HOME=$PWD/.cargo-home cargo build --release --locked`; at most 4 threads.
+
+summary.txt        ./target/release/tv attn --out results/2026-12-26-item11/summary.txt
+summary-seed2.txt  ./target/release/tv attn --seed 2 --out results/2026-12-26-item11/summary-seed2.txt
+mutants.txt        uv run --no-project attn_mutants.py --ref 8c3479b140 results/2026-12-26-item11/mutants.txt   (needs glslc, spirv-as, spirv-dis)
+sweep.txt          uv run --no-project attn_sweep.py --ref 8c3479b140 results/2026-12-26-item11/sweep.txt   (needs spirv-val)
+large.txt          ./target/release/tv attn --orders random --jobs 2 --shape "d64 2048 1 1 0 2048"  and  "d128 2048 1 1 0 2048"
+                   (the lists of instructions these two shapes do not reach are left out)
+tests.txt          cargo test --locked --release;  ./target/release/tv check --out DIR;  ./target/release/tv barriers > DIR/barriers.txt;  cmp with results/2026-12-15/
+once-accepted.txt  the listed mutants with the tool before the correction (commits 51b97c7, ad91193, 1939807 for the three parts) and with the present one:
+                   tv attn --variants FILE --prefill NAME=MUTANT.spv --shape "SHAPE"   (the last word "alone" only for the present one)
+                   (the mutant files come from attn_mutants.py; start-minus-65503.5 is the shipped module of cb889d560e with that start value)

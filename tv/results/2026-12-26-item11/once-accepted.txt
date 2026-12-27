@@ -1,0 +1,107 @@
+Wrong shaders of attn_mutants.py and tests/attn.rs, answers of tv attn before the corrections (commit 51b97c7) and after them.
+Points: races bounds coverage value numeric; A = ACCEPT, R = REJECT, U = UNKNOWN.
+AAAAA after them: not wrong for that shape (id-segment in d64: one segment; id-valid: every row of the tile is valid).
+8c3479b140 start-finite [d64 32 1 1 0 32] before AAAAA after UUUUR
+cb889d560e start-minus-65503.5 [d64 32 1 1 0 32] before AAAAA after UUUUR
+8c3479b140 sync-iteration [d64 32 1 1 0 32] before AAAAA after RUUUU
+8c3479b140 id-segment [d64 32 1 1 0 32] before AAAAA after AAAAA
+8c3479b140 id-valid [d64 32 1 1 0 32] before AAAAA after AAAAA
+8c3479b140 write-input [d64 32 1 1 0 32] before AAAAA after AARAU
+8c3479b140 start-finite [d64 33 2 1 0 64] before AAAAA after UUUUR
+cb889d560e start-minus-65503.5 [d64 33 2 1 0 64] before AAAAA after UUUUR
+8c3479b140 sync-iteration [d64 33 2 1 0 64] before AAAAA after RUUUU
+8c3479b140 id-segment [d64 33 2 1 0 64] before AAAAA after AAAAA
+8c3479b140 id-valid [d64 33 2 1 0 64] before AAAAA after URUUU
+8c3479b140 write-input [d64 33 2 1 0 64] before UUUUU after UURUU
+8c3479b140 start-finite [d128 16 1 1 0 16] before AAAAA after UUUUR
+cb889d560e start-minus-65503.5 [d128 16 1 1 0 16] before AAAAA after UUUUR
+8c3479b140 sync-iteration [d128 16 1 1 0 16] before AAAAA after RUUUU
+8c3479b140 id-segment [d128 16 1 1 0 16] before AAAAA after RUUUU
+8c3479b140 id-valid [d128 16 1 1 0 16] before AAAAA after AAAAA
+8c3479b140 write-input [d128 16 1 1 0 16] before AAAAA after AARAU
+8c3479b140 start-finite [d128 17 2 1 0 64] before AAAAA after UUUUR
+cb889d560e start-minus-65503.5 [d128 17 2 1 0 64] before AAAAA after UUUUR
+8c3479b140 sync-iteration [d128 17 2 1 0 64] before AAAAA after RUUUU
+8c3479b140 id-segment [d128 17 2 1 0 64] before AAAAA after RUUUU
+8c3479b140 id-valid [d128 17 2 1 0 64] before AAAAA after AARUU
+8c3479b140 write-input [d128 17 2 1 0 64] before UUUUU after UURUU
+
+Third check: answers of the tool of commit ad91193 and of the present one.
+8c3479b140 offset-t_output [d64 33 2 1 0 64] before AAAAA after ARRRU
+8c3479b140 offset-t_output [d128 17 2 1 0 64] before AAAAA after ARRRU
+8c3479b140 offset-q_sizes [d64 33 2 1 0 64] before AAAAA after URUUU
+8c3479b140 offset-q_sizes [d128 17 2 1 0 64] before AAAAA after URUUU
+8c3479b140 offset-input_pos [d64 33 2 1 0 64] before AAAAA after URUUU
+8c3479b140 offset-input_pos [d128 17 2 1 0 64] before AAAAA after URUUU
+8c3479b140 set-1 [d64 33 2 1 0 64] before AAAAA after UUUUU
+8c3479b140 set-1 [d128 17 2 1 0 64] before AAAAA after UUUUU
+8c3479b140 start-row-0-8c [d64 33 2 1 0 64] before AAAAA after UUUUR
+8c3479b140 start-row-0-8c [d128 17 2 1 0 64] before AAAAA after UUUUR
+cb889d560e start-row-0-cb [d64 33 2 1 0 64] before AAAAA after UUUUR
+cb889d560e start-row-0-cb [d128 17 2 1 0 64] before AAAUA after UUUUR
+8c3479b140 vote-one-row [d64 33 2 1 0 64] before AAAAA after AAAAA
+8c3479b140 vote-one-row [d64 32 1 1 1060 1100] before AAAAA after AAAUR
+8c3479b140 vote-one-row [d128 17 2 1 0 64] before AAAAA after AAAAA
+8c3479b140 vote-one-row [d128 16 1 1 4150 4200] before AAAAA after AAAUR
+8c3479b140 max-one-column [d64 33 2 1 0 64] before AAAAA after AAAUA
+8c3479b140 max-one-column [d64 32 1 1 1060 1100] before AAAAA after AAAUR
+8c3479b140 max-one-column [d128 17 2 1 0 64] before AAAAA after AAAUA
+8c3479b140 max-one-column [d128 16 1 1 4150 4200] before AAAAA after AAAUR
+8c3479b140 max-masked-column [d64 33 2 1 0 64] before AAAAA after UUUUA
+8c3479b140 max-masked-column [d64 32 1 1 1060 1100] before AAAAA after UUUUA
+8c3479b140 max-masked-column [d128 17 2 1 0 64] before AAAAA after UUUUA
+8c3479b140 max-masked-column [d128 16 1 1 4150 4200] before AAAAA after UUUUA
+8c3479b140 spv-relaxed [d64 33 2 1 0 64] before AAAAA after UUUUU
+8c3479b140 spv-relaxed [d128 17 2 1 0 64] before AAAAA after UUUUU
+8c3479b140 pack-local-4x8x1 [d64 33 2 1 0 64] before AAAAA after UURRU
+8c3479b140 pack-local-4x8x1 [d128 17 2 1 0 64] before AAAAA after AARRU
+8c3479b140 pack-offset-t_kt [d64 33 2 1 0 64] before AAAAA after URRRU
+8c3479b140 pack-offset-t_kt [d128 17 2 1 0 64] before AAAAA after URRRU
+8c3479b140 pack-set-1 [d64 33 2 1 0 64] before AAAAA after UUUUU
+8c3479b140 pack-set-1 [d128 17 2 1 0 64] before AAAAA after UUUUU
+
+Fourth check: answers of the tool of commit 1939807 and of the present one. exp16-ok, sum16, divisor-fp16 and divisor-half are not wrong;
+divisor-1.0001 is wrong only by less than rounding, and the first of its two shapes has no row with a single visible column.
+8c3479b140 div16 [d64 40 1 1 31 100] before AAAAA after AAAUR
+8c3479b140 div16 [d128 31 1 1 63 100] before AAAAA after AAAUR
+cb889d560e div16 [d64 40 1 1 31 100] before AAAAA after AAAUR
+cb889d560e div16 [d128 31 1 1 63 100] before AAAAA after AAAUR
+8c3479b140 acc16 [d64 40 1 1 31 100] before AAAAA after AAAUR
+8c3479b140 acc16 [d128 31 1 1 63 100] before AAAAA after AAAUR
+cb889d560e acc16 [d64 40 1 1 31 100] before AAAAA after AAAUR
+cb889d560e acc16 [d128 31 1 1 63 100] before AAAAA after AAAUR
+8c3479b140 rescale16 [d64 40 1 1 31 100] before AAAAA after AAAUR
+8c3479b140 rescale16 [d128 31 1 1 63 100] before AAAAA after AAAUR
+cb889d560e rescale16 [d64 40 1 1 31 100] before AAAAA after AAAUR
+cb889d560e rescale16 [d128 31 1 1 63 100] before AAAAA after AAAUR
+8c3479b140 exp16-max-lane [d64 40 1 1 31 100] before AAAAA after AAAUR
+8c3479b140 exp16-max-lane [d128 31 1 1 63 100] before AAAAA after AAAUR
+cb889d560e exp16-max-lane [d64 40 1 1 31 100] before AAAUA after AAAUR
+cb889d560e exp16-max-lane [d128 31 1 1 63 100] before AAAUA after AAAUR
+8c3479b140 exp16-ok [d64 40 1 1 31 100] before AAAAA after AAAUA
+8c3479b140 exp16-ok [d128 31 1 1 63 100] before AAAAA after AAAUA
+cb889d560e exp16-ok [d64 40 1 1 31 100] before AAAAA after AAAUA
+cb889d560e exp16-ok [d128 31 1 1 63 100] before AAAAA after AAAUA
+8c3479b140 sum16 [d64 40 1 1 31 100] before AAAAA after AAAUA
+8c3479b140 sum16 [d128 31 1 1 63 100] before AAAAA after AAAUA
+cb889d560e sum16 [d64 40 1 1 31 100] before AAAAA after AAAUA
+cb889d560e sum16 [d128 31 1 1 63 100] before AAAAA after AAAUA
+cb889d560e exp16-max-lane-plain [d64 40 1 1 31 100] before AAAAA after AAAUR
+cb889d560e exp16-max-lane-plain [d128 31 1 1 63 100] before AAAAA after AAAUR
+cb889d560e divisor-fp16 [d64 40 1 1 31 100] before AAAAA after AAAUA
+cb889d560e divisor-fp16 [d128 31 1 1 63 100] before AAAAA after AAAUA
+cb889d560e divisor-half [d64 40 1 1 31 100] before AAAUA after AAAAA
+cb889d560e divisor-half [d128 31 1 1 63 100] before AAARA after AAAAA
+cb889d560e divisor-half [d64 70 2 2 50 128] before AAARA after AAAAA
+cb889d560e divisor-1.0001 [d64 40 1 1 31 100] before AAAUA after AAAUA
+cb889d560e divisor-1.0001 [d64 33 2 1 0 64] before AAARA after AAARA
+8c3479b140 pack-v-double [d64 40 1 1 31 100] before AAAAA after AAAUR
+8c3479b140 pack-v-double [d128 31 1 1 63 100] before AAAAA after AAAUR
+8c3479b140 vote-tile-1 [d64-s95-pos70] before AAAAA after AAAUR
+8c3479b140 vote-tile-1 [d128-s47-pos130] before AAAAA after AAAUR
+cb889d560e vote-tile-1 [d64-s95-pos70] before AAAAA after AAAUR
+cb889d560e vote-tile-1 [d128-s47-pos130] before AAAAA after AAAUR
+8c3479b140 vote-head-1 [d64-s95-pos70] before AAAAA after AAAUR
+8c3479b140 vote-head-1 [d128-s47-pos130] before AAAAA after AAAUR
+cb889d560e vote-head-1 [d64-s95-pos70] before AAAAA after AAAUR
+cb889d560e vote-head-1 [d128-s47-pos130] before AAAAA after AAAUR

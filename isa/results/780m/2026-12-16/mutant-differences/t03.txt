@@ -1,0 +1,5 @@
+# check 3 differences of perturbation t03 (cooperative-matrix load (cmld) moved to the previous interval) (case uearly32: wg: [category] ...)
+# 3 differences
+wg [0, 0, 0]: [facts] no cmld of A1.0
+wg [0, 0, 0]: [LDS read footprint] interval 0 wave 0: bytes only in SPIR-V [0,32) [80,112) [160,192) [240,272) [320,352) [400,432) [480,512) [560,592) [640,672) [720,752) [800,832) [880,912) [960,992) [1040,1072) [1120,1152) [1200,1232); only in ISA 
+wg [0, 0, 0]: [LDS read footprint] interval 1 wave 0: bytes only in SPIR-V ; only in ISA [0,32) [80,112) [160,192) [240,272) [320,352) [400,432) [480,512) [560,592) [640,672) [720,752) [800,832) [880,912) [960,992) [1040,1072) [1120,1152) [1200,1232)

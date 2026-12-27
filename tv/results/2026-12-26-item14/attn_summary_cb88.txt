@@ -1,0 +1,235 @@
+pack 79d16a082a13866e9bc290f22a185811de531178baf61d32e42cae333a964bf9
+d64 6e4c9424f644a9b105b14fba814629a34ebadd98d7bc915220082740028c9531
+d128 f2d43ada2279a3252dacc55ea3293fa742d1a9671e4688819abf10f7b9d208d3
+d64-one-block-exact: d64 S=32 H_q=1 H_kv=1 input_pos=0 C_max=32 (capacity 64)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-one-block-cap-eq: d64 S=32 H_q=1 H_kv=1 input_pos=32 C_max=64 (capacity 64)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s33: d64 S=33 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s63: d64 S=63 H_q=1 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s47-pos5: d64 S=47 H_q=2 H_kv=2 input_pos=5 C_max=64 (capacity 64)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s40-pos31: d64 S=40 H_q=1 H_kv=1 input_pos=31 C_max=71 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s40-pos33: d64 S=40 H_q=1 H_kv=1 input_pos=33 C_max=128 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s64: d64 S=64 H_q=2 H_kv=1 input_pos=0 C_max=128 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s64-pos32: d64 S=64 H_q=1 H_kv=1 input_pos=32 C_max=96 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s64-pos64-cap: d64 S=64 H_q=2 H_kv=2 input_pos=64 C_max=128 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s64-pos1: d64 S=64 H_q=1 H_kv=1 input_pos=1 C_max=100 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s96-pos160: d64 S=96 H_q=4 H_kv=2 input_pos=160 C_max=256 (capacity 256)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s97-pos130-gqa: d64 S=97 H_q=6 H_kv=2 input_pos=130 C_max=300 (capacity 320)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s70-pos50-mha: d64 S=70 H_q=3 H_kv=3 input_pos=50 C_max=120 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s32-pos200-gqa8: d64 S=32 H_q=8 H_kv=1 input_pos=200 C_max=512 (capacity 512)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s50-pos400: d64 S=50 H_q=2 H_kv=1 input_pos=400 C_max=450 (capacity 512)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s255-pos257: d64 S=255 H_q=2 H_kv=2 input_pos=257 C_max=512 (capacity 512)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s512: d64 S=512 H_q=1 H_kv=1 input_pos=0 C_max=1024 (capacity 1024)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s32-pos1060: d64 S=32 H_q=1 H_kv=1 input_pos=1060 C_max=1100 (capacity 1152)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d64-s95-pos70: d64 S=95 H_q=2 H_kv=1 input_pos=70 C_max=200 (capacity 256)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-one-block-exact: d128 S=16 H_q=1 H_kv=1 input_pos=0 C_max=16 (capacity 64)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s64-cap-eq: d128 S=64 H_q=1 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s17: d128 S=17 H_q=2 H_kv=1 input_pos=0 C_max=64 (capacity 64)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s31-pos5: d128 S=31 H_q=2 H_kv=2 input_pos=5 C_max=64 (capacity 64)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s31-pos63: d128 S=31 H_q=1 H_kv=1 input_pos=63 C_max=94 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s16-pos64: d128 S=16 H_q=1 H_kv=1 input_pos=64 C_max=128 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s48-pos64: d128 S=48 H_q=2 H_kv=1 input_pos=64 C_max=112 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s64-pos64-cap: d128 S=64 H_q=2 H_kv=2 input_pos=64 C_max=128 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s32-pos65: d128 S=32 H_q=1 H_kv=1 input_pos=65 C_max=100 (capacity 128)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s80-pos1-gqa: d128 S=80 H_q=6 H_kv=2 input_pos=1 C_max=300 (capacity 320)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s100-pos156-cap: d128 S=100 H_q=4 H_kv=2 input_pos=156 C_max=256 (capacity 256)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s40-pos100-mha: d128 S=40 H_q=3 H_kv=3 input_pos=100 C_max=140 (capacity 192)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s16-pos200-gqa8: d128 S=16 H_q=8 H_kv=1 input_pos=200 C_max=512 (capacity 512)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s255-pos257: d128 S=255 H_q=2 H_kv=2 input_pos=257 C_max=512 (capacity 512)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s512: d128 S=512 H_q=1 H_kv=1 input_pos=0 C_max=1024 (capacity 1024)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s16-pos4150: d128 S=16 H_q=1 H_kv=1 input_pos=4150 C_max=4200 (capacity 4224)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+d128-s47-pos130: d128 S=47 H_q=2 H_kv=1 input_pos=130 C_max=200 (capacity 256)
+  races    ACCEPT
+  bounds   ACCEPT
+  coverage ACCEPT
+  value    ACCEPT
+  numeric  ACCEPT
+
+37 cases x 9 orders (rising, falling, some-rows, mixed, equal, random, one-row, peaks, flat) + d64-s95-pos70 x alone-0..31 + d128-s47-pos130 x alone-0..15: 16896 work groups, 130250 barriers, 5768512 output elements compared
+races    ACCEPT 37 REJECT 0 UNKNOWN 0
+bounds   ACCEPT 37 REJECT 0 UNKNOWN 0
+coverage ACCEPT 37 REJECT 0 UNKNOWN 0
+value    ACCEPT 37 REJECT 0 UNKNOWN 0
+numeric  ACCEPT 37 REJECT 0 UNKNOWN 0
+pack: 192 of 194 instructions of main executed; not executed: OpLabel@628 OpBranch@630
+d64: 961 of 963 instructions of main executed; not executed: OpLabel@976 OpBranch@978
+d128: 1166 of 1168 instructions of main executed; not executed: OpLabel@1068 OpBranch@1070

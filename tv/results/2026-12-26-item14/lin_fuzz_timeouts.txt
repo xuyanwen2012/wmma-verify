@@ -1,0 +1,5 @@
+73 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8 instruction 489 (opcode 250, %0): operand 1 %634 -> %288 REJECT uniformity [uniformity] work group [0, 0, 0]: invocation 0 waits at OpControlBarrier at word 2367 while invocation 32 has returned (96 of 128 have); the same in 1 of 1 work groups
+110 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_texture3d_texture2d_half_zpinherit instruction 988 (opcode 128, %1314): operand 3 %1437 -> %1327 UNKNOWN  too many instructions (a loop that does not end?)
+186 linear_dq8ca_q4gsw_wmma_t128x64k32g22s32i_buffer_texture2d_half_zpint8 constant %152: 1 -> 0 UNKNOWN  too many instructions (a loop that does not end?)
+338 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half constant %167: 1 -> 0 UNKNOWN  too many instructions (a loop that does not end?)
+888 linear_q4gsw_wmma_t128x128k32g24s32btf32c_texture3d_texture2d_half constant %342: 256 -> 0 UNKNOWN  too many instructions (a loop that does not end?)

@@ -1,0 +1,18 @@
+1 thread, user CPU seconds and peak MiB, best of 3, runs alternating, the last two rows measured beside the others; load average before the first run 10.6 (other jobs on the machine)
+before: tv at 5bc0be9; after: tv with the corrections of review round 1
+kernel  shape       before s   MiB   after s   MiB
+vAmd    strided32       0.22    37      0.26    38
+vXe2    strided32       0.24    40      0.26    40
+scalar  deepk64         0.41   115      0.46   115
+vAmd    c128x28         5.48    44      5.91    43
+vXe2    c128x28         7.03    48      7.87    49
+
+largest shape, 8 threads, before and after as above, one run after the other; load average before the first run 10.4
+vAmd    c256x28 before   5.71 s elapsed   33.63 s CPU   333 MiB  total: 1 ACCEPT, 0 REJECT, 0 UNKNOWN
+vAmd    c256x28 after    5.72 s elapsed   35.61 s CPU   348 MiB  total: 1 ACCEPT, 0 REJECT, 0 UNKNOWN
+vAmd    c256x28 before   5.65 s elapsed   35.05 s CPU   334 MiB  total: 1 ACCEPT, 0 REJECT, 0 UNKNOWN
+vAmd    c256x28 after    5.02 s elapsed   35.26 s CPU   348 MiB  total: 1 ACCEPT, 0 REJECT, 0 UNKNOWN
+vXe2    c256x28 before   6.12 s elapsed   38.72 s CPU   403 MiB  total: 1 ACCEPT, 0 REJECT, 0 UNKNOWN
+vXe2    c256x28 after    7.11 s elapsed   43.97 s CPU   406 MiB  total: 1 ACCEPT, 0 REJECT, 0 UNKNOWN
+vXe2    c256x28 before   6.82 s elapsed   39.61 s CPU   404 MiB  total: 1 ACCEPT, 0 REJECT, 0 UNKNOWN
+vXe2    c256x28 after    9.48 s elapsed   48.97 s CPU   406 MiB  total: 1 ACCEPT, 0 REJECT, 0 UNKNOWN

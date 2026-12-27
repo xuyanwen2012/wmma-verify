@@ -1,0 +1,4 @@
+# check 3 differences of perturbation t28 (the first pack read (bufld): data emptied) (case uearly32: wg: [category] ...)
+# 2 differences
+pack x [0,8): [pack read data] interval 0 G(0, 0) at 0: 0 data labels (1 expected)
+pack x [0,8): [pack read data] interval 0 G(0, 0) byte 0 read 0: SPIR-V Some("<malformed data in tv's log>"), ISA w(0,0,0)

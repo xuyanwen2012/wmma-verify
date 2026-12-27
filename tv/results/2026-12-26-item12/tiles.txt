@@ -1,0 +1,5 @@
+amd_t16x32_f16_alc_i2c b0 C 253->6 K 3x3 stride 1,1 pad 1,1 dil 1,1 in 61x61 out 61x61 bias 0 act none res mul scale 1: ACCEPT  (233 of 233 work groups executed, 36 pack work groups, 64800 gather work groups, 7442 texels, 29768 lanes compared)
+amd_t16x32_f16_alc_i2c b1 C 512->4 K 3x3 stride 1,1 pad 1,4 dil 1,4 in 1900x3 out 1900x3 bias 1 act clamp res sub scale 1: ACCEPT  (357 of 357 work groups executed, 6 pack work groups, 65520 gather work groups, 5700 texels, 22800 lanes compared)
+amd_t16x32_f16_alc_sk2_i2c b0 C 253->6 K 3x3 stride 1,1 pad 1,1 dil 1,1 in 61x61 out 61x61 bias 0 act none res mul scale 1: ACCEPT  (583 of 583 work groups executed, 36 pack work groups, 64800 gather work groups, 7442 texels, 29768 lanes compared)
+amd_t16x32_f16_alc_sk2_i2c b1 C 512->4 K 3x3 stride 1,1 pad 1,4 dil 1,4 in 1900x3 out 1900x3 bias 1 act clamp res sub scale 1: ACCEPT  (804 of 804 work groups executed, 6 pack work groups, 65520 gather work groups, 5700 texels, 22800 lanes compared)
+total: 4 ACCEPT, 0 REJECT, 0 UNKNOWN

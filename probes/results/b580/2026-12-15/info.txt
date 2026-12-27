@@ -1,0 +1,21 @@
+# probe info: device 'Intel(R) Arc(tm) B580 Graphics (BMG G21)', driver 'Intel open-source Mesa driver' 'Mesa 26.2.8', shape 8x16x16, subgroup 16 (required, full subgroups), seed 20261215
+# MESA_SHADER_CACHE_DISABLE=true
+device 0: 'Intel(R) Arc(tm) B580 Graphics (BMG G21)' vendor 0x8086 api 1.4.354 driver 'Intel open-source Mesa driver' 'Mesa 26.2.8' coopmat true subgroup 16..32 (required size for compute: true)
+  VkCooperativeMatrixPropertiesKHR M=8 N=16 K=16 A=f16 B=f16 C=f16 Result=f16 saturatingAccumulation=0 scope=SUBGROUP
+  VkCooperativeMatrixPropertiesKHR M=8 N=16 K=16 A=f16 B=f16 C=f32 Result=f32 saturatingAccumulation=0 scope=SUBGROUP
+  VkCooperativeMatrixPropertiesKHR M=8 N=16 K=16 A=bf16 B=bf16 C=bf16 Result=bf16 saturatingAccumulation=0 scope=SUBGROUP
+  VkCooperativeMatrixPropertiesKHR M=8 N=16 K=16 A=bf16 B=bf16 C=f32 Result=f32 saturatingAccumulation=0 scope=SUBGROUP
+  VkCooperativeMatrixPropertiesKHR M=8 N=16 K=32 A=s8 B=s8 C=s32 Result=s32 saturatingAccumulation=0 scope=SUBGROUP
+  VkCooperativeMatrixPropertiesKHR M=8 N=16 K=32 A=u8 B=u8 C=u32 Result=u32 saturatingAccumulation=0 scope=SUBGROUP
+device 1: 'AMD Ryzen 5 9600X 6-Core Processor (RADV RAPHAEL_MENDOCINO)' vendor 0x1002 api 1.4.354 driver 'radv' 'Mesa 26.2.8' coopmat false subgroup 32..64 (required size for compute: true)
+device 2: 'llvmpipe (LLVM 23.1.5, 256 bits)' vendor 0x10005 api 1.4.354 driver 'llvmpipe' 'Mesa 26.2.8 (LLVM 23.1.5)' coopmat true subgroup 8..8 (required size for compute: true)
+  VkCooperativeMatrixPropertiesKHR M=8 N=8 K=8 A=f16 B=f16 C=f16 Result=f16 saturatingAccumulation=0 scope=SUBGROUP
+  VkCooperativeMatrixPropertiesKHR M=8 N=8 K=8 A=f16 B=f16 C=f32 Result=f32 saturatingAccumulation=0 scope=SUBGROUP
+  VkCooperativeMatrixPropertiesKHR M=8 N=8 K=8 A=u8 B=u8 C=u32 Result=u32 saturatingAccumulation=0 scope=SUBGROUP
+  VkCooperativeMatrixPropertiesKHR M=8 N=8 K=8 A=s8 B=s8 C=s32 Result=s32 saturatingAccumulation=0 scope=SUBGROUP
+selected: device 0 shape 8x16x16 subgroup 16 fp16-accumulator entry for this shape: true
+# inconsistent tiles: 0
+# dispatches: 0 (vkCmdDispatchBase, each one workgroup = one subgroup)
+# validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# time 0.0 s
+# validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

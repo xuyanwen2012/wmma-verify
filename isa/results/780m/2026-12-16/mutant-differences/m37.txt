@@ -1,0 +1,34 @@
+# check 3 differences of mutant m37 (1cdc23cbb0a0c837: line 808 `v_pk_max_f16 v10, v10, 0 op_sel_hi:[1,0]` -> `v_pk_min_f16 v10, v10, 0 op_sel_hi:[1,0]`) (case aepi2: wg: [category] ...)
+# 32 differences
+wg [0, 0, 0]: [image store values] interval 4 inv 0 t_out [0, 0, 0]: channel 0: SPIR-V permits 4e6d|4e6e, ISA 0000; channel 1: SPIR-V permits 4e76|4e77, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 0 t_out [0, 1, 0]: channel 0: SPIR-V permits 5097|5098, ISA 0000; channel 1: SPIR-V permits 509e|509f, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 0 t_out [0, 2, 0]: channel 0: SPIR-V permits 50a4|50a5, ISA 0000; channel 1: SPIR-V permits 50ab|50ac, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 0 t_out [0, 3, 0]: channel 0: SPIR-V permits 4e1e|4e1f, ISA 0000; channel 1: SPIR-V permits 4e28|4e29, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 1 t_out [0, 0, 1]: channel 0: SPIR-V permits 4e6f|4e70, ISA 0000; channel 1: SPIR-V permits 4e77|4e78, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 1 t_out [0, 1, 1]: channel 0: SPIR-V permits 5098|5099, ISA 0000; channel 1: SPIR-V permits 509f|50a0, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 1 t_out [0, 2, 1]: channel 0: SPIR-V permits 50a5|50a6, ISA 0000; channel 1: SPIR-V permits 50ac|50ad, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 1 t_out [0, 3, 1]: channel 0: SPIR-V permits 4e1f|4e20, ISA 0000; channel 1: SPIR-V permits 4e2a|4e2b, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 16 t_out [1, 0, 0]: channel 0: SPIR-V permits 50a9|50aa, ISA 0000; channel 1: SPIR-V permits 50af|50b0, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 16 t_out [1, 1, 0]: channel 0: SPIR-V permits 52b9, ISA 0000; channel 1: SPIR-V permits 52c3|52c4, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 16 t_out [1, 2, 0]: channel 0: SPIR-V permits 52cd|52ce, ISA 0000; channel 1: SPIR-V permits 52d8|52d9, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 16 t_out [1, 3, 0]: channel 0: SPIR-V permits 5073|5074, ISA 0000; channel 1: SPIR-V permits 507b|507c, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 17 t_out [1, 0, 1]: channel 0: SPIR-V permits 50aa|50ab, ISA 0000; channel 1: SPIR-V permits 50b1|50b2, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 17 t_out [1, 1, 1]: channel 0: SPIR-V permits 52ba|52bb, ISA 0000; channel 1: SPIR-V permits 52c5|52c6, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 17 t_out [1, 2, 1]: channel 0: SPIR-V permits 52cf|52d0, ISA 0000; channel 1: SPIR-V permits 52d9|52da, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 17 t_out [1, 3, 1]: channel 0: SPIR-V permits 5074|5075, ISA 0000; channel 1: SPIR-V permits 507c|507d, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 32 t_out [2, 0, 0]: channel 0: SPIR-V permits 50b1|50b2, ISA 0000; channel 1: SPIR-V permits 50b8|50b9, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 32 t_out [2, 1, 0]: channel 0: SPIR-V permits 52c4|52c5, ISA 0000; channel 1: SPIR-V permits 52cf|52d0, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 32 t_out [2, 2, 0]: channel 0: SPIR-V permits 52d5|52d6, ISA 0000; channel 1: SPIR-V permits 52e0|52e1, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 32 t_out [2, 3, 0]: channel 0: SPIR-V permits 5077|5078, ISA 0000; channel 1: SPIR-V permits 507f|5080, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 33 t_out [2, 0, 1]: channel 0: SPIR-V permits 50b2|50b3, ISA 0000; channel 1: SPIR-V permits 50b9|50ba, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 33 t_out [2, 1, 1]: channel 0: SPIR-V permits 52c6|52c7, ISA 0000; channel 1: SPIR-V permits 52d1|52d2, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 33 t_out [2, 2, 1]: channel 0: SPIR-V permits 52d7|52d8, ISA 0000; channel 1: SPIR-V permits 52e2|52e3, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 33 t_out [2, 3, 1]: channel 0: SPIR-V permits 5078|5079, ISA 0000; channel 1: SPIR-V permits 5080|5081, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 48 t_out [3, 0, 0]: channel 0: SPIR-V permits 4e3d|4e3e, ISA 0000; channel 1: SPIR-V permits 4e47|4e48, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 48 t_out [3, 1, 0]: channel 0: SPIR-V permits 5080|5081, ISA 0000; channel 1: SPIR-V permits 5088|5089, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 48 t_out [3, 2, 0]: channel 0: SPIR-V permits 508a|508b, ISA 0000; channel 1: SPIR-V permits 5092|5093, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 48 t_out [3, 3, 0]: channel 0: SPIR-V permits 4dfd|4dfe, ISA 0000; channel 1: SPIR-V permits 4e08|4e09, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 49 t_out [3, 0, 1]: channel 0: SPIR-V permits 4e3e|4e3f, ISA 0000; channel 1: SPIR-V permits 4e49|4e4a, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 49 t_out [3, 1, 1]: channel 0: SPIR-V permits 5081|5082, ISA 0000; channel 1: SPIR-V permits 5089|508a, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 49 t_out [3, 2, 1]: channel 0: SPIR-V permits 508b|508c, ISA 0000; channel 1: SPIR-V permits 5093|5094, ISA 0000
+wg [0, 0, 0]: [image store values] interval 4 inv 49 t_out [3, 3, 1]: channel 0: SPIR-V permits 4dff|4e00, ISA 0000; channel 1: SPIR-V permits 4e09|4e0a, ISA 0000

@@ -1,0 +1,27 @@
+# probe p5: device 'Intel(R) Arc(tm) B580 Graphics (BMG G21)', driver 'Intel open-source Mesa driver' 'Mesa 26.2.8', shape 8x16x16, subgroup 16 (required, full subgroups), seed 20261215
+# MESA_SHADER_CACHE_DISABLE=true
+== fp16 accumulator: d, exact rounded with RNE/RZ, and the modes matching (single rounding of the exact value)
+  internal width: c=1, p0..p2 = 2^-12 (sum 0.75 ulp)             d=0x3c01 (1.0009765625e0)  RNE=0x3c01 (1.0009765625e0)  RZ=0x3c00 (1e0)  modes: RNE,RNA,RU  [model ok]
+  internal width: c=1, p0 = 2^-12, p15 = 2^-12, p7 = 2^-12       d=0x3c01 (1.0009765625e0)  RNE=0x3c01 (1.0009765625e0)  RZ=0x3c00 (1e0)  modes: RNE,RNA,RU  [model ok]
+  group rounding: c=1, p0=p1=2^-12, p14=p15=2^-12 (2 x half ulp) d=0x3c01 (1.0009765625e0)  RNE=0x3c01 (1.0009765625e0)  RZ=0x3c01 (1.0009765625e0)  modes: RZ,RNE,RNA,RD,RU  [model ok]
+  p0 = 2^30, p1 = -2^30, c = 1 (intermediate beyond fp16 range)  d=0x3c00 (1e0)  RNE=0x3c00 (1e0)  RZ=0x3c00 (1e0)  modes: RZ,RNE,RNA,RD,RU  [model ok]
+  p0 = 2^30, c = -65504                                          d=0x7c00 (inf)  RNE=0x7c00 (inf)  RZ=0x7bff (6.5504e4)  modes: RNE,RNA,RU  [model ok]
+  overflow: c=65504, p0=16 (65520, RNE->inf)                     d=0x7c00 (inf)  RNE=0x7c00 (inf)  RZ=0x7bff (6.5504e4)  modes: RNE,RNA,RU  [model ok]
+  overflow: c=65504, p0=8 (65512)                                d=0x7bff (6.5504e4)  RNE=0x7bff (6.5504e4)  RZ=0x7bff (6.5504e4)  modes: RZ,RNE,RNA,RD  [model ok]
+  overflow: c=65504, p0=15.75 (65519.75)                         d=0x7bff (6.5504e4)  RNE=0x7bff (6.5504e4)  RZ=0x7bff (6.5504e4)  modes: RZ,RNE,RNA,RD  [model ok]
+  overflow: c=-65504, p0=-16                                     d=0xfc00 (-inf)  RNE=0xfc00 (-inf)  RZ=0xfbff (-6.5504e4)  modes: RNE,RNA,RD  [model ok]
+  overflow: c=65504, p0=65504 (131008)                           d=0x7c00 (inf)  RNE=0x7c00 (inf)  RZ=0x7bff (6.5504e4)  modes: RNE,RNA,RU  [model ok]
+  overflow: p0..p1 = 2*65504 then p2 = -65504, c=0               d=0x7bff (6.5504e4)  RNE=0x7bff (6.5504e4)  RZ=0x7bff (6.5504e4)  modes: RZ,RNE,RNA,RD,RU  [model ok]
+  subnormal result: p0 = 2^-20 (fp16 subnormal), c=0             d=0x0000 (0e0)  RNE=0x0010 (9.5367431640625e-7)  RZ=0x0010 (9.5367431640625e-7)  modes: none  [model ok]
+  subnormal result: p0 = 2^-25 (half the smallest subnormal), c=0 d=0x0000 (0e0)  RNE=0x0000 (0e0)  RZ=0x0000 (0e0)  modes: RZ,RNE,RD  [model ok]
+  subnormal result: p0 = 3*2^-26, c=0                            d=0x0000 (0e0)  RNE=0x0001 (5.960464477539063e-8)  RZ=0x0000 (0e0)  modes: RZ,RD  [model ok]
+  subnormal result: c = 2^-24, p0 = 2^-25                        d=0x0000 (0e0)  RNE=0x0002 (1.1920928955078125e-7)  RZ=0x0001 (5.960464477539063e-8)  modes: none  [model ok]
+  subnormal c: c = 2^-24, products 0                             d=0x0000 (0e0)  RNE=0x0001 (5.960464477539063e-8)  RZ=0x0001 (5.960464477539063e-8)  modes: none  [model ok]
+  chained 4 steps, each adds 2^-11 (half ulp) to c=1             d=0x3c00 (1e0)  RNE=0x3c02 (1.001953125e0)  RZ=0x3c02 (1.001953125e0)  modes: none  [model ok]
+  chained 4 steps, each adds 2^-12 (quarter ulp) to c=1          d=0x3c00 (1e0)  RNE=0x3c01 (1.0009765625e0)  RZ=0x3c01 (1.0009765625e0)  modes: none  [model ok]
+  saturatingAccumulation of the f16 x f16 -> f16 entries: ["8x16x16:0"]
+# inconsistent tiles: 0
+# dispatches: 18 (vkCmdDispatchBase, each one workgroup = one subgroup)
+# validation: layer on, errors 0, warnings 0 (this command); setup (instance and device creation): errors 0, warnings 0
+# time 0.0 s
+# validation, whole process (setup, every command, teardown): layer on, errors 0, warnings 0

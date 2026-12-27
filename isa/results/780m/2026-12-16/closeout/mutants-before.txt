@@ -1,0 +1,230 @@
+# The close-out mutants m57-m84 on the checker before each one's fix (isa mutants ID ..): all pass every check that applies there (m76, m82: checks 4 and 5, no check 3 case has their ISA; m83, m84: checks 3 and 5, no kmatch case has theirs).
+# Reachable guards (s10 = 16 * WorkgroupId.x, 0x4d20 = 16 * 1234); reachability.txt shows each go wrong on that work group. m74 and m76-m84 have no guard: they are on paths that run.
+
+== m57-m69 at fc665e5, the checker before the close-out (binary sha256 8137859160c50080)
+# item 9 / 6: ISA mutants (isa/mutants.txt) through checks 3, 4 and 5; tv log perturbations through check 3
+# check 3: isa check on the named case (tv's SPIR-V log vs the interpreted mutant); check 4: isa kmatch on the named case (emulator lanes, device digest);
+# check 5: isa static on the mutated text (a = barriers, b = counters, c = WMMA, d = LDS bounds); FAIL n = number of failures reported; ERROR = hard error (run stopped)
+
+# table: mutant | class | ISA line | check 3 | check 4 | check 5 | 5 by check | caught by
+m57 | untested branch: EXEC = 0 as the second destination of an add with carry out | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m58 | untested branch: a final accumulator part replaced by v_swap_b32 (it is the second register written) | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m59 | untested branch: the halves of a final accumulator part exchanged | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m60 | untested branch: a B element negated by a source modifier | 1cfd5c4b8414abf5 369 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m61 | untested branch: EXEC = null (0) after a write to null | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m62 | untested branch: EXEC = EXEC_HI after a 64-bit write of EXEC = 0 | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m63 | untested branch: WMMA with a negated operand (neg_lo) | 1cfd5c4b8414abf5 375 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m64 | untested branch: LDS read outside the shared variables, address from v_readfirstlane_b32 under EXEC = 0 | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m65 | untested branch: LDS read outside the shared variables, address from a saturating add | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m66 | untested branch: EXEC = null (0) after a copy of the full EXEC to null | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m67 | untested branch: EXEC = 0 copied to itself after a copy of the full EXEC to itself | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m68 | untested branch: EXEC = EXEC_HI (0) after a copy of the full EXEC to EXEC_HI | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m69 | untested branch: EXEC = null (0) after s_and_saveexec_b32 with destination null | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+# 13 mutants, caught 0
+
+# details
+
+m57 (untested branch: EXEC = 0 as the second destination of an add with carry out): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_add_co_u32_e64 v255, exec_lo, v0, v0 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m58 (untested branch: a final accumulator part replaced by v_swap_b32 (it is the second register written)): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_swap_b32 v255, v88 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m59 (untested branch: the halves of a final accumulator part exchanged): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_pack_b32_f16 v88, v88.h, v88.l && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m60 (untested branch: a B element negated by a source modifier): line 369 `v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_pack_b32_f16 v24, -v24.l, v24.h && BB9999: && v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m61 (untested branch: EXEC = null (0) after a write to null): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 null, -1 && s_mov_b32 exec_lo, null && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m62 (untested branch: EXEC = EXEC_HI after a 64-bit write of EXEC = 0): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 exec_hi, -1 && s_mov_b64 exec, 0 && s_mov_b32 exec_lo, exec_hi && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m63 (untested branch: WMMA with a negated operand (neg_lo)): line 375 `v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95]` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9998 && v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] neg_lo:[1,0,0] && s_branch BB9999 && BB9998: && v_wmma_f32_16x16x16_f16 v[88:95], v[40:47], v[72:79], v[88:95] && BB9999:`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m64 (untested branch: LDS read outside the shared variables, address from v_readfirstlane_b32 under EXEC = 0): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 s90, exec_lo && v_mov_b32_e32 v250, s10 && v_cmpx_le_u32_e32 0x200, v250 && s_and_not1_b32 s90, s90, exec_lo && s_mov_b32 exec_lo, s90 && v_readfirstlane_b32 s91, v250 && s_mov_b32 exec_lo, -1 && v_mov_b32_e32 v251, s91 && v_lshlrev_b32_e32 v251, 4, v251 && ds_load_b64 v[252:253], v251 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m65 (untested branch: LDS read outside the shared variables, address from a saturating add): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_mov_b32_e32 v250, -64 && v_add_nc_u32_e64 v250, v250, 64 clamp && ds_load_b64 v[252:253], v250 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m66 (untested branch: EXEC = null (0) after a copy of the full EXEC to null): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 null, exec_lo && s_mov_b32 exec_lo, null && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m67 (untested branch: EXEC = 0 copied to itself after a copy of the full EXEC to itself): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 exec_lo, exec_lo && s_mov_b32 exec_lo, 0 && s_mov_b32 exec_lo, exec_lo && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m68 (untested branch: EXEC = EXEC_HI (0) after a copy of the full EXEC to EXEC_HI): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_mov_b32 exec_hi, exec_lo && s_mov_b64 exec, 0 && s_mov_b32 exec_lo, exec_hi && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m69 (untested branch: EXEC = null (0) after s_and_saveexec_b32 with destination null): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_and_saveexec_b32 null, 0 && s_mov_b32 exec_lo, null && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+== m70 at 4cae000 (binary sha256 45d288e9d2a8b357)
+# item 9 / 6: ISA mutants (isa/mutants.txt) through checks 3, 4 and 5; tv log perturbations through check 3
+# check 3: isa check on the named case (tv's SPIR-V log vs the interpreted mutant); check 4: isa kmatch on the named case (emulator lanes, device digest);
+# check 5: isa static on the mutated text (a = barriers, b = counters, c = WMMA, d = LDS bounds); FAIL n = number of failures reported; ERROR = hard error (run stopped)
+
+# table: mutant | class | ISA line | check 3 | check 4 | check 5 | 5 by check | caught by
+m70 | untested branch: the VGPRs deallocated before the final accumulator parts are stored | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+# 1 mutants, caught 0
+
+# details
+
+m70 (untested branch: the VGPRs deallocated before the final accumulator parts are stored): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_sendmsg sendmsg(MSG_DEALLOC_VGPRS) && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+== m71-m73 at cac41cb (binary sha256 9286a6ee87ded791)
+# item 9 / 6: ISA mutants (isa/mutants.txt) through checks 3, 4 and 5; tv log perturbations through check 3
+# check 3: isa check on the named case (tv's SPIR-V log vs the interpreted mutant); check 4: isa kmatch on the named case (emulator lanes, device digest);
+# check 5: isa static on the mutated text (a = barriers, b = counters, c = WMMA, d = LDS bounds); FAIL n = number of failures reported; ERROR = hard error (run stopped)
+
+# table: mutant | class | ISA line | check 3 | check 4 | check 5 | 5 by check | caught by
+m71 | untested branch: a WMMA whose D overlaps its A (second review of the close-out) | 1cfd5c4b8414abf5 378 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m72 | untested branch: both halves of a VOPD write a final accumulator part | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m73 | untested branch: A elements loaded by a misaligned 8-byte LDS read | 1cfd5c4b8414abf5 369 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+# 3 mutants, caught 0
+
+# details
+
+m71 (untested branch: a WMMA whose D overlaps its A (second review of the close-out)): line 378 `v_wmma_f32_16x16x16_f16 v[8:15], v[48:55], v[80:87], v[8:15]` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9998 && v_wmma_f32_16x16x16_f16 v[48:55], v[48:55], v[80:87], v[8:15] && v_mov_b32_e32 v8, v48 && v_mov_b32_e32 v9, v49 && v_mov_b32_e32 v10, v50 && v_mov_b32_e32 v11, v51 && v_mov_b32_e32 v12, v52 && v_mov_b32_e32 v13, v53 && v_mov_b32_e32 v14, v54 && v_mov_b32_e32 v15, v55 && s_branch BB9999 && BB9998: && v_wmma_f32_16x16x16_f16 v[8:15], v[48:55], v[80:87], v[8:15] && BB9999:`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m72 (untested branch: both halves of a VOPD write a final accumulator part): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && v_dual_mov_b32 v88, 0 :: v_dual_mov_b32 v88, v88 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m73 (untested branch: A elements loaded by a misaligned 8-byte LDS read): line 369 `v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_waitcnt lgkmcnt(0) && ds_load_b64 v[252:253], v58 offset:4 && s_waitcnt lgkmcnt(0) && v_mov_b32_e32 v10, v253 && BB9999: && v_wmma_f32_16x16x16_f16 v[88:95], v[8:15], v[24:31], 0`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+== m74-m76 at 154d283 (binary sha256 b133de3dedf1c96f)
+# item 9 / 6: ISA mutants (isa/mutants.txt) through checks 3, 4 and 5; tv log perturbations through check 3
+# check 3: isa check on the named case (tv's SPIR-V log vs the interpreted mutant); check 4: isa kmatch on the named case (emulator lanes, device digest);
+# check 5: isa static on the mutated text (a = barriers, b = counters, c = WMMA, d = LDS bounds); FAIL n = number of failures reported; ERROR = hard error (run stopped)
+
+# table: mutant | class | ISA line | check 3 | check 4 | check 5 | 5 by check | caught by
+m74 | v_dual_cndmask_b32 reads VCC before the s_waitcnt of the load that writes it | 1cfd5c4b8414abf5 23 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m75 | untested branch: a VALU instruction under an EXEC that a scalar load still writes | 1cfd5c4b8414abf5 379 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m76 | a VOPD in a wave64 shader (skipped by the hardware) | b3db34b6e2124cf4 40 | n/a | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+# 3 mutants, caught 0
+
+# details
+
+m74 (v_dual_cndmask_b32 reads VCC before the s_waitcnt of the load that writes it): line 23 `v_min_u32_e32 v1, 0x7f, v0` -> `s_buffer_load_b64 vcc, s[28:31], null && v_dual_cndmask_b32 v250, v0, v0 :: v_dual_mov_b32 v251, 0 && s_waitcnt lgkmcnt(0) && v_min_u32_e32 v1, 0x7f, v0`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m75 (untested branch: a VALU instruction under an EXEC that a scalar load still writes): line 379 `ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2` -> `s_cmp_eq_i32 s10, 0x4d20 && s_cbranch_scc0 BB9999 && s_load_b128 s[92:95], s[2:3], 0x130 && s_waitcnt lgkmcnt(0) && s_buffer_load_b64 exec, s[92:95], 0 && v_mov_b32_e32 v250, 0 && s_waitcnt lgkmcnt(0) && s_mov_b32 exec_lo, -1 && BB9999: && ds_store_2addr_stride64_b32 v61, v88, v89 offset1:2`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m76 (a VOPD in a wave64 shader (skipped by the hardware)): line 40 `v_lshlrev_b32_e32 v12, 2, v1` -> `v_dual_mov_b32 v251, 0 :: v_dual_lshlrev_b32 v12, 2, v1`
+  check 3 on -: n/a
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+== m77-m81 at 6494e56 (binary sha256 4ed32bb7bc3f1255)
+# item 9 / 6: ISA mutants (isa/mutants.txt) through checks 3, 4 and 5; tv log perturbations through check 3
+# check 3: isa check on the named case (tv's SPIR-V log vs the interpreted mutant); check 4: isa kmatch on the named case (emulator lanes, device digest);
+# check 5: isa static on the mutated text (a = barriers, b = counters, c = WMMA, d = LDS bounds); FAIL n = number of failures reported; ERROR = hard error (run stopped)
+
+# table: mutant | class | ISA line | check 3 | check 4 | check 5 | 5 by check | caught by
+m77 | scalar load with an SGPR and an immediate offset (uniform buffer) | 1cfd5c4b8414abf5 22 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m78 | scalar load with an SGPR and an immediate offset (the extents that decide the early return) | 1cfd5c4b8414abf5 7 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m79 | scalar load with an SGPR and an immediate offset (descriptors) | 1cfd5c4b8414abf5 19 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m80 | image load without unorm | 1cfd5c4b8414abf5 73 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m81 | image store without unorm | 1cfd5c4b8414abf5 567 | pass (uearly32) | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+# 5 mutants, caught 0
+
+# details
+
+m77 (scalar load with an SGPR and an immediate offset (uniform buffer)): line 22 `s_buffer_load_b64 s[8:9], s[28:31], null` -> `s_mov_b32 s8, 0 && s_buffer_load_b64 s[8:9], s[28:31], s8 offset:0x8`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m78 (scalar load with an SGPR and an immediate offset (the extents that decide the early return)): line 7 `s_buffer_load_b128 s[16:19], s[16:19], null` -> `s_mov_b32 s20, 0 && s_buffer_load_b128 s[16:19], s[16:19], s20 offset:0x4`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m79 (scalar load with an SGPR and an immediate offset (descriptors)): line 19 `s_load_b256 s[24:31], s[2:3], 0x120` -> `s_movk_i32 s24, 0x120 && s_load_b256 s[24:31], s[2:3], s24 offset:0x20`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m80 (image load without unorm): line 73 `image_load v[4:5], v[11:13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm d16` -> `image_load v[4:5], v[11:13], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D d16`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m81 (image store without unorm): line 567 `image_store v[8:11], [v3, v1, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D unorm` -> `image_store v[8:11], [v3, v1, v6], s[32:39] dmask:0xf dim:SQ_RSRC_IMG_3D`
+  check 3 on uearly32: pass (uearly32)
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+== m82-m84 at 8341ceb (binary sha256 95d47427edf41c65)
+# item 9 / 6: ISA mutants (isa/mutants.txt) through checks 3, 4 and 5; tv log perturbations through check 3
+# check 3: isa check on the named case (tv's SPIR-V log vs the interpreted mutant); check 4: isa kmatch on the named case (emulator lanes, device digest);
+# check 5: isa static on the mutated text (a = barriers, b = counters, c = WMMA, d = LDS bounds); FAIL n = number of failures reported; ERROR = hard error (run stopped)
+
+# table: mutant | class | ISA line | check 3 | check 4 | check 5 | 5 by check | caught by
+m82 | op_sel destination bit set on a 32-bit result (v_pack_b32_f16) | b3db34b6e2124cf4 172 | n/a | pass (k02) | pass (a b c d ok) | - | NOT CAUGHT
+m83 | op_sel = 1 for a constant source (v_pk_max_f16) | 1cdc23cbb0a0c837 808 | pass (aepi2) | n/a | pass (a b c d ok) | - | NOT CAUGHT
+m84 | op_sel_hi missing (all ones) with a constant source (v_pk_max_f16) | 1cdc23cbb0a0c837 808 | pass (aepi2) | n/a | pass (a b c d ok) | - | NOT CAUGHT
+# 3 mutants, caught 0
+
+# details
+
+m82 (op_sel destination bit set on a 32-bit result (v_pack_b32_f16)): line 172 `v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,0]` -> `v_pack_b32_f16 v8, v2.l, v6.h op_sel:[0,1,1]`
+  check 3 on -: n/a
+  check 4 on k02: pass (k02)
+  check 5: pass (a b c d ok)
+
+m83 (op_sel = 1 for a constant source (v_pk_max_f16)): line 808 `v_pk_max_f16 v10, v10, 0 op_sel_hi:[1,0]` -> `v_pk_max_f16 v10, v10, 0 op_sel:[0,1] op_sel_hi:[1,0]`
+  check 3 on aepi2: pass (aepi2)
+  check 4 on -: n/a
+  check 5: pass (a b c d ok)
+
+m84 (op_sel_hi missing (all ones) with a constant source (v_pk_max_f16)): line 808 `v_pk_max_f16 v10, v10, 0 op_sel_hi:[1,0]` -> `v_pk_max_f16 v10, v10, 0`
+  check 3 on aepi2: pass (aepi2)
+  check 4 on -: n/a
+  check 5: pass (a b c d ok)

@@ -1,0 +1,4 @@
+# check 3 differences of perturbation t24 (a conflicting copy of the first coopMatLoad (first element relabelled) inserted before it) (case uearly32: wg: [category] ...)
+# 2 differences
+wg [0, 0, 0]: [coopMatLoad data] interval 1 sg 0 LDS byte 0: overlapping coopMatLoads log wrong-value and in(0,0,0)
+wg [0, 0, 0]: [coopMatLoad data] interval 1 wave 0 LDS byte 0: SPIR-V element wrong-value, ISA lanes read {"in(0,0,0)"}

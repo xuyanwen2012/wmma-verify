@@ -1,0 +1,15 @@
+# collected 2026-12-15T16:41:18Z on amd-host over ssh; read-only commands
+$ uname -a
+Linux amd-host 6.12.0-264.25.1.el10_3.x86_64 #1 SMP PREEMPT_DYNAMIC Fri Dec 11 21:34:19 UTC 2026 x86_64 GNU/Linux
+$ grep -E "^(NAME|VERSION|VERSION_ID|PRETTY_NAME)=" /etc/os-release
+NAME="Rocky Linux"
+VERSION="10.3 (Red Quartz)"
+VERSION_ID="10.3"
+PRETTY_NAME="Rocky Linux 10.3 (Red Quartz)"
+$ rustc -V
+rustc 1.100.1 (20ddd0171 2026-11-25)
+$ cargo -V
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+$ uptime -s   # boot time, appended at 2026-12-15T16:47:55Z to show no reboot since the runs (16:14-16:45Z)
+2026-12-12 07:44:06
+Tue Dec 15 08:47:55 AM PST 2026

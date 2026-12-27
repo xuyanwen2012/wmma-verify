@@ -1,0 +1,61 @@
+# check_kmatch_dump.py: the ISA of the pipelines of a kmatch run, and its device digests
+# $ MESA_SHADER_CACHE_DISABLE=true RADV_DEBUG=shaders TMPDIR=~/wmma-verify-probes/item9/tmp flock ~/.cache/gpu-lab/lock-00000000-c400-0000-0000-000000000000 timeout 3000 ./target/release/probes --dev 780m --out ~/wmma-verify-probes/item9/results/kmatch --validate kmatch > /dev/null 2> ~/wmma-verify-probes/item9/results/kmatch/kmatch.stderr
+# raw dump (stderr): 616180 lines, sha256 ac424f70526ec3cf27c91c5685c14c92930759755d9e52784f7620d585c267f4
+# disasm sections: 224 (expected 4 per case: pack, conv, pack, conv)
+k00 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA e259b08428b0704d e259b08428b0704d = isadump | pack ISA = isadump pack-8x8 | device digest 2ab809a783044d0e = saved item-4 digest
+k01 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 07a1ba698586a1fe 07a1ba698586a1fe = isadump | pack ISA = isadump pack-8x8 | device digest 25484e8220ddcf21 = saved item-4 digest
+k02 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 1cfd5c4b8414abf5 1cfd5c4b8414abf5 = isadump | pack ISA = isadump pack-8x8 | device digest ee39df2cb3fb2bff = saved item-4 digest
+k03 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 46cd101f4429528f 46cd101f4429528f = isadump | pack ISA = isadump pack-8x8 | device digest 7225b12e81578627 = saved item-4 digest
+k04 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 0433aedd3479637d 0433aedd3479637d = isadump | pack ISA = isadump pack-8x8 | device digest c07f61caa3858dac = saved item-4 digest
+k05 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA e207d544c19d8b89 e207d544c19d8b89 = isadump | pack ISA = isadump pack-8x8 | device digest aa94a852e642abcf = saved item-4 digest
+k06 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 6cb28af74fc77df3 6cb28af74fc77df3 = isadump | pack ISA = isadump pack-8x8 | device digest 5e4fd752065d452f = saved item-4 digest
+k07 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA da56ae92c006c2c4 da56ae92c006c2c4 = isadump | pack ISA = isadump pack-8x8 | device digest 8c8748744995628f = saved item-4 digest
+k08 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 0d65224ea28433af 0d65224ea28433af = isadump | pack ISA = isadump pack-8x8 | device digest b7f592bccf6e6541 = saved item-4 digest
+k09 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 7e9769b200eb7637 7e9769b200eb7637 = isadump | pack ISA = isadump pack-8x8 | device digest a8bc8cdadae34d8a = saved item-4 digest
+k10 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 5fedba65716f4f88 5fedba65716f4f88 = isadump | pack ISA = isadump pack-8x8 | device digest be3d245363d73484 = saved item-4 digest
+k11 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 0f932029e8b34d1b 0f932029e8b34d1b = isadump | pack ISA = isadump pack-8x8 | device digest 1695ffd393c3ae31 = saved item-4 digest
+k12 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 9ce21b31a6393391 9ce21b31a6393391 = isadump | pack ISA = isadump pack-8x8 | device digest f9d46e80e53666c3 = saved item-4 digest
+k13 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA c788bed4d2f6c86c c788bed4d2f6c86c = isadump | pack ISA = isadump pack-8x8 | device digest 74c51cbd937cfd30 = saved item-4 digest
+k14 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA a84562800cc24eb6 a84562800cc24eb6 = isadump | pack ISA = isadump pack-8x8 | device digest cc88a372e82b82a3 = saved item-4 digest
+k15 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 85e3dc2af07d3fa7 85e3dc2af07d3fa7 = isadump | pack ISA = isadump pack-8x8 | device digest 68336f24578f2ae1 = saved item-4 digest
+k16 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 938055ea8f8c6f4c 938055ea8f8c6f4c = isadump | pack ISA = isadump pack-8x8 | device digest 61ac8a90273de39d = saved item-4 digest
+k17 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 450f37f5b2c98727 450f37f5b2c98727 = isadump | pack ISA = isadump pack-8x8 | device digest 0fc8006813e27994 = saved item-4 digest
+k18 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA be3533f767ebc035 be3533f767ebc035 = isadump | pack ISA = isadump pack-8x8 | device digest ccd6b4eb60db2791 = saved item-4 digest
+k19 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA e43554ea1c42a7f6 e43554ea1c42a7f6 = isadump | pack ISA = isadump pack-8x8 | device digest 5e069bdab8a25276 = saved item-4 digest
+k20 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 97037a3db6a6f013 97037a3db6a6f013 = isadump | pack ISA = isadump pack-8x8 | device digest 6142f2724ea2f140 = saved item-4 digest
+k21 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA d8811cce8bde366b d8811cce8bde366b = isadump | pack ISA = isadump pack-8x8 | device digest 8d1ea5cad068e23a = saved item-4 digest
+k22 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 21521617547e1d2f 21521617547e1d2f = isadump | pack ISA = isadump pack-8x8 | device digest ee4f73c141591e16 = saved item-4 digest
+k23 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 1613a3a09e065152 1613a3a09e065152 = isadump | pack ISA = isadump pack-8x8 | device digest fa3933b1d2fc41df = saved item-4 digest
+k24 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA b2359b8d43334983 b2359b8d43334983 = isadump | pack ISA = isadump pack-8x8 | device digest 4154669b45a875e7 = saved item-4 digest
+k25 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 2c5b963a5eacdd44 2c5b963a5eacdd44 = isadump | pack ISA = isadump pack-8x8 | device digest 73be02afb879b15d = saved item-4 digest
+k26 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 4da12c10ed227200 4da12c10ed227200 = isadump | pack ISA = isadump pack-8x8 | device digest 23fad96882094957 = saved item-4 digest
+k27 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 86638a4bd8476213 86638a4bd8476213 = isadump | pack ISA = isadump pack-8x8 | device digest 3054f97521afe3a4 = saved item-4 digest
+k28 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA d26f5b6ecd38d6fc d26f5b6ecd38d6fc = isadump | pack ISA = isadump pack-8x8 | device digest 583dcfbe579bab97 = saved item-4 digest
+k29 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 5aaa61411cb8df8d 5aaa61411cb8df8d = isadump | pack ISA = isadump pack-8x8 | device digest 4f8b3e26c38281cf = saved item-4 digest
+k30 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA df307dfdfbe65cf1 df307dfdfbe65cf1 = isadump | pack ISA = isadump pack-8x8 | device digest 67425d1a71241a6b = saved item-4 digest
+k31 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 25c86de5ebd3303e 25c86de5ebd3303e = isadump | pack ISA = isadump pack-8x8 | device digest 883ae6eece3823c0 = saved item-4 digest
+k32 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 6447e4d6d56a4ff2 6447e4d6d56a4ff2 = isadump | pack ISA = isadump pack-8x8 | device digest 03125acc6ca09284 = saved item-4 digest
+k33 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA aa8f87746ddb2516 aa8f87746ddb2516 = isadump | pack ISA = isadump pack-8x8 | device digest 3021974bce42043d = saved item-4 digest
+k34 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA fa3e9bd28ee8fb02 fa3e9bd28ee8fb02 = isadump | pack ISA = isadump pack-8x8 | device digest 1f0e9de7761bf6aa = saved item-4 digest
+k35 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA bd080a085a9fbb20 bd080a085a9fbb20 = isadump | pack ISA = isadump pack-8x8 | device digest 21a0985a9788a762 = saved item-4 digest
+k36 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 3c2396c415165a5a 3c2396c415165a5a = isadump | pack ISA = isadump pack-8x8 | device digest 66a1f41c86241cdb = saved item-4 digest
+k37 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 8706c437bf6aac93 8706c437bf6aac93 = isadump | pack ISA = isadump pack-8x8 | device digest 97389103a780a224 = saved item-4 digest
+k38 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA b816bbd0765af224 b816bbd0765af224 = isadump | pack ISA = isadump pack-8x8 | device digest 450385548df7a8b6 = saved item-4 digest
+k39 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA b1e280aa64fcd9fe b1e280aa64fcd9fe = isadump | pack ISA = isadump pack-8x8 | device digest 399ca32bb6a3aec3 = saved item-4 digest
+k40 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 4280f4e87b889c17 4280f4e87b889c17 = isadump | pack ISA = isadump pack-8x8 | device digest 66022e81e7ef892a = saved item-4 digest
+k41 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 8a4b65213b469aad 8a4b65213b469aad = isadump | pack ISA = isadump pack-8x8 | device digest f8156d15c6d6dd64 = saved item-4 digest
+k42 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 44008692ca02d894 44008692ca02d894 = isadump | pack ISA = isadump pack-8x8 | device digest a04e25300d5d6793 = saved item-4 digest
+k43 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 1992766d01657b71 1992766d01657b71 = isadump | pack ISA = isadump pack-8x8 | device digest d41a00a2eaaaa425 = saved item-4 digest
+k44 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 408203c0e8a50ffb 408203c0e8a50ffb = isadump | pack ISA = isadump pack-8x8 | device digest 728eb42ad9e26bdb = saved item-4 digest
+k45 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA bd080a085a9fbb20 bd080a085a9fbb20 = isadump | pack ISA = isadump pack-8x8 | device digest 0168ad1d11efc872 = saved item-4 digest
+k46 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 3c2396c415165a5a 3c2396c415165a5a = isadump | pack ISA = isadump pack-8x8 | device digest fd44720e8cf33472 = saved item-4 digest
+k47 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 07a1ba698586a1fe 07a1ba698586a1fe = isadump | pack ISA = isadump pack-8x8 | device digest 2a8597729cac8004 = saved item-4 digest
+k48 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA 1cfd5c4b8414abf5 1cfd5c4b8414abf5 = isadump | pack ISA = isadump pack-8x8 | device digest 8e348046f3852cbd = saved item-4 digest
+k49 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 15c21ef8c99af51f 15c21ef8c99af51f = isadump | pack ISA = isadump pack-8x8 | device digest d9be2496a84714ac = saved item-4 digest
+k50 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 3e0e362e572c646a 3e0e362e572c646a = isadump | pack ISA = isadump pack-8x8 | device digest 41ad6847ce9c4850 = saved item-4 digest
+k51 | conv2d_wmma_t32x64k32g21s32f32au | conv ISA e02a43fcd04afd7c e02a43fcd04afd7c = isadump | pack ISA = isadump pack-8x8 | device digest 7e963d07583921c5 = saved item-4 digest
+k52 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 4b37470f08c036b3 4b37470f08c036b3 = isadump | pack ISA = isadump pack-8x8 | device digest 5d5f26f2708cb4a9 = saved item-4 digest
+k53 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA cc5b18758bc0ac26 cc5b18758bc0ac26 = isadump | pack ISA = isadump pack-8x8 | device digest 6474d403f8d9c4d4 = saved item-4 digest
+k54 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA ecb0323d33728118 ecb0323d33728118 = isadump | pack ISA = isadump pack-8x8 | device digest 728825c8b647f193 = saved item-4 digest
+k55 | conv2d_wmma_t32x64k32g21s32f32a | conv ISA 9b3c9f2ea7681f1d 9b3c9f2ea7681f1d = isadump | pack ISA = isadump pack-8x8 | device digest 8c7bab32bffbfd1e = saved item-4 digest
+# failures: 0
