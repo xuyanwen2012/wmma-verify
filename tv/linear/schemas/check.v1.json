@@ -472,7 +472,8 @@
           "type": "array",
           "items": {
             "enum": [
-              "fp16-sums"
+              "fp16-sums",
+              "zero-border"
             ]
           },
           "uniqueItems": true

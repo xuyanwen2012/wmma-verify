@@ -57,6 +57,7 @@ use super::exec::V;
 use crate::interp::int_bin;
 use crate::spec::sym::{self, atom, cst, Arena, Bad, Op, E, R, ZERO};
 use crate::spirv::op;
+use crate::value::f16_value;
 
 pub fn unk<T>(s: impl Into<String>) -> R<T> {
     Err(Bad::Unknown(s.into()))
@@ -536,13 +537,50 @@ impl Ar {
         Ok(self.f.bits32(x)?.into())
     }
     pub fn of_bits32(&mut self, w: S) -> R<E> {
+        if w.is_data() {
+            return self.read_bits(w, 0, 32);
+        }
         self.f.of_bits32(y(w)?)
     }
     pub fn pair(&mut self, a: E, b: E) -> R<S> {
         Ok(self.f.pair(a, b)?.into())
     }
     pub fn half(&mut self, w: S, k: u8) -> R<E> {
+        if w.is_data() {
+            return self.read_bits(w, 16 * k as u32, 16);
+        }
         self.f.half(y(w)?, k)
+    }
+
+    /// The float whose bits are the `width` bits of a word from bit `at` on, if they depend on one variable and
+    /// the float is a linear function of it: 0x6400 | w is 1024 + w for w < 1024.
+    fn read_bits(&mut self, s: S, at: u32, width: u32) -> R<E> {
+        let Word::Bits { c, t } = self.get(s)? else { return unk("the bits of a sum of integers as a float") };
+        let mask = if width == 32 { u32::MAX } else { 0xffff };
+        let value = |x: u32| {
+            let x = x >> at & mask;
+            let (f, least) = if width == 32 { (f32::from_bits(x) as f64, f32::MIN_POSITIVE as f64) } else { (f16_value(x as u16), 2f64.powi(-14)) };
+            match f {
+                _ if !f.is_finite() => unk("integer bits as a float that is not finite"),
+                _ if x != 0 && f.abs() < least => unk(format!("integer bits as a float that is denormal in {width} bits or -0: a device may flush it to 0. An exponent in the bits avoids it, such as 0x6400 | w for 1024 + w")),
+                _ => Ok(f),
+            }
+        };
+        let live: Vec<&(Var, Tab)> = t.iter().filter(|x| x.1.0.or >> at & mask != 0).collect();
+        let [(v, f)] = live[..] else {
+            return if live.is_empty() { Ok(cst(value(c)?)) } else { unk("the bits of several integers as one float") };
+        };
+        let (low, _) = domain(*v).ok_or(Bad::Unknown("the bits of a float as another".into()))?;
+        let y = f.0.v.iter().map(|x| value(x | c)).collect::<R<Vec<f64>>>()?;
+        let step = y[1] - y[0];
+        let first = y[0] - step * low as f64;
+        // both ways round, so that a sum that f64 rounds does not pass for a line
+        let line = |i: usize, x: f64| x == y[0] + step * i as f64 && y[0] == x - step * i as f64;
+        if !y.iter().enumerate().all(|(i, x)| line(i, *x)) || first + step * low as f64 != y[0] {
+            return unk("integer bits as a float that is no linear function of the integer");
+        }
+        let slope = self.mul(E::A(*v), cst(step))?;
+        self.f2(Op::Add, slope, cst(first))
     }
 
     // ---- words
@@ -712,6 +750,17 @@ impl Ar {
                 };
                 return Ok(w);
             }
+        }
+        // and with a constant, of an or: on each side
+        if let (op::BITWISE_AND, S::W(i), m @ S::I(_)) | (op::BITWISE_AND, m @ S::I(_), S::W(i)) = (o, x, y_) {
+            if let Word::Op(op::BITWISE_OR, p, q, _) = self.words[i as usize] {
+                let (p, q) = (self.int(o, p, m)?, self.int(o, q, m)?);
+                return self.int(op::BITWISE_OR, p, q);
+            }
+        }
+        // bits of floats and of integers in one word: kept as they are, for an and that takes them apart
+        if o == op::BITWISE_OR && x.is_data() != y_.is_data() && !matches!((x, y_), (S::I(_), _) | (_, S::I(_))) {
+            return Ok(self.word(Word::Op(o, x, y_, S::I(0))));
         }
         let (a, b) = (self.get(x)?, self.get(y_)?);
         if let (Word::Bits { c: ca, t: ta }, Word::Bits { c: cb, t: tb }) = (&a, &b) {
@@ -1071,7 +1120,13 @@ impl Ar {
                 continue;
             }
             let all: Option<Vec<f64>> = v.into_iter().collect();
-            let b = all.and_then(|v| {
+            // (1024 + w) - 1032 is a small number again
+            let line = self.line(E::N(n), 4).and_then(|(v, k, c)| {
+                let (low, count) = domain(v)?;
+                let at = |x: f64| (k * x + c).abs();
+                Some(at(low as f64).max(at(low as f64 + count as f64 - 1.0)))
+            });
+            let b = line.or(all.and_then(|v| {
                 Some(match (node.op, &v[..]) {
                     (Op::Add | Op::Sub, [a, b]) => more(a + b, 1),
                     (Op::Mul, [a, b]) => more(a * b, 1),
@@ -1085,11 +1140,28 @@ impl Ar {
                     (Op::Floor | Op::RoundEven, [a]) => a.ceil(),
                     _ => return None,
                 })
-            });
+            }));
             self.sizes.insert(n, b);
             todo.pop();
         }
         self.known(e)
+    }
+    /// (v, k, c) if the float is k * v + c for an integer variable v, by at most `depth` steps with constants
+    /// that f64 computes exactly.
+    fn line(&self, e: E, depth: u32) -> Option<(Var, f64, f64)> {
+        let n = match e {
+            E::A(v) => return domain(v).map(|_| (v, 1.0, 0.0)),
+            E::N(n) if depth > 0 => self.f.nodes[n as usize],
+            _ => return None,
+        };
+        let (sym::S::F(x), sym::S::F(y)) = (n.a[0], n.a[1]) else { return None };
+        let small = |x: f64| x == 0.0 || (2f64.powi(-20)..2f64.powi(20)).contains(&x.abs()) && (x * 2f64.powi(20)).fract() == 0.0;
+        let (v, k, c) = match (n.op, x, y) {
+            (Op::Add, E::C(b), e) | (Op::Add, e, E::C(b)) => self.line(e, depth - 1).map(|(v, k, c)| (v, k, c + f64::from_bits(b)))?,
+            (Op::Sub, e, E::C(b)) => self.line(e, depth - 1).map(|(v, k, c)| (v, k, c - f64::from_bits(b)))?,
+            _ => return None,
+        };
+        (small(k) && small(c)).then_some((v, k, c))
     }
     /// `size` of a leaf or of a node that has been looked at.
     fn known(&self, e: E) -> Option<f64> {
@@ -1203,7 +1275,7 @@ impl Ar {
             // `tv spec` alone makes this value (`Prog::calc`); a zero here keeps its bits (`Ar::bits`)
             E::Z => true,
             // nor this one (`tv spec --jobs`)
-            E::P(_) => true,
+            E::P(_) | E::K(_) => true,
         }
     }
 
@@ -1427,6 +1499,7 @@ impl Ar {
                 Ok(())
             }
             E::U(u) => self.undef(u),
+            E::K(_) => unk("a float known up to rounding"),
             E::Z => unk("a computed zero without a known sign"),
             E::P(_) => unk("a value of another dispatch"),
             E::A(a) if tag(a) == WORD => {
@@ -2050,6 +2123,52 @@ mod tests {
     }
 
     /// The dot products of packed bytes agree with numbers, and are the polynomial that they should be.
+    #[test]
+    fn integer_bits_as_floats() {
+        let mut ar = Ar::default();
+        // nibble k of a word, moved to bit 0, and another one at bit 16
+        let w = fields((0..8).map(|k| (var(Q, 0, k), (0..16u32).map(|x| x << (4 * k)).collect())).collect()).unwrap();
+        let w = ar.word(w);
+        let mask = |ar: &mut Ar, x: S, m: u32| ar.int(op::BITWISE_AND, x, S::I(m)).unwrap();
+        // (p << 8 | p) & 0x000F000F of p = w & 0x0F0F: the or has common bits, the mask takes them away
+        let p = mask(&mut ar, w, 0x0f0f);
+        let l = ar.int(op::SHIFT_LEFT_LOGICAL, p, S::I(8)).unwrap();
+        let o = ar.int(op::BITWISE_OR, l, p).unwrap();
+        assert!(matches!(o, S::W(i) if matches!(ar.words[i as usize], Word::Op(..))));
+        let two = mask(&mut ar, o, 0x000f_000f);
+        let b = ar.int(op::BITWISE_OR, two, S::I(0x6400_6400)).unwrap();
+        for (half, k) in [(0, 0), (1, 2)] {
+            let e = ar.half(b, half).unwrap();
+            let e = ar.f2(Op::Sub, e, cst(1032.0)).unwrap();
+            let want = |f: &mut dyn FnMut(f64, &[El])| f(1.0, &[El::Q(0, k)]);
+            assert!(matches!(ar.compare(e, &want, &mut Scratch::default()), Cmp::Equal), "{half}");
+            assert_eq!(ar.size(e), Some(8.0));
+            assert!(ar.half_step(false, &[], &V::S(S::F(e))));
+            let e = ar.f2(Op::Sub, e, cst(1.0)).unwrap();
+            assert!(!matches!(ar.compare(e, &want, &mut Scratch::default()), Cmp::Equal));
+        }
+        // as f32: 2^23 + w
+        let n = mask(&mut ar, w, 15);
+        let b = ar.int(op::BITWISE_OR, n, S::I(0x4b00_0000)).unwrap();
+        let e = ar.of_bits32(b).unwrap();
+        let want = |f: &mut dyn FnMut(f64, &[El])| {
+            f(8388616.0, &[]);
+            f(1.0, &[El::Q(0, 0)]);
+        };
+        assert!(matches!(ar.compare(e, &want, &mut Scratch::default()), Cmp::Equal));
+        // denormal; not finite; several integers; across a power of two; no line (the bits of an exponent); a sum
+        let all = |ar: &mut Ar, x: S, c: u32| { let b = ar.int(op::BITWISE_OR, x, S::I(c)).unwrap(); ar.half(b, 0).is_err() };
+        assert!(ar.half(n, 0).is_err() && all(&mut ar, n, 0x7c00) && all(&mut ar, p, 0x6000));
+        let e = mask(&mut ar, w, 0xf00);
+        assert!(all(&mut ar, e, 0x3000));
+        let s = ar.int(op::I_ADD, w, S::I(3)).unwrap();
+        assert!(ar.half(s, 0).is_err());
+        // bits of floats and of integers in one word, and nothing of them
+        let h = ar.pair(E::A(var(X, 0, 0)), E::A(var(X, 0, 1))).unwrap();
+        let o = ar.int(op::BITWISE_OR, h, w).unwrap();
+        assert_eq!(ar.int(op::BITWISE_AND, o, S::I(0)).unwrap(), S::I(0));
+        assert!(ar.half(o, 0).is_err() && ar.int(op::BITWISE_AND, o, S::I(1)).map_or(true, |x| ar.to_float(x, false).is_err() || matches!(x, S::W(_))));
+    }
     #[test]
     fn dot_products_agree_with_numbers() {
         for o in op::S_DOT..=op::SU_DOT_ACC_SAT {

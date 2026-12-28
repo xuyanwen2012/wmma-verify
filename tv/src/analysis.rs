@@ -123,7 +123,7 @@ pub fn memory_instructions(m: &Module) -> Vec<MemInst> {
             op::STORE => (Some(i.w[0]), &i.w[2..]),
             op::COOPERATIVE_MATRIX_LOAD_KHR => (Some(i.w[2]), if i.w.len() > 5 { &i.w[5..] } else { &[] }),
             op::COOPERATIVE_MATRIX_STORE_KHR => (Some(i.w[0]), if i.w.len() > 4 { &i.w[4..] } else { &[] }),
-            op::IMAGE_FETCH | op::IMAGE_READ => (Some(i.w[2]), &[]),
+            op::IMAGE_FETCH | op::IMAGE_SAMPLE_EXPLICIT_LOD | op::IMAGE_READ => (Some(i.w[2]), &[]),
             op::IMAGE_WRITE => (Some(i.w[0]), &[]),
             op::CONTROL_BARRIER | op::MEMORY_BARRIER | op::RETURN | op::RETURN_VALUE => (None, &[]),
             _ => continue,
@@ -575,7 +575,7 @@ pub fn image_handle_loads(m: &Module) -> Vec<(usize, Result<Vec<usize>, String>)
                     op::IMAGE | op::SAMPLED_IMAGE | op::COPY_OBJECT if uses(2) => {
                         live.insert(i.w[1]);
                     }
-                    op::IMAGE_FETCH if uses(2) => {
+                    op::IMAGE_FETCH | op::IMAGE_SAMPLE_EXPLICIT_LOD | op::IMAGE_QUERY_SIZE_LOD if uses(2) => {
                         if !sinks.contains(&i.word) {
                             sinks.push(i.word);
                         }

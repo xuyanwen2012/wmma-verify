@@ -36,7 +36,7 @@ fn modules_are_the_shipped_ones() {
         assert_eq!(sha256(&std::fs::read(shipped().join(v[1])).unwrap()), v[2], "{}", v[1]);
         n += 1;
     }
-    assert_eq!(n, 12);
+    assert_eq!(n, 17);
 }
 
 /// The conv2d modules of ref/ compute conv2d, in the work groups that ExecuTorch dispatches.
@@ -67,6 +67,46 @@ fn shipped_kernels_are_accepted() {
         assert!(count(&t, "\"verdict\": \"accept\"") + rounds == 5 + (rounds == 0) as usize, "{name}: {t}");
         assert!(count(&t, "\"assumes\": [\"fp16-sums\"]") + rounds == 5 && count(&t, "\"numberings_run\": 1,") == 5, "{name}: {t}");
     }
+}
+
+/// ExecuTorch's kernels that leave the padding to the sampler of the input.
+#[test]
+fn shipped_border_kernels() {
+    let text = std::fs::read_to_string(layers("direct")).unwrap();
+    for (name, tile, weight) in [
+        ("conv2d_2x2x8_border_half", "16,16,8", "texture2d"),
+        ("conv2d_2x2x4_border_half", "16,16,4", "texture2d"),
+        ("conv2d_2x1x4_border_half", "16,8,4", "texture2d"),
+        ("conv2d_2x2x8_border_buffer_half", "16,16,8", "buffer"),
+        ("conv2d_2x2x8_border_buffer_offset_half", "16,16,8", "buffer"),
+    ] {
+        let list = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("{name}.txt"));
+        std::fs::write(&list, text.lines().filter(|l| !l.starts_with('#')).map(|l| format!("{l} weight={weight}\n")).collect::<String>()).unwrap();
+        let options = format!("--tile {tile} --local 8,8,1 --sg 64 --shared 32768 --fp16-sums");
+        let (code, t) = ask("border", shipped().join(format!("{name}.spv")), &options, &["--shapes", list.to_str().unwrap()]);
+        // `_offset` reads neighbours of one texel, which are the next pixels only at stride 1, and takes the kernel as
+        // square: the host does not use it for `odd`, `seven` and `row`
+        let wrong = if name.contains("offset") { 3 } else { 0 };
+        assert!(code == (wrong > 0) as i32 && count(&t, "\"verdict\": \"accept\"") == 5 - wrong + (wrong == 0) as usize, "{name}: {t}");
+        assert!(count(&t, "\"zero-border\"]") >= 5 - wrong && count(&t, "\"verdict\": \"unknown\"") == 0, "{name}: {t}");
+        for l in t.lines().filter(|l| wrong > 0 && l.contains("\"verdict\": \"accept\"")) {
+            assert!(l.contains("\"three\"") || l.contains("\"dilated\""), "{name}: {l}");
+        }
+    }
+}
+
+/// Own kernels that leave the padding to the sampler.
+#[test]
+fn own_border_kernels() {
+    let ask = |name: &str| ask("own-border", own(name), COOPMAT, &["--shapes", &layers("direct")]);
+    let (code, t) = ask("direct-border");
+    assert!(code == 0 && count(&t, "\"assumes\": [\"zero-border\"]") == 5, "{t}");
+    // at the corner of a texel instead of its center: the device decides which texel that is
+    let (code, t) = ask("direct-border-corner");
+    assert!(code == 3 && count(&t, "too close to the edge of a texel") == 5, "{t}");
+    // the next four channels
+    let (code, t) = ask("direct-border-slice");
+    assert!(code == 1 && count(&t, "\"verdict\": \"reject\"") == 6 && t.contains("\"kind\": \"value\", \"shader\": \"conv2d\""), "{t}");
 }
 
 /// Kernels with cooperative matrices, `tv/conv2d/kernel/conv2d.comp`.

@@ -476,7 +476,7 @@ fn decide_job(j: &HostJob, modules: &Modules, o: &Options, st: &mut Stats) -> Re
     }
 
     let p = plan(j)?;
-    let at = Atoms { s, bias: j.bias, par: Some(params(&p, j.variant.contains("_f32_"))?), ordered: false, fp16_sums: false, shared_at_16: false };
+    let at = Atoms { s, bias: j.bias, par: Some(params(&p, j.variant.contains("_f32_"))?), ordered: false, fp16_sums: false, shared_at_16: false, border: false };
     let maps = prepared(&p, modules, o.sg_map)?;
     let main = p.tiles[0].1;
     let live = j.live.map(|[ki0, kh, kj0, kw]| Live { ki0, kh, kj0, kw, full: [s.kh, s.kw] });

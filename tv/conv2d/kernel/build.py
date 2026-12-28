@@ -3,8 +3,8 @@
 
     uv run --no-project python tv/conv2d/kernel/build.py
 
-`pw-*` have the interface for 1x1, `direct-*` the one for larger kernels. `right` sums in fp32, `half` in fp16, the
-others have one fault each. The modules are committed; tests/conv2d.rs runs them.
+`pw-*` have the interface for 1x1, `direct-*` the one for larger kernels. `right` sums in fp32, `half` in fp16, `border`
+reads the input with a sampler, the others have one fault each. The modules are committed; tests/conv2d.rs runs them.
 """
 
 import subprocess
@@ -20,6 +20,9 @@ KINDS = {
     "direct-right": ["DIRECT"],
     "direct-half": ["DIRECT", "SUM=float16_t"],
     "direct-no-padding": ["DIRECT", "NO_PADDING"],
+    "direct-border": ["DIRECT", "BORDER", "TEXEL=0.5"],
+    "direct-border-corner": ["DIRECT", "BORDER", "TEXEL=0.0"],
+    "direct-border-slice": ["DIRECT", "BORDER", "TEXEL=vec3(0.5, 0.5, 1.5)"],
 }
 
 

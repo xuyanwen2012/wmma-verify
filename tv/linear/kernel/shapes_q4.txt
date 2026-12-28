@@ -1,0 +1,3 @@
+# Layers for q4.comp, tile 32 x 32: several steps of K in two groups and a partial tile of M; one step for each group
+groups  4w 40 64 64 32 texture3d -
+small   4w  5 32 48 16 texture3d -

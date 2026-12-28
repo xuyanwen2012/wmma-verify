@@ -76,6 +76,7 @@ cd lean && lake build
 | 9 4-bit linear kernels | 316 layers | ACCEPT |
 | 16 fp16 linear kernels of ExecuTorch main | 23 layers | ACCEPT, if sums in fp16 are taken as right (`--fp16-sums`) |
 | 8 fp16 conv2d kernels of ExecuTorch main without cooperative matrices | 5 layers each | ACCEPT with `--fp16-sums`; 2 of the 40 answers are UNKNOWN |
+| 5 more that leave the padding to the sampler (`border`) | 5 layers each | ACCEPT with `--fp16-sums`, if the sampler gives zeros outside; one of them REJECT on the 3 layers that the host does not give it |
 | Prefill attention of [#27328](https://github.com/pytorch/executorch/pull/27328) | 37 steps, two passes | ACCEPT for finite scores inside the range of fp16 |
 | Machine code of the first conv2d variants on the Radeon 780M | 69 programs | same reads, writes and values as the SPIR-V |
 

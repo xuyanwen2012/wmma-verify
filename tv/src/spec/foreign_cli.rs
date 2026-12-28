@@ -186,7 +186,7 @@ fn json(cs: &[Case], answers: &[(Answer, f64)], sha: Option<String>, maps: &[SgM
             ("verdict", quote(word)),
             ("faults", faults),
             ("reason", reason),
-            ("assumes", list(st.halved.then(|| quote("fp16-sums")))),
+            ("assumes", list([(st.halved, "fp16-sums"), (st.sampled, "zero-border")].into_iter().filter(|x| x.0).map(|x| quote(x.1)))),
             ("workgroups_run", st.groups_run.to_string()),
             ("workgroups", st.groups.to_string()),
             ("numberings_run", st.sg_maps.len().to_string()),
@@ -314,6 +314,9 @@ fn run(a: &[String]) -> Result<i32, String> {
         print!("{}: {}", c.head(), report(&r));
         if r.stats.halved {
             println!("    assumes that sums and products in fp16 are precise enough (--fp16-sums)");
+        }
+        if r.stats.sampled {
+            println!("    assumes that the sampler of the input takes the nearest texel and gives zeros outside of the tensor");
         }
         n[match r.verdict { Verdict::Accept => 0, Verdict::Reject(_) => 1, Verdict::Unknown(_) => 2 }] += 1;
         let seconds = t.elapsed().as_secs_f64();

@@ -66,10 +66,12 @@ pub mod op {
     pub const COMPOSITE_INSERT: u16 = 82;
     pub const COPY_OBJECT: u16 = 83;
     pub const SAMPLED_IMAGE: u16 = 86;
+    pub const IMAGE_SAMPLE_EXPLICIT_LOD: u16 = 88;
     pub const IMAGE_FETCH: u16 = 95;
     pub const IMAGE_READ: u16 = 98;
     pub const IMAGE_WRITE: u16 = 99;
     pub const IMAGE: u16 = 100;
+    pub const IMAGE_QUERY_SIZE_LOD: u16 = 103;
     pub const CONVERT_F_TO_U: u16 = 109;
     pub const CONVERT_F_TO_S: u16 = 110;
     pub const CONVERT_S_TO_F: u16 = 111;
@@ -226,10 +228,12 @@ pub fn op_name(o: u16) -> Option<&'static str> {
         COMPOSITE_INSERT => "OpCompositeInsert",
         COPY_OBJECT => "OpCopyObject",
         SAMPLED_IMAGE => "OpSampledImage",
+        IMAGE_SAMPLE_EXPLICIT_LOD => "OpImageSampleExplicitLod",
         IMAGE_FETCH => "OpImageFetch",
         IMAGE_READ => "OpImageRead",
         IMAGE_WRITE => "OpImageWrite",
         IMAGE => "OpImage",
+        IMAGE_QUERY_SIZE_LOD => "OpImageQuerySizeLod",
         CONVERT_F_TO_U => "OpConvertFToU",
         CONVERT_F_TO_S => "OpConvertFToS",
         CONVERT_S_TO_F => "OpConvertSToF",
@@ -426,7 +430,13 @@ impl Module {
                 return Err(format!("bad instruction length at word {i}"));
             }
             if op_name(o).is_none() {
-                return Err(format!("unsupported opcode {o} at word {i}"));
+                let known = match o {
+                    337 => " (OpGroupNonUniformBroadcast)",
+                    338 => " (OpGroupNonUniformBroadcastFirst)",
+                    349..=364 => " (a reduction or scan over the subgroup)",
+                    _ => "",
+                };
+                return Err(format!("unsupported opcode {o}{known} at word {i}"));
             }
             insts.push(Inst { op: o, w: w[i + 1..i + n].to_vec(), word: i });
             i += n;

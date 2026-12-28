@@ -95,6 +95,9 @@ pub struct Atoms {
     pub fp16_sums: bool,
     /// every variable starts at a multiple of 16 bytes, whatever its type: `tv linear` takes this as given too
     pub shared_at_16: bool,
+    /// The input has a sampler that takes the nearest texel and gives zeros outside of the tensor, whose sizes are
+    /// those of the image: ExecuTorch's condition for its `border` shaders (`samples_zero_outside_tensor`).
+    pub border: bool,
 }
 
 /// Values of the atoms `PAR`, in the order of `PARAMS`. The atoms stay symbols where two
@@ -108,7 +111,7 @@ pub struct Params {
 
 impl Atoms {
     pub fn new(s: Shape) -> Self {
-        Atoms { s, bias: true, par: None, ordered: false, fp16_sums: false, shared_at_16: false }
+        Atoms { s, bias: true, par: None, ordered: false, fp16_sums: false, shared_at_16: false, border: false }
     }
     pub fn input(&self, x: u32, y: u32, c: u32) -> u64 {
         atom(IN, x as u64 + self.s.in_w as u64 * (y as u64 + self.s.in_h as u64 * c as u64))
@@ -173,7 +176,21 @@ pub enum E {
     N(u32),
     /// Undefined (reason number).
     U(u32),
+    /// A number computed from constants, known up to rounding (`Arena::near`). Good for the coordinates of a
+    /// sampler and for nothing else.
+    K(u32),
 }
+/// `E::K`: the value in exact arithmetic, what it would be without cancellation, and how many sums and how many
+/// products lie on the way to it.
+#[derive(Clone, Copy, Debug)]
+struct Near {
+    v: f64,
+    size: f64,
+    sums: u32,
+    factors: u32,
+}
+const NOT_A_COORDINATE: &str = "float arithmetic on constants, whose rounding Vulkan leaves open, for more than the coordinate of a sampler";
+
 pub const ZERO: E = E::C(0);
 
 pub fn cst(v: f64) -> E {
@@ -299,8 +316,13 @@ pub struct Arena {
     pub doubt: Option<String>,
     /// `Atoms::fp16_sums`
     fp16_sums: bool,
+    /// `Atoms::border`: float arithmetic on constants is followed, for coordinates
+    pub coordinates: bool,
+    near: Vec<Near>,
     /// there was a step in fp16 that `fp16_sums` took as right; not reset by `clear`
     pub halved: bool,
+    /// An image was read with a sampler, as `Atoms::border` allows. Not reset by `clear` either.
+    pub sampled: bool,
     /// `tv linear` does not tell the kinds of undefined values apart: all of them go through every
     /// operation, as poison does, and the halves of a word are kept apart.
     pub one_kind: bool,
@@ -310,7 +332,7 @@ const DUMMY: S = S::I(0);
 
 impl Arena {
     pub fn of(at: &Atoms) -> Self {
-        Arena { par: at.par, ordered: at.ordered, fp16_sums: at.fp16_sums, ..Default::default() }
+        Arena { par: at.par, ordered: at.ordered, fp16_sums: at.fp16_sums, coordinates: at.border, ..Default::default() }
     }
 
     /// The upper bound `hi` of a floating-point clamp, whose result is poison if lo > hi. Whether
@@ -361,6 +383,7 @@ impl Arena {
 
     pub fn clear(&mut self) {
         self.nodes.clear();
+        self.near.clear();
         self.depths.clear();
         self.ix.clear();
         self.mats.clear();
@@ -542,7 +565,7 @@ impl Arena {
             E::N(n) => self.depths[n as usize],
             // (`tv linear` keeps its matrices outside this arena)
             E::M(m, ..) => self.mats.get(m as usize).map_or(0, |t| t.depth),
-            E::C(_) | E::Z | E::A(_) | E::Q(..) | E::P(_) | E::U(_) => 0,
+            E::C(_) | E::Z | E::A(_) | E::Q(..) | E::P(_) | E::U(_) | E::K(_) => 0,
         }
     }
     fn depth_of(&self, s: S) -> u32 {
@@ -776,7 +799,57 @@ impl Arena {
         if ok && r.is_finite() { Ok(r) } else { unk(format!("constant arithmetic {op:?}({x:e}, {y:e}) is not exact")) }
     }
 
+    /// Arithmetic on constants as a device may do it: `op` of two of `C`, `Z` and `K`, else None.
+    pub fn near(&mut self, op: Op, x: E, y: E) -> Option<E> {
+        let of = |e: E| match e {
+            E::K(i) => Some(self.near[i as usize]),
+            _ => Self::konst(e).filter(|v| v.is_finite()).map(|v| Near { v, size: v.abs(), sums: 0, factors: 0 }),
+        };
+        let (a, b) = (of(x)?, of(y)?);
+        let n = match op {
+            Op::Add | Op::Sub => Near {
+                v: if op == Op::Add { a.v + b.v } else { a.v - b.v },
+                size: a.size + b.size,
+                sums: a.sums + b.sums + 1,
+                factors: a.factors.max(b.factors),
+            },
+            Op::Mul => Near { v: a.v * b.v, size: a.size * b.size, sums: a.sums + b.sums, factors: a.factors + b.factors + 1 },
+            // (a divisor that is itself inexact may be close to 0)
+            Op::Div if matches!(y, E::C(_)) && b.v != 0.0 => Near { v: a.v / b.v, size: a.size / b.size, sums: a.sums, factors: a.factors + 1 },
+            _ => return None,
+        };
+        // far from overflow and from the denormal numbers
+        if !(n.size == 0.0 || (1e-20..1e20).contains(&n.size)) || n.sums > 1 << 20 || n.factors > 64 {
+            return None;
+        }
+        self.near.push(n);
+        Some(E::K(self.near.len() as u32 - 1))
+    }
+
+    /// The texel that a coordinate between 0 and 1 falls into, on an axis of `n` texels; it may lie outside.
+    pub fn texel(&self, e: E, n: u32) -> R<i32> {
+        let k = match e {
+            E::K(i) => self.near[i as usize],
+            _ => match Self::konst(e) {
+                Some(v) => Near { v, size: v.abs(), sums: 0, factors: 0 },
+                None => return unk("a coordinate of a sampler that depends on data"),
+            },
+        };
+        // OpFDiv may be off by 2.5 ULP, sums and products by one; taken as 2.5 for each step. Twice that, because
+        // a device may rearrange them.
+        let error = 2.0 * (k.sums + k.factors) as f64 * 2.5 * 2f64.powi(-23) * k.size * n as f64;
+        let at = k.v * n as f64;
+        // a quarter of a texel is left for the precision of the sampler
+        if at.abs() > 1e6 || (at - at.floor() - 0.5).abs() + error > 0.25 {
+            return unk(format!("a coordinate of a sampler at {at:.3} texels, off by up to {error:.3}: too close to the edge of a texel"));
+        }
+        Ok(at.floor() as i32)
+    }
+
     pub fn f2(&mut self, op: Op, x: E, y: E) -> R<E> {
+        if matches!(x, E::K(_)) || matches!(y, E::K(_)) {
+            return unk(NOT_A_COORDINATE);
+        }
         if let Some(u) = self.poison_of(S::F(x), S::F(y)) {
             return Ok(E::U(u));
         }
@@ -808,6 +881,9 @@ impl Arena {
     }
 
     pub fn f1(&mut self, op: Op, x: E) -> R<E> {
+        if matches!(x, E::K(_)) {
+            return unk(NOT_A_COORDINATE);
+        }
         if let E::U(u) = x {
             return Ok(self.passed(u));
         }
@@ -1145,6 +1221,7 @@ fn ekey(e: E) -> (u8, u64) {
         E::U(x) => (5, x as u64),
         E::Z => (6, 0),
         E::P(x) => (7, x as u64),
+        E::K(x) => (8, x as u64),
     }
 }
 fn skey(s: S) -> (u8, u64, (u8, u64)) {
@@ -1392,6 +1469,7 @@ impl<'a> Expander<'a> {
                 Ok(())
             }
             E::Z => Ok(()),
+            E::K(_) => unk(NOT_A_COORDINATE),
             E::U(u) => self.undef(u),
             E::Q(m, n) => {
                 self.definition(m, n, &mut |a, b| out.push([0, 0, 0, a, b], k));
@@ -1879,6 +1957,7 @@ impl<'a> Expander<'a> {
         match e {
             E::C(b) => fin(f64::from_bits(b)),
             E::Z => Ok(0.0),
+            E::K(_) => Err(Stop::Inexact),
             E::A(a) => Ok(val(a)),
             E::U(u) => Err(Stop::Undefined(u)),
             E::P(i) => {
