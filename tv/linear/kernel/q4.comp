@@ -1,0 +1,123 @@
+#version 450 core
+// A 4w linear layer with cooperative matrices, for `tv linear --kernel`: work groups of 32 x 32 outputs, two subgroups
+// of 32 that own 32 rows x 16 columns each. It is written in ways that the shipped kernels do not use:
+//   - the 4 bits of a weight become a float by an or with the bits of 1024.0, two weights in a word
+//   - each subgroup hands its sums from the matrix to its invocations behind subgroupBarrier()
+//   - a matrix is multiplied by a scalar
+//   - the image is written with a hint (NONTEMPORAL)
+//   - loaded data is used in a way that adds nothing, so that the loads stay
+// build.py sets the macros. Without a fault the kernel is right for N that are multiples of 32.
+//   NO_SUBGROUP_BARRIER, OTHER_SUBGROUP, READ_BOTH, OFFSET, FACTOR: one fault each
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+#ifdef NONTEMPORAL
+#pragma use_vulkan_memory_model
+#extension GL_EXT_nontemporal_keyword : require
+#define HINT nontemporal
+#else
+#define HINT
+#endif
+
+layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
+layout(set = 0, binding = 0, rgba16f) uniform restrict writeonly HINT image3D t_output;
+layout(set = 0, binding = 1) uniform sampler3D t_input;
+layout(set = 0, binding = 2) uniform isampler2D t_weight;
+layout(set = 0, binding = 3) buffer restrict readonly Scales { f16vec4 t_scales[]; };
+layout(set = 0, binding = 5) uniform restrict readonly OutSizes { ivec4 out_sizes; };
+layout(set = 0, binding = 6) uniform restrict readonly InSizes { ivec4 in_sizes; };
+layout(constant_id = 4) const int K4_PER_GROUP = 0;
+
+// rows of 16 and of 32 fp16, each with 8 of padding
+const int A_ROW = 6;
+const int B_ROW = 10;
+shared f16vec4 a_tile[32 * A_ROW];
+shared f16vec4 b_tile[16 * B_ROW];
+// 16 x 16 sums of each subgroup
+shared vec4 sum_tile[2 * 64];
+
+#define MAT(T, use) coopmat<T, gl_ScopeSubgroup, 16, 16, use>
+
+#ifdef OFFSET
+const float16_t ZERO_POINT = float16_t(1031.0);
+#else
+const float16_t ZERO_POINT = float16_t(1032.0);
+#endif
+#ifdef FACTOR
+const float BACK = 0.25;
+#else
+const float BACK = 0.5;
+#endif
+
+void main() {
+  const int lane = int(gl_LocalInvocationID.x);
+  const int K4 = in_sizes.x / 4;
+  const int N4 = out_sizes.x / 4;
+  const int M = in_sizes.y;
+  const int m0 = 32 * int(gl_WorkGroupID.y);
+  const int n0 = 8 * int(gl_WorkGroupID.x);
+  uint warm = 0;
+  MAT(float, gl_MatrixUseAccumulator) sums[2];
+  sums[0] = MAT(float, gl_MatrixUseAccumulator)(0.0);
+  sums[1] = MAT(float, gl_MatrixUseAccumulator)(0.0);
+  for (int k4 = 0; k4 < K4; k4 += 4) {
+    for (int i = lane; i < 128; i += 64) {
+      const f16vec4 x = f16vec4(texelFetch(t_input, ivec3(k4 + i % 4, min(m0 + i / 4, M - 1), 0), 0));
+      a_tile[i / 4 * A_ROW + i % 4] = x;
+      warm |= packFloat2x16(x.xy);
+
+      const int k = i / 8;
+      const int n4 = n0 + i % 8;
+      const uvec4 texel = uvec4(texelFetch(t_weight, ivec2(k4 + k / 4, n4 / 2), 0));
+      const uvec4 w = texel >> uint(8 * (k % 4) + 4 * (n4 % 2));
+      const uvec2 two = (w.xz & 0xFFFFu | w.yw << 16) & 0x000F000Fu | 0x64006400u;
+      const f16vec4 v = f16vec4(unpackFloat2x16(two.x), unpackFloat2x16(two.y)) - ZERO_POINT;
+      b_tile[k * B_ROW + i % 8] = v * t_scales[(k4 + k / 4) / K4_PER_GROUP * N4 + n4];
+      warm |= texel.x;
+    }
+    barrier();
+    MAT(float16_t, gl_MatrixUseB) b;
+    coopMatLoad(b, b_tile, 4 * gl_SubgroupID, B_ROW, gl_CooperativeMatrixLayoutRowMajor);
+    for (int i = 0; i < 2; ++i) {
+      MAT(float16_t, gl_MatrixUseA) a;
+      coopMatLoad(a, a_tile, 16 * i * A_ROW, A_ROW, gl_CooperativeMatrixLayoutRowMajor);
+      sums[i] = coopMatMulAdd(a, b, sums[i]);
+    }
+    barrier();
+  }
+  // each subgroup reads a place and then writes to it; it may not be the place of another one
+#ifdef READ_BOTH
+  const int place = 0;
+#else
+  const int place = int(gl_SubgroupID) * A_ROW;
+#endif
+  warm |= packFloat2x16(a_tile[place].xy);
+  subgroupBarrier();
+  if (gl_SubgroupInvocationID == 0 && place == int(gl_SubgroupID) * A_ROW) {
+    a_tile[place] = f16vec4(0.0);
+  }
+  // an image has at most 16384 rows, so this is 0
+  const int nothing = int(warm & uint(M) >> 16);
+
+  const int own = 64 * int(gl_SubgroupID);
+#ifdef OTHER_SUBGROUP
+  const int from = 64 - own;
+#else
+  const int from = own;
+#endif
+  for (int i = 0; i < 2; ++i) {
+    coopMatStore(sums[i] * 2.0, sum_tile, own, 4, gl_CooperativeMatrixLayoutRowMajor);
+#ifndef NO_SUBGROUP_BARRIER
+    subgroupBarrier();
+#endif
+    for (int j = int(gl_SubgroupInvocationID); j < 64; j += 32) {
+      const int m = m0 + 16 * i + j / 4 + nothing;
+      if (m < M) {
+        imageStore(t_output, ivec3(n0 + from / 16 + j % 4, m, 0), sum_tile[from + j] * BACK);
+      }
+    }
+    subgroupBarrier();
+  }
+}

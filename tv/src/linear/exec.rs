@@ -335,7 +335,7 @@ impl<'m> Prog<'m> {
             operands::known_to_linear(m, i).map_err(Bad::Unknown)?;
             let w = &i.w;
             match i.op {
-                op::CAPABILITY if !CAPS.iter().any(|c| c.0 == w[0]) => return unk(format!("capability {}", w[0])),
+                op::CAPABILITY if !CAPS.iter().any(|c| c.0 == w[0]) => return unk(format!("capability {}{}", w[0], if w[0] == 22 { " (Int16): use 32-bit integers, and unpackFloat2x16 for the bits of fp16" } else { "" })),
                 op::MEMORY_MODEL if w[0] != 0 => return unk("addressing model other than Logical"),
                 op::ENTRY_POINT => {
                     entries += 1;
@@ -1121,7 +1121,6 @@ impl<'m> Prog<'m> {
                 };
                 Ok(V::Mat(ar.mat(rows, cols, true, m)?))
             }
-            143 if matches!(self.ty(rt)?, T::Coop { .. }) => unk("OpMatrixTimesScalar"),
             // conversions of matrices: exact, integers were kept in range
             F_CONVERT | CONVERT_S_TO_F if matches!(self.ty(rt)?, T::Coop { .. }) => match &a[0] {
                 V::Mat(_) => Ok(a[0].clone()),
@@ -1480,7 +1479,7 @@ fn int2(ar: &mut Ar, o: u16, x: S, y: S) -> R<S> {
             return Ok(S::U(ar.undefined(&format!("{} of {} and {} (a negative operand, without maintenance8)", name(o), a as i32, b as i32))));
         }
         if o == op::S_DIV && negative < 0 && b != 0 && (a as i32).wrapping_rem(b as i32) != 0 {
-            return unk(format!("the rounding of the OpSDiv {} / {}", a as i32, b as i32));
+            return unk(format!("the rounding of the OpSDiv {} / {}, which SPIR-V leaves open: divide numbers that are not negative", a as i32, b as i32));
         }
     }
     ar.int(o, x, y)
@@ -1645,13 +1644,15 @@ struct Cell {
     epoch: u32,
     w: Acc,
     r: [Acc; 2],
+    /// a barrier orders the write before the access that is looked at
+    w_old: bool,
 }
-const EMPTY: Cell = Cell { epoch: 0, w: NOBODY, r: [NOBODY; 2] };
+const EMPTY: Cell = Cell { epoch: 0, w: NOBODY, r: [NOBODY; 2], w_old: false };
 
 impl Cell {
     fn conflict(&self, agent: u32, write: bool) -> Option<(Acc, bool)> {
         let other = |a: &Acc| a.agent != u32::MAX && a.agent != agent;
-        if other(&self.w) {
+        if !self.w_old && other(&self.w) {
             return Some((self.w, true));
         }
         if write {
@@ -1664,13 +1665,14 @@ impl Cell {
             self.w = a;
         } else if self.r[0].agent == u32::MAX || self.r[0].agent == a.agent {
             self.r[0] = a;
-        } else if self.r[1].agent == u32::MAX {
+        } else if self.r[1].agent == u32::MAX || self.r[1].agent == a.agent {
             self.r[1] = a;
         }
     }
 }
 
-/// An element written to the output: y[at / N][at % N].
+/// An element written to the output: y[at / N][at % N]. From M * N on: the padding of the rows, one row after the
+/// other.
 pub struct OutWrite {
     pub at: u64,
     pub val: E,
@@ -1754,6 +1756,9 @@ pub struct Machine<'p, 'm> {
     partial: Vec<usize>,
     /// the last interval in which an OpMemoryBarrier was executed
     membar_iv: Option<u32>,
+    /// the first interval after the last barrier that orders the shared accesses of each subgroup among
+    /// themselves; 0 without one
+    fence: u32,
     /// why the answer is UNKNOWN unless a violation is found (accesses of unclear order)
     pub maybe: Option<String>,
     /// An instruction for all that they may not execute together. The run goes on as if they did: a fault it
@@ -1872,6 +1877,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             epoch: 1,
             partial: vec![],
             membar_iv: None,
+            fence: 0,
             maybe: None,
             apart: None,
             range: None,
@@ -1913,6 +1919,7 @@ impl<'p, 'm> Machine<'p, 'm> {
         self.epoch = 1;
         self.partial.clear();
         self.membar_iv = None;
+        self.fence = 0;
         self.maybe = None;
         self.apart = None;
         self.range = None;
@@ -2043,8 +2050,13 @@ impl<'p, 'm> Machine<'p, 'm> {
             self.iv += 1;
             if class == Class::Full {
                 self.epoch += 1;
-            } else if !self.partial.contains(&b) {
-                self.partial.push(b);
+            } else {
+                if self.orders_subgroups(b)? {
+                    self.fence = self.iv;
+                }
+                if !self.partial.contains(&b) {
+                    self.partial.push(b);
+                }
             }
         }
     }
@@ -2080,6 +2092,16 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
         let acq_rel = sem & 0x8 != 0;
         Ok(if matches!(mem, 1 | 2 | 5) && acq_rel && sem & 0x100 != 0 { Class::Full } else { Class::NoOrder })
+    }
+
+    /// Whether a barrier of the subgroups orders the shared accesses before it and after it in each of them.
+    /// Every invocation of the work group comes to it (`run_group`), so an interval ends for all.
+    fn orders_subgroups(&self, pc: usize) -> R<bool> {
+        let w = &self.p.m.insts[pc].w;
+        let (ex, mem, sem) = (self.p.k32(w[0])?, self.p.k32(w[1])?, self.p.k32(w[2])?);
+        let known = sem & !0x6fce == 0 && sem & 0xe == 0x8 && sem & 0x100 != 0;
+        // (with accesses that are not made available and visible, `weakc` would have to know it too)
+        Ok(ex == 3 && matches!(mem, 1 | 2 | 3 | 5) && known && !self.p.has_weak)
     }
 
     // ---- races
@@ -2120,8 +2142,22 @@ impl<'p, 'm> Machine<'p, 'm> {
         if c.epoch != self.epoch {
             *c = Cell { epoch: self.epoch, ..EMPTY };
         }
+        let mut c = *c;
+        let mine = self.sg_of(agent);
+        if self.fence > 0 {
+            // reads of this subgroup before its last barrier come before all that it does from now on
+            let old = |a: &Acc| a.agent != u32::MAX && a.iv < self.fence && self.sg_of(a.agent) == mine;
+            c.r.iter_mut().filter(|a| old(a)).for_each(|a| *a = NOBODY);
+            c.w_old = old(&c.w);
+        }
         let mut hit = c.conflict(agent, write);
+        // reads of two subgroups are kept rather than two of one, which a barrier may order before a write
+        if !write && c.r.iter().all(|a| a.agent != u32::MAX && a.agent != agent) && self.sg_of(c.r[0].agent) == self.sg_of(c.r[1].agent) && self.sg_of(c.r[0].agent) != mine {
+            c.r[1] = me;
+        }
         c.record(me, write);
+        c.w_old = false;
+        self.cells[slot as usize] = c;
         let mut why = "in the same barrier interval";
         if let Some((o, _)) = hit {
             if o.iv != self.iv {
@@ -2481,13 +2517,13 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
     }
 
-    /// The output buffer gets `val` at scalar `at`. What goes to the padding of a row is not looked at.
+    /// The output buffer gets `val` at scalar `at`. The value does not matter in the padding of a row, but who
+    /// writes it does.
     fn output(&mut self, at: u64, val: E, who: u32) {
-        let n = self.io.s.n as u64;
-        let (m, c) = (at / row(self.io.s.n), at % row(self.io.s.n));
-        if c < n {
-            self.out.push(OutWrite { at: m * n + c, val, who });
-        }
+        let (n, all) = (self.io.s.n as u64, row(self.io.s.n));
+        let (m, c) = (at / all, at % all);
+        let at = if c < n { m * n + c } else { self.io.s.m as u64 * n + m * (all - n) + c - n };
+        self.out.push(OutWrite { at, val, who });
     }
 
     /// The scalars of a value of type `t` (undefined composites are spread).
@@ -2554,6 +2590,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                 }
                 T::Vec(e, n) | T::Arr(e, n) => (*e, Some(*n)),
                 T::RtArr(e, _) => (*e, None),
+                T::Coop { .. } => return unk("a single element of a cooperative matrix: which row and column it is depends on the device. Store the matrix to memory instead"),
                 t => return unk(format!("index into {t:?}")),
             };
             // indices are signed
@@ -3179,7 +3216,8 @@ impl<'p, 'm> Machine<'p, 'm> {
                 }
                 op::IMAGE_WRITE => {
                     let V::Img(b) = self.val(k, w[0])? else { return unk("write to something that is not an image") };
-                    if w.len() > 3 {
+                    // Nontemporal is a hint
+                    if w.len() > 3 && w[3..] != [0x4000] {
                         return unk("OpImageWrite with image operands");
                     }
                     let io = self.io;
@@ -3479,32 +3517,39 @@ impl<'p, 'm> Machine<'p, 'm> {
                         let v = if matches!(v, V::S(S::U(_))) { self.spread(p.type_of(*x)?, v)? } else { v };
                         a.push(v);
                     }
+                    // a matrix times a scalar is an element-wise product
+                    let mut o = i.op;
+                    if let (op::MATRIX_TIMES_SCALAR, [V::Mat(x), V::S(y)]) = (o, &a[..]) {
+                        let (rows, cols, y) = (self.ar.mats[*x as usize].rows, self.ar.mats[*x as usize].cols, fl(*y)?);
+                        a[1] = V::Mat(self.ar.mat(rows, cols, false, Mat::Fill(y))?);
+                        o = op::F_MUL;
+                    }
                     if p.relaxed[w[1] as usize] {
                         a.iter().try_for_each(|v| self.thin(v, pc))?;
                     }
                     if ext && w[3] == 58 {
                         self.rounded(&a[0], 16, pc);
                     }
-                    if let Some(why) = if ext { None } else { faulty(i.op, &a)? } {
+                    if let Some(why) = if ext { None } else { faulty(o, &a)? } {
                         let t = format!("invocation {}: {}: {why}, which is undefined behaviour", self.invs[k].lid, self.at(pc));
                         self.violation(Kind::Value, t);
                         return Ok(false);
                     }
                     let by = if p.tangle[pc] == Tangle::Choice { Some(self.list(&a[..1])?) } else { None };
-                    let v = p.settled(&self.ar, i.op, ext.then(|| w[3]), w[1], ids, &a).and_then(|doubt| {
+                    let v = p.settled(&self.ar, o, ext.then(|| w[3]), w[1], ids, &a).and_then(|doubt| {
                         if let (Some(t), None) = (doubt, &self.range) {
                             self.range = Some(format!("{t} ({})", self.at(pc)));
                         }
-                        if ext { p.ext(&mut self.ar, w[3], &a) } else { p.pure(&mut self.ar, i.op, w[0], ids, &a) }
+                        if ext { p.ext(&mut self.ar, w[3], &a) } else { p.pure(&mut self.ar, o, w[0], ids, &a) }
                     });
                     let mut v = v.map_err(|e| match e {
                         Bad::Unknown(s) => Bad::Unknown(format!("{s} ({})", self.at(pc))),
                         e => e,
                     })?;
-                    if if ext { w[3] == 50 } else { sums(i.op) } {
-                        self.half_step(w[0], w[1], matches!(i.op, op::F_MUL | op::VECTOR_TIMES_SCALAR), &a, &v, pc)?;
+                    if if ext { w[3] == 50 } else { sums(o) } {
+                        self.half_step(w[0], w[1], matches!(o, op::F_MUL | op::VECTOR_TIMES_SCALAR), &a, &v, pc)?;
                     }
-                    if ext || rounds(i.op) {
+                    if ext || rounds(o) {
                         let el = if matches!(p.ty(w[0])?, T::Coop { .. }) { p.coop_comp(w[0])? } else { p.scalar(w[0])?.0 };
                         if let T::Float(width) = el {
                             if *width == 16 {

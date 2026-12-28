@@ -360,6 +360,32 @@ fn foreign_kernels() {
     assert_eq!(ask("right", &["--row", "t128x128k32g24"]).0, 2);
 }
 
+/// Ways to write a 4w kernel that the shipped ones do not use, `tv/linear/kernel/q4.comp`.
+#[test]
+fn foreign_q4_kernels() {
+    let d = repo_root().join("tv/linear/kernel");
+    let ask = |name: &str, more: &[&str]| -> (i32, String) {
+        let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("q4.json");
+        let mut a: Vec<String> = ["--tile", "32,32", "--local", "64,1,1", "--sg", "32", "--shared", "32768"].map(String::from).to_vec();
+        a.extend(["--kernel".into(), d.join(format!("q4-{name}.spv")).display().to_string(), "--json".into(), out.display().to_string()]);
+        a.extend(["--shapes".into(), d.join("shapes_q4.txt").display().to_string()]);
+        a.extend(more.iter().map(|x| x.to_string()));
+        (tv::linear::cli::main(&a), std::fs::read_to_string(&out).unwrap())
+    };
+    let count = |t: &str, x: &str| t.matches(x).count();
+    for name in ["right", "hint"] {
+        let (code, text) = ask(name, &[]);
+        assert!(code == 0 && count(&text, "\"assumes\": []") == 2 && count(&text, "\"numberings_run\": 3") == 2, "{name}: {text}");
+    }
+    for (name, kind) in [("no-subgroup-barrier", "race"), ("other-subgroup", "race"), ("read-both", "race"), ("offset", "value"), ("factor", "value")] {
+        let (code, text) = ask(name, &[]);
+        assert!(code == 1 && count(&text, "\"verdict\": \"reject\"") == 3 && count(&text, &format!("\"kind\": \"{kind}\"")) >= 2, "{name}: {text}");
+    }
+    // with this numbering alone, the race is between a write and the read of the other subgroup before the last one
+    let (code, text) = ask("read-both", &["--sgmap", "consecutive"]);
+    assert!(code == 1 && text.contains("\"kind\": \"race\""), "{text}");
+}
+
 /// ExecuTorch's fp16 kernels, by the host's own choice and with the other layouts of the weight. All but one
 /// linear module (cooperative matrices, `foreign_fp16_kernels`) and both pack modules run.
 #[test]
@@ -447,6 +473,14 @@ fn foreign_fp16_kernels() {
     assert!(code == 1 && count(&text, "\"kind\": \"value\"") >= 2 && text.contains("\"kind\": \"bounds\""), "{text}");
     let (code, text) = ask(own("no-barrier"), &[]);
     assert!(code == 1 && count(&text, "\"kind\": \"race\"") == 1 && count(&text, "\"verdict\": \"accept\"") == 1, "{text}");
+    // what is in the padding of a row does not matter, but two work groups must not write it at the same time
+    for (shape, wrong) in [("32,29,16", 3), ("64,31,16", 1)] {
+        let layer = ["--op", "fp16", "--shape", shape, "--io", "buffer", "--weight", "buffer"];
+        let (code, text) = ask(own("right"), &layer);
+        assert!(code == 0, "{text}");
+        let (code, text) = ask(own("padding-twice"), &layer);
+        assert!(code == wrong && text.contains("(padding) is written twice") && text.contains("\"kind\": \"ownership\"") == (wrong == 1), "{text}");
+    }
 
     let layer = |m: &'static str| ["--op", "fp16", "--shape", m, "--io", "buffer", "--weight", "buffer"];
     let size = ["--tile", "64,64", "--local", "256,1,1", "--sg", "64"];

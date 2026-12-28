@@ -34,6 +34,16 @@ For 4w and 8da4w the shader needs the bindings, the uniforms and the constants 0
 
 **Integer sums** may be written with `dotPacked4x8EXT` and `dotPacked4x8AccSatEXT` (signed, unsigned, mixed), `dotEXT` on `i8vec4`, `u8vec4` and `ivec` types, `unpack8` and `pack32`, `bitfieldExtract` and `bitfieldInsert`, shifts and masks, integer products, or cooperative matrices of int8 with int32 sums. The tool proves for each sum that it stays inside int32, whatever the data, and says `unknown` if it cannot. Arithmetic on 8-bit types and 8-bit types in memory are `unknown`. Examples: `tv/linear/kernel/dq8ca.comp`. ExecuTorch's kernels without cooperative matrices, `ref/linear-tiled-66ce9d4fb1`, are accepted with `--tile 32,64 --local 8,8,1 --sg 64`.
 
+**Ways to write a 4w or fp16 kernel** that are understood besides those of the shipped kernels, with an example in `tv/linear/kernel/q4.comp`:
+
+- `subgroupBarrier()` between shared accesses of one subgroup, if every invocation of the work group comes to it. It orders nothing between two subgroups.
+- The bits of an integer read as a float, if the float is a linear function of one integer: `unpackFloat2x16(w | 0x6400) - 1032` for `w - 8`. Numbers that are denormal in 16 bits are `unknown`, because a device may flush them to 0.
+- A cooperative matrix times a scalar.
+- The hint `nontemporal` on an image that is written.
+- Loaded data under a mask that is 0, so that the compiler keeps the loads.
+
+`unknown`, with the advice in `reason`: 16-bit integers, a single element of a cooperative matrix, the quotient of a negative integer that leaves a remainder. Also `unknown`: `subgroupBroadcast`, `subgroupBroadcastFirst`, subgroup reductions, texture data converted to unsigned integers, and several float steps on constants, unless they are `precise`.
+
 ## An fp16 layer
 
 A layer without quantization is a line `name fp16 M N K - texture3d -` (or `buffer`), or `--op fp16 --shape M,N,K --io texture3d`. ExecuTorch's pack shader puts the weight into blocks of 4 output x 4 input channels, in one of four layouts, and the layout decides the interface. The host's choice is the default (`panel2` or `panel4` on the 780M, except for a buffer with K > 1536); `weight=LAYOUT` at the end of the line or `--weight LAYOUT` asks for another.
@@ -98,8 +108,12 @@ and `weight_storage`. A fault is in the shader `pack` or `conv2d`. `numberings_r
 work group; a stride and a padding; `res=sub`, because `add` and `mul` do not show a wrong sign or operator for it; an activation. The files
 `shapes_pw.txt` and `shapes_direct.txt` in `tv/conv2d/kernel` do this for tiles of 32 x 32.
 
-`unknown`, besides the reasons for every tool: a filtering sampler or normalized coordinates (`textureLod`, ExecuTorch's `border` variants), cooperative
-matrices that are not 16 x 16 in fp16 or fp32, a division of a negative integer that leaves a remainder, more than 65535 work groups on an axis.
+**Padding by the sampler.** The input may be read with `textureLod(t_in, (p + 0.5) / vec3(textureSize(t_in, 0)), 0)`, or `textureLodOffset`, as
+ExecuTorch's `border` variants do. The tool then assumes a sampler that takes the nearest texel and gives zeros outside, and an image as large as the
+tensor, and says so: `assumes: ["zero-border"]`. A shader that uses `textureSize(t_in, 0)` in another way gets the same entry. The host has to check this, as ExecuTorch does with `samples_zero_outside_tensor`.
+
+`unknown`, besides the reasons for every tool: `textureLod` on another image than the input, with another Lod than 0 or near the edge of a texel, cooperative
+matrices that are not 16 x 16 in fp16 or fp32, a cooperative matrix times a scalar, a division of a negative integer that leaves a remainder, more than 65535 work groups on an axis.
 Convolutions in several dispatches, such as Winograd, cannot be asked for. Shared variables are taken to start at multiples of 16 bytes.
 
 ## An attention kernel
@@ -140,7 +154,7 @@ Kernels to try are in `tv/attn/kernel`: `right`, three with one fault each (`mas
 
 ## Sums in fp16
 
-The definition adds up in fp32 and the tool does not model rounding, so a sum or product of tensor data in fp16 gives `unknown`. ExecuTorch's own fp16 kernels add up in fp16 up to K = 4096. `--fp16-sums` takes such steps as right, and then also allows cooperative matrices with fp16 sums. The answer of a layer says so: `assumes` is `["fp16-sums"]` if the shader has such a step, else `[]`. **An `accept` with an assumption needs a second check on numbers**, with values that show rounding and overflow.
+The definition adds up in fp32 and the tool does not model rounding, so a sum or product of tensor data in fp16 gives `unknown`. ExecuTorch's own fp16 kernels add up in fp16 up to K = 4096. `--fp16-sums` takes such steps as right, and then also allows cooperative matrices with fp16 sums. The answer of a layer says so: `assumes` has `"fp16-sums"` if the shader has such a step. (The only other entry is `"zero-border"`, of a convolution.) **An `accept` with an assumption needs a second check on numbers**, with values that show rounding and overflow.
 
 ## Reading the answer
 

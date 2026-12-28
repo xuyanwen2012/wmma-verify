@@ -275,7 +275,7 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
     }
     let v = par.map(|x| x as f64);
     let par = Some(Params { v: [v[0], v[1], v[2], v[0], v[1], v[2]], f16: false });
-    let at = Atoms { s, bias: l.bias, par, ordered: false, fp16_sums: q.fp16_sums, shared_at_16: true };
+    let at = Atoms { s, bias: l.bias, par, ordered: false, fp16_sums: q.fp16_sums, shared_at_16: true, border: true };
 
     let spec = constants(l, q.custom);
     let groups = q.custom.groups(&s)?;
@@ -291,7 +291,7 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
     }
     let ext = p.texels.to_vec();
     let mut io = Iface {
-        at,
+        at: Atoms { border: false, ..at },
         images: vec![],
         ubos: vec![],
         bufs: vec![(1, "t_weight_src", Buf::WeightSrc { len: s.cout as u64 * s.cin as u64 * s.kh as u64 * s.kw as u64, live: None })],
@@ -382,7 +382,7 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
     // one numbering stands for all if the shader cannot tell
     let maps = if exec::sees_subgroups(&prog).map_err(text)?.is_some() { q.maps } else { &q.maps[..1] };
     drop(prog);
-    let seen = Mutex::new((vec![false; q.conv.insts.len()], false));
+    let seen = Mutex::new((vec![false; q.conv.insts.len()], false, false));
     let r = every_numbering(st, maps, true, &mut |st, map| {
         let t1 = Instant::now();
         let d = Dispatch { groups, sg_size: Some(q.custom.sg), sg_map: map, elems: Default::default() };
@@ -391,13 +391,14 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
             let mut s = seen.lock().unwrap();
             s.0.iter_mut().zip(&m.seen).for_each(|(a, b)| *a |= b);
             s.1 |= m.ar.halved;
+            s.2 |= m.ar.sampled;
         })?;
         tally(st, &gs, t1);
         st.texels = gs.iter().map(|g| g.data.len() as u64).sum();
         conclude(&s, &[groups], &mut gs)
     });
-    let (ran, halved) = seen.into_inner().unwrap();
-    st.halved = halved;
+    let (ran, halved, sampled) = seen.into_inner().unwrap();
+    (st.halved, st.sampled) = (halved, sampled);
     let all = crate::analysis::blocks(q.conv, &ran);
     st.blocks = all.len() as u64;
     st.never = all.into_iter().filter(|b| !b.1).map(|b| (b.0, b.2)).collect();

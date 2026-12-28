@@ -317,7 +317,7 @@ enum Tangle {
     Move,
 }
 
-const CAPS: [(u32, &str); 8] = [
+const CAPS: [(u32, &str); 9] = [
     (1, "Shader"),
     (9, "Float16"),
     (61, "GroupNonUniform"),
@@ -326,6 +326,7 @@ const CAPS: [(u32, &str); 8] = [
     (5345, "VulkanMemoryModel"),
     (5346, "VulkanMemoryModelDeviceScope"),
     (6022, "CooperativeMatrixKHR"),
+    (50, "ImageQuery"),
 ];
 
 impl<'m> Prog<'m> {
@@ -364,7 +365,7 @@ impl<'m> Prog<'m> {
             operands::known(m, i).map_err(Bad::Unknown)?;
             let w = &i.w;
             match i.op {
-                op::CAPABILITY if !CAPS.iter().any(|c| c.0 == w[0]) => return unk(format!("capability {}", w[0])),
+                op::CAPABILITY if !CAPS.iter().any(|c| c.0 == w[0]) => return unk(format!("capability {}{}", w[0], if w[0] == 22 { " (Int16): use 32-bit integers, and unpackFloat2x16 for the bits of fp16" } else { "" })),
                 op::ENTRY_POINT => {
                     entries += 1;
                     if w[0] != 5 || entries > 1 {
@@ -1295,6 +1296,16 @@ fn arith(ar: &mut Arena, o: Op, x: E, y: E) -> R<E> {
     if let (E::U(_), _) | (_, E::U(_)) = (x, y) {
         return ar.f2(o, x, y);
     }
+    if ar.coordinates {
+        let zero = |e: E| Arena::konst(e) == Some(0.0);
+        if o == Op::Mul && (zero(x) && matches!(y, E::K(_)) || zero(y) && matches!(x, E::K(_))) {
+            return Ok(E::Z);
+        }
+        let known = zero(x) && zero(y) && o != Op::Div || (zero(x) || zero(y)) && o == Op::Mul;
+        if !known && let Some(k) = ar.near(o, x, y) {
+            return Ok(k);
+        }
+    }
     match (Arena::konst(x), Arena::konst(y)) {
         (Some(a), Some(b)) if a == 0.0 && b == 0.0 && o != Op::Div => Ok(E::Z),
         // A zero comes from a literal or from zeros alone, never from a sum that cancels, so no order of
@@ -1318,6 +1329,7 @@ fn usual(v: &V, width: u32) -> R<()> {
             let x = f64::from_bits(*b);
             if x == 0.0 || x.is_finite() && x.abs() >= least(width) { Ok(()) } else { unk(format!("the constant {x:e}, denormal, infinite or NaN in {width} bits, as an operand")) }
         }
+        V::S(S::F(E::K(_))) if width != 32 => unk("a coordinate of a sampler computed in 16 bits"),
         V::C(xs) => xs.iter().try_for_each(|x| usual(x, width)),
         _ => Ok(()),
     }
@@ -1336,6 +1348,7 @@ fn representable(v: &V, width: u32) -> R<()> {
                 unk(format!("the constant {x:e} is {} in {width} bits", if y == x && x.is_finite() { "denormal" } else { "rounded" }))
             }
         }
+        V::S(S::F(E::K(_))) if width != 32 => unk("a coordinate of a sampler computed in 16 bits"),
         V::C(xs) => xs.iter().try_for_each(|x| representable(x, width)),
         _ => Ok(()),
     }
@@ -1485,7 +1498,7 @@ fn int2(ar: &mut Arena, o: u16, x: S, y: S) -> R<S> {
             return Ok(S::U(ar.poison(&format!("{} of {} and {} (a negative operand, without maintenance8)", name(o), a as i32, b as i32))));
         }
         if o == op::S_DIV && negative < 0 && b != 0 && (a as i32).wrapping_rem(b as i32) != 0 {
-            return unk(format!("the rounding of the OpSDiv {} / {}", a as i32, b as i32));
+            return unk(format!("the rounding of the OpSDiv {} / {}, which SPIR-V leaves open: divide numbers that are not negative", a as i32, b as i32));
         }
     }
     match (x, y) {
@@ -2650,6 +2663,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     (q.el, q.mat, q.ty) = (Some(if i < n { i } else { 0 }), q.ty, *comp);
                     continue;
                 }
+                T::Coop { .. } => return unk("a single element of a cooperative matrix: which row and column it is depends on the device. Store the matrix to memory instead"),
                 t => return unk(format!("index into {t:?}")),
             };
             // indices are signed
@@ -3319,9 +3333,64 @@ impl<'p, 'm> Machine<'p, 'm> {
                     };
                     set = Some((w[1], v));
                 }
+                op::IMAGE_QUERY_SIZE_LOD => {
+                    let V::Img(b) = self.val(k, w[2])? else { return unk("the size of something that is not an image") };
+                    let (_, nm, kind, ext) = self.io.images.iter().find(|x| x.0 == b).unwrap();
+                    if *kind != Img::Input || !self.io.at.border || !matches!(self.val(k, w[3])?, V::S(S::I(0))) {
+                        return unk(format!("the size of the image of {nm}, which may be larger than the tensor"));
+                    }
+                    set = Some((w[1], V::C(ext.iter().map(|x| V::S(S::I(*x))).collect())));
+                    self.ar.sampled = true;
+                }
+                op::IMAGE_SAMPLE_EXPLICIT_LOD => {
+                    let V::Img(b) = self.val(k, w[2])? else { return unk("a sample of something that is not an image") };
+                    let (_, _, kind, ext) = self.io.images.iter().find(|x| x.0 == b).unwrap();
+                    if *kind != Img::Input || !self.io.at.border {
+                        return unk(format!("{}: only the input is known to have a sampler that gives zeros outside", self.at(pc)));
+                    }
+                    // Lod 0, and ConstOffset
+                    const LOD: u32 = 2;
+                    const OFFSET: u32 = 8;
+                    let zero = |v: V| matches!(v, V::S(S::F(e)) if Arena::konst(e) == Some(0.0));
+                    let fits = w.len() == 6 && w[4] == LOD || w.len() == 7 && w[4] == LOD | OFFSET;
+                    if !fits || !zero(self.val(k, w[5])?) {
+                        return unk("OpImageSampleExplicitLod with operands other than Lod 0 and ConstOffset");
+                    }
+                    let by = if w.len() == 7 { comps(&self.val(k, w[6])?)? } else { vec![S::I(0); ext.len()] };
+                    // (RelaxedPrecision on a read of an image is about the texel; only on arithmetic may it shorten the
+                    // operands, SPIR-V 2.15. A coordinate that is itself RelaxedPrecision was refused where it was made.)
+                    let c = comps(&self.val(k, w[3])?)?;
+                    if c.len() != ext.len() || by.len() != ext.len() {
+                        return unk("image coordinate of another dimension");
+                    }
+                    let mut texel = vec![];
+                    for ((c, by), n) in c.into_iter().zip(by).zip(ext) {
+                        let S::I(by) = by else { return unk("an offset of a sampler that is not a constant") };
+                        // (minTexelOffset and maxTexelOffset that every device has)
+                        if !(-8..=7).contains(&(by as i32)) {
+                            return unk("an offset of a sampler outside -8 to 7");
+                        }
+                        let e = fl(c)?;
+                        if let E::U(_) = e {
+                            return unk("an undefined coordinate of a sampler");
+                        }
+                        let t = self.ar.texel(e, *n).map_err(|e| match e {
+                            Bad::Unknown(s) => Bad::Unknown(format!("{s} ({})", self.at(pc))),
+                            e => e,
+                        })?;
+                        texel.push(t + by as i32);
+                    }
+                    self.ar.sampled = true;
+                    let outside = texel.iter().zip(ext).any(|(x, n)| !(0..*n as i32).contains(x));
+                    let c: Vec<u32> = texel.iter().map(|x| *x as u32).collect();
+                    let at = self.io.at;
+                    let v = (0..4).map(|l| V::S(S::F(if outside { ZERO } else { E::A(at.input(c[0], c[1], 4 * c[2] + l)) }))).collect();
+                    set = Some((w[1], V::C(v)));
+                }
                 op::IMAGE_WRITE => {
                     let V::Img(b) = self.val(k, w[0])? else { return unk("write to something that is not an image") };
-                    if w.len() > 3 {
+                    // Nontemporal is a hint
+                    if w.len() > 3 && w[3..] != [0x4000] {
                         return unk("OpImageWrite with image operands");
                     }
                     let io = self.io;

@@ -12,6 +12,8 @@ this target, which the shipped modules do not have.
 GL_EXT_integer_dot_product, which glslc of shaderc 2023.8 does not know: NEW_GLSLC names a newer one (2025.5 made the
 committed ones). Without it they stay as they are.
 
+`q4-*` come from q4.comp: `right`, the same with `hint` (GL_EXT_nontemporal_keyword, also for NEW_GLSLC), and five faults.
+
 The modules are committed; tests/linear.rs runs them.
 """
 
@@ -51,10 +53,15 @@ def main() -> None:
     compile_text(text.replace(size, "layout(local_size_x = 256) in;"), "own-size")
     fp16 = (HERE / "fp16.comp").read_text()
     variants = {"right": ["SUM=float"], "half": ["SUM=float16_t"]}
-    variants |= {fault: ["SUM=float", fault.upper().replace("-", "_")] for fault in ("block-order", "input-row", "no-barrier")}
+    variants |= {fault: ["SUM=float", fault.upper().replace("-", "_")] for fault in ("block-order", "input-row", "no-barrier", "padding-twice")}
     for name, macros in variants.items():
         compile_text(fp16, f"fp16-{name}", [f"-D{macro}" for macro in macros])
+    q4 = (HERE / "q4.comp").read_text()
+    compile_text(q4, "q4-right")
+    for fault in ("no-subgroup-barrier", "other-subgroup", "read-both", "offset", "factor"):
+        compile_text(q4, f"q4-{fault}", [f"-D{fault.upper().replace('-', '_')}"])
     if glslc := os.environ.get("NEW_GLSLC"):
+        compile_text(q4, "q4-hint", ["-DNONTEMPORAL"], glslc)
         dq8ca = (HERE / "dq8ca.comp").read_text()
         for number, way in enumerate(WAYS, 1):
             compile_text(dq8ca, f"dq8ca-{way}", [f"-DWAY={number}"], glslc)
