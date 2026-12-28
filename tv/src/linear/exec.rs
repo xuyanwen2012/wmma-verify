@@ -165,7 +165,7 @@ pub fn sees_work_group(m: &Module) -> Option<String> {
     ids.extend(&size);
     for i in &m.insts {
         let sees = match i.op {
-            op::DECORATE | op::NAME | op::CONSTANT | op::EXECUTION_MODE | op::ENTRY_POINT => false,
+            op::DECORATE | op::NAME | op::CONSTANT | op::EXECUTION_MODE | op::EXECUTION_MODE_ID | op::ENTRY_POINT => false,
             op::VARIABLE => {
                 i.w[2] == sc::WORKGROUP
                     || i.w[2] == sc::INPUT && !matches!(m.builtin(i.w[1]), Some(28 | 36 | 38 | 40 | 41))
@@ -187,15 +187,21 @@ pub fn sees_work_group(m: &Module) -> Option<String> {
 /// host sets it (the third may be the literal 1). If it fixes the size itself, the number of work
 /// groups the host derives from its own size does not belong to it.
 pub fn size_from_constants(m: &Module) -> bool {
+    let given = |ids: &[Id]| {
+        ids.len() == 3
+            && (0..3).all(|k| {
+                let c = m.inst(ids[k as usize]);
+                c.op == op::SPEC_CONSTANT && m.spec_id(c.w[1]) == Some(k) || k == 2 && c.op == op::CONSTANT && c.w[2] == 1
+            })
+    };
     let ids: Vec<Id> = m.insts.iter().filter(|i| i.op == op::DECORATE && i.w[1] == 11 && i.w[2] == 25).map(|i| i.w[0]).collect();
-    let [id] = ids[..] else { return false };
-    let i = m.inst(id);
-    i.op == op::SPEC_CONSTANT_COMPOSITE
-        && i.w.len() == 5
-        && (0..3).all(|k| {
-            let c = m.inst(i.w[2 + k as usize]);
-            c.op == op::SPEC_CONSTANT && m.spec_id(c.w[1]) == Some(k) || k == 2 && c.op == op::CONSTANT && c.w[2] == 1
-        })
+    match ids[..] {
+        // WorkgroupSize wins over every execution mode
+        [id] => m.inst(id).op == op::SPEC_CONSTANT_COMPOSITE && given(&m.inst(id).w[2..]),
+        // LocalSizeId, which glslc writes for Vulkan 1.3
+        [] => m.insts.iter().any(|i| i.op == op::EXECUTION_MODE_ID && i.w[1] == 38 && given(&i.w[2..])),
+        _ => false,
+    }
 }
 
 /// Everything a module can see of its dispatch, by binding.
@@ -305,7 +311,7 @@ impl<'m> Prog<'m> {
         };
         let mut ar = Ar::default();
         let mut offsets: HashMap<(Id, u32), u32> = HashMap::new();
-        let (mut entries, mut local, mut wgs) = (0, None, None);
+        let (mut entries, mut local, mut local_id, mut wgs) = (0, None, None, None);
         let (mut nw, mut nr): (Vec<Id>, Vec<Id>) = (vec![], vec![]);
         for i in &m.insts {
             let w = &i.w;
@@ -325,7 +331,17 @@ impl<'m> Prog<'m> {
                     if w[1] != 17 {
                         return unk(format!("execution mode {}", w[1]));
                     }
-                    local = Some([w[2], w[3], w[4]]);
+                    if local.replace([w[2], w[3], w[4]]).is_some() || local_id.is_some() {
+                        return unk("two work-group sizes");
+                    }
+                }
+                op::EXECUTION_MODE_ID => {
+                    if w[1] != 38 {
+                        return unk(format!("execution mode {}", w[1]));
+                    }
+                    if local_id.replace([w[2], w[3], w[4]]).is_some() || local.is_some() {
+                        return unk("two work-group sizes");
+                    }
                 }
                 op::DECORATE => {
                     if !DECOR.contains(&w[1]) {
@@ -541,9 +557,10 @@ impl<'m> Prog<'m> {
                 let g = |k: u32| extract(&v, &[k]).and_then(|x| match x { V::S(S::I(n)) => Ok(n), _ => unk("work-group size") });
                 [g(0)?, g(1)?, g(2)?]
             }
-            None => match local {
-                Some(l) => l,
-                None => return unk("no work-group size"),
+            None => match (local, local_id) {
+                (Some(l), _) => l,
+                (None, Some([x, y, z])) => [p.k32(x)?, p.k32(y)?, p.k32(z)?],
+                (None, None) => return unk("no work-group size"),
             },
         };
         if p.local.iter().any(|x| *x == 0) || p.local.iter().map(|x| *x as u64).product::<u64>() > 4096 {
@@ -2842,14 +2859,18 @@ impl<'p, 'm> Machine<'p, 'm> {
                 op::IMAGE | op::COPY_OBJECT => set = Some((w[1], self.val(k, w[2])?)),
                 op::IMAGE_FETCH => {
                     let V::Img(b) = self.val(k, w[2])? else { return unk("fetch from something that is not an image") };
-                    if w.len() > 4 {
-                        let zero = w[4] == 2 && w.len() == 6 && matches!(self.val(k, w[5])?, V::S(S::I(0)));
-                        if !zero {
-                            return unk("OpImageFetch with operands other than Lod 0");
-                        }
-                    }
                     let io = self.io;
                     let (_, nm, kind, ext) = io.images.iter().find(|x| x.0 == b).unwrap();
+                    if w.len() > 4 {
+                        // SignExtend, from SPIR-V 1.4 on: what a signed integer image does anyway
+                        const LOD: u32 = 2;
+                        const SIGN_EXTEND: u32 = 0x1000;
+                        let signed = matches!(kind, Img::Words(_) | Img::Zp { int: true });
+                        let known = w[4] == LOD || w[4] == LOD | SIGN_EXTEND && signed;
+                        if !(known && w.len() == 6 && matches!(self.val(k, w[5])?, V::S(S::I(0)))) {
+                            return unk("OpImageFetch with operands other than Lod 0 and, for a signed integer image, SignExtend");
+                        }
+                    }
                     if matches!(kind, Img::Out | Img::OutWords) {
                         return unk("a read of an output image");
                     }

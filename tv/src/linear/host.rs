@@ -168,6 +168,20 @@ pub struct Plan {
     pub linear: Run,
 }
 
+/// A linear shader that is none of ROWS, for the interface of the shipped ones: what its caller sets when it
+/// makes the pipeline. The host would not choose it, so the caller answers for these numbers.
+#[derive(Clone, Debug)]
+pub struct Custom {
+    /// rows and columns of the output that one work group writes
+    pub tile: [u32; 2],
+    pub local: [u32; 3],
+    pub sg: u32,
+    /// shared memory of the device, in bytes
+    pub shared: u32,
+    /// constants besides 0 to 6, which the host sets
+    pub more: Spec,
+}
+
 fn spec(local: [u32; 3], c: &[u32]) -> Spec {
     // local size: constants 0 to 2; the shader's own constants from 3 on
     local.iter().chain(c).enumerate().map(|(i, v)| (i as u32, *v)).collect()
@@ -180,6 +194,20 @@ fn groups(g: [u32; 3], l: [u32; 3]) -> [u32; 3] {
 /// The dispatches for a layer computed by row `r` (which `select` returned, or which the caller
 /// wants to look at although the host would not take it).
 pub fn plan(l: &Layer, r: &Row) -> Plan {
+    let s = &l.s;
+    let suffix = if s.kind == Kind::Da8W4 { format!("_{}", l.zp.name()) } else { String::new() };
+    let c = Custom {
+        tile: [r.tile[0], r.tile[1]],
+        local: [r.wg(), 1, 1],
+        sg: r.sg,
+        shared: r.shared[(l.io == Io::Buffer) as usize],
+        more: Spec::new(),
+    };
+    plan_custom(l, format!("{}_{}_texture2d_half{suffix}", r.base, l.io.name()), &c)
+}
+
+/// The same for a linear shader `shader` of the caller; the pack and quantize shaders are the host's.
+pub fn plan_custom(l: &Layer, shader: String, c: &Custom) -> Plan {
     let s = &l.s;
     // QL:370-436: one invocation for 8 K x 8 N, local size from ComputeGraph::create_lwg
     let g = [s.k.div_ceil(4).div_ceil(2), s.n.div_ceil(8), 1];
@@ -199,13 +227,14 @@ pub fn plan(l: &Layer, r: &Row) -> Plan {
         }
     });
     // WL:137-158; constants {apply_bias, K4 per group, K / g, N}: DA:179-206, the same in W4
-    let suffix = if s.kind == Kind::Da8W4 { format!("_{}", l.zp.name()) } else { String::new() };
+    let mut constants = spec(c.local, &[l.bias as u32, k4g, s.k / s.g, s.n]);
+    constants.extend(&c.more);
     let linear = Run {
-        shader: format!("{}_{}_texture2d_half{suffix}", r.base, l.io.name()),
-        spec: spec([r.wg(), 1, 1], &[l.bias as u32, k4g, s.k / s.g, s.n]),
-        groups: [s.n.div_ceil(r.tile[1]), s.m.div_ceil(r.tile[0]), 1],
-        sg: Some(r.sg),
-        shared: r.shared[(l.io == Io::Buffer) as usize],
+        shader,
+        spec: constants,
+        groups: [s.n.div_ceil(c.tile[1]), s.m.div_ceil(c.tile[0]), 1],
+        sg: Some(c.sg),
+        shared: c.shared,
     };
     Plan { pack, quant, linear }
 }

@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What tv linear --json writes: wmma_verify.check.v1. docs/JSON.md says what the answers mean.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "tool",
+    "verdict",
+    "numberings",
+    "layers"
+  ],
+  "properties": {
+    "schema": {
+      "const": "wmma_verify.check.v1"
+    },
+    "tool": {
+      "const": "tv linear"
+    },
+    "verdict": {
+      "$ref": "#/$defs/verdict"
+    },
+    "numberings": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "consecutive",
+          "interleaved",
+          "shuffled"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    }
+  },
+  "$defs": {
+    "verdict": {
+      "enum": [
+        "accept",
+        "reject",
+        "unknown"
+      ]
+    },
+    "fault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "text"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "value",
+            "ownership",
+            "bounds",
+            "race",
+            "alignment",
+            "uniformity"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "op",
+        "M",
+        "N",
+        "K",
+        "group_size",
+        "storage",
+        "sha256",
+        "verdict",
+        "faults",
+        "reason",
+        "workgroups_run",
+        "workgroups",
+        "numberings_run",
+        "outputs_compared",
+        "seconds"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "4w",
+            "8da4w"
+          ]
+        },
+        "M": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "N": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "K": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "group_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "storage": {
+          "enum": [
+            "texture3d",
+            "buffer"
+          ]
+        },
+        "zero_point": {
+          "enum": [
+            "zpint8",
+            "zpinherit"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verdict": {
+          "$ref": "#/$defs/verdict"
+        },
+        "faults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fault"
+          }
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workgroups_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workgroups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "numberings_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputs_compared": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "accept"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "faults": {
+                "maxItems": 0
+              },
+              "reason": {
+                "type": "null"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "reject"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "faults": {
+                "minItems": 1
+              },
+              "reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "faults": {
+                "maxItems": 0
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

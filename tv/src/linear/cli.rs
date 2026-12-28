@@ -8,7 +8,11 @@
 //! The host's choice of kernel, constants and dispatch is transcribed in `host.rs`. A layer the
 //! host gives to no kernel of the family is listed and not run. `row=` / `--row` (such as
 //! t128x128k32g24) runs a kernel although the host would not choose it.
-//! Common options: [--dir DIR] (the shipped modules) [--replace SHADER=FILE.spv ..] [--threads N]
+//! A linear shader that the host does not know (`--row` and `row=` then have no meaning):
+//!   tv linear --kernel FILE.spv --tile M,N --local X,Y,Z --sg SIZE --shared BYTES [--constant ID=VALUE ..]
+//!     with one layer or a list. It needs the interface of the shipped shaders and takes its work-group size
+//!     from the constants 0 to 2. BYTES is what the device allows. ID is above 6, the host sets the others.
+//! Common options: [--json FILE] (the answers as `wmma_verify.check.v1`, docs/JSON.md) [--dir DIR] (the shipped modules) [--replace SHADER=FILE.spv ..] [--threads N]
 //!   [--sgmap consecutive|interleaved|shuffled] (only this numbering of the subgroups instead of all
 //!   three: a wrong shader may pass) [--out FILE] [--plan] (print the dispatches, do not run)
 //!
@@ -20,8 +24,8 @@ use std::path::{Path, PathBuf};
 
 use super::def::{Kind, Shape};
 use super::exec::Numbering;
-use super::host::{self, Io, Layer, Plan, Row, Zp};
-use super::{check, Answer, Job};
+use super::host::{self, Custom, Io, Layer, Plan, Row, Zp};
+use super::{check, json, Answer, Job};
 use crate::check::repo_root;
 use crate::spec::cli::{load, peak_mib};
 use crate::spec::Verdict;
@@ -102,10 +106,12 @@ impl Modules {
     pub fn new(dir: &Path) -> Modules {
         Modules { dir: dir.into(), replace: HashMap::new(), cache: HashMap::new() }
     }
+    pub fn path(&self, name: &str) -> PathBuf {
+        self.replace.get(name).cloned().unwrap_or_else(|| self.dir.join(format!("{name}.spv")))
+    }
     fn read(&mut self, name: &str) {
         if !self.cache.contains_key(name) {
-            let p = self.replace.get(name).cloned().unwrap_or_else(|| self.dir.join(format!("{name}.spv")));
-            self.cache.insert(name.into(), load(&p));
+            self.cache.insert(name.into(), load(&self.path(name)));
         }
     }
 }
@@ -142,11 +148,22 @@ fn reasons(v: &Verdict, pad: &str) -> String {
     }
 }
 
-pub fn head(c: &Case, r: &Row) -> String {
+/// The dispatches of a case and the name of its linear kernel, or why the host has none.
+pub fn plan_of(c: &Case, custom: Option<&Custom>) -> Result<(Plan, String), String> {
+    if let Some(k) = custom {
+        return Ok((host::plan_custom(&c.layer, KERNEL.into(), k), KERNEL.into()));
+    }
+    let r = c.row()?;
+    Ok((host::plan(&c.layer, r), format!("{}{}", host::short(r.base), if c.row.is_some() { " (forced)" } else { "" })))
+}
+
+/// Name of the shader that `--kernel` gives.
+pub const KERNEL: &str = "kernel";
+
+fn head(c: &Case, kernel: &str) -> String {
     let (l, s) = (&c.layer, &c.layer.s);
     let op = if s.kind == Kind::W4 { "4w".to_string() } else { format!("8da4w {}", l.zp.name()) };
-    let f = if c.row.is_some() { " (forced)" } else { "" };
-    format!("{} {op} {} M={} N={} K={} g={} {}{f}", c.name, l.io.name(), s.m, s.n, s.k, s.g, host::short(r.base))
+    format!("{} {op} {} M={} N={} K={} g={} {kernel}", c.name, l.io.name(), s.m, s.n, s.k, s.g)
 }
 
 pub fn report(a: &Answer) -> String {
@@ -175,26 +192,29 @@ fn plan_text(p: &Plan) -> String {
 }
 
 /// Runs the cases; the text, and the number of ACCEPT, REJECT, UNKNOWN and not selected ones.
-pub fn run_table(ms: &mut Modules, cs: &[Case], threads: usize, numberings: &[Numbering], print: bool, plan_only: bool) -> (String, [usize; 4]) {
-    let (mut text, mut n) = (String::new(), [0usize; 4]);
+pub fn run_table(ms: &mut Modules, cs: &[Case], custom: Option<&Custom>, threads: usize, numberings: &[Numbering], print: bool, plan_only: bool) -> (String, [usize; 4], Vec<Result<Answer, String>>) {
+    let (mut text, mut n, mut answers) = (String::new(), [0usize; 4], vec![]);
     for c in cs {
-        let l = match c.row() {
+        let l = match plan_of(c, custom) {
             Err(e) => {
                 n[3] += 1;
                 let s = &c.layer.s;
-                format!("{} M={} N={} K={} g={}: not selected by the host: {e}\n", c.name, s.m, s.n, s.k, s.g)
+                let l = format!("{} M={} N={} K={} g={}: not selected by the host: {e}\n", c.name, s.m, s.n, s.k, s.g);
+                answers.push(Err(e));
+                l
             }
-            Ok(r) => {
-                let p = host::plan(&c.layer, r);
+            Ok((p, name)) => {
                 if plan_only {
-                    format!("{}\n{}", head(c, r), plan_text(&p))
+                    format!("{}\n{}", head(c, &name), plan_text(&p))
                 } else {
                     let a = run_case(ms, c, &p, threads, numberings);
                     if print {
                         eprintln!("{}: {:.2} s, {:.1} M instructions, peak {:.0} MiB", c.name, a.stats.seconds, a.stats.steps as f64 / 1e6, peak_mib());
                     }
                     n[match a.verdict { Verdict::Accept => 0, Verdict::Reject(_) => 1, Verdict::Unknown(_) => 2 }] += 1;
-                    format!("{}: {}", head(c, r), report(&a))
+                    let l = format!("{}: {}", head(c, &name), report(&a));
+                    answers.push(Ok(a));
+                    l
                 }
             }
         };
@@ -210,7 +230,39 @@ pub fn run_table(ms: &mut Modules, cs: &[Case], threads: usize, numberings: &[Nu
         }
         text += &t;
     }
-    (text, n)
+    (text, n, answers)
+}
+
+/// `--kernel` and what belongs to it.
+fn custom(opt: &[(String, String)]) -> Result<Option<(PathBuf, Custom)>, String> {
+    let get = |k: &str| opt.iter().find(|x| x.0 == k).map(|x| x.1.clone());
+    let own = ["--tile", "--local", "--sg", "--shared", "--constant"];
+    let Some(file) = get("--kernel") else {
+        return match opt.iter().find(|x| own.contains(&x.0.as_str())) {
+            Some(x) => Err(format!("{} needs --kernel", x.0)),
+            None => Ok(None),
+        };
+    };
+    if let Some(x) = opt.iter().find(|x| x.0 == "--row" || x.0 == "--replace") {
+        return Err(format!("{} and --kernel exclude each other", x.0));
+    }
+    let list = |k: &str, n: usize| -> Result<Vec<u32>, String> {
+        let t = get(k).ok_or(format!("--kernel needs {k}"))?;
+        let v = t.split(',').map(|x| x.parse::<u32>().map_err(|e| format!("{k} {t}: {e}"))).collect::<Result<Vec<_>, _>>()?;
+        if v.len() == n && !v.contains(&0) { Ok(v) } else { Err(format!("{k} {t}: {n} positive numbers expected")) }
+    };
+    let (t, l) = (list("--tile", 2)?, list("--local", 3)?);
+    let mut more = Default::default();
+    for (_, v) in opt.iter().filter(|x| x.0 == "--constant") {
+        let bad = || format!("--constant {v}: ID=VALUE with an ID above 6, each once");
+        let (i, x) = v.split_once('=').ok_or_else(bad)?;
+        let (i, x) = (i.parse::<u32>().map_err(|_| bad())?, x.parse::<u32>().map_err(|_| bad())?);
+        let more: &mut std::collections::HashMap<u32, u32> = &mut more;
+        if i < 7 || more.insert(i, x).is_some() {
+            return Err(bad());
+        }
+    }
+    Ok(Some((file.into(), Custom { tile: [t[0], t[1]], local: [l[0], l[1], l[2]], sg: list("--sg", 1)?[0], shared: list("--shared", 1)?[0], more })))
 }
 
 pub fn main(a: &[String]) -> i32 {
@@ -229,7 +281,8 @@ fn run(a: &[String]) -> Result<i32, String> {
     while let Some(k) = it.next() {
         match k.as_str() {
             "--plan" => flags.push(k.clone()),
-            "--op" | "--shape" | "--io" | "--zp" | "--row" | "--shapes" | "--only" | "--dir" | "--replace" | "--threads" | "--sgmap" | "--out" => {
+            "--op" | "--shape" | "--io" | "--zp" | "--row" | "--shapes" | "--only" | "--dir" | "--replace" | "--threads" | "--sgmap" | "--out" | "--json"
+            | "--kernel" | "--tile" | "--local" | "--sg" | "--shared" | "--constant" => {
                 opt.push((k.clone(), it.next().ok_or(format!("{k} needs a value"))?.clone()))
             }
             _ => return Err(format!("unknown argument {k} (see tv/src/linear/cli.rs)")),
@@ -240,6 +293,10 @@ fn run(a: &[String]) -> Result<i32, String> {
     for (_, v) in opt.iter().filter(|x| x.0 == "--replace") {
         let (n, f) = v.split_once('=').ok_or("--replace SHADER=FILE")?;
         ms.replace.insert(n.into(), f.into());
+    }
+    let custom = custom(&opt)?;
+    if let Some((f, _)) = &custom {
+        ms.replace.insert(KERNEL.into(), f.clone());
     }
     let threads = get("--threads").map(|x| x.parse::<usize>().map_err(|e| format!("{x}: {e}"))).transpose()?.unwrap_or(4);
     let numberings = match get("--sgmap") {
@@ -264,8 +321,19 @@ fn run(a: &[String]) -> Result<i32, String> {
         }
         cs
     };
-    let (text, n) = run_table(&mut ms, &cs, threads, &numberings, true, flags.iter().any(|f| f == "--plan"));
+    if custom.is_some() && cs.iter().any(|c| c.row.is_some()) {
+        return Err("a layer with row= and --kernel exclude each other".into());
+    }
+    let plan_only = flags.iter().any(|f| f == "--plan");
+    if plan_only && get("--json").is_some() {
+        return Err("--plan runs nothing, so it has no --json".into());
+    }
+    let (text, n, answers) = run_table(&mut ms, &cs, custom.as_ref().map(|c| &c.1), threads, &numberings, true, plan_only);
     if let Some(o) = get("--out") {
+        std::fs::write(&o, &text).map_err(|e| format!("{o}: {e}"))?;
+    }
+    if let Some(o) = get("--json") {
+        let text = json::result(&ms, &cs, custom.as_ref(), &numberings, &answers)?;
         std::fs::write(&o, &text).map_err(|e| format!("{o}: {e}"))?;
     }
     Ok(if n[1] > 0 { 1 } else if n[2] > 0 { 3 } else { 0 })

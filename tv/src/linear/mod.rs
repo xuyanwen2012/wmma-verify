@@ -8,6 +8,7 @@ pub mod def;
 pub mod exec;
 pub mod floats;
 pub mod host;
+pub mod json;
 pub mod val;
 
 use std::sync::atomic::{AtomicU64, Ordering};

@@ -307,3 +307,38 @@ fn regressions() {
     println!("{} cases, {holes} of them holes of the earlier version", rows.len());
     assert!(holes >= 30);
 }
+
+/// `--kernel` and `--json`: shaders that the host does not know, compiled for Vulkan 1.3 (tv/linear/kernel/build.py).
+#[test]
+fn foreign_kernels() {
+    let d = repo_root().join("tv/linear/kernel");
+    let ask = |name: &str, more: &[&str]| -> (i32, String) {
+        let out = std::env::temp_dir().join(format!("tv-{}-{name}.json", std::process::id()));
+        // the first of two values counts
+        let mut a: Vec<String> = more.iter().map(|x| x.to_string()).collect();
+        a.extend(["--tile", "128,128", "--local", "256,1,1", "--sg", "32", "--shared", "65536"].map(String::from));
+        a.extend(["--kernel".into(), d.join(format!("{name}.spv")).display().to_string()]);
+        a.extend(["--shapes".into(), d.join("shapes.txt").display().to_string(), "--json".into(), out.display().to_string()]);
+        let code = tv::linear::cli::main(&a);
+        let text = std::fs::read_to_string(&out).unwrap_or_default();
+        let _ = std::fs::remove_file(&out);
+        (code, text)
+    };
+    let count = |t: &str, x: &str| t.matches(x).count();
+    let (code, text) = ask("right", &[]);
+    assert!(code == 0 && count(&text, "\"verdict\": \"accept\"") == 4, "{text}");
+    assert!(text.contains("\"schema\": \"wmma_verify.check.v1\"") && count(&text, "\"numberings_run\": 3") == 3, "{text}");
+    assert!(text.contains(&sha256(&std::fs::read(d.join("right.spv")).unwrap())), "{text}");
+    let (code, text) = ask("subgroup-barrier", &[]);
+    assert!(code == 1 && count(&text, "\"kind\": \"race\"") == 3, "{text}");
+    // one chunk of K never comes to the barrier in the loop
+    let (code, text) = ask("no-barrier-in-loop", &[]);
+    assert!(code == 1 && count(&text, "\"kind\": \"race\"") == 2 && count(&text, "\"verdict\": \"accept\"") == 1, "{text}");
+    let (code, text) = ask("own-size", &[]);
+    assert!(code == 3 && count(&text, "\"verdict\": \"unknown\"") == 4 && text.contains("constants 0 to 2"), "{text}");
+    let (code, text) = ask("right", &["--shared", "1024"]);
+    assert!(code == 3 && text.contains("bytes of shared memory"), "{text}");
+    // usage errors: a constant that the host sets, a row of the host
+    assert_eq!(ask("right", &["--constant", "5=1"]).0, 2);
+    assert_eq!(ask("right", &["--row", "t128x128k32g24"]).0, 2);
+}

@@ -45,6 +45,8 @@ build wrong shaders also need `glslc` and `spirv-as`.
 tv/target/release/tv spec --kernels tv/variants/kernels.txt --shapes tv/variants/shapes.txt
 # 4-bit linear layers
 tv/target/release/tv linear --shapes tv/linear/shapes.txt
+# the same for a shader of your own, with the answer as JSON: docs/JSON.md
+tv/target/release/tv linear --kernel FILE.spv --tile 128,128 --local 256,1,1 --sg 32 --shared 65536 --json answer.json
 # attention
 tv/target/release/tv attn
 # the exam (also needs a build of isa/)

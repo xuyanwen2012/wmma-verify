@@ -1,0 +1,5 @@
+# Layers for a foreign 4w kernel of tile 128 x 128: one chunk of K; several, with a partial tile of M and two of N; two
+# chunks in a group
+one    4w 128 128  32 32 texture3d -
+parts  4w 129 256  96 32 texture3d -
+groups 4w 255 128 128 64 texture3d -
