@@ -1,0 +1,96 @@
+name: CI
+
+# Builds the proofs and runs the checkers. None of it needs a GPU. What does need one, the programs in
+# probes/ and the dump of the driver's machine code, is not run: isa/ checks the dump committed in
+# isa/results/780m/.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    name: proofs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install elan
+        env:
+          URL: https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+        run: |
+          curl -sSfL "$URL" -o "$RUNNER_TEMP/elan.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the proofs (a warning, such as a sorry, is an error)
+        run: lake build --wfail
+        working-directory: lean
+      - name: Compare the constants with ExecuTorch's
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-yaml
+          /usr/bin/python3 tools/check_constants.py ref/a6ac00794b
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tvgen
+          path: lean/.lake/build/bin/tvgen
+          retention-days: 1
+
+  # Some tests skip themselves without tvgen, spirv-dis or glslc, so every job gets all three.
+  test:
+    name: ${{ matrix.name }}
+    needs: lean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: tv unit and linear, dir: tv, args: --lib --bins --test linear }
+          - { name: tv item7, dir: tv, args: --test item7 }
+          - { name: tv spec, dir: tv, args: --test spec }
+          - { name: tv conv2d and host, dir: tv, args: --test conv2d --test host }
+          - { name: tv attn, dir: tv, args: --test attn --test attn_foreign }
+          - { name: isa, dir: isa, args: "" }
+          - { name: probes without a GPU, dir: probes, args: "" }
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &tools
+        name: Install SPIRV-Tools and glslc
+        run: sudo apt-get update && sudo apt-get install -y spirv-tools glslc
+      - &tvgen
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tvgen
+          path: lean/.lake/build/bin
+      - &executable
+        run: chmod +x lean/.lake/build/bin/tvgen
+      - run: cargo test --release --locked ${{ matrix.args }}
+        working-directory: ${{ matrix.dir }}
+
+  exam:
+    needs: lean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - *checkout
+      - *tools
+      - *tvgen
+      - *executable
+      - run: cargo build --release --locked
+        working-directory: tv
+      - run: cargo build --release --locked
+        working-directory: isa
+      - name: Every answer has to be the one in exam/results/now.tsv
+        run: python3 exam/run.py
