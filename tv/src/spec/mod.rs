@@ -4,6 +4,8 @@
 
 pub mod cli;
 pub mod exec;
+pub mod foreign;
+pub mod foreign_cli;
 pub mod host;
 pub mod operands;
 pub mod sym;
@@ -105,6 +107,11 @@ pub struct Stats {
     pub steps: u64,
     /// the subgroup numberings the conv shader ran with; empty: nothing in it depends on subgroups
     pub sg_maps: Vec<&'static str>,
+    /// `tv conv2d`: there was a step in fp16 that `Atoms::fp16_sums` took as right
+    pub halved: bool,
+    /// `tv conv2d`: blocks of the shader that do something, and those that no invocation came to
+    pub blocks: u64,
+    pub never: Vec<(u32, String)>,
     pub pack_s: f64,
     pub conv_s: f64,
 }

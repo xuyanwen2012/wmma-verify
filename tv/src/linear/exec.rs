@@ -208,26 +208,7 @@ pub fn sees_work_group(m: &Module) -> Option<String> {
     None
 }
 
-/// Whether the module takes its work-group size from the specialization constants 0, 1 and 2, as the
-/// host sets it (the third may be the literal 1). If it fixes the size itself, the number of work
-/// groups the host derives from its own size does not belong to it.
-pub fn size_from_constants(m: &Module) -> bool {
-    let given = |ids: &[Id]| {
-        ids.len() == 3
-            && (0..3).all(|k| {
-                let c = m.inst(ids[k as usize]);
-                c.op == op::SPEC_CONSTANT && m.spec_id(c.w[1]) == Some(k) || k == 2 && c.op == op::CONSTANT && c.w[2] == 1
-            })
-    };
-    let ids: Vec<Id> = m.insts.iter().filter(|i| i.op == op::DECORATE && i.w[1] == 11 && i.w[2] == 25).map(|i| i.w[0]).collect();
-    match ids[..] {
-        // WorkgroupSize wins over every execution mode
-        [id] => m.inst(id).op == op::SPEC_CONSTANT_COMPOSITE && given(&m.inst(id).w[2..]),
-        // LocalSizeId, which glslc writes for Vulkan 1.3
-        [] => m.insts.iter().any(|i| i.op == op::EXECUTION_MODE_ID && i.w[1] == 38 && given(&i.w[2..])),
-        _ => false,
-    }
-}
+pub use crate::spec::exec::size_from_constants;
 
 /// Everything a module can see of its dispatch, by binding.
 pub struct Iface<'a> {

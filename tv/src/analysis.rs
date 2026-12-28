@@ -606,3 +606,38 @@ pub fn image_handle_loads(m: &Module) -> Vec<(usize, Result<Vec<usize>, String>)
     }
     out
 }
+
+/// The blocks that hold more than jumps: the label, whether an instruction of it ran, and what it holds.
+pub fn blocks(m: &Module, seen: &[bool]) -> Vec<(u32, bool, String)> {
+    let mut v = vec![];
+    let mut at = 0;
+    while let Some(first) = m.insts[at..].iter().position(|i| i.op == op::LABEL).map(|k| at + k) {
+        at = first + 1;
+        let (mut n, mut ran, mut does) = (0, false, vec![]);
+        while let Some(i) = m.insts.get(at).filter(|i| i.op != op::LABEL && i.op != op::FUNCTION_END) {
+            let jump = matches!(
+                i.op,
+                op::BRANCH | op::BRANCH_CONDITIONAL | op::SWITCH | op::RETURN | op::RETURN_VALUE | op::UNREACHABLE | op::PHI
+                    | op::LOOP_MERGE | op::SELECTION_MERGE | op::LINE | op::NO_LINE | op::NOP
+            );
+            if !jump {
+                n += 1;
+                ran |= seen[at];
+            }
+            let name = op_name(i.op).unwrap_or("?");
+            let effect = matches!(
+                i.op,
+                op::CONTROL_BARRIER | op::MEMORY_BARRIER | op::STORE | op::IMAGE_WRITE | op::COOPERATIVE_MATRIX_STORE_KHR
+            );
+            if effect && !does.contains(&name) {
+                does.push(name);
+            }
+            at += 1;
+        }
+        if n > 0 {
+            let does = if does.is_empty() { String::new() } else { format!(", with {}", does.join(", ")) };
+            v.push((m.insts[first].w[0], ran, format!("{n} instructions{does}")));
+        }
+    }
+    v
+}

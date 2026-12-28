@@ -91,6 +91,8 @@ pub struct Atoms {
     /// where they are not: activation_a <= activation_b is part of the question, because the
     /// activation is a clamp
     pub ordered: bool,
+    /// steps in fp16 where the definition has fp32 are taken as right, and `Arena::halved` says that there were any
+    pub fp16_sums: bool,
 }
 
 /// Values of the atoms `PAR`, in the order of `PARAMS`. The atoms stay symbols where two
@@ -104,7 +106,7 @@ pub struct Params {
 
 impl Atoms {
     pub fn new(s: Shape) -> Self {
-        Atoms { s, bias: true, par: None, ordered: false }
+        Atoms { s, bias: true, par: None, ordered: false, fp16_sums: false }
     }
     pub fn input(&self, x: u32, y: u32, c: u32) -> u64 {
         atom(IN, x as u64 + self.s.in_w as u64 * (y as u64 + self.s.in_h as u64 * c as u64))
@@ -293,6 +295,10 @@ pub struct Arena {
     /// An operand was dropped that may be undefined for all this arena knows for sure. The values go on
     /// as computed, so that a fault is still found, but the answer is not ACCEPT.
     pub doubt: Option<String>,
+    /// `Atoms::fp16_sums`
+    fp16_sums: bool,
+    /// there was a step in fp16 that `fp16_sums` took as right; not reset by `clear`
+    pub halved: bool,
     /// `tv linear` does not tell the kinds of undefined values apart: all of them go through every
     /// operation, as poison does, and the halves of a word are kept apart.
     pub one_kind: bool,
@@ -302,7 +308,7 @@ const DUMMY: S = S::I(0);
 
 impl Arena {
     pub fn of(at: &Atoms) -> Self {
-        Arena { par: at.par, ordered: at.ordered, ..Default::default() }
+        Arena { par: at.par, ordered: at.ordered, fp16_sums: at.fp16_sums, ..Default::default() }
     }
 
     /// The upper bound `hi` of a floating-point clamp, whose result is poison if lo > hi. Whether
@@ -370,6 +376,15 @@ impl Arena {
 
     fn doubted(&mut self, why: &str) {
         self.doubt.get_or_insert_with(|| why.into());
+    }
+
+    /// A step in fp16 of tensor data where the definition has fp32.
+    fn halve(&mut self, why: &str) {
+        if self.fp16_sums {
+            self.halved = true;
+        } else {
+            self.doubted(why);
+        }
     }
 
     /// Whether a number was rounded on the way. By value: another constant that happens to be the
@@ -700,7 +715,7 @@ impl Arena {
     /// A conversion of `e` to f16: of a computed value only after `round_to_f16`.
     pub fn narrowing(&mut self, e: E) {
         if self.fp32() && !self.in_f16(e, true, 32) {
-            self.doubted("a value computed from tensor data becomes fp16 without round_to_f16: rounding is not modelled");
+            self.halve("a value computed from tensor data becomes fp16 without round_to_f16: rounding is not modelled");
         }
     }
 
@@ -712,14 +727,14 @@ impl Arena {
         if from.iter().all(|e| self.in_f16(*e, false, 32)) {
             self.halves.extend(r);
         } else {
-            self.doubted("a sum or product of tensor data is computed in fp16, where the definition has fp32: rounding is not modelled");
+            self.halve("a sum or product of tensor data is computed in fp16, where the definition has fp32: rounding is not modelled");
         }
     }
 
     /// The same for a cooperative matrix, whose element type is f16.
     pub fn narrow_mat(&mut self, m: u32) {
         if self.fp32() && self.mat_flags[m as usize] & DATA != 0 {
-            self.doubted("a cooperative-matrix sum or product of tensor data is computed in fp16, where the definition has fp32: rounding is not modelled");
+            self.halve("a cooperative-matrix sum or product of tensor data is computed in fp16, where the definition has fp32: rounding is not modelled");
         }
     }
 
