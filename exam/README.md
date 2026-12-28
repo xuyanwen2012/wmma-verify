@@ -20,7 +20,7 @@ the error. For the machine-code cases a failed check is REJECT, and an error tha
 
 | Prefix | Project | Read at | Licence | Copied |
 |---|---|---|---|---|
-| `sw-` | SentryWard, github.com/gpu-verifier/sentryward, arXiv 2612.38337 | 787247f | Apache-2.0 | nothing |
+| `sw-` | SentryWard, github.com/gpu-verifier/sentryward, arXiv 2611.33817 | 787247f | Apache-2.0 | nothing |
 | `vvl-` | Khronos Vulkan validation layers, `tests/unit/gpu_av_shared_memory_data_race*.cpp`, Copyright (c) 2026 The Khronos Group Inc., Valve Corporation, LunarG, Inc., Google, Inc. | the copy in `wt/exam-src/vvl` | Apache-2.0 | nothing |
 | `et-` | ExecuTorch, github.com/pytorch/executorch, `backends/vulkan` | the commit named in the case | BSD | the shaders in `ref/`, with their licence header; the changes are ours |
 | `own-` | items 9 to 13 of this project | the file named in the case | - | - |

@@ -14,7 +14,7 @@
 # made again in our shaders. The changed shaders come from ExecuTorch (BSD, ref/).
 
 # ------------------------------------------------------------------------------------------------
-# SentryWard (Apache-2.0, arXiv 2612.38337, github.com/gpu-verifier/sentryward 787247f)
+# SentryWard (Apache-2.0, arXiv 2611.33817, github.com/gpu-verifier/sentryward 787247f)
 # ------------------------------------------------------------------------------------------------
 [[case]]
 id = "sw-store-twice"
