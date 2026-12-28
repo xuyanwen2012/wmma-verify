@@ -33,8 +33,25 @@ const MMA: u32 = 16;
 /// maxComputeSharedMemorySize that every Vulkan device has.
 const SHARED_BYTES: u32 = 16384;
 
+/// What is allowed besides what the shipped shaders need.
+#[derive(Clone, Copy, Debug)]
+pub struct Rules {
+    /// The shared memory of the device in bytes.
+    pub shared: u32,
+    /// Integer arithmetic with RelaxedPrecision, where every number fits in 16 bits (`exec.rs` looks).
+    pub relaxed: bool,
+}
+impl Rules {
+    pub const HOST: Rules = Rules { shared: SHARED_BYTES, relaxed: false };
+}
+
 /// maxComputeWorkGroupInvocations of the devices this is for; the host asks for 32 and 64.
 const INVOCATIONS: u64 = 1024;
+
+/// Arithmetic of integers that `Rules::relaxed` allows with RelaxedPrecision.
+const ARITHMETIC: [u16; 10] = [
+    op::I_ADD, op::I_SUB, op::I_MUL, op::U_DIV, op::U_MOD, op::SHIFT_LEFT_LOGICAL, op::SHIFT_RIGHT_LOGICAL, op::BITWISE_AND, op::BITWISE_OR, op::BITWISE_XOR,
+];
 
 pub struct Iface {
     /// Work group size of the module itself, with the specialization constants of the host. The
@@ -44,10 +61,12 @@ pub struct Iface {
     pub offset: HashMap<Id, u32>,
     pub no_write: HashSet<Id>,
     pub no_read: HashSet<Id>,
+    /// Results of integer arithmetic with RelaxedPrecision.
+    pub relaxed: HashSet<Id>,
 }
 
 /// `scale_ids`: SpecIds of constants whose value the caller replaces by a formal one.
-pub fn check(p: &Prog, scale_ids: &[u32]) -> R<Iface> {
+pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
     let m = p.m;
     let of = |o: u16| m.insts.iter().filter(move |i| i.op == o);
 
@@ -73,13 +92,19 @@ pub fn check(p: &Prog, scale_ids: &[u32]) -> R<Iface> {
         }
     }
 
-    // Work group size: LocalSize, overridden by a constant decorated WorkgroupSize.
+    // Work group size: LocalSize or LocalSizeId, overridden by a constant decorated WorkgroupSize.
     let mut local = None;
     for i in of(op::EXECUTION_MODE) {
         match (i.w[1], &i.w[2..]) {
             (17, &[x, y, z]) if i.w[0] == entry.w[1] => local = Some([x, y, z]),
             // SignedZeroInfNanPreserve, RoundingModeRTE: what the domains assume anyway
             (4461 | 4462, _) => {}
+            (k, _) => return Err(format!("execution mode {k}")),
+        }
+    }
+    for i in of(op::EXECUTION_MODE_ID) {
+        match (i.w[1], &i.w[2..]) {
+            (38, &[x, y, z]) if i.w[0] == entry.w[1] => local = Some([p.const_u32(x)?, p.const_u32(y)?, p.const_u32(z)?]),
             (k, _) => return Err(format!("execution mode {k}")),
         }
     }
@@ -92,6 +117,7 @@ pub fn check(p: &Prog, scale_ids: &[u32]) -> R<Iface> {
         member.entry(i.w[0]).or_default().push((i.w[1], i.w[2], i.w.get(3).copied().unwrap_or(0)));
     }
     let builtin = |id: Id, b: u32| m.builtin(id) == Some(b);
+    let mut relaxed = HashSet::new();
     for i in of(op::DECORATE) {
         let id = i.w[0];
         match i.w[1] {
@@ -107,7 +133,13 @@ pub fn check(p: &Prog, scale_ids: &[u32]) -> R<Iface> {
             dec::RELAXED_PRECISION => {
                 let d = m.inst(id);
                 let var = if d.op == op::LOAD { d.w[2] } else { id };
-                if !builtin(var, SUBGROUP_LOCAL_INVOCATION_ID) {
+                let integer = |t: Id| match p.ty(t) {
+                    Ty::Vec { e, .. } => matches!(p.ty(*e), Ty::Int { .. }),
+                    t => matches!(t, Ty::Int { .. }),
+                };
+                if rules.relaxed && ARITHMETIC.contains(&d.op) && integer(d.w[0]) {
+                    relaxed.insert(id);
+                } else if !builtin(var, SUBGROUP_LOCAL_INVOCATION_ID) {
                     return Err(format!("RelaxedPrecision of %{id}"));
                 }
             }
@@ -190,8 +222,9 @@ pub fn check(p: &Prog, scale_ids: &[u32]) -> R<Iface> {
             }
         }
     }
-    if bytes > SHARED_BYTES {
-        return Err(format!("{bytes} bytes of shared memory, more than the {SHARED_BYTES} every device has"));
+    if bytes > rules.shared {
+        let has = if rules.shared == SHARED_BYTES { "every device has" } else { "the device has" };
+        return Err(format!("{bytes} bytes of shared memory, more than the {} {has}", rules.shared));
     }
     // Every array in a buffer has a stride (its value is checked against the element size).
     for (id, t) in &p.types {
@@ -199,5 +232,5 @@ pub fn check(p: &Prog, scale_ids: &[u32]) -> R<Iface> {
             return Err(format!("runtime array %{id} without a stride"));
         }
     }
-    Ok(Iface { local, offset, no_write, no_read })
+    Ok(Iface { local, offset, no_write, no_read, relaxed })
 }

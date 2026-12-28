@@ -33,7 +33,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use super::dom::{splitmix, Bad, Dom};
-use super::iface::{self, Iface};
+use super::iface::{self, Iface, Rules};
 use crate::interp::{sc, Prog, Ty};
 use crate::spirv::{op, op_name, Id, Inst, Module};
 use crate::value::V;
@@ -218,6 +218,15 @@ fn loops_of(m: &Module) -> Vec<Loop> {
 const MAX_STEPS: u32 = 1 << 20;
 const MAX_GROUP_OPS: u32 = 1 << 15;
 
+/// The same number in 16 bits, signed or not.
+fn fits16<F>(v: &Val<F>) -> bool {
+    match v {
+        Val::I(x) => *x < 1 << 15,
+        Val::C(xs) => xs.iter().all(fits16),
+        _ => false,
+    }
+}
+
 /// First agent number of cooperative instances.
 const COOP: u32 = 1 << 20;
 
@@ -260,9 +269,9 @@ pub struct Exec<'a, D: Dom> {
 impl<'a, D: Dom> Exec<'a, D> {
     /// `scale_ids`: the SpecIds of the float specialization constants that hold `scale`.
     /// `subgroup`: the subgroup size the host requires, None if it does not.
-    pub fn new(p: &'a Prog<'a>, d: &'a mut D, scale_ids: &[u32], scale: D::F, subgroup: Option<u32>) -> R<Self> {
+    pub fn new(p: &'a Prog<'a>, d: &'a mut D, scale_ids: &[u32], scale: D::F, subgroup: Option<u32>, rules: Rules) -> R<Self> {
         let m = p.m;
-        let face = iface::check(p, scale_ids)?;
+        let face = iface::check(p, scale_ids, rules)?;
         let one_sg = subgroup.is_some_and(|n| face.local == [n, 1, 1]);
         let mut consts: Vec<Val<D::F>> = vec![Val::Undef; m.bound as usize];
         let n = m.bound as usize;
@@ -558,6 +567,9 @@ impl<'a, D: Dom> Exec<'a, D> {
                         return Ok(());
                     }
                     let v = self.pure(i, &inv.env).map_err(|e| format!("{e}, {}", self.at(pc)))?;
+                    if self.face.relaxed.contains(&w[1]) && !(fits16(&v) && w[2..].iter().all(|x| fits16(&inv.env[*x as usize]))) {
+                        return Err(format!("an integer with RelaxedPrecision that may not fit in 16 bits, {}", self.at(pc)));
+                    }
                     inv.env[w[1] as usize] = v;
                 }
             }

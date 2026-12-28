@@ -8,6 +8,7 @@
 pub mod config;
 pub mod dom;
 pub mod exec;
+pub mod foreign;
 pub mod iface;
 pub mod special;
 
@@ -219,7 +220,7 @@ impl Verdict {
 pub const POINTS: [&str; 5] = ["races", "bounds", "coverage", "value", "numeric"];
 
 /// The specialization constants: raw words by SpecId, and the ids that hold the scale.
-fn spec_ids(xs: &[(u32, SpecVal)], c: &Case, local: [u32; 3]) -> (Spec, Vec<u32>) {
+pub(super) fn spec_ids(xs: &[(u32, SpecVal)], c: &Case, local: [u32; 3]) -> (Spec, Vec<u32>) {
     let (mut m, mut scale) = (Spec::new(), Vec::new());
     for &(id, v) in xs {
         let x = match v {
@@ -278,7 +279,7 @@ fn run_inner<D: Dom>(ms: &Modules, c: &Case, d: &mut D, inp: Inputs<D::F>, only:
     let grid = [ctx.div_ceil(v.tile_n) * v.tile_n / 4, v.head_dim / 4, c.kvh];
     let (sp, scale) = spec_ids(&ms.pack_cfg.spec, c, l);
     let p = Prog::new(&ms.pack, &sp)?;
-    let mut e = Exec::new(&p, d, &scale, inp.scale, None)?;
+    let mut e = Exec::new(&p, d, &scale, inp.scale, None, iface::Rules::HOST)?;
     e.bufs.insert(0, Buf::output("t_kt", packed, stale));
     e.bufs.insert(1, Buf::output("t_vt", packed, stale));
     e.bufs.insert(2, Buf::input("t_k", inp.k));
@@ -308,11 +309,11 @@ fn run_inner<D: Dom>(ms: &Modules, c: &Case, d: &mut D, inp: Inputs<D::F>, only:
     }
 
     // pick_prefill_gwg (SdpaCoopmat.cpp:89-108): one work group per tile of rows and head.
-    let l = [v.subgroup, 1, 1];
+    let l = v.local;
     let m = ms.prefill.get(&v.name).ok_or("no module for this variant")?;
     let (sp, scale) = spec_ids(&v.spec, c, l);
     let p = Prog::new(m, &sp)?;
-    let mut e = Exec::new(&p, d, &scale, inp.scale, Some(v.subgroup))?;
+    let mut e = Exec::new(&p, d, &scale, inp.scale, Some(v.subgroup), v.rules)?;
     let bad = e.d.bad(Bad::Unwritten);
     e.bufs.insert(0, Buf::output("t_output", c.s * c.h * v.head_dim, bad));
     e.bufs.insert(1, Buf::input("t_q", inp.q));
@@ -852,10 +853,14 @@ fn arg<'a>(a: &'a [String], k: &str) -> Option<&'a str> {
 pub const USAGE: &str = "tv attn [--shape \"VARIANT S H_q H_kv input_pos C_max\" | --shapes FILE] [--only NAME[,NAME..]] [--orders NAME[,NAME..]] [--seed N] [--jobs N] [--out FILE]
         [--variants FILE] [--variant \"prefill NAME spv=.. head_dim=.. tile_m=.. tile_n=.. subgroup=.. spec=..\"] [--prefill NAME=FILE.spv] [--pack FILE.spv]
 tv attn --special [--out FILE]
+tv attn --kernel FILE.spv ...: a prefill shader that ExecuTorch does not know, see tv/src/attn/foreign.rs
 Default modules: tv/attn_variants.txt (format there); --variant replaces its prefill lines; --prefill and --pack replace only the file of a module.";
 
 /// Exit code: 0 all ACCEPT, 1 a REJECT, 3 no REJECT but an UNKNOWN, 2 usage.
 pub fn main(a: &[String]) -> i32 {
+    if a.iter().any(|x| x == "--kernel") {
+        return foreign::main(&a[1..]);
+    }
     match cli(a) {
         Ok(c) => c,
         Err(e) => {
