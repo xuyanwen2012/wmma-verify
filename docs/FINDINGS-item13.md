@@ -61,6 +61,12 @@ constants and dispatch sizes of the host.
 - **Undefined by SPIR-V or Vulkan counts as a fault**, also where drivers agree on a result: division by 0,
   the remainder of a negative number, an index outside an array even if nothing is loaded, a clamp
   with its bounds reversed, conversion of an undefined value, misaligned matrix strides.
+- **What the shader promises the compiler, and what it leaves to the device, is not assumed** (since 2026-12-28; the
+  tool accepted these before). The answer is UNKNOWN for a loop control other than Unroll and DontUnroll (for
+  example `DependencyInfinite`), a function control Pure or Const, `Aligned` on an access, a pointer argument that
+  may alias, a barrier or a cooperative-matrix instruction that invocations reach on different ways, and a
+  work-group size in x that is not a multiple of the subgroup size. `tv spec` and `tv linear` share the code for
+  this (`tv/src/rules.rs`, `tv/src/spec/operands.rs`). No shipped shader gets another answer than before.
 
 ## Variant by variant
 

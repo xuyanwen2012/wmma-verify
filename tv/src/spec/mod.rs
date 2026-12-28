@@ -502,8 +502,7 @@ fn every_numbering(
 
 /// The module is valid with the constants of the question, not only with its defaults.
 fn valid(p: &Prog) -> Result<(), String> {
-    let bytes: Vec<u8> = p.frozen().map_err(text)?.iter().flat_map(|w| w.to_le_bytes()).collect();
-    cli::validate(&bytes).map_err(|e| format!("with the constants of this question, {e}"))
+    crate::rules::valid(p.frozen())
 }
 
 /// The text of a reason.

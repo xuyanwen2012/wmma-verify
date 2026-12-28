@@ -139,7 +139,7 @@ fn run_all<T: Send>(
                     if g.unknown.is_none() && !mach.raced {
                         finish(&mut mach, &mut g);
                     }
-                    if let (Some(e), true) = (mach.range.take(), g.viol.is_empty()) {
+                    if let (Some(e), true) = (mach.apart.take().or(mach.range.take()), g.viol.is_empty()) {
                         g.unknown.get_or_insert(e);
                     }
                     if !g.viol.is_empty() || g.steps > exec::FUEL {
@@ -258,6 +258,7 @@ fn fits(m: &Module, r: &Run) -> Result<(), String> {
         return Err("it does not take its work-group size from the constants 0 to 2, so the dispatch of the host does not belong to it".into());
     }
     let p = Prog::new(m, &r.spec).map_err(text)?;
+    crate::rules::valid(p.frozen())?;
     let l = [0, 1, 2].map(|k| r.spec.get(&k).copied().unwrap_or(0));
     if p.local != l {
         return Err(format!("its work-group size is {:?}, the host asks for {l:?}", p.local));

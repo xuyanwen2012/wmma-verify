@@ -50,7 +50,8 @@ use super::val::{mk_lin, unk, var, Ar, Mat, Word, Q, S, SC, SX, X, ZP};
 use super::def;
 use super::floats::{self, Made};
 use crate::spec::sym::{cst, Bad, Op, E, R, ZERO};
-use crate::spec::{Kind, Violation};
+use crate::spec::{operands, Kind, Violation};
+use crate::rules::{self, Lit, Trail, Way};
 use crate::spirv::{decode_string, op, op_name, Id, Inst, Module};
 
 pub mod sc {
@@ -227,6 +228,8 @@ pub struct Prog<'m> {
     label: Vec<usize>,
     coop_const: HashMap<Id, (u32, u32, bool)>,
     consts: Vec<V>,
+    /// the value of every OpSpecConstant
+    spec_word: HashMap<Id, u32>,
     func: HashMap<Id, usize>,
     glsl: Id,
     pub local: [u32; 3],
@@ -242,6 +245,9 @@ pub struct Prog<'m> {
     has_weak: bool,
     /// per instruction: what it does with cooperative matrices
     tangle: Vec<Tangle>,
+    /// there is an instruction that invocations have to execute together (a control barrier or one on
+    /// matrices), so the ways of the invocations are compared
+    tangled: bool,
     /// ids decorated RelaxedPrecision
     relaxed: Vec<bool>,
     /// ids decorated NoContraction
@@ -292,6 +298,7 @@ impl<'m> Prog<'m> {
             label: vec![0; m.bound as usize],
             coop_const: HashMap::new(),
             consts: vec![V::None; m.bound as usize],
+            spec_word: HashMap::new(),
             func: HashMap::new(),
             glsl: 0,
             local: [0; 3],
@@ -303,6 +310,7 @@ impl<'m> Prog<'m> {
             weak: vec![false; m.insts.len()],
             has_weak: false,
             tangle: vec![Tangle::No; m.insts.len()],
+            tangled: m.insts.iter().any(|i| matches!(i.op, op::CONTROL_BARRIER | op::TYPE_COOPERATIVE_MATRIX_KHR)),
             relaxed: vec![false; m.bound as usize],
             fixed: vec![false; m.bound as usize],
             made: vec![Made::Bits; m.bound as usize],
@@ -314,6 +322,7 @@ impl<'m> Prog<'m> {
         let (mut entries, mut local, mut local_id, mut wgs) = (0, None, None, None);
         let (mut nw, mut nr): (Vec<Id>, Vec<Id>) = (vec![], vec![]);
         for i in &m.insts {
+            operands::known_to_linear(m, i).map_err(Bad::Unknown)?;
             let w = &i.w;
             match i.op {
                 op::CAPABILITY if !CAPS.iter().any(|c| c.0 == w[0]) => return unk(format!("capability {}", w[0])),
@@ -421,6 +430,9 @@ impl<'m> Prog<'m> {
                 op::TYPE_VECTOR => { p.types[w[0] as usize] = Some(T::Vec(w[1], w[2])); }
                 op::TYPE_ARRAY => {
                     let n = dup(&p, w[2])?;
+                    if n == 0 {
+                        return unk("an array of length 0");
+                    }
                     p.types[w[0] as usize] = Some(T::Arr(w[1], n));
                 }
                 op::TYPE_RUNTIME_ARRAY => {
@@ -470,6 +482,7 @@ impl<'m> Prog<'m> {
                             }
                             b = *x;
                         }
+                        p.spec_word.insert(w[1], b);
                     }
                     p.consts[w[1] as usize] = V::S(match p.ty(w[0])? {
                         T::Int | T::Byte => S::I(b),
@@ -480,6 +493,7 @@ impl<'m> Prog<'m> {
                 }
                 op::CONSTANT_COMPOSITE | op::SPEC_CONSTANT_COMPOSITE => {
                     let parts: Vec<V> = w[2..].iter().map(|x| p.konst(*x)).collect::<R<_>>()?;
+                    p.fits(w[0], parts.len())?;
                     p.consts[w[1] as usize] = match p.ty(w[0])? {
                         // matrices live in the arena of a run: kept as the scalar, see `val`
                         T::Coop { rows, cols, .. } => {
@@ -566,6 +580,7 @@ impl<'m> Prog<'m> {
         if p.local.iter().any(|x| *x == 0) || p.local.iter().map(|x| *x as u64).product::<u64>() > 4096 {
             return unk(format!("work-group size {:?}", p.local));
         }
+        rules::no_alias(m, &|id| p.pointer(id))?;
         let mut bound: Vec<u32> = vec![];
         for i in m.insts.iter().filter(|i| i.op == op::VARIABLE) {
             let T::Ptr(_, t) = *p.ty(i.w[0])? else { unreachable!() };
@@ -608,6 +623,42 @@ impl<'m> Prog<'m> {
         Ok(p)
     }
 
+    /// The number of constituents of a composite has to be that of its type. (`spirv-val` compares it with
+    /// the default of a specialization constant, if at all.)
+    fn fits(&self, t: Id, n: usize) -> R<()> {
+        let want = match self.ty(t)? {
+            T::Vec(_, k) | T::Arr(_, k) => *k as usize,
+            T::Struct(ms, _) => ms.len(),
+            T::Coop { .. } => 1,
+            t => return unk(format!("a composite of type {t:?}")),
+        };
+        if n == want { Ok(()) } else { unk(format!("a composite of {n} constituents, its type has {want}")) }
+    }
+
+    /// The storage class of a value that is a pointer.
+    fn pointer(&self, id: Id) -> R<Option<u32>> {
+        Ok(if let T::Ptr(c, _) = self.ty(self.type_of(id)?)? { Some(*c) } else { None })
+    }
+
+    /// See `rules::frozen`.
+    pub fn frozen(&self) -> R<Vec<u32>> {
+        rules::frozen(self.m, &self.spec_word, &|t, id| self.lit(t, &self.konst(id)?))
+    }
+    fn lit(&self, t: Id, v: &V) -> R<Option<Lit>> {
+        if !concrete(v) {
+            return Ok(None);
+        }
+        Ok(Some(match (self.ty(t)?, v) {
+            (T::Bool, V::S(S::B(b))) => Lit::B(*b),
+            (T::Int, V::S(S::I(x))) => Lit::I(*x),
+            (T::Vec(e, _), V::C(xs)) if matches!(self.ty(*e)?, T::Bool | T::Int) => {
+                let part = |x| self.lit(*e, x)?.ok_or(Bad::Unknown("a specialization constant that is not a number".into()));
+                Lit::V(*e, xs.iter().map(part).collect::<R<_>>()?)
+            }
+            _ => return Ok(None),
+        }))
+    }
+
     /// Whether a value of the type is or contains a cooperative matrix.
     fn holds_matrix(&self, t: Id) -> bool {
         match self.types.get(t as usize) {
@@ -635,6 +686,27 @@ impl<'m> Prog<'m> {
             _ if result => Tangle::Strict,
             _ => Tangle::No,
         }
+    }
+
+    /// The first thing in the module that depends on the subgroup size or on which invocations form a
+    /// subgroup.
+    fn subgroup_use(&self) -> R<Option<String>> {
+        for i in &self.m.insts {
+            let scopes: &[Id] = match i.op {
+                op::CONTROL_BARRIER => &i.w[..2],
+                op::MEMORY_BARRIER => &i.w[..1],
+                _ => &[],
+            };
+            let mut dep = i.op == op::TYPE_COOPERATIVE_MATRIX_KHR;
+            dep |= i.op == op::VARIABLE && i.w[2] == sc::INPUT && matches!(self.m.builtin(i.w[1]), Some(36 | 38 | 40 | 41));
+            for s in scopes {
+                dep |= self.k32(*s)? == 3;
+            }
+            if dep {
+                return Ok(Some(format!("{} at word {}", name(i.op), i.word)));
+            }
+        }
+        Ok(None)
     }
 
     fn first_function(&self) -> usize {
@@ -1431,7 +1503,8 @@ struct Frame {
     cur: Id,
     prev: Id,
     res: Id,
-    loops: Vec<(Id, Id, u32)>,
+    /// `Trail::base` of the caller
+    base: usize,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -1448,8 +1521,7 @@ struct Inv {
     pc: usize,
     cur: Id,
     prev: Id,
-    /// loops being executed in the current function: (header, merge block, iteration)
-    loops: Vec<(Id, Id, u32)>,
+    trail: Trail,
     st: Status,
     lid: u32,
     sg: u32,
@@ -1606,6 +1678,9 @@ pub struct Machine<'p, 'm> {
     membar_iv: Option<u32>,
     /// why the answer is UNKNOWN unless a violation is found (accesses of unclear order)
     pub maybe: Option<String>,
+    /// An instruction for all that they may not execute together. The run goes on as if they did: a fault it
+    /// finds is one, because the other case is undefined. Without a fault the answer is UNKNOWN.
+    pub apart: Option<String>,
     /// likewise: an integer that may be infinite as a 16-bit float, float steps that may be rearranged
     pub range: Option<String>,
     pub wg: [u32; 3],
@@ -1663,22 +1738,18 @@ impl<'p, 'm> Machine<'p, 'm> {
         let n = p.local.iter().product::<u32>();
         let sg_size = match d.sg_size {
             Some(s) if s == 0 || n % s != 0 => return unk(format!("work-group size {n} is not a multiple of the subgroup size {s}")),
-            Some(s) => s,
+            Some(s) => {
+                // VUID-VkPipelineShaderStageCreateInfo-module-08987, and the same for full subgroups
+                if p.local[0] % s != 0 {
+                    if let Some(i) = p.subgroup_use()? {
+                        return unk(format!("{i} depends on subgroups, and the work-group size in x, {}, is not a multiple of the subgroup size {s}", p.local[0]));
+                    }
+                }
+                s
+            }
             None => {
-                for i in &p.m.insts {
-                    let scopes: &[Id] = match i.op {
-                        op::CONTROL_BARRIER => &i.w[..2],
-                        op::MEMORY_BARRIER => &i.w[..1],
-                        _ => &[],
-                    };
-                    let mut dep = i.op == op::TYPE_COOPERATIVE_MATRIX_KHR;
-                    dep |= i.op == op::VARIABLE && i.w[2] == sc::INPUT && matches!(p.m.builtin(i.w[1]), Some(36 | 38 | 40 | 41));
-                    for s in scopes {
-                        dep |= p.k32(*s)? == 3;
-                    }
-                    if dep {
-                        return unk(format!("{} at word {} depends on subgroups, and the subgroup size of this dispatch is not known", name(i.op), i.word));
-                    }
+                if let Some(i) = p.subgroup_use()? {
+                    return unk(format!("{i} depends on subgroups, and the subgroup size of this dispatch is not known"));
                 }
                 1
             }
@@ -1697,7 +1768,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     pc: 0,
                     cur: 0,
                     prev: 0,
-                    loops: vec![],
+                    trail: Trail::default(),
                     st: Status::Run,
                     lid,
                     sg: place[lid as usize].0,
@@ -1718,6 +1789,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             partial: vec![],
             membar_iv: None,
             maybe: None,
+            apart: None,
             range: None,
             wg: [0; 3],
             out: vec![],
@@ -1756,6 +1828,7 @@ impl<'p, 'm> Machine<'p, 'm> {
         self.partial.clear();
         self.membar_iv = None;
         self.maybe = None;
+        self.apart = None;
         self.range = None;
         let u = self.ar.undefined("shared memory that no invocation wrote");
         self.shared.fill(S::U(u));
@@ -1776,7 +1849,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             inv.regs.fill(V::None);
             inv.mem.fill(V::S(S::U(undef)));
             inv.frames.clear();
-            inv.loops.clear();
+            inv.trail.clear();
             inv.coop = [0; 2];
             inv.st = Status::Run;
             inv.prev = 0;
@@ -1838,6 +1911,10 @@ impl<'p, 'm> Machine<'p, 'm> {
             self.coop.iter_mut().flatten().for_each(|c| c.clear());
             self.invs.iter_mut().for_each(|i| i.coop = [0; 2]);
             let done = self.invs.iter().filter(|i| i.st == Status::Done).count();
+            // Reported as UNKNOWN; the run goes on as if the barrier had worked, to find what is wrong anyway.
+            // Once some have returned before the others, that is the fault, and there is nothing to compare.
+            let uniform = self.returned.is_some() || (done > 0 && done < self.invs.len()) || self.converged();
+            self.invs.iter_mut().for_each(|i| i.trail.log.clear());
             if done == self.invs.len() {
                 return Ok(());
             }
@@ -1873,6 +1950,10 @@ impl<'p, 'm> Machine<'p, 'm> {
                     return Ok(());
                 }
             }
+            if !uniform {
+                let t = format!("the invocations of the work group reach {} on different ways, and nothing promises that they execute it together", self.at(b));
+                self.apart.get_or_insert(t);
+            }
             self.iv += 1;
             if class == Class::Full {
                 self.epoch += 1;
@@ -1880,6 +1961,25 @@ impl<'p, 'm> Machine<'p, 'm> {
                 self.partial.push(b);
             }
         }
+    }
+
+    /// `rules::converged` for all invocations. Returns whether they are at one dynamic instance again;
+    /// instructions that a subgroup did not provably execute together make the answer UNKNOWN (`apart`).
+    fn converged(&mut self) -> bool {
+        if !self.p.tangled {
+            return true;
+        }
+        let logs: Vec<&[Way]> = self.invs.iter().map(|i| &i.trail.log[..]).collect();
+        let sg: Vec<u32> = self.invs.iter().map(|i| i.sg).collect();
+        let (uniform, why) = rules::converged(&logs, &sg);
+        if let Some((f, j, pc)) = why {
+            let t = format!(
+                "invocations {} and {} of subgroup {} reach {} on different ways, and nothing promises that they execute it together",
+                self.invs[f].lid, self.invs[j].lid, self.invs[j].sg, self.at(pc as usize)
+            );
+            self.apart.get_or_insert(t);
+        }
+        uniform
     }
 
     fn barrier_class(&self, pc: usize) -> R<Class> {
@@ -2443,9 +2543,7 @@ impl<'p, 'm> Machine<'p, 'm> {
         inv.prev = inv.cur;
         inv.cur = target;
         inv.pc = at + 1;
-        if let Some(i) = inv.loops.iter().position(|l| l.1 == target) {
-            inv.loops.truncate(i);
-        }
+        inv.trail.jump(target, self.p.tangled);
         let mut news = Vec::new();
         let prev = inv.prev;
         while m.insts[self.invs[k].pc].op == op::PHI {
@@ -2474,6 +2572,7 @@ impl<'p, 'm> Machine<'p, 'm> {
         let inv = &mut self.invs[k];
         let Some(r) = self.coop[inv.sg as usize][stream].get(inv.coop[stream]) else { return Same::First };
         inv.coop[stream] += 1;
+        inv.trail.log.push(Way::Tangled(pc as u32));
         match r.pc == pc && r.path == path_of(inv) {
             true if r.ops == ops => Same::Yes(r.res),
             true => Same::Operands(r.res),
@@ -2483,6 +2582,7 @@ impl<'p, 'm> Machine<'p, 'm> {
     fn record(&mut self, k: usize, stream: usize, pc: usize, ops: [u64; 4], res: u32) {
         let inv = &mut self.invs[k];
         inv.coop[stream] += 1;
+        inv.trail.log.push(Way::Tangled(pc as u32));
         let path = path_of(inv);
         self.coop[inv.sg as usize][stream].push(CoopRec { pc, path, ops, res });
     }
@@ -2768,13 +2868,15 @@ impl<'p, 'm> Machine<'p, 'm> {
                 return Ok(false);
             }
             match i.op {
-                op::SELECTION_MERGE | op::LINE | op::NO_LINE | op::NOP => {}
+                // the controls are hints only: `operands::known`
+                op::LINE | op::NO_LINE | op::NOP => {}
+                op::SELECTION_MERGE => {
+                    let inv = &mut self.invs[k];
+                    inv.trail.selection(inv.cur, w[0]);
+                }
                 op::LOOP_MERGE => {
                     let inv = &mut self.invs[k];
-                    match inv.loops.last_mut() {
-                        Some(l) if l.0 == inv.cur => l.2 += 1,
-                        _ => inv.loops.push((inv.cur, w[0], 0)),
-                    }
+                    inv.trail.enter_loop(inv.cur, w[0], w[1]);
                 }
                 op::BRANCH => self.jump(k, w[0])?,
                 op::BRANCH_CONDITIONAL | op::SWITCH => {
@@ -2790,6 +2892,9 @@ impl<'p, 'm> Machine<'p, 'm> {
                         }
                         _ => return unk("control flow that depends on tensor data"),
                     };
+                    if p.tangled {
+                        self.invs[k].trail.branch(t);
+                    }
                     self.jump(k, t)?;
                 }
                 op::RETURN | op::RETURN_VALUE => {
@@ -2804,7 +2909,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                             inv.pc = f.pc;
                             inv.cur = f.cur;
                             inv.prev = f.prev;
-                            inv.loops = f.loops;
+                            inv.trail.ret(f.base, p.tangled);
                             if let Some(v) = v {
                                 inv.regs[f.res as usize] = v;
                             }
@@ -2828,7 +2933,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     if m.insts[at].op != op::LABEL {
                         return unk("a function without a body");
                     }
-                    inv.frames.push(Frame { pc: inv.pc, cur: inv.cur, prev: inv.prev, res: w[1], loops: std::mem::take(&mut inv.loops) });
+                    inv.frames.push(Frame { pc: inv.pc, cur: inv.cur, prev: inv.prev, res: w[1], base: inv.trail.call() });
                     inv.cur = m.insts[at].w[0];
                     inv.prev = 0;
                     inv.pc = at + 1;
@@ -3341,14 +3446,8 @@ enum Class {
     NotWorkgroup,
 }
 
-/// The dynamic position of an invocation: call sites and iterations of the enclosing loops.
+/// See `Trail::path`.
 fn path_of(i: &Inv) -> Vec<u32> {
-    let mut v = Vec::new();
-    for f in &i.frames {
-        v.push(f.pc as u32);
-        v.extend(f.loops.iter().flat_map(|l| [l.0, l.2]));
-        v.push(u32::MAX);
-    }
-    v.extend(i.loops.iter().flat_map(|l| [l.0, l.2]));
-    v
+    let frames: Vec<(usize, usize)> = i.frames.iter().map(|f| (f.pc, f.base)).collect();
+    i.trail.path(&frames)
 }

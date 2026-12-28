@@ -338,6 +338,9 @@ fn foreign_kernels() {
     assert!(code == 3 && count(&text, "\"verdict\": \"unknown\"") == 4 && text.contains("constants 0 to 2"), "{text}");
     let (code, text) = ask("right", &["--shared", "1024"]);
     assert!(code == 3 && text.contains("bytes of shared memory"), "{text}");
+    // a subgroup does not lie in one row of the work group
+    let (code, text) = ask("right", &["--local", "16,16,1"]);
+    assert!(code == 3 && text.contains("is not a multiple of the subgroup size"), "{text}");
     // usage errors: a constant that the host sets, a row of the host
     assert_eq!(ask("right", &["--constant", "5=1"]).0, 2);
     assert_eq!(ask("right", &["--row", "t128x128k32g24"]).0, 2);

@@ -150,7 +150,39 @@ def zero_scalars(up, down):
 
 
 # name: (module, {file: edits})
+HELP = "uint zz = 0u;\nvoid help() {\n  if ((gl_LocalInvocationID.x & 1u) == 0u) {\n    zz += 1u;%s\n  }\n  zz += 2u;\n}\n"
+MMA = "        [[unroll]] for (uint i = 0; i < MMAS_PER_SG_M; ++i) {\n          result[i][j] = coopMatMulAdd(matA[i], matB, result[i][j]);\n        }\n"
+
+
+def ways(leave):
+    """A barrier after a function that half of the invocations leave with `leave`."""
+    return {BODY4: [(START, HELP % leave + START + "  help();\n" + WAIT)]}
+
+
 GLSL = {
+    # ---- a promise to the compiler that the interpreter does not need and cannot check
+    "promise-loop": (W4, {BODY4: [("  for (chunk = 0; chunk + 1u", "  [[dependency_infinite]] for (chunk = 0; chunk + 1u")]}),
+    "promise-aligned": (W4, {}),
+    # ---- an instruction for all, reached on ways that nothing brings together before it
+    "ways-barrier": (W4, ways("\n    return;")),
+    "ways-barrier-control": (W4, ways("")),
+    "ways-product": (
+        W4,
+        {
+            BODY4: [
+                (START, "uint zz = 0u;\n" + START),
+                (
+                    MMA,
+                    "        if (gl_SubgroupID == 0u) {\n          if ((gl_SubgroupInvocationID & 1u) == 0u) { zz += 1u; }\n"
+                    + MMA
+                    + "        } else {\n"
+                    + MMA
+                    + "        }\n",
+                    0,
+                ),
+            ]
+        },
+    ),
     # ---- subgroups in a shader for which the host asks for no subgroup size
     # found in review: adjacent blocks of eight weights swapped if the subgroup has more than one lane
     "sg-pack": (PK, {MAIN: [(VERSION, VERSION + SUBGROUPS), (LOAD, LOAD.replace("k8,", "k8 ^ int(gl_SubgroupSize > 1u),"))]}),
@@ -652,7 +684,7 @@ GLSL = {
     "non-writable": (QB, {}),
     "non-readable": (W4, {}),
 }
-PLAIN = {"coop-copy", "coop-arith", "plain-control"}
+PLAIN = {"coop-copy", "coop-arith", "plain-control", "ways-barrier", "ways-barrier-control", "ways-product"}
 
 
 def relaxed(d):
@@ -689,7 +721,13 @@ def semantics(value, scope=2):
     return f
 
 
+def aligned(d):
+    """The loads of shared memory promise an alignment of 4096 bytes."""
+    return re.sub(r"(OpLoad %\w+ %\w+) MakePointerVisible\|NonPrivatePointer ", r"\1 Aligned|MakePointerVisible|NonPrivatePointer 4096 ", d)
+
+
 ASM = {
+    "promise-aligned": aligned,
     "coop-unsigned-sum": unsigned_sum,
     "barrier-no-semantics": semantics(0),
     "barrier-acquire": semantics(0x102),

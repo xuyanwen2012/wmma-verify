@@ -190,3 +190,10 @@ relaxed-correction/large | relaxed-correction | linear | 8da4w 128 64 16384 8192
 relaxed/large | relaxed | pack | 4w 128 512 544 32 texture3d - | UNKNOWN | does not fit in 16 bits | ACCEPT
 # item 14: a product of the definition's fp32 computed in fp16 (old: the joined tool at 8bd9b4d)
 fp16-product | fp16-product | linear | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | in fp16, where the definition has fp32 | ACCEPT
+# 2026-12-28: checks that `tv spec` had and `tv linear` had not (old: the public tool at 5000edf). A promise to the
+# compiler that is false or cannot be checked; an instruction that the invocations reach on different ways.
+promise-loop | promise-loop | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | loop control 0x4 | ACCEPT
+promise-aligned | promise-aligned | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | Aligned 4096 cannot be checked | ACCEPT
+ways-barrier | ways-barrier | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | reach OpControlBarrier at word | ACCEPT
+ways-barrier-control | ways-barrier-control | linear | 4w 129 128 96 32 texture3d - | ACCEPT |  | ACCEPT
+ways-product | ways-product | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | on different ways | ACCEPT

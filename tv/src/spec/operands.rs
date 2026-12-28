@@ -1,4 +1,4 @@
-//! Every operand word of every instruction, for `tv spec`.
+//! Every operand word of every instruction, for `tv spec` and, with the additions of `known_to_linear`, `tv linear`.
 //!
 //! An operand that the interpreter (`exec.rs`) accepts and never reads may be a promise to the compiler
 //! ("no dependencies between iterations", "no side effects", "aligned to 4096 bytes"). If the promise is
@@ -138,6 +138,18 @@ pub fn known(m: &Module, i: &Inst) -> Result<(), String> {
         // no arm in `Machine::run`: UNKNOWN when executed
         UNREACHABLE | KILL | SAMPLED_IMAGE | IMAGE_READ | U_CONVERT | S_CONVERT => Ok(()),
         _ => no(NO_ENTRY.into()),
+    }
+}
+
+/// `known` for `tv linear`, which executes a little more:
+/// - OpExtension SPV_KHR_integer_dot_product. OpSDotAccSat: operands and packed format used.
+/// - OpVectorExtractDynamic, OpVectorInsertDynamic, OpMatrixTimesScalar: operands used, or UNKNOWN when executed.
+/// - OpCooperativeMatrixMulAddKHR: cooperative matrix operands used (`linear::exec`: none, or all four signed).
+pub fn known_to_linear(m: &Module, i: &Inst) -> Result<(), String> {
+    match i.op {
+        op::EXTENSION if decode_string(&i.w).0 == "SPV_KHR_integer_dot_product" => Ok(()),
+        op::S_DOT_ACC_SAT | op::COOPERATIVE_MATRIX_MUL_ADD_KHR | op::VECTOR_EXTRACT_DYNAMIC | op::VECTOR_INSERT_DYNAMIC | op::MATRIX_TIMES_SCALAR => Ok(()),
+        _ => known(m, i),
     }
 }
 const NO_ENTRY: &str = "no entry for this opcode";

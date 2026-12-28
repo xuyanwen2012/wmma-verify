@@ -8,6 +8,7 @@ pub mod interp;
 pub mod kernel;
 pub mod linear;
 pub mod num;
+pub mod rules;
 pub mod conv2d;
 pub mod spec;
 pub mod variant_events;

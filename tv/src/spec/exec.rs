@@ -51,6 +51,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use super::sym::{cst, Arena, Atoms, Bad, Kind as Undefined, Mat, Op, E, R, S, ZERO};
 use super::{operands, Kind, Violation};
+use crate::rules::{self, Lit, Trail, Way};
 use crate::spirv::{decode_string, op, op_name, Id, Inst, Module};
 
 pub mod sc {
@@ -580,7 +581,7 @@ impl<'m> Prog<'m> {
         if nw.iter().chain(&nr).any(|x| m.inst(*x).op != op::VARIABLE && !pointees.contains(x)) {
             return unk("NonWritable or NonReadable on a member of something that is not the block of a variable");
         }
-        p.no_alias()?;
+        crate::rules::no_alias(m, &|id| p.pointer(id))?;
         let mut out = 0;
         for i in m.insts.iter().filter(|i| i.op == op::VARIABLE) {
             let T::Ptr(_, t) = *p.ty(i.w[0])? else { unreachable!() };
@@ -637,89 +638,28 @@ impl<'m> Prog<'m> {
         if n == want { Ok(()) } else { unk(format!("a composite of {n} constituents, its type has {want}")) }
     }
 
-    /// "The consumer is free to assume aliasing is not present between memory object declarations": an
-    /// OpVariable and an OpFunctionParameter of pointer type are such declarations. The interpreter gives
-    /// the result with aliasing. So a function may not get one variable through two of its parameters, nor
-    /// a pointer to memory that it also reaches without the parameter. (Two parameters of the caller are
-    /// different variables for the same reason. Two variables are different memory, except on one binding:
-    /// see the output below; the other bindings are only read, as are the storage classes not listed.)
-    fn no_alias(&self) -> R<()> {
-        let base = |mut id: Id| loop {
-            let i = self.m.inst(id);
-            match i.op {
-                op::ACCESS_CHAIN | op::IN_BOUNDS_ACCESS_CHAIN | op::COPY_OBJECT => id = i.w[2],
-                _ => return id,
-            }
-        };
-        for i in self.m.insts.iter().filter(|i| i.op == op::FUNCTION_CALL) {
-            let mut seen = vec![];
-            for a in &i.w[3..] {
-                let T::Ptr(sc, _) = *self.ty(self.type_of(*a)?)? else { continue };
-                if matches!(sc, sc::PRIVATE | sc::WORKGROUP | sc::STORAGE_BUFFER) {
-                    return unk(format!("{} at word {}: a pointer to a global variable as an argument, which may alias it", name(i.op), i.word));
-                }
-                if sc == sc::FUNCTION && seen.contains(&base(*a)) {
-                    return unk(format!("{} at word {}: two pointers to one variable, which the compiler may take as different", name(i.op), i.word));
-                }
-                seen.push(base(*a));
-            }
-        }
-        Ok(())
+    /// The storage class of a value that is a pointer.
+    fn pointer(&self, id: Id) -> R<Option<u32>> {
+        Ok(if let T::Ptr(c, _) = self.ty(self.type_of(id)?)? { Some(*c) } else { None })
     }
 
-    /// The module with the constants of the question in place of its specialization constants, to be
-    /// validated: `spirv-val` looks only at the defaults of the module itself, so the length of an array or
-    /// the size of a matrix may break a rule that it did not see. OpSpecConstantOp becomes its value; one
-    /// that is undefined stays, which is valid too.
+    /// See `rules::frozen`.
     pub fn frozen(&self) -> R<Vec<u32>> {
-        let m = self.m;
-        let (mut out, mut bound) = (m.head.to_vec(), m.bound);
-        let put = |out: &mut Vec<u32>, o: u16, w: &[u32]| {
-            out.push((w.len() as u32 + 1) << 16 | o as u32);
-            out.extend(w);
-        };
-        for i in &m.insts {
-            let w = &i.w;
-            match i.op {
-                op::DECORATE if w[1] == 1 => {}
-                op::SPEC_CONSTANT => put(&mut out, op::CONSTANT, &[w[0], w[1], self.spec_word[&w[1]]]),
-                op::SPEC_CONSTANT_TRUE | op::SPEC_CONSTANT_FALSE => {
-                    let V::S(S::B(b)) = self.konst(w[1])? else { return unk("a boolean specialization constant") };
-                    put(&mut out, if b { op::CONSTANT_TRUE } else { op::CONSTANT_FALSE }, &w[..2]);
-                }
-                op::SPEC_CONSTANT_COMPOSITE => put(&mut out, op::CONSTANT_COMPOSITE, w),
-                op::SPEC_CONSTANT_OP => {
-                    let v = self.konst(w[1])?;
-                    if !concrete(&v) || !self.freeze(w[0], w[1], &v, &mut bound, &mut |o, w| put(&mut out, o, w))? {
-                        put(&mut out, i.op, w);
-                    }
-                }
-                _ => put(&mut out, i.op, w),
-            }
-        }
-        out[3] = bound;
-        Ok(out)
+        rules::frozen(self.m, &self.spec_word, &|t, id| self.lit(t, &self.konst(id)?))
     }
-
-    /// The constant `id` of type `t` with the value `v`. False: a type it is not done for.
-    fn freeze(&self, t: Id, id: Id, v: &V, bound: &mut u32, put: &mut dyn FnMut(u16, &[u32])) -> R<bool> {
-        match (self.ty(t)?, v) {
-            (T::Bool, V::S(S::B(b))) => put(if *b { op::CONSTANT_TRUE } else { op::CONSTANT_FALSE }, &[t, id]),
-            (T::Int, V::S(S::I(x))) => put(op::CONSTANT, &[t, id, *x]),
-            (T::Vec(e, _), V::C(xs)) if matches!(self.ty(*e)?, T::Bool | T::Int) => {
-                let mut w = vec![t, id];
-                for x in xs.iter() {
-                    *bound += 1;
-                    w.push(*bound - 1);
-                    if !self.freeze(*e, *bound - 1, x, bound, put)? {
-                        return unk("a specialization constant that is not a number");
-                    }
-                }
-                put(op::CONSTANT_COMPOSITE, &w);
-            }
-            _ => return Ok(false),
+    fn lit(&self, t: Id, v: &V) -> R<Option<Lit>> {
+        if !concrete(v) {
+            return Ok(None);
         }
-        Ok(true)
+        Ok(Some(match (self.ty(t)?, v) {
+            (T::Bool, V::S(S::B(b))) => Lit::B(*b),
+            (T::Int, V::S(S::I(x))) => Lit::I(*x),
+            (T::Vec(e, _), V::C(xs)) if matches!(self.ty(*e)?, T::Bool | T::Int) => {
+                let part = |x| self.lit(*e, x)?.ok_or(Bad::Unknown("a specialization constant that is not a number".into()));
+                Lit::V(*e, xs.iter().map(part).collect::<R<_>>()?)
+            }
+            _ => return Ok(None),
+        }))
     }
 
     /// Whether a value of the type is or contains a cooperative matrix.
@@ -1598,33 +1538,8 @@ struct Frame {
     cur: Id,
     prev: Id,
     res: Id,
-    /// `Inv::base` of the caller
+    /// `Trail::base` of the caller
     base: usize,
-}
-
-/// A structured loop or selection that an invocation has entered and not left.
-#[derive(Clone, Copy)]
-struct Open {
-    header: Id,
-    merge: Id,
-    /// the continue target of a loop, 0 for a selection
-    cont: Id,
-    /// iteration of a loop
-    iter: u32,
-}
-
-/// An entry of `Inv::log`. Between two barriers, invocations that start at one dynamic instance and have
-/// the same log so far are at the same one.
-#[derive(Clone, Copy, PartialEq, Debug)]
-enum Way {
-    /// a conditional branch or switch went to `to`, with `depth` open constructs
-    Branch { to: Id, depth: u32 },
-    /// left a construct through its merge block; this many stay open
-    Merge(u32),
-    /// left constructs in another way (`continue`, next iteration, return); this many stay open
-    Leave(u32),
-    /// executed an instruction that the subgroup has to execute together
-    Tangled(u32),
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -1641,11 +1556,7 @@ struct Inv {
     pc: usize,
     cur: Id,
     prev: Id,
-    /// the open constructs, outermost first; those of the current function start at `base`
-    open: Vec<Open>,
-    base: usize,
-    /// the way taken since the last barrier
-    log: Vec<Way>,
+    trail: Trail,
     st: Status,
     lid: u32,
     sg: u32,
@@ -1944,9 +1855,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     pc: 0,
                     cur: 0,
                     prev: 0,
-                    open: vec![],
-                    base: 0,
-                    log: vec![],
+                    trail: Trail::default(),
                     st: Status::Run,
                     lid,
                     sg: places[lid as usize].0,
@@ -2030,9 +1939,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             inv.regs.fill(V::None);
             inv.mem.fill(V::S(S::U(undef)));
             inv.frames.clear();
-            inv.open.clear();
-            inv.base = 0;
-            inv.log.clear();
+            inv.trail.clear();
             inv.coop = [0; 2];
             inv.st = Status::Run;
             inv.prev = 0;
@@ -2107,7 +2014,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             }
             // Reported as UNKNOWN; the run goes on as if the barrier had worked, to find what is wrong anyway.
             let uniform = self.converged();
-            self.invs.iter_mut().for_each(|i| i.log.clear());
+            self.invs.iter_mut().for_each(|i| i.trail.log.clear());
             let done = self.invs.iter().filter(|i| i.st == Status::Done).count();
             if done == self.invs.len() {
                 return Ok(());
@@ -2153,74 +2060,15 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
     }
 
-    /// Compares the ways of all invocations since the last barrier, where they were at one dynamic
-    /// instance (so all open constructs were entered uniformly). Returns whether they are at one again;
+    /// `rules::converged` for all invocations. Returns whether they are at one dynamic instance again;
     /// instructions that a subgroup did not provably execute together make the answer UNKNOWN (`maybe`).
     fn converged(&mut self) -> bool {
         if !self.p.tangled {
             return true;
         }
-        let logs: Vec<&[Way]> = self.invs.iter().map(|i| &i.log[..]).collect();
-        let mut at = vec![0; logs.len()];
-        let mut why = None;
-        let uniform = loop {
-            // uniform here: as far as all logs agree
-            let mut same = logs[0].len() - at[0];
-            for (l, a) in logs.iter().zip(&at) {
-                same = logs[0][at[0]..at[0] + same].iter().zip(&l[*a..]).take_while(|(x, y)| x == y).count();
-            }
-            at.iter_mut().for_each(|a| *a += same);
-            if logs.iter().zip(&at).all(|(l, a)| l.len() == *a) {
-                break true;
-            }
-            // The first difference is a conditional branch, because a way is determined by its branches.
-            // Any other one (or a log that ends) is an error of this tool, and is not taken as uniform.
-            let mut depth = u32::MAX;
-            for (l, a) in logs.iter().zip(&at) {
-                match l.get(*a) {
-                    Some(Way::Branch { depth: d, .. }) if depth == u32::MAX || depth == *d => depth = *d,
-                    _ => depth = 0,
-                }
-            }
-            // the innermost construct that all of them leave through its merge block
-            let mut left = vec![0; depth as usize];
-            let mut to = vec![vec![0; logs.len()]; depth as usize];
-            for (k, (l, a)) in logs.iter().zip(&at).enumerate() {
-                let mut low = depth;
-                for (n, w) in l[*a..].iter().enumerate() {
-                    match w {
-                        Way::Merge(d) if *d < low => {
-                            low = *d;
-                            left[low as usize] += 1;
-                            to[low as usize][k] = a + n + 1;
-                        }
-                        Way::Leave(d) if *d < low => low = *d,
-                        _ => {}
-                    }
-                    if low == 0 {
-                        break;
-                    }
-                }
-            }
-            let merge = left.iter().rposition(|n| *n == logs.len());
-            let end: Vec<usize> = match merge {
-                Some(d) => std::mem::take(&mut to[d]),
-                None => logs.iter().map(|l| l.len()).collect(),
-            };
-            // On the way there, invocations of a subgroup are together as long as their ways are the same.
-            for j in 0..logs.len() {
-                let f = self.invs.iter().position(|i| i.sg == self.invs[j].sg).unwrap();
-                let (x, y) = (&logs[f][at[f]..end[f]], &logs[j][at[j]..end[j]]);
-                let same = x.iter().zip(y).take_while(|(x, y)| x == y).count();
-                if let Some(Way::Tangled(pc)) = x[same..].iter().chain(&y[same..]).find(|w| matches!(w, Way::Tangled(_))) {
-                    why.get_or_insert((f, j, *pc));
-                }
-            }
-            at = end;
-            if merge.is_none() {
-                break false;
-            }
-        };
+        let logs: Vec<&[Way]> = self.invs.iter().map(|i| &i.trail.log[..]).collect();
+        let sg: Vec<u32> = self.invs.iter().map(|i| i.sg).collect();
+        let (uniform, why) = rules::converged(&logs, &sg);
         if let Some((f, j, pc)) = why {
             let t = format!(
                 "invocations {} and {} of subgroup {} reach {} on different ways, and nothing promises that they execute it together",
@@ -2266,7 +2114,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             for k in &of {
                 self.invs[*k].st = Status::Run;
                 // judged with the rest of the way: `converged`
-                self.invs[*k].log.push(Way::Tangled(b as u32));
+                self.invs[*k].trail.log.push(Way::Tangled(b as u32));
             }
             any = true;
         }
@@ -2885,14 +2733,7 @@ impl<'p, 'm> Machine<'p, 'm> {
         inv.prev = inv.cur;
         inv.cur = target;
         inv.pc = at + 1;
-        // Out of a construct to its merge block, or inside a loop to its continue target or header. A block
-        // declares its merge block alone, and the innermost open one is meant.
-        if let Some(i) = inv.open[inv.base..].iter().rposition(|o| o.merge == target) {
-            inv.leave(inv.base + i, self.p.tangled, Way::Merge);
-        }
-        if let Some(i) = inv.open[inv.base..].iter().rposition(|o| o.cont != 0 && (o.cont == target || o.header == target)) {
-            inv.leave(inv.base + i + 1, self.p.tangled, Way::Leave);
-        }
+        inv.trail.jump(target, self.p.tangled);
         let mut news = Vec::new();
         let prev = inv.prev;
         while m.insts[self.invs[k].pc].op == op::PHI {
@@ -2921,7 +2762,7 @@ impl<'p, 'm> Machine<'p, 'm> {
         let inv = &mut self.invs[k];
         let Some(r) = self.coop[inv.sg as usize][stream].get(inv.coop[stream]) else { return Same::First };
         inv.coop[stream] += 1;
-        inv.log.push(Way::Tangled(pc as u32));
+        inv.trail.log.push(Way::Tangled(pc as u32));
         match r.pc == pc && r.path == path_of(inv) {
             true if r.ops == ops => Same::Yes(r.res),
             true => Same::Operands(r.res),
@@ -2931,7 +2772,7 @@ impl<'p, 'm> Machine<'p, 'm> {
     fn record(&mut self, k: usize, stream: usize, pc: usize, ops: [u64; 4], res: u32) {
         let inv = &mut self.invs[k];
         inv.coop[stream] += 1;
-        inv.log.push(Way::Tangled(pc as u32));
+        inv.trail.log.push(Way::Tangled(pc as u32));
         let path = path_of(inv);
         self.coop[inv.sg as usize][stream].push(CoopRec { pc, path, ops, res, own: [None; 3] });
     }
@@ -3259,15 +3100,11 @@ impl<'p, 'm> Machine<'p, 'm> {
                 op::LINE | op::NO_LINE | op::NOP => {}
                 op::SELECTION_MERGE => {
                     let inv = &mut self.invs[k];
-                    inv.open.push(Open { header: inv.cur, merge: w[0], cont: 0, iter: 0 });
+                    inv.trail.selection(inv.cur, w[0]);
                 }
                 op::LOOP_MERGE => {
                     let inv = &mut self.invs[k];
-                    let cur = inv.cur;
-                    match inv.open[inv.base..].last_mut() {
-                        Some(l) if l.cont != 0 && l.header == cur => l.iter += 1,
-                        _ => inv.open.push(Open { header: cur, merge: w[0], cont: w[1], iter: 0 }),
-                    }
+                    inv.trail.enter_loop(inv.cur, w[0], w[1]);
                 }
                 op::BRANCH => self.jump(k, w[0])?,
                 op::BRANCH_CONDITIONAL | op::SWITCH => {
@@ -3285,8 +3122,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                         _ => return unk("control flow that depends on tensor data, or on the sign of a zero"),
                     };
                     if p.tangled {
-                        let inv = &mut self.invs[k];
-                        inv.log.push(Way::Branch { to: t, depth: inv.open.len() as u32 });
+                        self.invs[k].trail.branch(t);
                     }
                     self.jump(k, t)?;
                 }
@@ -3302,8 +3138,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                             inv.pc = f.pc;
                             inv.cur = f.cur;
                             inv.prev = f.prev;
-                            inv.leave(inv.base, p.tangled, Way::Leave);
-                            inv.base = f.base;
+                            inv.trail.ret(f.base, p.tangled);
                             if let Some(v) = v {
                                 // the result of the call or the function itself
                                 if p.relaxed[f.res as usize] || p.relaxed[m.insts[f.pc - 1].w[2] as usize] {
@@ -3335,8 +3170,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     if m.insts[at].op != op::LABEL {
                         return unk("a function without a body");
                     }
-                    inv.frames.push(Frame { pc: inv.pc, cur: inv.cur, prev: inv.prev, res: w[1], base: inv.base });
-                    inv.base = inv.open.len();
+                    inv.frames.push(Frame { pc: inv.pc, cur: inv.cur, prev: inv.prev, res: w[1], base: inv.trail.call() });
                     inv.cur = m.insts[at].w[0];
                     inv.prev = 0;
                     inv.pc = at + 1;
@@ -3791,35 +3625,13 @@ enum Class {
     NotWorkgroup,
 }
 
-impl Inv {
-    /// Leave the open constructs from number `n` on.
-    fn leave(&mut self, n: usize, log: bool, how: fn(u32) -> Way) {
-        if n < self.open.len() {
-            self.open.truncate(n);
-            if log {
-                self.log.push(how(n as u32));
-            }
-        }
-    }
-}
-
 /// A control barrier that orders the shared accesses of a subgroup with each other.
 fn orders_subgroup(ex: u32, mem: u32, sem: u32) -> bool {
     ex == 3 && matches!(mem, 1 | 2 | 3 | 5) && sem & 0x8 != 0 && sem & 0x100 != 0
 }
 
-/// Call sites and iterations of the enclosing loops of an invocation. Invocations that differ in this are at
-/// different dynamic instances for sure; those that do not may still be (`Machine::converged`).
+/// See `Trail::path`.
 fn path_of(i: &Inv) -> Vec<u32> {
-    let mut v = Vec::new();
-    let mut from = 0;
-    let iters = |v: &mut Vec<u32>, o: &[Open]| v.extend(o.iter().filter(|o| o.cont != 0).flat_map(|o| [o.header, o.iter]));
-    for (n, f) in i.frames.iter().enumerate() {
-        let to = i.frames.get(n + 1).map_or(i.base, |g| g.base);
-        iters(&mut v, &i.open[from..to]);
-        v.extend([f.pc as u32, u32::MAX]);
-        from = to;
-    }
-    iters(&mut v, &i.open[from..]);
-    v
+    let frames: Vec<(usize, usize)> = i.frames.iter().map(|f| (f.pc, f.base)).collect();
+    i.trail.path(&frames)
 }
