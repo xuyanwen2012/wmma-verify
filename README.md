@@ -25,7 +25,7 @@ Read it before you rely on one.
 
 | Folder | What | Language |
 |---|---|---|
-| `tv/` | The checker. `tv spec` checks convolutions, `tv linear` 4-bit and fp16 linear layers, `tv attn` attention | Rust, no dependencies |
+| `tv/` | The checker. `tv spec` and `tv conv2d` check convolutions, `tv linear` 4-bit and fp16 linear layers, `tv attn` attention | Rust, no dependencies |
 | `isa/` | Runs the machine code that the RADV driver makes for the Radeon 780M and compares it with the SPIR-V | Rust |
 | `lean/` | Proofs for one convolution shader: indices in bounds, all outputs covered, gather and multiply equal conv2d, no races | Lean 4, no Mathlib |
 | `probes/` | Vulkan programs that measure how cooperative matrices behave on a real GPU | Rust, needs a GPU |
@@ -49,7 +49,9 @@ tv/target/release/tv linear --shapes tv/linear/shapes.txt
 tv/target/release/tv linear --shapes tv/linear/shapes_fp16.txt --fp16-sums
 # the same for a shader of your own, with the answer as JSON: docs/JSON.md
 tv/target/release/tv linear --kernel FILE.spv --tile 128,128 --local 256,1,1 --sg 32 --shared 65536 --json answer.json
-# attention
+tv/target/release/tv conv2d --kernel FILE.spv --tile 32,32 --local 64,1,1 --sg 32 --shared 32768 --shapes tv/conv2d/kernel/shapes_pw.txt
+tv/target/release/tv attn --kernel FILE.spv --tile 32,16 --local 32,1,1 --sg 32 --shared 32768 --shapes tv/attn/kernel/shapes.txt
+# attention: the kernels in ref/
 tv/target/release/tv attn
 # the exam (also needs a build of isa/)
 uv run --no-project python exam/run.py
@@ -73,6 +75,7 @@ cd lean && lake build
 | 32 newer conv2d variants for AMD | 2184 combinations of shape and variant | ACCEPT |
 | 9 4-bit linear kernels | 316 layers | ACCEPT |
 | 16 fp16 linear kernels of ExecuTorch main | 23 layers | ACCEPT, if sums in fp16 are taken as right (`--fp16-sums`) |
+| 8 fp16 conv2d kernels of ExecuTorch main without cooperative matrices | 5 layers each | ACCEPT with `--fp16-sums`; 2 of the 40 answers are UNKNOWN |
 | Prefill attention of [#27328](https://github.com/pytorch/executorch/pull/27328) | 37 steps, two passes | ACCEPT for finite scores inside the range of fp16 |
 | Machine code of the first conv2d variants on the Radeon 780M | 69 programs | same reads, writes and values as the SPIR-V |
 

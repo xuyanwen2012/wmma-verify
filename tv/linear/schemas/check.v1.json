@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "What tv linear --json writes: wmma_verify.check.v1. docs/JSON.md says what the answers mean.",
+  "title": "What --json of tv linear, tv conv2d and tv attn writes: wmma_verify.check.v1. docs/JSON.md says what the answers mean.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +15,11 @@
       "const": "wmma_verify.check.v1"
     },
     "tool": {
-      "const": "tv linear"
+      "enum": [
+        "tv linear",
+        "tv conv2d",
+        "tv attn"
+      ]
     },
     "verdict": {
       "$ref": "#/$defs/verdict"
@@ -35,7 +39,17 @@
     "layers": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/layer"
+        "oneOf": [
+          {
+            "$ref": "#/$defs/layer"
+          },
+          {
+            "$ref": "#/$defs/conv2d_layer"
+          },
+          {
+            "$ref": "#/$defs/attention_layer"
+          }
+        ]
       }
     }
   },
@@ -69,7 +83,9 @@
           "enum": [
             "pack",
             "quantize",
-            "linear"
+            "linear",
+            "conv2d",
+            "attn"
           ]
         },
         "text": {
@@ -298,6 +314,471 @@
             "required": [
               "group_size"
             ]
+          }
+        }
+      ]
+    },
+    "conv2d_layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "op",
+        "interface",
+        "channels_in",
+        "channels_out",
+        "kernel",
+        "stride",
+        "padding",
+        "dilation",
+        "input",
+        "output",
+        "bias",
+        "activation",
+        "residual",
+        "scale",
+        "weight_storage",
+        "sha256",
+        "verdict",
+        "faults",
+        "reason",
+        "assumes",
+        "workgroups_run",
+        "workgroups",
+        "numberings_run",
+        "outputs_compared",
+        "seconds",
+        "blocks",
+        "blocks_never_run"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "op": {
+          "const": "conv2d"
+        },
+        "interface": {
+          "enum": [
+            "pointwise",
+            "direct"
+          ]
+        },
+        "channels_in": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channels_out": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kernel": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "stride": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "padding": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "dilation": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "output": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "bias": {
+          "type": "boolean"
+        },
+        "activation": {
+          "type": "string",
+          "pattern": "^(none|relu|leaky:.+|clamp:.+:.+)$"
+        },
+        "residual": {
+          "type": "string",
+          "pattern": "^(none|mul|add:.+|sub:.+)$"
+        },
+        "scale": {
+          "type": "boolean"
+        },
+        "weight_storage": {
+          "enum": [
+            "buffer",
+            "texture2d"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verdict": {
+          "$ref": "#/$defs/verdict"
+        },
+        "faults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fault"
+          }
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assumes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "fp16-sums"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "workgroups_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workgroups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "numberings_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputs_compared": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocks_never_run": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "holds"
+            ],
+            "properties": {
+              "label": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "holds": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "accept"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "faults": {
+                "maxItems": 0
+              },
+              "reason": {
+                "type": "null"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "reject"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "faults": {
+                "minItems": 1
+              },
+              "reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "faults": {
+                "maxItems": 0
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "attention_layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "op",
+        "interface",
+        "head_dim",
+        "rows",
+        "query_heads",
+        "kv_heads",
+        "input_pos",
+        "context_max",
+        "sha256",
+        "verdict",
+        "faults",
+        "reason",
+        "assumes",
+        "workgroups_run",
+        "workgroups",
+        "numberings_run",
+        "orders_run",
+        "outputs_compared",
+        "seconds",
+        "blocks",
+        "blocks_never_run"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "op": {
+          "const": "attention"
+        },
+        "interface": {
+          "const": "sdpa_coopmat_prefill"
+        },
+        "head_dim": {
+          "type": "integer",
+          "minimum": 16,
+          "multipleOf": 16
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "query_heads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kv_heads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "input_pos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "context_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verdict": {
+          "$ref": "#/$defs/verdict"
+        },
+        "faults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fault"
+          }
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assumes": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "workgroups_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workgroups": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "numberings_run": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "orders_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputs_compared": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocks_never_run": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "holds"
+            ],
+            "properties": {
+              "label": {
+                "type": "integer"
+              },
+              "holds": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "accept"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "faults": {
+                "maxItems": 0
+              },
+              "reason": {
+                "type": "null"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "reject"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "faults": {
+                "minItems": 1
+              },
+              "reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "faults": {
+                "maxItems": 0
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
           }
         }
       ]

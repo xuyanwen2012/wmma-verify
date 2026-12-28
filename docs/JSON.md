@@ -1,8 +1,17 @@
-# The answers of `tv linear` as JSON
+# The answers as JSON
 
-`tv linear --json FILE` writes `wmma_verify.check.v1`. The schema is [check.v1.json](../tv/linear/schemas/check.v1.json).
+`tv linear --json FILE`, `tv conv2d --json FILE` and `tv attn --kernel K --json FILE` write `wmma_verify.check.v1`. The schema is
+[check.v1.json](../tv/linear/schemas/check.v1.json). `tool` says which of the three wrote the file, and with it which fields a layer has. All three
+take a kernel that ExecuTorch does not know, if it has the interface of ExecuTorch's kernels.
 
-## A kernel that the host does not know
+| Exit code | Meaning |
+|---|---|
+| 0 | every layer `accept` |
+| 1 | a layer `reject` |
+| 3 | no `reject`, but an `unknown` |
+| 2 | the question is wrong (option, file, layer); no JSON is written |
+
+## A linear kernel
 
 ```sh
 tv/target/release/tv linear --kernel FILE.spv --tile 128,128 --local 256,1,1 --sg 32 --shared 65536 \
@@ -39,6 +48,96 @@ With `K4 = ceil(K / 4)`, `N4 = ceil(N / 4)`, the four outputs `4 * n4 ..` and th
 
 Bindings 0, 1 and 2 are output, input and weight. Sizes are `{K, M, 1, 1}` and `{N, M, 1, 1}`. Rows of a buffer are padded to a multiple of 4. With `texture2d`, N and K have to be multiples of 4, or the answer is `unknown`. The shaders are in `ref/linear-fp16-66ce9d4fb1`; `tv/linear/kernel/fp16.comp` is a small kernel with cooperative matrices for the layout `buffer`.
 
+## A conv2d kernel
+
+`tv conv2d` checks a kernel against conv2d on fp16 tensors, with groups 1 and batch 1.
+
+```sh
+tv/target/release/tv conv2d --kernel tv/conv2d/kernel/pw-right.spv --tile 32,32 --local 64,1,1 --sg 32 --shared 32768 \
+  --shapes tv/conv2d/kernel/shapes_pw.txt --json answer.json
+```
+
+| Option | Meaning |
+|---|---|
+| `--tile P,C` | output pixels and output channels that one work group writes. The pixels are counted row by row over the whole image. Channels are on x of the dispatch and pixels on y |
+| `--pixels-on x` | with `--tile P,C`: pixels on x and channels on y |
+| `--block W,H` | with `--tile P,C`: the pixels are counted in blocks of W x H, the blocks row by row. P has to be a multiple of W * H |
+| `--tile W,H,C` | instead: width, height and channels of the output that one work group writes, on x, y and z |
+| `--local`, `--sg`, `--shared`, `--fp16-sums` | as for `tv linear` |
+| `--constant ID=VALUE` | a constant of the kernel, with an id above 9 for 1x1 and above 14 for the rest |
+| `--shapes FILE [--only NAME,..]` or `--layer LINE` | the layers, see below |
+| `--threads N`, `--plan` | threads, and print the constants and work groups without a run |
+
+The number of work groups follows from the tile, rounded up on each axis. A layer is a line
+
+```
+name C_in C_out K_h K_w stride_h stride_w pad_h pad_w dil_h dil_w in_h in_w
+     [bias] [act=relu|clamp:MIN:MAX|leaky:SLOPE] [res=add:ALPHA|sub:ALPHA|mul] [scale] [weight=buffer|texture2d]
+```
+
+`res` adds, subtracts or multiplies by a second tensor, `scale` multiplies that tensor by a number per channel first, `act` comes last.
+
+**The interface depends on the size of the kernel** and is that of ExecuTorch main 66ce9d4fb1 (`ref/conv2d-66ce9d4fb1`). Both have the bindings 0 output,
+1 input, 2 packed weight, 3 bias, 4 residual and 5 scale. Input, output and residual are `texture3d` with four channels per texel, bias and scale
+`texture2d` with one row. A tensor that the layer does not have is still bound; without a bias it holds zeros.
+
+| | 1x1: `pointwise`, as `conv2d_pw_tiled` | the rest: `direct`, as `conv2d_tiled` |
+|---|---|---|
+| Uniforms | 6 input sizes `{W, H, C, 1}`, 7 output sizes | 6 `{W, H, ceil(C / 4)}` of the output, 7 input sizes, 8 kernel, stride, padding, dilation (x, y each), 9 `{dilation * (kernel - 1) + 1` in x and y, `C_in` rounded up to 4`}`, 10 activation_a, activation_b, residual_alpha |
+| Push constants | stride_h, stride_w, padding_h, padding_w (int), activation_a, activation_b, residual_alpha (float) | none |
+| Constants from 3 on | 3 stride 1 without padding | 3 groups = 1, 4 `C_in / 4`, 5 kernel width, 6 has_bias, 7 C_in, 8 C_out |
+| Constants for the epilogue | 4 to 8: has_activation, activation_op, has_residual, has_scale, residual_op; 9 is 0 | 9 to 13: the same; 14 which taps lie outside of the input |
+| Packed weight | `buffer`, or `weight=texture2d` | `texture2d`, or `weight=buffer` |
+
+ExecuTorch's shader packs the weight first, in the storage that the host chooses on the 780M unless the layer says otherwise.
+
+A layer in the JSON has the numbers of the line (`kernel`, `stride`, `padding`, `dilation`, `input` and `output` are `[height, width]`), `interface`
+and `weight_storage`. A fault is in the shader `pack` or `conv2d`. `numberings_run` is 1 if nothing in the kernel depends on the subgroups, else 3.
+
+**Layers to choose**: more input channels than one step of the loop over them takes, so that a barrier in the loop runs; sizes that do not fill the last
+work group; a stride and a padding; `res=sub`, because `add` and `mul` do not show a wrong sign or operator for it; an activation. The files
+`shapes_pw.txt` and `shapes_direct.txt` in `tv/conv2d/kernel` do this for tiles of 32 x 32.
+
+`unknown`, besides the reasons for every tool: a filtering sampler or normalized coordinates (`textureLod`, ExecuTorch's `border` variants), cooperative
+matrices that are not 16 x 16 in fp16 or fp32, a division of a negative integer that leaves a remainder, more than 65535 work groups on an axis.
+Convolutions in several dispatches, such as Winograd, cannot be asked for. Shared variables are taken to start at multiples of 16 bytes.
+
+## An attention kernel
+
+`tv attn --kernel FILE.spv` checks a kernel against causal attention, `sum exp(s_c) V[c] / sum exp(s_c)` over the columns `c <= input_pos + row`, with `s_c = scale * Q[row] K[c]`.
+
+```sh
+tv/target/release/tv attn --kernel tv/attn/kernel/right.spv --tile 32,16 --local 32,1,1 --sg 32 --shared 32768 \
+  --shapes tv/attn/kernel/shapes.txt --json answer.json
+```
+
+| Option | Meaning |
+|---|---|
+| `--tile ROWS,COLUMNS` | rows of one query head that a work group computes, and columns of the context that it reads at a time (16, 32 or 64) |
+| `--local`, `--sg`, `--shared` | as for `tv linear` |
+| `--constant ID=VALUE` | a constant of the kernel with an id above 5 |
+| `--shapes FILE [--only NAME,..]` or `--layer LINE` | `name D S H_q H_kv input_pos C_max [alone]`: head dimension, rows of Q, query heads, K/V heads, rows of the caches before this step, rows that the caches have room for |
+| `--threads N`, `--plan` | threads (4), and print the constants and work groups without a run |
+
+The interface is that of `sdpa_coopmat_prefill` in ExecuTorch commit cb889d560e (`ref/sdpa-cb889d560e`), the same as in 8c3479b140:
+
+| What | Value |
+|---|---|
+| Bindings, fp16 buffers | 0 output and 1 Q as `[row][query head][d]`, 2 packed K, 3 packed V |
+| Bindings, uniforms | 4 `ivec4 {D, H_q, S, 1}`, 5 `ivec4 {D, H_kv, C_max, 1}`, 6 `int input_pos` |
+| Constants | 0 to 2 work-group size, 3 `scale` (float), 4 `H_q * D`, 5 capacity: C_max rounded up to a multiple of 64 |
+| Work groups | 1 on x, `ceil(S / ROWS)` on y, H_q on z |
+
+ExecuTorch's pack shader runs first. It writes the columns in tiles of 16 and fills the context with zeros up to a multiple of COLUMNS. With `tile = (kv_head * capacity / 16 + c / 16) * 16 * D`, K is at `tile + (d / 16) * 256 + (c % 16) * 16 + d % 16` and V at `tile + d * 16 + c % 16`.
+
+The kernel runs with symbolic Q, K, V and `scale` in 9 orders of the scores (`orders_run`): the order decides which rows get a new maximum and when. `alone` at the end of a line adds one order for each row of a tile, in which only that row rises. Every order also runs on numbers at both ends of fp16. **An `accept` holds for the orders and layers that were run.** `outputs_compared` counts over all orders.
+
+A layer has `head_dim`, `rows`, `query_heads`, `kv_heads`, `input_pos` and `context_max`. `numberings` is always `["shuffled"]`: invocation numbers in the subgroup have no relation to the local ones.
+
+`unknown`, besides the reasons for every tool: cooperative matrices that are not 16 x 16 with fp16 x fp16 + fp32 (so there is no `--fp16-sums`), a work group with cooperative matrices that is not one subgroup in x, `gl_SubgroupID` and most subgroup operations, a number converted to fp16 that is not known to fit, or a branch on a comparison that the order of the scores does not decide.
+
+Kernels to try are in `tv/attn/kernel`: `right`, three with one fault each (`mask`, `no-barrier`, `last-rows`), and `own-size`, which is `unknown`.
+
 ## Sums in fp16
 
 The definition adds up in fp32 and the tool does not model rounding, so a sum or product of tensor data in fp16 gives `unknown`. ExecuTorch's own fp16 kernels add up in fp16 up to K = 4096. `--fp16-sums` takes such steps as right, and then also allows cooperative matrices with fp16 sums. The answer of a layer says so: `assumes` is `["fp16-sums"]` if the shader has such a step, else `[]`. **An `accept` with an assumption needs a second check on numbers**, with values that show rounding and overflow.
@@ -57,4 +156,4 @@ Choose the layers so that every part of the shader runs. A layer with a single c
 
 `blocks_never_run` helps with that: the basic blocks of the shader, out of `blocks`, that no lane came to on this layer, by the id of their `OpLabel`. A block counts if it holds more than jumps. A block that is in this list for every layer was never tested, and an `accept` says nothing about it. That can be right: a kernel may hold code for a bias that these layers do not have. Older versions do not write the two fields, nor `assumes`, nor the `shader` of a fault.
 
-What an `accept` does not cover: rounding (values are compared in exact arithmetic), the driver's machine code, speed. See [FINDINGS-item13.md](FINDINGS-item13.md) and [FINDINGS-item14.md](FINDINGS-item14.md).
+What an `accept` does not cover: rounding (values are compared in exact arithmetic), the driver's machine code, speed. See the FINDINGS files in this folder.
