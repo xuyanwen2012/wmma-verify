@@ -18,7 +18,7 @@ use std::time::Instant;
 use crate::spec::exec::Spec;
 use crate::spec::sym::Bad;
 use crate::spec::{Kind, Verdict, Violation};
-use crate::spirv::Module;
+use crate::spirv::{op, op_name, Module};
 use def::El;
 use exec::{Buf, Dispatch, Iface, Img, Machine, Numbering, Prog};
 use host::{Io, Layer, Plan, Run, Zp};
@@ -50,6 +50,10 @@ pub struct Stats {
     pub sums: u64,
     pub steps: u64,
     pub seconds: f64,
+    /// blocks of the linear shader that do something, and those of them that no invocation came to in any
+    /// numbering: the label, and what is in the block. Empty, both, if the shader did not run
+    pub blocks: u64,
+    pub never: Vec<(u32, String)>,
 }
 
 pub struct Answer {
@@ -96,6 +100,7 @@ fn run_all<T: Send>(
     threads: usize,
     skip: [u32; 3],
     finish: &(dyn Fn(&mut Machine, &mut GroupOut<T>) + Sync),
+    seen: Option<&Mutex<Vec<bool>>>,
 ) -> Result<Vec<GroupOut<T>>, String> {
     let n = d.groups.iter().map(|x| *x as u64).product::<u64>();
     if n > MAX_GROUPS {
@@ -148,6 +153,9 @@ fn run_all<T: Send>(
                     mine.push(g);
                 }
                 all.lock().unwrap().append(&mut mine);
+                if let Some(s) = seen {
+                    s.lock().unwrap().iter_mut().zip(&mach.seen).for_each(|(a, b)| *a |= b);
+                }
             });
         }
     });
@@ -159,6 +167,41 @@ fn run_all<T: Send>(
     v.retain(|g| g.index <= last);
     v.sort_by_key(|g| g.index);
     Ok(v)
+}
+
+/// The blocks that hold more than jumps: the label, whether an instruction of it ran, and what it holds.
+fn blocks(m: &Module, seen: &[bool]) -> Vec<(u32, bool, String)> {
+    let mut v = vec![];
+    let mut at = 0;
+    while let Some(first) = m.insts[at..].iter().position(|i| i.op == op::LABEL).map(|k| at + k) {
+        at = first + 1;
+        let (mut n, mut ran, mut does) = (0, false, vec![]);
+        while let Some(i) = m.insts.get(at).filter(|i| i.op != op::LABEL && i.op != op::FUNCTION_END) {
+            let jump = matches!(
+                i.op,
+                op::BRANCH | op::BRANCH_CONDITIONAL | op::SWITCH | op::RETURN | op::RETURN_VALUE | op::UNREACHABLE | op::PHI
+                    | op::LOOP_MERGE | op::SELECTION_MERGE | op::LINE | op::NO_LINE | op::NOP
+            );
+            if !jump {
+                n += 1;
+                ran |= seen[at];
+            }
+            let name = op_name(i.op).unwrap_or("?");
+            let effect = matches!(
+                i.op,
+                op::CONTROL_BARRIER | op::MEMORY_BARRIER | op::STORE | op::IMAGE_WRITE | op::COOPERATIVE_MATRIX_STORE_KHR
+            );
+            if effect && !does.contains(&name) {
+                does.push(name);
+            }
+            at += 1;
+        }
+        if n > 0 {
+            let does = if does.is_empty() { String::new() } else { format!(", with {}", does.join(", ")) };
+            v.push((m.insts[first].w[0], ran, format!("{n} instructions{does}")));
+        }
+    }
+    v
 }
 
 fn group_of(i: u64, g: [u32; 3]) -> [u32; 3] {
@@ -285,7 +328,7 @@ fn past_the_grid(j: &Job, io: &Iface, grid: [u32; 3], gs: &[GroupOut<Written>]) 
     let no = |t: String| Err(format!("pack shader: {t}, so the answer depends on its work-group size, which the host does not fix"));
     let dim = [(grid[0] + PAST).div_ceil(l[0]), (grid[1] + PAST).div_ceil(l[1]), r.groups[2]];
     let d = Dispatch { groups: dim, sg_size: None, numbering: Numbering::Consecutive };
-    let more = run_all(j.pack, &r.spec, io, d, j.threads, r.groups, &words).map_err(|e| format!("pack shader: {e}"))?;
+    let more = run_all(j.pack, &r.spec, io, d, j.threads, r.groups, &words, None).map_err(|e| format!("pack shader: {e}"))?;
     for (gs, dim) in [(gs, r.groups), (&more[..], dim)] {
         for g in gs {
             let wg = group_of(g.index, dim);
@@ -349,7 +392,7 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
         return Err(format!("pack shader: {i} depends on the work group, whose size is not fixed by the host"));
     }
     let any = Numbering::Consecutive; // no subgroup size, so the numbering cannot be seen
-    let mut gs = run_all(j.pack, &r.spec, &io, dispatch(r, any), j.threads, [0; 3], &words).map_err(|e| format!("pack shader: {e}"))?;
+    let mut gs = run_all(j.pack, &r.spec, &io, dispatch(r, any), j.threads, [0; 3], &words, None).map_err(|e| format!("pack shader: {e}"))?;
     st.pack = gs.len() as u64;
     if let Err(v) = settle(&mut gs, "pack shader, ", early)? {
         return Ok(Err(v));
@@ -373,7 +416,7 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
         };
         if l.io == Io::Buffer { io.bufs.push(x_buf(2)) } else { io.images.push(x_img(2)) }
         fits(m, r).map_err(|e| format!("quantize shader: {e}"))?;
-        let mut gs = run_all(m, &r.spec, &io, dispatch(r, any), j.threads, [0; 3], &words).map_err(|e| format!("quantize shader: {e}"))?;
+        let mut gs = run_all(m, &r.spec, &io, dispatch(r, any), j.threads, [0; 3], &words, None).map_err(|e| format!("quantize shader: {e}"))?;
         st.quant = gs.len() as u64;
         if let Err(v) = settle(&mut gs, "quantize shader, ", early)? {
             return Ok(Err(v));
@@ -443,7 +486,13 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
 fn linear(j: &Job, io: &Iface, numbering: Numbering, tag: &str, st: &mut Stats, early: &mut Vec<String>) -> Step<()> {
     let (s, r) = (j.layer.s, &j.plan.linear);
     let out = s.m as u64 * s.n as u64;
-    let mut gs = run_all(j.linear, &r.spec, io, dispatch(r, numbering), j.threads, [0; 3], &|m, g| compare_group(m, &s, g)).map_err(|e| format!("{tag}{e}"))?;
+    let seen = Mutex::new(vec![false; j.linear.insts.len()]);
+    let mut gs = run_all(j.linear, &r.spec, io, dispatch(r, numbering), j.threads, [0; 3], &|m, g| compare_group(m, &s, g), Some(&seen))
+        .map_err(|e| format!("{tag}{e}"))?;
+    let all = blocks(j.linear, &seen.into_inner().unwrap());
+    let never = all.iter().filter(|b| !b.1 && (st.numberings == 0 || st.never.iter().any(|n| n.0 == b.0)));
+    st.never = never.map(|b| (b.0, b.2.clone())).collect();
+    st.blocks = all.len() as u64;
     st.numberings += 1;
     st.linear = gs.len() as u64;
     st.steps += gs.iter().map(|g| g.steps).sum::<u64>();

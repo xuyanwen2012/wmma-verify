@@ -1691,6 +1691,8 @@ pub struct Machine<'p, 'm> {
     /// an invocation returned while others waited at a control barrier
     pub returned: Option<String>,
     pub steps: u64,
+    /// the instructions that some invocation of some work group so far has executed (OpPhi: not noted)
+    pub seen: Vec<bool>,
 }
 
 /// Instructions one work group may execute before the tool gives up.
@@ -1798,6 +1800,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             raced: false,
             returned: None,
             steps: 0,
+            seen: vec![false; p.m.insts.len()],
         })
     }
 
@@ -2859,6 +2862,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             let i = &m.insts[pc];
             let w = &i.w;
             self.invs[k].pc += 1;
+            self.seen[pc] = true;
             self.steps += 1;
             if self.steps > FUEL {
                 return unk("too many instructions (a loop that does not end?)");

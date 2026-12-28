@@ -88,6 +88,8 @@ pub fn result(
             ("numberings_run", st.numberings.to_string()),
             ("outputs_compared", st.elements.to_string()),
             ("seconds", format!("{:.3}", st.seconds)),
+            ("blocks", st.blocks.to_string()),
+            ("blocks_never_run", list(st.never.iter().map(|(id, what)| object(&[("label", id.to_string()), ("holds", quote(what))])))),
         ]);
         layers.push(format!("\n    {}", object(&o)));
     }

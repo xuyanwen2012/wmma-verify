@@ -329,6 +329,11 @@ fn foreign_kernels() {
     assert!(code == 0 && count(&text, "\"verdict\": \"accept\"") == 4, "{text}");
     assert!(text.contains("\"schema\": \"wmma_verify.check.v1\"") && count(&text, "\"numberings_run\": 3") == 3, "{text}");
     assert!(text.contains(&sha256(&std::fs::read(d.join("right.spv")).unwrap())), "{text}");
+    // the last layer has one chunk of K, so nothing comes to the barrier in the loop; in the others something does
+    let never: Vec<bool> = text.lines().filter(|l| l.contains("blocks_never_run")).map(|l| {
+        l.split("blocks_never_run").nth(1).unwrap().contains("OpControlBarrier")
+    }).collect();
+    assert!(never.len() == 3 && never.iter().filter(|x| **x).count() == 1, "{text}");
     let (code, text) = ask("subgroup-barrier", &[]);
     assert!(code == 1 && count(&text, "\"kind\": \"race\"") == 3, "{text}");
     // one chunk of K never comes to the barrier in the loop

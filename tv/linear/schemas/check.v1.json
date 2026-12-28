@@ -170,6 +170,30 @@
         "seconds": {
           "type": "number",
           "minimum": 0
+        },
+        "blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocks_never_run": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "holds"
+            ],
+            "properties": {
+              "label": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "holds": {
+                "type": "string"
+              }
+            }
+          }
         }
       },
       "allOf": [

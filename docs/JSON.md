@@ -31,4 +31,6 @@ The shader needs the bindings, the uniforms and the constants 0 to 6 of the ship
 
 Choose the layers so that every part of the shader runs. A layer with a single chunk of K never comes to a barrier inside the loop over K: the kernel `no-barrier-in-loop` in `tv/linear/kernel/` is accepted for K = 32 and rejected for K = 96.
 
+`blocks_never_run` helps with that: the basic blocks of the shader, out of `blocks`, that no lane came to on this layer, by the id of their `OpLabel`. A block counts if it holds more than jumps. A block that is in this list for every layer was never tested, and an `accept` says nothing about it. That can be right: a kernel may hold code for a bias that these layers do not have. Older versions do not write the two fields.
+
 What an `accept` does not cover: rounding (values are compared in exact arithmetic), the driver's machine code, speed. See [FINDINGS-item13.md](FINDINGS-item13.md) and [FINDINGS-item14.md](FINDINGS-item14.md).
