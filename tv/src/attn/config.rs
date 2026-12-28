@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use super::exec::R;
+use super::iface::Rules;
 use crate::check::repo_root;
 use crate::spirv::{sha256, Module};
 
@@ -25,6 +26,9 @@ pub struct Variant {
     pub tile_m: usize,
     pub tile_n: usize,
     pub subgroup: u32,
+    /// Work group size of the host.
+    pub local: [u32; 3],
+    pub rules: Rules,
     pub spec: Vec<(u32, SpecVal)>,
 }
 
@@ -108,9 +112,10 @@ impl Modules {
                     pack = Some((m, Pack { local, context_align: num("context_align")?, spec: parse_spec(get("spec")?)? }));
                 }
                 "prefill" => {
+                    let subgroup = num("subgroup")? as u32;
                     variants.push(Variant {
                         name: name.into(), head_dim: num("head_dim")?, tile_m: num("tile_m")?, tile_n: num("tile_n")?,
-                        subgroup: num("subgroup")? as u32, spec: parse_spec(get("spec")?)?,
+                        subgroup, local: [subgroup, 1, 1], rules: Rules::HOST, spec: parse_spec(get("spec")?)?,
                     });
                     prefill.insert(name.to_string(), m);
                 }

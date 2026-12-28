@@ -1,0 +1,4 @@
+# Layers for the kernels here (tiles of 32 rows, D 64): name D S H_q H_kv input_pos C_max
+full    64 32 1 1  0  32
+partial 64 53 2 1 40 100   # a last tile of 21 rows, two query heads share K and V
+heads   64 40 4 2  5  64

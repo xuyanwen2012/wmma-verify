@@ -1,0 +1,157 @@
+#version 450 core
+// Causal attention with cooperative matrices, for `tv attn --kernel`: out = softmax(scale * Q K^T + mask) V.
+// A work group is one subgroup of 32 and computes 32 rows of one query head, one row per invocation. It goes over the
+// context twice, 16 columns at a time: first for the largest score of each row, then for the sums of e and of e V with
+// e = exp(score - largest). Scores stay in fp32. build.py sets the macros, each is one fault.
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+
+#ifdef OWN_SIZE
+layout(local_size_x = 32) in;
+#else
+layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
+#endif
+layout(constant_id = 3) const float scale = 1.0;
+layout(constant_id = 5) const uint context_capacity = 0;
+layout(constant_id = 6) const uint D = 64;
+
+layout(set = 0, binding = 0) buffer restrict writeonly Out { float16_t t_output[]; };
+layout(set = 0, binding = 1) buffer restrict readonly Query { float16_t t_q[]; };
+// Tiles of 16 columns. K: D / 16 matrices [column][d]; V: D / 16 matrices [d][column]
+layout(set = 0, binding = 2) buffer restrict readonly Key { float16_t t_k[]; };
+layout(set = 0, binding = 3) buffer restrict readonly Value { float16_t t_v[]; };
+layout(set = 0, binding = 4) uniform restrict readonly QuerySizes { ivec4 q_sizes; };
+layout(set = 0, binding = 5) uniform restrict readonly KeySizes { ivec4 k_sizes; };
+layout(set = 0, binding = 6) uniform restrict readonly Position { int input_pos; };
+
+const uint D16 = D / 16;
+
+// 32 rows of 16 fp32
+shared vec4 b_tile[32 * 4];
+
+#define MAT(T, use) coopmat<T, gl_ScopeSubgroup, 16, 16, use>
+#define SUM MAT(float, gl_MatrixUseAccumulator)
+
+MAT(float16_t, gl_MatrixUseA) q[2 * D16];
+
+void load_q(const uint at, const bool inside) {
+  for (uint k = 0; k < D16; ++k) {
+    for (uint i = 0; i < 4; ++i) {
+      vec4 x = vec4(0.0);
+      if (inside) {
+        const uint from = at + 16 * k + 4 * i;
+        x = vec4(t_q[from], t_q[from + 1], t_q[from + 2], t_q[from + 3]);
+      }
+      b_tile[gl_SubgroupInvocationID * 4 + i] = x;
+    }
+    barrier();
+    for (uint m = 0; m < 2; ++m) {
+      MAT(float, gl_MatrixUseA) x;
+      coopMatLoad(x, b_tile, 64 * m, 4, gl_CooperativeMatrixLayoutRowMajor);
+      q[m * D16 + k] = MAT(float16_t, gl_MatrixUseA)(x);
+    }
+    barrier();
+  }
+}
+
+// The scores of 32 rows and the 16 columns of a tile, into b_tile.
+void scores(const uint tile) {
+  SUM s[2];
+  s[0] = SUM(0.0);
+  s[1] = SUM(0.0);
+  for (uint k = 0; k < D16; ++k) {
+    MAT(float16_t, gl_MatrixUseB) b;
+    coopMatLoad(b, t_k, tile + 256 * k, 16, gl_CooperativeMatrixLayoutColumnMajor);
+    for (uint m = 0; m < 2; ++m) {
+      s[m] = coopMatMulAdd(q[m * D16 + k], b, s[m]);
+    }
+  }
+  for (uint m = 0; m < 2; ++m) {
+    coopMatStore(s[m] * scale, b_tile, 64 * m, 4, gl_CooperativeMatrixLayoutRowMajor);
+  }
+  barrier();
+}
+
+void main() {
+  const uint H = uint(q_sizes.y);
+  const uint H_KV = uint(k_sizes.y);
+  const uint S = uint(q_sizes.z);
+  const uint head = gl_WorkGroupID.z;
+  const uint first = 32 * gl_WorkGroupID.y;
+  const uint me = gl_SubgroupInvocationID;
+  const uint row = first + me;
+#ifdef LAST_ROWS
+  const bool inside = true;
+#else
+  const bool inside = row < S;
+#endif
+  const uint at = (row * H + head) * D;
+  const uint kv = head / (H / H_KV) * context_capacity * D;
+  // columns that this row sees, and tiles that the last row sees
+#ifdef MASK
+  const uint seen = input_pos + row;
+#else
+  const uint seen = input_pos + row + 1;
+#endif
+  const uint tiles = (input_pos + min(first + 32, S) + 15) / 16;
+
+  load_q(at, inside);
+
+  float largest = -1.0 / 0.0;
+  for (uint t = 0; t < tiles; ++t) {
+    scores(kv + 16 * D * t);
+    for (uint c = 0; c < 16; ++c) {
+      if (16 * t + c < seen) {
+        largest = max(largest, b_tile[me * 4 + c / 4][c % 4]);
+      }
+    }
+    barrier();
+  }
+
+  SUM acc[2 * D16];
+  for (uint i = 0; i < 2 * D16; ++i) {
+    acc[i] = SUM(0.0);
+  }
+  float total = 0.0;
+  for (uint t = 0; t < tiles; ++t) {
+    scores(kv + 16 * D * t);
+    for (uint c = 0; c < 16; ++c) {
+      float e = 0.0;
+      if (16 * t + c < seen) {
+        e = exp(b_tile[me * 4 + c / 4][c % 4] - largest);
+      }
+      total += e;
+      b_tile[me * 4 + c / 4][c % 4] = e;
+    }
+#ifndef NO_BARRIER
+    barrier();
+#endif
+    for (uint m = 0; m < 2; ++m) {
+      MAT(float, gl_MatrixUseA) e;
+      coopMatLoad(e, b_tile, 64 * m, 4, gl_CooperativeMatrixLayoutRowMajor);
+      const MAT(float16_t, gl_MatrixUseA) a = MAT(float16_t, gl_MatrixUseA)(e);
+      for (uint j = 0; j < D16; ++j) {
+        MAT(float16_t, gl_MatrixUseB) b;
+        coopMatLoad(b, t_v, kv + 16 * D * t + 256 * j, 16, gl_CooperativeMatrixLayoutColumnMajor);
+        acc[m * D16 + j] = coopMatMulAdd(a, b, acc[m * D16 + j]);
+      }
+    }
+    barrier();
+  }
+
+  for (uint j = 0; j < D16; ++j) {
+    for (uint m = 0; m < 2; ++m) {
+      coopMatStore(acc[m * D16 + j], b_tile, 64 * m, 4, gl_CooperativeMatrixLayoutRowMajor);
+    }
+    barrier();
+    if (inside) {
+      for (uint d = 0; d < 16; ++d) {
+        t_output[at + 16 * j + d] = float16_t(b_tile[me * 4 + d / 4][d % 4] / total);
+      }
+    }
+    barrier();
+  }
+}
