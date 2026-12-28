@@ -46,7 +46,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use super::val::{mk_lin, unk, var, Ar, Mat, Word, Q, S, SC, SX, X, ZP};
+use super::val::{mk_lin, unk, var, Ar, Mat, Word, FW, Q, S, SC, SX, X, ZP};
 use super::def;
 use super::floats::{self, Made};
 use crate::spec::sym::{cst, Bad, Op, E, R, ZERO};
@@ -74,8 +74,11 @@ pub enum T {
     Void,
     Bool,
     Int,
-    /// signed 8-bit integers, only as matrix elements
+    /// signed 8-bit integers: elements of matrices, and values that are unpacked from a word or packed into one.
+    /// The scalar is the number as a 32-bit word
     Byte,
+    /// the same without sign, never in a matrix
+    UByte,
     Float(u32),
     Vec(Id, u32),
     Arr(Id, u32),
@@ -133,6 +136,17 @@ pub enum Img<'a> {
     Zp { int: bool },
     /// integer texels written by an earlier shader (None: never written)
     Words(&'a [Option<Word>]),
+    /// the same for float texels
+    Halves(&'a [Option<E>]),
+    /// an output of floats for a later shader, rgba16f
+    OutHalves,
+    /// a tensor of one element that the host binds where the layer has none
+    Unused,
+}
+impl Img<'_> {
+    fn written(&self) -> bool {
+        matches!(self, Img::Out | Img::OutWords | Img::OutHalves)
+    }
 }
 
 pub enum Buf<'a> {
@@ -146,9 +160,19 @@ pub enum Buf<'a> {
     Input,
     Scales,
     Bias,
+    /// The float weight [N, K], f16 elements.
+    Source,
+    /// f16 elements written by an earlier shader (None: never written)
+    Halves(&'a [Option<E>]),
     /// the output, f16 elements
     Out,
     OutWords,
+    /// f16 elements for a later shader
+    OutHalves,
+}
+/// Scalars of a row of a width-packed buffer: whole vec4.
+pub fn row(n: u32) -> u64 {
+    n.next_multiple_of(4) as u64
 }
 
 /// The first instruction, if any, through which the module sees the size of its work group or the
@@ -184,26 +208,7 @@ pub fn sees_work_group(m: &Module) -> Option<String> {
     None
 }
 
-/// Whether the module takes its work-group size from the specialization constants 0, 1 and 2, as the
-/// host sets it (the third may be the literal 1). If it fixes the size itself, the number of work
-/// groups the host derives from its own size does not belong to it.
-pub fn size_from_constants(m: &Module) -> bool {
-    let given = |ids: &[Id]| {
-        ids.len() == 3
-            && (0..3).all(|k| {
-                let c = m.inst(ids[k as usize]);
-                c.op == op::SPEC_CONSTANT && m.spec_id(c.w[1]) == Some(k) || k == 2 && c.op == op::CONSTANT && c.w[2] == 1
-            })
-    };
-    let ids: Vec<Id> = m.insts.iter().filter(|i| i.op == op::DECORATE && i.w[1] == 11 && i.w[2] == 25).map(|i| i.w[0]).collect();
-    match ids[..] {
-        // WorkgroupSize wins over every execution mode
-        [id] => m.inst(id).op == op::SPEC_CONSTANT_COMPOSITE && given(&m.inst(id).w[2..]),
-        // LocalSizeId, which glslc writes for Vulkan 1.3
-        [] => m.insts.iter().any(|i| i.op == op::EXECUTION_MODE_ID && i.w[1] == 38 && given(&i.w[2..])),
-        _ => false,
-    }
-}
+pub use crate::spec::exec::size_from_constants;
 
 /// Everything a module can see of its dispatch, by binding.
 pub struct Iface<'a> {
@@ -213,6 +218,9 @@ pub struct Iface<'a> {
     /// with the size in elements (f16 or 32-bit words)
     pub bufs: Vec<(u32, &'static str, Buf<'a>, u64)>,
     pub push: Vec<S>,
+    /// Sums and products in fp16 where the definition has fp32 are taken as right (`Machine::halved` says if
+    /// there were any); else they leave a doubt.
+    pub fp16_sums: bool,
 }
 
 // ---------------------------------------------------------------- the prepared module
@@ -272,7 +280,7 @@ enum Tangle {
     Move,
 }
 
-const CAPS: [(u32, &str); 11] = [
+const CAPS: [(u32, &str); 13] = [
     (1, "Shader"),
     (9, "Float16"),
     (61, "GroupNonUniform"),
@@ -282,6 +290,8 @@ const CAPS: [(u32, &str); 11] = [
     (5346, "VulkanMemoryModelDeviceScope"),
     (6022, "CooperativeMatrixKHR"),
     (39, "Int8"),
+    (6016, "DotProductInputAll"),
+    (6017, "DotProductInput4x8Bit"),
     (6018, "DotProductInput4x8BitPacked"),
     (6019, "DotProduct"),
 ];
@@ -400,15 +410,20 @@ impl<'m> Prog<'m> {
             if i.op == op::LABEL {
                 p.label[w[0] as usize] = k;
             }
-            // int8 exists only as the element type of matrices and their constants
-            if let Some(t) = i.result_type() {
-                let scalar = match &p.types[t as usize] {
-                    Some(T::Vec(e, _)) => p.types[*e as usize].as_ref(),
-                    x => x.as_ref(),
-                };
-                if matches!(scalar, Some(T::Byte)) && !matches!(i.op, op::CONSTANT | op::CONSTANT_NULL | op::UNDEF) {
-                    return unk(format!("{} on int8 scalars", name(i.op)));
-                }
+            // int8 scalars are only converted and moved: no arithmetic, no memory, no comparison
+            let byte = |t: Id| p.types[t as usize].is_some() && matches!(p.scalar(t), Ok((T::Byte | T::UByte, _)));
+            if i.result_type().is_some_and(byte) && !moves_bytes(i.op) {
+                return unk(format!("{} on int8 scalars", name(i.op)));
+            }
+            let read = match i.op {
+                op::STORE => &w[1..2],
+                op::SWITCH => &w[..1],
+                op::I_EQUAL..=op::S_LESS_THAN_EQUAL | op::SHIFT_RIGHT_LOGICAL..=op::BIT_FIELD_U_EXTRACT => &w[2..],
+                op::ACCESS_CHAIN | op::IN_BOUNDS_ACCESS_CHAIN | op::VECTOR_EXTRACT_DYNAMIC => &w[2..],
+                _ => &[],
+            };
+            if read.iter().any(|x| p.rtype[*x as usize] != 0 && byte(p.rtype[*x as usize])) {
+                return unk(format!("{} on int8 scalars", name(i.op)));
             }
             let dup = |p: &Prog, id: Id| -> R<u32> { p.k32(id) };
             match i.op {
@@ -418,6 +433,7 @@ impl<'m> Prog<'m> {
                     p.types[w[0] as usize] = Some(match (w[1], w[2]) {
                         (32, _) => T::Int,
                         (8, 1) => T::Byte,
+                        (8, _) => T::UByte,
                         _ => return unk(format!("{}-bit integers (signed: {})", w[1], w[2])),
                     });
                 }
@@ -485,7 +501,8 @@ impl<'m> Prog<'m> {
                         p.spec_word.insert(w[1], b);
                     }
                     p.consts[w[1] as usize] = V::S(match p.ty(w[0])? {
-                        T::Int | T::Byte => S::I(b),
+                        // (a narrow literal is extended by its sign, if it has one)
+                        T::Int | T::Byte | T::UByte => S::I(b),
                         T::Float(32) => S::F(cst(f32::from_bits(b) as f64)),
                         T::Float(_) => S::F(cst(crate::value::f16_value(b as u16))),
                         t => return unk(format!("constant of type {t:?}")),
@@ -800,7 +817,7 @@ impl<'m> Prog<'m> {
     fn zero(&self, t: Id) -> R<V> {
         Ok(match self.ty(t)? {
             T::Bool => V::S(S::B(false)),
-            T::Int | T::Byte => V::S(S::I(0)),
+            T::Int | T::Byte | T::UByte => V::S(S::I(0)),
             T::Float(_) | T::Coop { .. } => V::S(S::F(ZERO)),
             T::Vec(e, n) | T::Arr(e, n) => V::C(vec![self.zero(*e)?; *n as usize].into()),
             T::Struct(ms, _) => V::C(ms.iter().map(|x| self.zero(*x)).collect::<R<Vec<V>>>()?.into()),
@@ -833,8 +850,9 @@ impl<'m> Prog<'m> {
         self.m.insts.iter().any(|i| i.op == op::TYPE_INT && i.w == [t, 32, 1])
     }
     /// The cooperative matrices are ones the host has looked for on the device (CF:251-257, `has_shape`):
-    /// 16 x 16 x 16 with fp16 factors and fp32 sums, or with int8 factors and int32 sums.
-    pub fn matrices_of_the_family(&self) -> R<()> {
+    /// 16 x 16 x 16 with fp16 factors and fp32 sums, or with int8 factors and int32 sums. With `fp16_sums`
+    /// also with fp16 sums.
+    pub fn matrices_of_the_family(&self, fp16_sums: bool) -> R<()> {
         let elem = |t: Id| -> R<&str> {
             Ok(match self.ty(t)? {
                 T::Coop { comp, rows: 16, cols: 16, .. } => match self.ty(*comp)? {
@@ -857,9 +875,10 @@ impl<'m> Prog<'m> {
                 for (t, x) in t[1..].iter_mut().zip(&i.w[2..5]) {
                     *t = elem(self.type_of(*x)?)?;
                 }
-                if !matches!(t, ["fp32", "fp16", "fp16", "fp32"] | ["int32", "int8", "int8", "int32"]) {
+                let known = matches!(t, ["fp32", "fp16", "fp16", "fp32"] | ["int32", "int8", "int8", "int32"]);
+                if !known && !(fp16_sums && t == ["fp16"; 4]) {
                     let [y, a, b, c] = t;
-                    return unk(format!("a cooperative-matrix product {a} * {b} + {c} -> {y}, which the host does not look for on the device"));
+                    return unk(format!("a cooperative-matrix product {a} * {b} + {c} -> {y}, which the host does not look for on the device{}", if t == ["fp16"; 4] { " (--fp16-sums allows it)" } else { "" }));
                 }
             }
         }
@@ -1024,6 +1043,38 @@ impl<'m> Prog<'m> {
                 S::I(v) => Ok(S::I(!v)),
                 _ => ar.int(BITWISE_XOR, x, S::I(!0)),
             }),
+            BIT_FIELD_S_EXTRACT | BIT_FIELD_U_EXTRACT | BIT_FIELD_INSERT => {
+                let n = a.len();
+                let (V::S(S::I(at)), V::S(S::I(len))) = (&a[n - 2], &a[n - 1]) else {
+                    return unk(format!("{} of a field that is not known", name(o)));
+                };
+                let (at, len) = (*at, *len);
+                if at.checked_add(len).is_none_or(|e| e > 32) {
+                    let u = ar.undefined(&format!("{} of {len} bits from bit {at} on", name(o)));
+                    return lift1(&a[0], &mut |_| Ok(S::U(u)));
+                }
+                if o != BIT_FIELD_INSERT {
+                    let right = if o == BIT_FIELD_S_EXTRACT { SHIFT_RIGHT_ARITHMETIC } else { SHIFT_RIGHT_LOGICAL };
+                    return lift1(&a[0], &mut |x| match (x, len) {
+                        (S::U(_), _) => Ok(x),
+                        (_, 0) => unk("a bit field without bits"),
+                        _ => {
+                            let x = ar.int(SHIFT_LEFT_LOGICAL, x, S::I(32 - len - at))?;
+                            ar.int(right, x, S::I(32 - len))
+                        }
+                    });
+                }
+                let mask = ((1u64 << len) - 1) as u32;
+                lift2(&a[0], &a[1], &mut |x, y| {
+                    if len == 0 {
+                        return unk("a bit field without bits");
+                    }
+                    let y = ar.int(BITWISE_AND, y, S::I(mask))?;
+                    let y = ar.int(SHIFT_LEFT_LOGICAL, y, S::I(at))?;
+                    let x = ar.int(BITWISE_AND, x, S::I(!(mask << at)))?;
+                    ar.int(BITWISE_OR, x, y)
+                })
+            }
             S_NEGATE => lift1(&a[0], &mut |x| ar.int(I_SUB, S::I(0), x)),
             I_EQUAL | I_NOT_EQUAL | U_GREATER_THAN | S_GREATER_THAN | U_GREATER_THAN_EQUAL | S_GREATER_THAN_EQUAL
             | U_LESS_THAN | S_LESS_THAN | U_LESS_THAN_EQUAL | S_LESS_THAN_EQUAL => {
@@ -1079,6 +1130,13 @@ impl<'m> Prog<'m> {
             S_CONVERT if matches!(self.ty(rt)?, T::Coop { .. }) => {
                 let ok = matches!((self.coop_comp(self.type_of(ids[0])?)?, self.coop_comp(rt)?), (T::Byte, T::Int));
                 if ok { Ok(a[0].clone()) } else { unk("a narrowing cooperative-matrix conversion") }
+            }
+            S_CONVERT | U_CONVERT if !matches!(self.ty(rt)?, T::Coop { .. }) => {
+                let (from, to) = (self.scalar(self.type_of(ids[0])?)?.0, self.scalar(rt)?.0);
+                lift1(&a[0], &mut |x| {
+                    let x = if matches!(from, T::Int) { x } else { ar.byte_of(x, 0, o == S_CONVERT)? };
+                    if matches!(to, T::Int) { Ok(x) } else { ar.byte_of(x, 0, matches!(to, T::Byte)) }
+                })
             }
             VECTOR_EXTRACT_DYNAMIC => {
                 let V::C(xs) = &a[0] else { return unk("component of a scalar") };
@@ -1164,7 +1222,12 @@ impl<'m> Prog<'m> {
         if xs.len() != sn as usize {
             return unk("bitcast operand");
         }
+        // int8 with and without sign, one for one
+        if let (T::Byte | T::UByte, T::Byte | T::UByte) = (s, d) {
+            return lift1(x, &mut |x| ar.byte_of(x, 0, matches!(d, T::Byte)));
+        }
         let words: Vec<S> = match s {
+            T::Byte | T::UByte if sn % 4 == 0 => xs.chunks(4).map(|c| ar.pack_bytes(c)).collect::<R<_>>()?,
             T::Int => xs,
             T::Float(32) => xs.into_iter().map(|x| { let e = fl(x)?; if open(e) { Ok(S::FB(e)) } else { ar.bits32(e) } }).collect::<R<_>>()?,
             T::Float(_) if sn % 2 == 0 => xs
@@ -1177,6 +1240,11 @@ impl<'m> Prog<'m> {
         for w in words {
             match d {
                 T::Int => out.push(w),
+                T::Byte | T::UByte => {
+                    for k in 0..4 {
+                        out.push(ar.byte_of(w, k, matches!(d, T::Byte))?);
+                    }
+                }
                 T::Float(32) => out.push(S::F(ar.of_bits32(w)?)),
                 T::Float(_) => {
                     out.push(S::F(ar.half(w, 0)?));
@@ -1317,6 +1385,13 @@ fn sums(o: u16) -> bool {
     rounds(o) && !matches!(o, op::F_NEGATE | op::F_CONVERT | op::CONVERT_U_TO_F | op::CONVERT_S_TO_F)
 }
 
+/// The instructions that may give int8 scalars.
+fn moves_bytes(o: u16) -> bool {
+    use op::*;
+    matches!(o, CONSTANT | CONSTANT_NULL | CONSTANT_COMPOSITE | UNDEF | BITCAST | S_CONVERT | U_CONVERT)
+        || matches!(o, COMPOSITE_EXTRACT | COMPOSITE_CONSTRUCT | COMPOSITE_INSERT | VECTOR_SHUFFLE | COPY_OBJECT | SELECT | PHI)
+}
+
 fn concrete(v: &V) -> bool {
     match v {
         V::S(S::I(_) | S::B(_) | S::F(E::C(_))) => true,
@@ -1330,6 +1405,9 @@ fn fl(s: S) -> R<E> {
         S::U(u) => Ok(E::U(u)),
         _ => unk(format!("float operation on {s:?}")),
     }
+}
+fn one(v: &V) -> R<S> {
+    if let V::S(s) = v { Ok(*s) } else { unk("a value that is not a scalar") }
 }
 fn comps(v: &V) -> R<Vec<S>> {
     match v {
@@ -1683,6 +1761,8 @@ pub struct Machine<'p, 'm> {
     pub apart: Option<String>,
     /// likewise: an integer that may be infinite as a 16-bit float, float steps that may be rearranged
     pub range: Option<String>,
+    /// tensor data was added or multiplied in fp16, and `Iface::fp16_sums` allows it (in any work group so far)
+    pub halved: bool,
     pub wg: [u32; 3],
     pub out: Vec<OutWrite>,
     pub buf: Vec<BufWrite>,
@@ -1691,6 +1771,8 @@ pub struct Machine<'p, 'm> {
     /// an invocation returned while others waited at a control barrier
     pub returned: Option<String>,
     pub steps: u64,
+    /// the instructions that some invocation of some work group so far has executed (OpPhi: not noted)
+    pub seen: Vec<bool>,
 }
 
 /// Instructions one work group may execute before the tool gives up.
@@ -1721,6 +1803,8 @@ impl<'p, 'm> Machine<'p, 'm> {
                                 Img::Input | Img::Sx => sampled && *s == 1 && !*int,
                                 Img::Zp { int: i } => sampled && *s == 1 && *int == *i,
                                 Img::Words(_) => sampled && *s == 1 && *int,
+                                Img::Halves(_) | Img::Unused => sampled && *s == 1 && !*int,
+                                Img::OutHalves => !sampled && *s == 2 && *fmt == 2 && !*int,
                             };
                             *dim + 1 == ext.len() as u32 && want
                         }
@@ -1791,6 +1875,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             maybe: None,
             apart: None,
             range: None,
+            halved: false,
             wg: [0; 3],
             out: vec![],
             buf: vec![],
@@ -1798,6 +1883,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             raced: false,
             returned: None,
             steps: 0,
+            seen: vec![false; p.m.insts.len()],
         })
     }
 
@@ -2229,7 +2315,8 @@ impl<'p, 'm> Machine<'p, 'm> {
                 self.leaves(q.ty, q.off, &mut ls)?;
                 let mut vals = Vec::with_capacity(ls.len());
                 for (at, t) in ls {
-                    vals.push(self.load_leaf(k, q, at, t, pc)?);
+                    let half = matches!(p.ty(t)?, T::Float(16));
+                    vals.push(self.load_leaf(k, q, at, half, matches!(p.ty(t)?, T::Float(_)), pc)?);
                 }
                 let mut it = vals.into_iter();
                 self.gather(q.ty, &mut |_| Ok(V::S(it.next().unwrap())))
@@ -2238,11 +2325,10 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
     }
 
-    fn load_leaf(&mut self, k: usize, q: &Ptr, at: u64, t: Id, pc: usize) -> R<S> {
+    /// The 32-bit scalar, or with `half` the f16, at byte `at` of the block `q` points into.
+    fn load_leaf(&mut self, k: usize, q: &Ptr, at: u64, half: bool, float: bool, pc: usize) -> R<S> {
         let p = self.p;
         let io = self.io;
-        let half = matches!(p.ty(t)?, T::Float(16));
-        let float = matches!(p.ty(t)?, T::Float(_));
         if at % if half { 2 } else { 4 } != 0 {
             return unk("a misaligned buffer access");
         }
@@ -2250,27 +2336,38 @@ impl<'p, 'm> Machine<'p, 'm> {
             let b = p.m.binding(q.var).unwrap();
             let (_, nm, buf, len) = io.bufs.iter().find(|x| x.0 == b).unwrap();
             let sh = &io.s;
-            let f16s = |i: u64| -> Option<E> {
+            let f16s = |ar: &mut Ar, i: u64| -> Option<E> {
                 if i >= *len {
                     return None;
                 }
-                let two = |w: u32| ((i / w as u64) as u32, (i % w as u64) as u32);
+                let two = |w: u64| ((i / w) as u32, (i % w) as u32);
                 Some(E::A(match buf {
-                    Buf::Input => var(X, two(sh.k).0, two(sh.k).1),
-                    _ => var(SC, two(sh.n).0, two(sh.n).1),
+                    Buf::Input => {
+                        let (m, k) = two(row(sh.k));
+                        if k >= sh.k {
+                            return Some(E::U(ar.undefined("the padding of a row of the input")));
+                        }
+                        var(X, m, k)
+                    }
+                    Buf::Source => var(FW, two(sh.k as u64).0, two(sh.k as u64).1),
+                    Buf::Halves(v) => match v[i as usize] {
+                        Some(e) => return Some(e),
+                        None => return Some(E::U(ar.undefined(&format!("an element of {nm} that no shader wrote")))),
+                    },
+                    _ => var(SC, two(sh.n as u64).0, two(sh.n as u64).1),
                 }))
             };
             match buf {
-                Buf::Out | Buf::OutWords => return unk(format!("a read of {nm}, an output of the shader")),
+                Buf::Out | Buf::OutWords | Buf::OutHalves => return unk(format!("a read of {nm}, an output of the shader")),
                 Buf::Bias => return unk(format!("{} reads {nm}, which this layer does not have: the host binds a tensor of one element", self.at(pc))),
-                Buf::Input | Buf::Scales => {
+                Buf::Input | Buf::Scales | Buf::Source | Buf::Halves(_) => {
                     if half {
-                        match f16s(at / 2) {
+                        match f16s(&mut self.ar, at / 2) {
                             Some(e) => return Ok(S::F(e)),
                             None => (nm, S::U(u32::MAX)),
                         }
                     } else {
-                        match (f16s(at / 2), f16s(at / 2 + 1)) {
+                        match (f16s(&mut self.ar, at / 2), f16s(&mut self.ar, at / 2 + 1)) {
                             (Some(a), Some(b)) => (nm, self.ar.pair(a, b)?),
                             _ => (nm, S::U(u32::MAX)),
                         }
@@ -2351,19 +2448,19 @@ impl<'p, 'm> Machine<'p, 'm> {
             sc::STORAGE_BUFFER => {
                 let b = p.m.binding(q.var).unwrap();
                 let (_, nm, buf, len) = self.io.bufs.iter().find(|x| x.0 == b).unwrap();
-                if !matches!(buf, Buf::Out | Buf::OutWords) {
+                if !matches!(buf, Buf::Out | Buf::OutWords | Buf::OutHalves) {
                     let t = format!("invocation {}: {} writes {nm}, which is not an output", self.invs[k].lid, self.at(pc));
                     self.violation(Kind::Ownership, t);
                     return Ok(());
                 }
-                let sz = if matches!(buf, Buf::Out) { 2 } else { 4 };
+                let sz = if matches!(buf, Buf::OutWords) { 4 } else { 2 };
                 let (mut ls, mut vals) = (Vec::new(), Vec::new());
                 self.leaves(q.ty, q.off, &mut ls)?;
                 self.flat(q.ty, v, &mut vals)?;
                 let who = self.invs[k].lid;
                 for ((at, t), v) in ls.into_iter().zip(vals) {
                     let fits = match buf {
-                        Buf::Out => matches!(p.ty(t)?, T::Float(16)),
+                        Buf::Out | Buf::OutHalves => matches!(p.ty(t)?, T::Float(16)),
                         _ => matches!(p.ty(t)?, T::Int),
                     };
                     if !fits || at % sz != 0 {
@@ -2372,15 +2469,24 @@ impl<'p, 'm> Machine<'p, 'm> {
                     if at / sz >= *len {
                         let t = format!("invocation {who}: {} writes {nm} at element {}, past its end ({len})", self.at(pc), at / sz);
                         self.violation(Kind::Bounds, t);
-                    } else if sz == 2 {
-                        self.out.push(OutWrite { at: at / 2, val: fl(v)?, who });
+                    } else if matches!(buf, Buf::Out) {
+                        self.output(at / 2, fl(v)?, who);
                     } else {
-                        self.buf.push(BufWrite { b, at: at / 4, val: v, lid: who });
+                        self.buf.push(BufWrite { b, at: at / sz, val: v, lid: who });
                     }
                 }
                 Ok(())
             }
             s => unk(format!("store to storage class {s}")),
+        }
+    }
+
+    /// The output buffer gets `val` at scalar `at`. What goes to the padding of a row is not looked at.
+    fn output(&mut self, at: u64, val: E, who: u32) {
+        let n = self.io.s.n as u64;
+        let (m, c) = (at / row(self.io.s.n), at % row(self.io.s.n));
+        if c < n {
+            self.out.push(OutWrite { at: m * n + c, val, who });
         }
     }
 
@@ -2787,6 +2893,67 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
     }
 
+    /// The bytes from one element to the next of the array that `q` points into, if the scalars of its
+    /// elements lie side by side in the whole buffer.
+    fn plain_array(&self, q: &Ptr) -> R<u64> {
+        let p = self.p;
+        let T::Ptr(_, block) = *p.ty(p.m.inst(q.var).w[0])? else { unreachable!() };
+        let (e, n) = p.scalar(q.ty)?;
+        let size = n as u64 * if matches!(e, T::Float(16)) { 2 } else { 4 };
+        match p.ty(block)? {
+            T::Struct(ms, off) if ms.len() == 1 && off[0].is_some() && n != 3 => match p.ty(ms[0])? {
+                T::RtArr(t, stride) if *t == q.ty && *stride as u64 == size => Ok(size),
+                _ => unk("a cooperative-matrix access to a buffer that is not one array of scalars, vec2 or vec4"),
+            },
+            _ => unk("a cooperative-matrix access to a buffer that is not one array of scalars, vec2 or vec4"),
+        }
+    }
+
+    /// The elements of a cooperative load from a storage buffer (which no invocation writes: `load_leaf`).
+    fn coop_load_buffer(&mut self, k: usize, pc: usize, q: &Ptr, layout: u32, stride: u32, t: CoopTy) -> R<Vec<E>> {
+        let all = (t.0 * t.1) as usize;
+        if layout > 1 {
+            return unk(format!("cooperative-matrix layout {layout}"));
+        }
+        if self.p.no_read.contains(&q.var) {
+            return unk(format!("{} reads {}, which is declared NonReadable", self.at(pc), self.p.var_name(q.var)));
+        }
+        let (step, size) = (self.plain_array(q)? * stride as u64, t.3 as u64 / 8);
+        let mut el = Vec::with_capacity(all);
+        if !q.bad {
+            self.aligned(k, pc, q, if layout == 0 { t.1 } else { t.0 } as u64 * size, q.off, step);
+            let before = self.viol.len();
+            for r in 0..t.0 as u64 {
+                for c in 0..t.1 as u64 {
+                    let (maj, min) = if layout == 0 { (r, c) } else { (c, r) };
+                    let at = q.off + maj * step + min * size;
+                    // the bits of the buffer, whatever the type of its elements
+                    let e = match (t.4, t.3) {
+                        (true, 8) => {
+                            let w = self.load_leaf(k, q, at & !3, false, false, pc)?;
+                            let b = self.ar.byte_of(w, (at & 3) as u32, true)?;
+                            self.ar.to_float(b, false)?
+                        }
+                        (true, _) => {
+                            let w = self.load_leaf(k, q, at, false, false, pc)?;
+                            self.ar.to_float(w, false)?
+                        }
+                        (false, w) => fl(self.load_leaf(k, q, at, w == 16, true, pc)?)?,
+                    };
+                    if self.viol.len() > before {
+                        break;
+                    }
+                    el.push(e);
+                }
+            }
+        }
+        if el.len() < all {
+            let u = self.ar.undefined("an out-of-bounds read");
+            el = vec![E::U(u); all];
+        }
+        Ok(el)
+    }
+
     /// A cooperative store to the output buffer: element (r, c) goes `stride` elements per row
     /// after the pointer (column-major: with r and c exchanged).
     #[allow(clippy::too_many_arguments)]
@@ -2794,9 +2961,10 @@ impl<'p, 'm> Machine<'p, 'm> {
         let p = self.p;
         let b = p.m.binding(q.var).unwrap();
         let (_, nm, buf, len) = self.io.bufs.iter().find(|x| x.0 == b).unwrap();
-        if !matches!(buf, Buf::Out) || !matches!(p.ty(q.ty)?, T::Float(16)) || t.3 != 16 || layout > 1 || q.off % 2 != 0 {
+        if !matches!(buf, Buf::Out) || !matches!(p.scalar(q.ty)?.0, T::Float(16)) || t.3 != 16 || layout > 1 || q.off % 2 != 0 {
             return unk("a cooperative store to a buffer that is not f16 elements of the output");
         }
+        let step = self.plain_array(q)? * stride as u64;
         let sg = self.invs[k].sg;
         if q.bad {
             return Ok(());
@@ -2805,18 +2973,18 @@ impl<'p, 'm> Machine<'p, 'm> {
             return unk(format!("{} writes {}, which is declared NonWritable", self.at(pc), p.var_name(q.var)));
         }
         let row = if layout == 0 { t.1 } else { t.0 } as u64 * 2;
-        self.aligned(k, pc, q, row, q.off, stride as u64 * 2);
+        self.aligned(k, pc, q, row, q.off, step);
         for r in 0..t.0 {
             for c in 0..t.1 {
                 let (maj, min) = if layout == 0 { (r, c) } else { (c, r) };
-                let at = q.off / 2 + maj as u64 * stride as u64 + min as u64;
+                let at = q.off / 2 + maj as u64 * step / 2 + min as u64;
                 if at >= *len {
                     let t = format!("subgroup {sg}: {} writes {nm} at element {at}, past its end ({len}) (matrix element ({r}, {c}))", self.at(pc));
                     self.violation(Kind::Bounds, t);
                     return Ok(());
                 }
                 let val = if mat >> 32 == 1 { E::U(mat as u32) } else { E::M(mat as u32, r as u16, c as u16) };
-                self.out.push(OutWrite { at, val, who: 1 << 31 | sg });
+                self.output(at, val, 1 << 31 | sg);
             }
         }
         Ok(())
@@ -2859,6 +3027,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             let i = &m.insts[pc];
             let w = &i.w;
             self.invs[k].pc += 1;
+            self.seen[pc] = true;
             self.steps += 1;
             if self.steps > FUEL {
                 return unk("too many instructions (a loop that does not end?)");
@@ -2976,8 +3145,11 @@ impl<'p, 'm> Machine<'p, 'm> {
                             return unk("OpImageFetch with operands other than Lod 0 and, for a signed integer image, SignExtend");
                         }
                     }
-                    if matches!(kind, Img::Out | Img::OutWords) {
+                    if kind.written() {
                         return unk("a read of an output image");
+                    }
+                    if matches!(kind, Img::Unused) {
+                        return unk(format!("{} reads {nm}, which this layer does not have: the host binds a tensor of one element", self.at(pc)));
                     }
                     let v = match self.coords(k, w[3], pc, nm, ext, "reads")? {
                         None => V::C(vec![V::S(self.undef("an out-of-bounds read")); 4].into()),
@@ -2987,12 +3159,17 @@ impl<'p, 'm> Machine<'p, 'm> {
                                 let x = 4 * c[0] + j as u32;
                                 *l = match kind {
                                     Img::Sx | Img::Zp { .. } if x >= io.s.m => self.undef("the padding of a texel of row parameters"),
+                                    Img::Input if x >= io.s.k => self.undef("the padding of a texel of the input"),
                                     Img::Input => S::F(E::A(var(X, c[1], x))),
                                     Img::Sx => S::F(E::A(var(SX, x, 0))),
                                     Img::Zp { int: false } => S::F(E::A(var(ZP, x, 0))),
                                     Img::Zp { int: true } => self.ar.to_int(E::A(var(ZP, x, 0)))?,
                                     Img::Words(v) => self.stored(v, 4 * (c[0] as u64 + ext[0] as u64 * c[1] as u64) + j as u64, nm),
-                                    Img::Out | Img::OutWords => unreachable!(),
+                                    Img::Halves(v) => match v[(4 * (c[0] as u64 + ext[0] as u64 * c[1] as u64) + j as u64) as usize] {
+                                        Some(e) => S::F(e),
+                                        None => self.undef(&format!("a texel of {nm} that no shader wrote")),
+                                    },
+                                    Img::Out | Img::OutWords | Img::OutHalves | Img::Unused => unreachable!(),
                                 };
                             }
                             V::C(l.map(V::S).to_vec().into())
@@ -3007,7 +3184,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     }
                     let io = self.io;
                     let (_, nm, kind, ext) = io.images.iter().find(|x| x.0 == b).unwrap();
-                    if !matches!(kind, Img::Out | Img::OutWords) {
+                    if !kind.written() {
                         return unk("a write to an image that is not an output");
                     }
                     if !p.no_write.is_empty() && p.no_write.iter().any(|v| p.m.binding(*v) == Some(b)) {
@@ -3026,8 +3203,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                             let j = j as u64;
                             if matches!(kind, Img::Out) {
                                 // width-packed: texel (n / 4, m, 0)
-                                let at = c[1] as u64 * io.s.n as u64 + 4 * c[0] as u64 + j;
-                                self.out.push(OutWrite { at, val: fl(v)?, who });
+                                self.output(c[1] as u64 * row(io.s.n) + 4 * c[0] as u64 + j, fl(v)?, who);
                             } else {
                                 let at = 4 * (c[0] as u64 + ext[0] as u64 * c[1] as u64) + j;
                                 self.buf.push(BufWrite { b, at, val: v, lid: who });
@@ -3055,7 +3231,9 @@ impl<'p, 'm> Machine<'p, 'm> {
                             return Ok(false);
                         }
                         None => {
-                            let el = match self.coop_slots(k, pc, &q, layout, stride, ty)? {
+                            let shared = if q.sc == sc::STORAGE_BUFFER { None } else { self.coop_slots(k, pc, &q, layout, stride, ty)? };
+                            let el = match shared {
+                                None if q.sc == sc::STORAGE_BUFFER => self.coop_load_buffer(k, pc, &q, layout, stride, ty)?,
                                 None => {
                                     let u = self.ar.undefined("an out-of-bounds read");
                                     vec![E::U(u); (ty.0 * ty.1) as usize]
@@ -3072,7 +3250,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                                         el.push(match x {
                                             S::U(u) => E::U(u),
                                             x if ty.4 && ty.3 == 8 => {
-                                                let b = self.ar.sbyte(x, h as u32)?;
+                                                let b = self.ar.byte_of(x, h as u32, true)?;
                                                 self.ar.to_float(b, false)?
                                             }
                                             x if ty.4 => self.ar.to_float(x, false)?,
@@ -3260,17 +3438,30 @@ impl<'p, 'm> Machine<'p, 'm> {
                     let u = self.undef("OpUndef");
                     set = Some((w[1], lift1(&v, &mut |s| Ok(if s == S::U(u32::MAX) { u } else { s }))?));
                 }
-                op::S_DOT_ACC_SAT => {
-                    // PackedVectorFormat4x8Bit on 32-bit integers
-                    if w.get(5) != Some(&0) || !matches!(p.ty(w[0])?, T::Int) {
-                        return unk("OpSDotAccSat on other than packed 4 x 8 bit");
+                op::S_DOT..=op::SU_DOT_ACC_SAT => {
+                    let n = if i.op >= op::S_DOT_ACC_SAT { 3 } else { 2 };
+                    let (t, len) = p.scalar(p.type_of(w[2])?)?;
+                    // four int8 in a word (PackedVectorFormat4x8Bit), or as a vector
+                    let packed = matches!(t, T::Int) && len == 1 && w.get(2 + n) == Some(&0);
+                    let bytes = matches!(t, T::Byte | T::UByte) && len == 4;
+                    let ints = i.op == op::S_DOT && matches!(t, T::Int) && len > 1;
+                    if !packed && !bytes && !ints || !matches!(p.ty(w[0])?, T::Int) {
+                        return unk(format!("{} on other than 4 x 8 bit with a 32-bit result", name(i.op)));
                     }
-                    let mut x = [S::I(0); 3];
-                    for (x, id) in x.iter_mut().zip(&w[2..5]) {
-                        let V::S(s) = self.val(k, *id)? else { return unk("dot product operand") };
-                        *x = s;
-                    }
-                    set = Some((w[1], V::S(self.ar.dot_acc_sat(x[0], x[1], x[2])?)));
+                    let x: Vec<V> = w[2..2 + n].iter().map(|x| self.val(k, *x)).collect::<R<_>>()?;
+                    let v = if ints {
+                        let mut sum = S::I(0);
+                        for (x, y) in comps(&x[0])?.into_iter().zip(comps(&x[1])?) {
+                            let z = self.ar.int(op::I_MUL, x, y)?;
+                            sum = self.ar.int(op::I_ADD, sum, z)?;
+                        }
+                        sum
+                    } else {
+                        let mut word = |x: &V| if packed || matches!(x, V::S(_)) { one(x) } else { self.ar.pack_bytes(&comps(x)?) };
+                        let (a, b) = (word(&x[0])?, word(&x[1])?);
+                        self.ar.dot(i.op, a, b, x.get(2).map_or(Ok(S::I(0)), one)?)?
+                    };
+                    set = Some((w[1], V::S(v)));
                 }
                 op::EXT_INST | op::SELECT | _ => {
                     let ext = i.op == op::EXT_INST;
@@ -3358,8 +3549,10 @@ impl<'p, 'm> Machine<'p, 'm> {
         Ok(())
     }
     fn computed_in_half(&mut self, pc: usize) {
-        if self.range.is_none() {
-            self.range = Some(format!("a sum or product of tensor data in fp16, where the definition has fp32: rounding is not modelled ({})", self.at(pc)));
+        if self.io.fp16_sums {
+            self.halved = true;
+        } else if self.range.is_none() {
+            self.range = Some(format!("a sum or product of tensor data in fp16, where the definition has fp32: rounding is not modelled, --fp16-sums takes it as right ({})", self.at(pc)));
         }
     }
     /// A value that is computed or kept in 16 bits, because of its type or RelaxedPrecision: an integer

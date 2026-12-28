@@ -105,7 +105,7 @@ pub fn known(m: &Module, i: &Inst) -> Result<(), String> {
         SPEC_CONSTANT_OP => no(format!("opcode {}", w[2])),
         // Only `tv attn` and `tv linear` execute these.
         MATRIX_TIMES_SCALAR | GROUP_NON_UNIFORM_ALL | GROUP_NON_UNIFORM_ANY | VECTOR_EXTRACT_DYNAMIC | VECTOR_INSERT_DYNAMIC
-        | S_DOT_ACC_SAT => no("not executed by tv spec".into()),
+        | S_DOT..=SU_DOT_ACC_SAT | BIT_FIELD_INSERT..=BIT_FIELD_U_EXTRACT => no("not executed by tv spec".into()),
         FUNCTION if w[2] <= 2 => Ok(()),
         FUNCTION => no(format!("function control {:#x} (only None, Inline and DontInline are hints)", w[2])),
         FUNCTION_PARAMETER | FUNCTION_END | FUNCTION_CALL | LABEL => Ok(()),
@@ -142,13 +142,16 @@ pub fn known(m: &Module, i: &Inst) -> Result<(), String> {
 }
 
 /// `known` for `tv linear`, which executes a little more:
-/// - OpExtension SPV_KHR_integer_dot_product. OpSDotAccSat: operands and packed format used.
+/// - OpExtension SPV_KHR_integer_dot_product. OpSDot, OpUDot, OpSUDot and these with AccSat: operands and packed
+///   format used.
+/// - OpBitFieldInsert, OpBitFieldSExtract, OpBitFieldUExtract: operands used.
 /// - OpVectorExtractDynamic, OpVectorInsertDynamic, OpMatrixTimesScalar: operands used, or UNKNOWN when executed.
 /// - OpCooperativeMatrixMulAddKHR: cooperative matrix operands used (`linear::exec`: none, or all four signed).
 pub fn known_to_linear(m: &Module, i: &Inst) -> Result<(), String> {
     match i.op {
         op::EXTENSION if decode_string(&i.w).0 == "SPV_KHR_integer_dot_product" => Ok(()),
-        op::S_DOT_ACC_SAT | op::COOPERATIVE_MATRIX_MUL_ADD_KHR | op::VECTOR_EXTRACT_DYNAMIC | op::VECTOR_INSERT_DYNAMIC | op::MATRIX_TIMES_SCALAR => Ok(()),
+        op::S_DOT..=op::SU_DOT_ACC_SAT | op::BIT_FIELD_INSERT..=op::BIT_FIELD_U_EXTRACT => Ok(()),
+        op::COOPERATIVE_MATRIX_MUL_ADD_KHR | op::VECTOR_EXTRACT_DYNAMIC | op::VECTOR_INSERT_DYNAMIC | op::MATRIX_TIMES_SCALAR => Ok(()),
         _ => known(m, i),
     }
 }

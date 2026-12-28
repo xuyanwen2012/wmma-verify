@@ -476,7 +476,7 @@ fn decide_job(j: &HostJob, modules: &Modules, o: &Options, st: &mut Stats) -> Re
     }
 
     let p = plan(j)?;
-    let at = Atoms { s, bias: j.bias, par: Some(params(&p, j.variant.contains("_f32_"))?), ordered: false };
+    let at = Atoms { s, bias: j.bias, par: Some(params(&p, j.variant.contains("_f32_"))?), ordered: false, fp16_sums: false, shared_at_16: false };
     let maps = prepared(&p, modules, o.sg_map)?;
     let main = p.tiles[0].1;
     let live = j.live.map(|[ki0, kh, kj0, kw]| Live { ki0, kh, kj0, kw, full: [s.kh, s.kw] });
@@ -688,7 +688,7 @@ fn split_k(
     Ok(None)
 }
 
-fn tally<T>(st: &mut Stats, gs: &[GroupOut<T>], t: Instant) {
+pub(super) fn tally<T>(st: &mut Stats, gs: &[GroupOut<T>], t: Instant) {
     st.groups_run += gs.len() as u64;
     st.steps += gs.iter().map(|g| g.steps).sum::<u64>();
     st.lanes += gs.iter().map(|g| g.lanes).sum::<u64>();

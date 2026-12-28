@@ -1,0 +1,69 @@
+#version 450 core
+// An fp16 linear layer with cooperative matrices, for `tv linear --kernel`: work groups of 32 x 32 outputs, two
+// subgroups of 32 that own 32 rows x 16 columns each. The input is loaded into matrices straight from its buffer, the
+// weight goes through shared memory. build.py sets the macros; without them the kernel is right for M, N and K that
+// are multiples of 32, 32 and 16.
+//   SUM    type of the sums, float or float16_t
+//   others: one fault each
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+
+layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
+layout(set = 0, binding = 0) buffer restrict writeonly Out { f16vec4 t_output[]; };
+layout(set = 0, binding = 1) buffer restrict readonly In { f16vec4 t_mat1[]; };
+layout(set = 0, binding = 2) buffer restrict readonly Weight { f16vec4 t_weight[]; };
+layout(set = 0, binding = 3) uniform restrict readonly InSizes { ivec4 mat1_sizes; };
+layout(set = 0, binding = 4) uniform restrict readonly OutSizes { ivec4 out_sizes; };
+
+// rows of 32 fp16 and 8 of padding
+const uint ROW = 10;
+shared f16vec4 b_tile[16 * ROW];
+
+#define MAT(T, use) coopmat<T, gl_ScopeSubgroup, 16, 16, use>
+
+void main() {
+  const uint K4 = uint(mat1_sizes.x) / 4;
+  const uint N4 = uint(out_sizes.x) / 4;
+  const uint m0 = 32 * gl_WorkGroupID.y;
+  const uint n0 = 32 * gl_WorkGroupID.x;
+  const uint col = 16 * gl_SubgroupID;
+  MAT(SUM, gl_MatrixUseAccumulator) sums[2];
+  sums[0] = MAT(SUM, gl_MatrixUseAccumulator)(0.0);
+  sums[1] = MAT(SUM, gl_MatrixUseAccumulator)(0.0);
+  for (uint k4 = 0; k4 < K4; k4 += 4) {
+    // 16 rows of 8 vec4, two for every invocation
+    for (uint i = gl_LocalInvocationID.x; i < 128; i += 64) {
+      const uint k = i / 8;
+      const uint n4 = n0 / 4 + i % 8;
+#ifdef BLOCK_ORDER
+      const uint at = ((k4 + k / 4) * N4 + n4) * 4 + (3 - k % 4);
+#else
+      const uint at = ((k4 + k / 4) * N4 + n4) * 4 + k % 4;
+#endif
+      b_tile[k * ROW + i % 8] = t_weight[at];
+    }
+    barrier();
+    MAT(float16_t, gl_MatrixUseB) b;
+    coopMatLoad(b, b_tile, col / 4, ROW, gl_CooperativeMatrixLayoutRowMajor);
+    for (uint i = 0; i < 2; ++i) {
+      MAT(float16_t, gl_MatrixUseA) a;
+#ifdef INPUT_ROW
+      const uint row = m0 + 16 * i + 1;
+#else
+      const uint row = m0 + 16 * i;
+#endif
+      coopMatLoad(a, t_mat1, row * K4 + k4, K4, gl_CooperativeMatrixLayoutRowMajor);
+      sums[i] = coopMatMulAdd(a, b, sums[i]);
+    }
+#ifndef NO_BARRIER
+    barrier();
+#endif
+  }
+  for (uint i = 0; i < 2; ++i) {
+    const MAT(float16_t, gl_MatrixUseAccumulator) y = MAT(float16_t, gl_MatrixUseAccumulator)(sums[i]);
+    coopMatStore(y, t_output, (m0 + 16 * i) * N4 + (n0 + col) / 4, N4, gl_CooperativeMatrixLayoutRowMajor);
+  }
+}

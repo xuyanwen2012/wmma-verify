@@ -4,6 +4,7 @@
 //! `tv attn ...`: item 11, the cooperative-matrix attention shaders (`attn/mod.rs`).
 //! `tv spec ...`: check a conv2d module against the definition of conv2d (item 10; no Lean), see
 //!   `src/spec/cli.rs`.
+//! `tv conv2d ...`: the same for a shader that somebody else wrote, see `src/spec/foreign_cli.rs`.
 //! `tv linear ...`: check the 4-bit linear kernels against their definition (item 13), see
 //!   `src/linear/cli.rs`.
 //! `tv events ...`: item 7's event comparison applied to the modules of tv/variants
@@ -29,6 +30,7 @@ fn main() {
         Some("attn") => tv::attn::main(&args),
         Some("events") => events(&args),
         Some("spec") => tv::spec::cli::main(&args[1..]),
+        Some("conv2d") => tv::spec::foreign_cli::main(&args[1..]),
         Some("linear") => tv::linear::cli::main(&args[1..]),
         Some("disasm") => {
             let bytes = std::fs::read(&args[1]).expect("read");
@@ -39,7 +41,7 @@ fn main() {
             0
         }
         _ => {
-            eprintln!("usage: tv check [--lean PATH] [--shapes FILE] [--out DIR] [--only NAME[,NAME..]] | tv barriers | tv spec ... | tv linear ... | tv events ... | tv attn ... | tv disasm FILE");
+            eprintln!("usage: tv check [--lean PATH] [--shapes FILE] [--out DIR] [--only NAME[,NAME..]] | tv barriers | tv spec ... | tv conv2d ... | tv linear ... | tv events ... | tv attn ... | tv disasm FILE");
             2
         }
     };

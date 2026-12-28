@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
-"""Linear shaders for `tv linear --kernel`, compiled as another program would do it: for Vulkan 1.3, from one file.
+"""Linear shaders for `tv linear --kernel`, compiled as another program would do it: for Vulkan 1.3.
 
     uv run --no-project python tv/linear/kernel/build.py
 
 `right` is the shipped t128x128k32g24. In the others one thing is wrong. glslc writes LocalSizeId and SignExtend for
-this target, which the shipped modules do not have. The modules are committed; tests/linear.rs runs them.
+this target, which the shipped modules do not have.
+
+`fp16-*` come from fp16.comp: `right` with fp32 sums, `half` with fp16 sums, the others with one fault.
+
+`dq8ca-*` come from dq8ca.comp: six ways to add up int8 inputs times 4-bit weights, and two faults. They use
+GL_EXT_integer_dot_product, which glslc of shaderc 2023.8 does not know: NEW_GLSLC names a newer one (2025.5 made the
+committed ones). Without it they stay as they are.
+
+The modules are committed; tests/linear.rs runs them.
 """
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -20,9 +29,12 @@ GLSLC = ["glslc", "-fshader-stage=compute", "--target-env=vulkan1.3"]
 BARRIER = re.compile(r"^( *)barrier\(\);", re.MULTILINE)
 
 
-def compile_text(text: str, name: str) -> None:
+WAYS = ("signed", "unsigned", "fields", "floats", "int8", "ints")
+
+
+def compile_text(text: str, name: str, macros: list[str] = [], glslc: str = "glslc") -> None:
     out = HERE / f"{name}.spv"
-    subprocess.run([*GLSLC, "-O", "-", "-o", out], input=text, text=True, check=True)
+    subprocess.run([glslc, *GLSLC[1:], "-O", *macros, "-", "-o", out], input=text, text=True, check=True)
     subprocess.run(["spirv-val", "--target-env", "vulkan1.3", out], check=True)
 
 
@@ -37,6 +49,19 @@ def main() -> None:
     size = "layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;"
     assert text.count(size) == 1
     compile_text(text.replace(size, "layout(local_size_x = 256) in;"), "own-size")
+    fp16 = (HERE / "fp16.comp").read_text()
+    variants = {"right": ["SUM=float"], "half": ["SUM=float16_t"]}
+    variants |= {fault: ["SUM=float", fault.upper().replace("-", "_")] for fault in ("block-order", "input-row", "no-barrier")}
+    for name, macros in variants.items():
+        compile_text(fp16, f"fp16-{name}", [f"-D{macro}" for macro in macros])
+    if glslc := os.environ.get("NEW_GLSLC"):
+        dq8ca = (HERE / "dq8ca.comp").read_text()
+        for number, way in enumerate(WAYS, 1):
+            compile_text(dq8ca, f"dq8ca-{way}", [f"-DWAY={number}"], glslc)
+        compile_text(dq8ca, "dq8ca-no-offset", ["-DWAY=2", "-DNO_OFFSET"], glslc)
+        compile_text(dq8ca, "dq8ca-sum-row", ["-DWAY=1", "-DSUM_ROW"], glslc)
+    else:
+        print("NEW_GLSLC is not set: dq8ca-*.spv are not built")
 
 
 if __name__ == "__main__":

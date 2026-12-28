@@ -1,0 +1,158 @@
+#version 450 core
+// A conv2d with cooperative matrices, for `tv conv2d --kernel`: work groups of 32 pixels x 32 channels, two subgroups
+// of 32 that own 16 channels each. Pixels and weights go through shared memory into the matrices, and so do the sums on
+// the way out. build.py sets the macros:
+//   DIRECT  the interface for kernels larger than 1x1; without it the one for 1x1
+//   SUM     type of the sums, float or float16_t
+//   others: one fault each
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+
+layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
+layout(set = 0, binding = 0, rgba16f) uniform restrict writeonly image3D t_out;
+layout(set = 0, binding = 1) uniform sampler3D t_in;
+#ifdef DIRECT
+layout(set = 0, binding = 2) uniform sampler2D t_weight;
+#else
+layout(set = 0, binding = 2) buffer restrict readonly Weight { f16vec4 t_weight[]; };
+#endif
+layout(set = 0, binding = 3) uniform sampler2D t_bias;
+layout(set = 0, binding = 4) uniform sampler3D t_residual;
+layout(set = 0, binding = 5) uniform sampler2D t_scale;
+
+#ifdef DIRECT
+layout(set = 0, binding = 6) uniform restrict readonly Limits { ivec3 out_limits; };
+layout(set = 0, binding = 7) uniform restrict readonly InSizes { ivec4 in_sizes; };
+layout(set = 0, binding = 8) uniform restrict readonly Kernel { ivec2 kernel_size, stride, padding, dilation; };
+layout(set = 0, binding = 10) uniform restrict readonly Epilogue { float activation_a, activation_b, residual_alpha; };
+#define EPILOGUE 9
+#else
+layout(set = 0, binding = 6) uniform restrict readonly InSizes { ivec4 in_sizes; };
+layout(set = 0, binding = 7) uniform restrict readonly OutSizes { ivec4 out_sizes; };
+layout(push_constant) uniform restrict Block {
+  int stride_h, stride_w, padding_h, padding_w;
+  float activation_a, activation_b, residual_alpha;
+};
+#define EPILOGUE 4
+#endif
+layout(constant_id = EPILOGUE) const bool has_activation = false;
+layout(constant_id = EPILOGUE + 1) const int activation_op = 0;
+layout(constant_id = EPILOGUE + 2) const bool has_residual = false;
+layout(constant_id = EPILOGUE + 3) const bool has_scale = false;
+layout(constant_id = EPILOGUE + 4) const int residual_op = 0;
+
+// rows of 16 fp16 and 32 fp16, each with 8 of padding
+const uint A_ROW = 6;
+const uint B_ROW = 10;
+shared f16vec4 a_tile[32 * A_ROW];
+shared f16vec4 b_tile[16 * B_ROW];
+shared vec4 sum_tile[32 * 8];
+
+#define MAT(T, use) coopmat<T, gl_ScopeSubgroup, 16, 16, use>
+
+vec4 epilogue(vec4 v, ivec3 pos) {
+  if (has_residual) {
+    vec4 r = texelFetch(t_residual, pos, 0);
+    if (has_scale) {
+      r *= texelFetch(t_scale, ivec2(pos.z, 0), 0);
+    }
+#ifdef SUB_IS_ADD
+    v = residual_op == 2 ? v * r : v + residual_alpha * r;
+#else
+    v = residual_op == 2 ? v * r : residual_op == 1 ? v - residual_alpha * r : v + residual_alpha * r;
+#endif
+  }
+  if (has_activation) {
+    if (activation_op == 20) {
+      v = max(v, vec4(0));
+    } else if (activation_op == 15) {
+      v = mix(v * activation_a, v, greaterThan(v, vec4(0)));
+    } else {
+      v = clamp(v, vec4(activation_a), vec4(activation_b));
+    }
+  }
+  return v;
+}
+
+void main() {
+#ifdef DIRECT
+  const int W = out_limits.x, H = out_limits.y, N4 = out_limits.z;
+  const ivec2 taps = kernel_size;
+#else
+  const int W = out_sizes.x, H = out_sizes.y, N4 = (out_sizes.z + 3) / 4;
+  const ivec2 taps = ivec2(1), stride = ivec2(stride_w, stride_h), padding = ivec2(padding_w, padding_h), dilation = ivec2(1);
+#endif
+  const int K4 = (in_sizes.z + 3) / 4;
+  const int m0 = 32 * int(gl_WorkGroupID.y);
+  const int n0 = 8 * int(gl_WorkGroupID.x);
+  const uint col = 16 * gl_SubgroupID;
+  const int me = int(gl_LocalInvocationID.x);
+
+  MAT(SUM, gl_MatrixUseAccumulator) sums[2];
+  sums[0] = MAT(SUM, gl_MatrixUseAccumulator)(0.0);
+  sums[1] = MAT(SUM, gl_MatrixUseAccumulator)(0.0);
+  for (int ky = 0; ky < taps.y; ++ky) {
+    for (int kx = 0; kx < taps.x; ++kx) {
+      for (int k4 = 0; k4 < K4; k4 += 4) {
+        // 32 pixels of 4 texels
+        for (int i = me; i < 128; i += 64) {
+          const int m = m0 + i / 4;
+          const ivec2 at = ivec2(m % W, m / W) * stride - padding + ivec2(kx, ky) * dilation;
+#ifdef NO_PADDING
+          const bool inside = m < W * H;
+          const ivec2 from = clamp(at, ivec2(0), in_sizes.xy - 1);
+#else
+          const bool inside = m < W * H && all(greaterThanEqual(at, ivec2(0))) && all(lessThan(at, in_sizes.xy));
+          const ivec2 from = at;
+#endif
+          f16vec4 v = f16vec4(0);
+          if (inside && k4 + i % 4 < K4) {
+            v = f16vec4(texelFetch(t_in, ivec3(from, k4 + i % 4), 0));
+          }
+          a_tile[i / 4 * A_ROW + i % 4] = v;
+        }
+        // 16 rows of 8 vec4
+        for (int i = me; i < 128; i += 64) {
+          const int k = i / 8, n4 = n0 + i % 8;
+          f16vec4 v = f16vec4(0);
+          if (k4 + k / 4 < K4 && n4 < N4) {
+#ifdef DIRECT
+            v = f16vec4(texelFetch(t_weight, ivec2(((k4 + k / 4) * taps.x + kx) * 4 + k % 4, n4 * taps.y + ky), 0));
+#elif defined(BLOCK_ORDER)
+            v = t_weight[((k4 + k / 4) * N4 + n4) * 4 + 3 - k % 4];
+#else
+            v = t_weight[((k4 + k / 4) * N4 + n4) * 4 + k % 4];
+#endif
+          }
+          b_tile[k * B_ROW + i % 8] = v;
+        }
+        barrier();
+        MAT(float16_t, gl_MatrixUseB) b;
+        coopMatLoad(b, b_tile, col / 4, B_ROW, gl_CooperativeMatrixLayoutRowMajor);
+        for (uint i = 0; i < 2; ++i) {
+          MAT(float16_t, gl_MatrixUseA) a;
+          coopMatLoad(a, a_tile, 16 * i * A_ROW, A_ROW, gl_CooperativeMatrixLayoutRowMajor);
+          sums[i] = coopMatMulAdd(a, b, sums[i]);
+        }
+#ifndef NO_BARRIER
+        barrier();
+#endif
+      }
+    }
+  }
+  for (uint i = 0; i < 2; ++i) {
+    const MAT(float, gl_MatrixUseAccumulator) y = MAT(float, gl_MatrixUseAccumulator)(sums[i]);
+    coopMatStore(y, sum_tile, 16 * i * 8 + col / 4, 8, gl_CooperativeMatrixLayoutRowMajor);
+  }
+  barrier();
+  for (int i = me; i < 256; i += 64) {
+    const int m = m0 + i / 8, n4 = n0 + i % 8;
+    if (m < W * H && n4 < N4) {
+      const ivec3 pos = ivec3(m % W, m / W, n4);
+      imageStore(t_out, pos, epilogue(sum_tile[i] + texelFetch(t_bias, ivec2(n4, 0), 0), pos));
+    }
+  }
+}

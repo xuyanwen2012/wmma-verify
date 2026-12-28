@@ -1,4 +1,4 @@
-//! `tv linear`: do the SPIR-V shaders that ExecuTorch runs for a 4-bit linear layer compute that
+//! `tv linear`: do the SPIR-V shaders that ExecuTorch runs for a 4-bit or fp16 linear layer compute that
 //! layer on one shape? Executes the weight pack shader, for 8da4w the quantize-and-pack shader,
 //! and the linear shader on what they wrote, and compares every output element with the
 //! definition (`def.rs`). See docs/FINDINGS-item13.md.
@@ -7,6 +7,7 @@ pub mod cli;
 pub mod def;
 pub mod exec;
 pub mod floats;
+mod fp16;
 pub mod host;
 pub mod json;
 pub mod val;
@@ -33,6 +34,8 @@ pub struct Job<'a> {
     pub threads: usize,
     /// The linear shader runs once with each. `Numbering::ALL` unless the question asks for one.
     pub numberings: &'a [Numbering],
+    /// Take sums and products in fp16 as right where the definition has fp32 (`Stats::halved`).
+    pub fp16_sums: bool,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -50,6 +53,12 @@ pub struct Stats {
     pub sums: u64,
     pub steps: u64,
     pub seconds: f64,
+    /// blocks of the linear shader that do something, and those of them that no invocation came to in any
+    /// numbering: the label, and what is in the block. Empty, both, if the shader did not run
+    pub blocks: u64,
+    pub never: Vec<(u32, String)>,
+    /// the linear shader adds or multiplies tensor data in fp16, which `Job::fp16_sums` allowed
+    pub halved: bool,
 }
 
 pub struct Answer {
@@ -64,9 +73,11 @@ pub struct Answer {
 /// Work groups the tool is willing to execute, and 32-bit words of a packed tensor.
 const MAX_GROUPS: u64 = 1 << 20;
 const MAX_WORDS: u64 = 1 << 22;
+/// Address space for the stack of a thread; what is not used costs nothing.
+const STACK: usize = 1 << 29;
 
 /// A word written to binding b at index at by invocation lid (None: undefined).
-type Written = (u32, u64, Option<Word>, u32);
+type Written<T = Word> = (u32, u64, Option<T>, u32);
 
 struct GroupOut<T> {
     index: u64,
@@ -85,6 +96,12 @@ fn text(e: Bad) -> String {
     }
 }
 
+/// What the work groups have in common: the instructions that ran (`Machine::seen`), `Machine::halved`.
+struct Seen {
+    ran: Vec<bool>,
+    halved: bool,
+}
+
 /// Runs all work groups of a dispatch but those with every index below `skip`. They are handed out in order and no more are started once
 /// one has a violation; the groups before the first such one are complete and later ones are
 /// dropped, so the answer does not depend on the threads.
@@ -96,6 +113,7 @@ fn run_all<T: Send>(
     threads: usize,
     skip: [u32; 3],
     finish: &(dyn Fn(&mut Machine, &mut GroupOut<T>) + Sync),
+    seen: Option<&Mutex<Seen>>,
 ) -> Result<Vec<GroupOut<T>>, String> {
     let n = d.groups.iter().map(|x| *x as u64).product::<u64>();
     if n > MAX_GROUPS {
@@ -106,7 +124,9 @@ fn run_all<T: Send>(
     let bad: Mutex<Option<String>> = Mutex::new(None);
     std::thread::scope(|s| {
         for _ in 0..threads.clamp(1, n.max(1) as usize) {
-            s.spawn(|| {
+            // a sum over K is as deep as K if the shader adds one product at a time
+            let big = std::thread::Builder::new().stack_size(STACK);
+            let started = big.spawn_scoped(s, || {
                 let fail = |e: Bad| *bad.lock().unwrap() = Some(text(e));
                 let prog = match Prog::new(m, spec) {
                     Ok(p) => p,
@@ -148,7 +168,15 @@ fn run_all<T: Send>(
                     mine.push(g);
                 }
                 all.lock().unwrap().append(&mut mine);
+                if let Some(s) = seen {
+                    let mut s = s.lock().unwrap();
+                    s.ran.iter_mut().zip(&mach.seen).for_each(|(a, b)| *a |= b);
+                    s.halved |= mach.halved;
+                }
             });
+            if let Err(e) = started {
+                *bad.lock().unwrap() = Some(format!("a thread could not be started: {e}"));
+            }
         }
     });
     if let Some(e) = bad.into_inner().unwrap() {
@@ -208,8 +236,8 @@ fn words(m: &mut Machine, g: &mut GroupOut<Written>) {
 }
 
 /// What a dispatch wrote to binding b (len words). Two invocations must not write one word.
-fn collect(gs: &mut [GroupOut<Written>], b: u32, len: u64, groups: [u32; 3], what: &str) -> Result<Vec<Option<Word>>, Verdict> {
-    let mut out: Vec<Option<Word>> = vec![None; len as usize];
+fn collect<T: Clone>(gs: &mut [GroupOut<Written<T>>], b: u32, len: u64, groups: [u32; 3], what: &str) -> Result<Vec<Option<T>>, Verdict> {
+    let mut out: Vec<Option<T>> = vec![None; len as usize];
     let mut owner: Vec<u64> = vec![0; len as usize];
     for g in gs {
         let i = g.index;
@@ -220,7 +248,7 @@ fn collect(gs: &mut [GroupOut<Written>], b: u32, len: u64, groups: [u32; 3], wha
                 return Err(reject(
                     Kind::Race,
                     format!(
-                        "{what}: word {at} is written by invocation {} of work group {:?} and by invocation {lid} of work group {:?}",
+                        "{what} {at} is written by invocation {} of work group {:?} and by invocation {lid} of work group {:?}",
                         (o & 0xffff) - 1, group_of(o >> 16, groups), group_of(i, groups)
                     ),
                 ));
@@ -253,7 +281,7 @@ fn dispatch(r: &Run, numbering: Numbering) -> Dispatch {
 /// Whether the module is one the dispatch of the host fits: it takes its work-group size from the
 /// host's constants 0 to 2, declares no more shared memory than the host has made sure of, and multiplies
 /// cooperative matrices of the sizes and types the host has made sure of.
-fn fits(m: &Module, r: &Run) -> Result<(), String> {
+fn fits(m: &Module, r: &Run, fp16_sums: bool) -> Result<(), String> {
     if !exec::size_from_constants(m) {
         return Err("it does not take its work-group size from the constants 0 to 2, so the dispatch of the host does not belong to it".into());
     }
@@ -263,7 +291,7 @@ fn fits(m: &Module, r: &Run) -> Result<(), String> {
     if p.local != l {
         return Err(format!("its work-group size is {:?}, the host asks for {l:?}", p.local));
     }
-    p.matrices_of_the_family().map_err(text)?;
+    p.matrices_of_the_family(fp16_sums).map_err(text)?;
     let n = p.shared_bytes().map_err(text)?;
     if n > r.shared as u64 {
         return Err(format!("it declares {n} bytes of shared memory, the host makes sure of {}", r.shared));
@@ -279,13 +307,19 @@ const PAST: u32 = 127;
 /// (`sees_work_group`), so what an invocation does depends on its global id alone. The ids of the grid
 /// run for every size, those past it only for some: they must do nothing. `gs` are the work groups that
 /// have run; those further out run here.
-fn past_the_grid(j: &Job, io: &Iface, grid: [u32; 3], gs: &[GroupOut<Written>]) -> Result<(), String> {
+fn past_the_grid<T: Send>(
+    j: &Job,
+    io: &Iface,
+    grid: [u32; 3],
+    gs: &[GroupOut<Written<T>>],
+    finish: &(dyn Fn(&mut Machine, &mut GroupOut<Written<T>>) + Sync),
+) -> Result<(), String> {
     let r = &j.plan.pack;
     let l = [0, 1, 2].map(|k| r.spec.get(&k).copied().unwrap_or(1).max(1));
     let no = |t: String| Err(format!("pack shader: {t}, so the answer depends on its work-group size, which the host does not fix"));
     let dim = [(grid[0] + PAST).div_ceil(l[0]), (grid[1] + PAST).div_ceil(l[1]), r.groups[2]];
     let d = Dispatch { groups: dim, sg_size: None, numbering: Numbering::Consecutive };
-    let more = run_all(j.pack, &r.spec, io, d, j.threads, r.groups, &words).map_err(|e| format!("pack shader: {e}"))?;
+    let more = run_all(j.pack, &r.spec, io, d, j.threads, r.groups, finish, None).map_err(|e| format!("pack shader: {e}"))?;
     for (gs, dim) in [(gs, r.groups), (&more[..], dim)] {
         for g in gs {
             let wg = group_of(g.index, dim);
@@ -298,7 +332,7 @@ fn past_the_grid(j: &Job, io: &Iface, grid: [u32; 3], gs: &[GroupOut<Written>]) 
             for (_, at, _, lid) in &g.data {
                 let id = [wg[0] * l[0] + lid % l[0], wg[1] * l[1] + lid / l[0] % l[1], wg[2] * l[2] + lid / l[0] / l[1]];
                 if (0..3).any(|k| id[k] >= grid[k]) {
-                    return no(format!("invocation {id:?}, past the grid of {grid:?}, writes word {at}"));
+                    return no(format!("invocation {id:?}, past the grid of {grid:?}, writes element {at}"));
                 }
             }
         }
@@ -308,6 +342,9 @@ fn past_the_grid(j: &Job, io: &Iface, grid: [u32; 3], gs: &[GroupOut<Written>]) 
 
 fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
     let (l, s) = (&j.layer, j.layer.s);
+    if s.kind == def::Kind::Fp16 {
+        return fp16::decide(j, st, early);
+    }
     if s.m == 0 || s.n == 0 || s.k == 0 || s.g == 0 || s.k % 8 != 0 {
         return Err("a zero size, or K not a multiple of 8 (QuantizedLinear.cpp:351)".into());
     }
@@ -341,25 +378,12 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
         ubos: vec![],
         bufs: vec![(1, "t_int4_weight", Buf::Weight, s.n as u64 * s.k as u64 / 8)],
         push,
+        fp16_sums: false,
     };
-    let r = &j.plan.pack;
-    fits(j.pack, r).map_err(|e| format!("pack shader: {e}"))?;
-    // the host leaves its work-group size to the adapter (`host::create_lwg`)
-    if let Some(i) = exec::sees_work_group(j.pack) {
-        return Err(format!("pack shader: {i} depends on the work group, whose size is not fixed by the host"));
-    }
-    let any = Numbering::Consecutive; // no subgroup size, so the numbering cannot be seen
-    let mut gs = run_all(j.pack, &r.spec, &io, dispatch(r, any), j.threads, [0; 3], &words).map_err(|e| format!("pack shader: {e}"))?;
-    st.pack = gs.len() as u64;
-    if let Err(v) = settle(&mut gs, "pack shader, ", early)? {
-        return Ok(Err(v));
-    }
-    past_the_grid(j, &io, [s.k.div_ceil(8), n8, 1], &gs)?;
-    let weight = match collect(&mut gs, 0, plen, r.groups, "pack shader, packed weight") {
+    let weight = match pack(j, &io, [s.k.div_ceil(8), n8, 1], plen, &words, st, early)? {
         Ok(w) => w,
         Err(v) => return Ok(Err(v)),
     };
-    drop(gs);
 
     // ---- the quantize-and-pack shader (QuantizeDequantize.cpp:153-205)
     let (mut xq, mut sums) = (vec![], vec![]);
@@ -370,16 +394,18 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
             ubos: vec![sizes(5, "input_sizes", s.k)],
             bufs: vec![(0, "t_packed_int8_input", Buf::OutWords, qlen), (1, "t_int8_input_sums", Buf::OutWords, slen)],
             push: vec![],
+            fp16_sums: false,
         };
+        let any = Numbering::Consecutive; // no subgroup size, so the numbering cannot be seen
         if l.io == Io::Buffer { io.bufs.push(x_buf(2)) } else { io.images.push(x_img(2)) }
-        fits(m, r).map_err(|e| format!("quantize shader: {e}"))?;
-        let mut gs = run_all(m, &r.spec, &io, dispatch(r, any), j.threads, [0; 3], &words).map_err(|e| format!("quantize shader: {e}"))?;
+        fits(m, r, false).map_err(|e| format!("quantize shader: {e}"))?;
+        let mut gs = run_all(m, &r.spec, &io, dispatch(r, any), j.threads, [0; 3], &words, None).map_err(|e| format!("quantize shader: {e}"))?;
         st.quant = gs.len() as u64;
         if let Err(v) = settle(&mut gs, "quantize shader, ", early)? {
             return Ok(Err(v));
         }
         for (b, len, to) in [(0, qlen, &mut xq), (1, slen, &mut sums)] {
-            match collect(&mut gs, b, len, r.groups, "quantize shader, output") {
+            match collect(&mut gs, b, len, r.groups, "quantize shader, output: word") {
                 Ok(w) => *to = w,
                 Err(v) => return Ok(Err(v)),
             }
@@ -390,7 +416,7 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
     }
 
     // ---- the linear shader
-    let mut io = Iface { s, images: vec![], ubos: vec![], bufs: vec![], push: vec![] };
+    let mut io = Iface { s, images: vec![], ubos: vec![], bufs: vec![], push: vec![], fp16_sums: j.fp16_sums };
     if l.io == Io::Buffer {
         io.bufs.extend([(0, "t_output", Buf::Out, out), x_buf(1)]);
     } else {
@@ -418,8 +444,43 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
             ]);
             io.ubos.extend([sizes(10, "output_sizes", s.n), sizes(11, "input_sizes", s.k)]);
         }
+        def::Kind::Fp16 => unreachable!(),
     }
-    fits(j.linear, &j.plan.linear)?;
+    all_numberings(j, &io, st, early)
+}
+
+/// Runs the pack shader and returns the `len` elements of what it writes to binding 0. `grid`: the invocations
+/// the host asks for.
+fn pack<T: Send + Clone>(
+    j: &Job,
+    io: &Iface,
+    grid: [u32; 3],
+    len: u64,
+    finish: &(dyn Fn(&mut Machine, &mut GroupOut<Written<T>>) + Sync),
+    st: &mut Stats,
+    early: &mut Vec<String>,
+) -> Step<Vec<Option<T>>> {
+    let r = &j.plan.pack;
+    fits(j.pack, r, false).map_err(|e| format!("pack shader: {e}"))?;
+    // the host leaves its work-group size to the adapter (`host::create_lwg`)
+    if let Some(i) = exec::sees_work_group(j.pack) {
+        return Err(format!("pack shader: {i} depends on the work group, whose size is not fixed by the host"));
+    }
+    // no subgroup size, so the numbering cannot be seen
+    let d = dispatch(r, Numbering::Consecutive);
+    let mut gs = run_all(j.pack, &r.spec, io, d, j.threads, [0; 3], finish, None).map_err(|e| format!("pack shader: {e}"))?;
+    st.pack = gs.len() as u64;
+    if let Err(v) = settle(&mut gs, "pack shader, ", early)? {
+        return Ok(Err(v));
+    }
+    past_the_grid(j, io, grid, &gs, finish)?;
+    let unit = if io.s.kind == def::Kind::Fp16 { "element" } else { "word" };
+    Ok(collect(&mut gs, 0, len, r.groups, &format!("pack shader, packed weight: {unit}")))
+}
+
+/// The linear shader in every numbering of the subgroups.
+fn all_numberings(j: &Job, io: &Iface, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
+    fits(j.linear, &j.plan.linear, j.fp16_sums)?;
     if j.numberings.is_empty() {
         return Err("no numbering of the subgroups to run".into());
     }
@@ -427,7 +488,7 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
     let mut undecided = None;
     for n in j.numberings {
         let who = if *n == Numbering::Consecutive { String::new() } else { format!("subgroups numbered {}: ", n.name()) };
-        match linear(j, &io, *n, &who, st, early) {
+        match linear(j, io, *n, &who, st, early) {
             Ok(Ok(())) => {}
             Ok(Err(v)) => return Ok(Err(v)),
             Err(e) => drop(undecided.get_or_insert(e)),
@@ -443,7 +504,15 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
 fn linear(j: &Job, io: &Iface, numbering: Numbering, tag: &str, st: &mut Stats, early: &mut Vec<String>) -> Step<()> {
     let (s, r) = (j.layer.s, &j.plan.linear);
     let out = s.m as u64 * s.n as u64;
-    let mut gs = run_all(j.linear, &r.spec, io, dispatch(r, numbering), j.threads, [0; 3], &|m, g| compare_group(m, &s, g)).map_err(|e| format!("{tag}{e}"))?;
+    let seen = Mutex::new(Seen { ran: vec![false; j.linear.insts.len()], halved: false });
+    let mut gs = run_all(j.linear, &r.spec, io, dispatch(r, numbering), j.threads, [0; 3], &|m, g| compare_group(m, &s, g), Some(&seen))
+        .map_err(|e| format!("{tag}{e}"))?;
+    let seen = seen.into_inner().unwrap();
+    st.halved |= seen.halved;
+    let all = crate::analysis::blocks(j.linear, &seen.ran);
+    let never = all.iter().filter(|b| !b.1 && (st.numberings == 0 || st.never.iter().any(|n| n.0 == b.0)));
+    st.never = never.map(|b| (b.0, b.2.clone())).collect();
+    st.blocks = all.len() as u64;
     st.numberings += 1;
     st.linear = gs.len() as u64;
     st.steps += gs.iter().map(|g| g.steps).sum::<u64>();

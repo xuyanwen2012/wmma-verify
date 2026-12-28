@@ -9,16 +9,27 @@
 //!   `.../dq8ca_q4gsw/Dq8caQ4gswReference.cpp:14-50`. The Python function of the same name
 //!   (`custom_ops_lib.py:341-351`) ignores scale and zero point of the activations and returns
 //!   the 4w result, so it is not the definition of what the host runs.
-//! - storage of the weight: `patterns/weight_packing_utils.py:13-51`.
+//! - fp16, `aten.linear` on half tensors: `F.linear(x, w)`; no quantization.
+//! - storage of the 4-bit weight: `patterns/weight_packing_utils.py:13-51`.
 
 /// Which operator.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
     W4,
     Da8W4,
+    Fp16,
+}
+impl Kind {
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::W4 => "4w",
+            Kind::Da8W4 => "8da4w",
+            Kind::Fp16 => "fp16",
+        }
+    }
 }
 
-/// One linear layer: x is M x K, the weight N x K, the scales N x (K / g).
+/// One linear layer: x is M x K, the weight N x K, the scales N x (K / g). (fp16 has no scales; g is K.)
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Shape {
     pub kind: Kind,
@@ -43,15 +54,19 @@ pub enum El {
     Q(u32, u32),
     /// weight scale s[n][g] of output channel n, group g
     S(u32, u32),
+    /// float weight w[n][k]
+    W(u32, u32),
 }
 use El::*;
 
 /// y[m][n] as a list of signed products.
 ///   4w:    y[m][n] = sum_k x[m][k] * q[n][k] * s[n][k / g]
 ///   8da4w: y[m][n] = sum_k (xq[m][k] - zp[m]) * sx[m] * q[n][k] * s[n][k / g]
+///   fp16:  y[m][n] = sum_k x[m][k] * w[n][k]
 pub fn y(s: &Shape, m: u32, n: u32, term: &mut dyn FnMut(f64, &[El])) {
     for k in 0..s.k {
         match s.kind {
+            Kind::Fp16 => term(1.0, &[X(m, k), W(n, k)]),
             Kind::W4 => term(1.0, &[X(m, k), Q(n, k), S(n, k / s.g)]),
             Kind::Da8W4 => {
                 term(1.0, &[Xq(m, k), Sx(m), Q(n, k), S(n, k / s.g)]);

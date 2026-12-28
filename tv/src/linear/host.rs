@@ -4,6 +4,9 @@
 //! CoopmatFamily.cpp, WL = WmmaLinear.cpp, QL = QuantizedLinear.cpp, QD = QuantizeDequantize.cpp)
 //! and, for the two callers that are not in `ref/`, of pytorch/executorch main 89a46a18a1 (W4 =
 //! Q4gswLinearWmma.cpp, DA = Dq8caQ4gswLinearWmma.cpp, DG = vk_api/DispatchGrid.cpp).
+//!
+//! For an fp16 layer it is `aten.linear` on half tensors, at main 66ce9d4fb1 (LI = gemm/linear/Linear.cpp, GC =
+//! gemm/GemmCommon.cpp, MM = gemm/matmul/MatMul.cpp).
 
 use super::def::{Kind, Shape};
 use crate::spec::exec::Spec;
@@ -31,6 +34,32 @@ impl Zp {
     }
 }
 
+/// Layout of the packed weight of an fp16 layer, blocks of 4 output x 4 input channels
+/// (`pack_fp_linear_weight.glsl`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Weight {
+    /// buffer; this many blocks next to each other, then the next 4 of K
+    Panel(u32),
+    /// buffer; all blocks of N, then the next 4 of K
+    Buffer,
+    Texture2d,
+}
+impl Weight {
+    pub const ALL: [Weight; 4] = [Weight::Panel(2), Weight::Panel(4), Weight::Buffer, Weight::Texture2d];
+    pub fn name(self) -> &'static str {
+        match self {
+            Weight::Panel(2) => "panel2",
+            Weight::Panel(_) => "panel4",
+            Weight::Buffer => "buffer",
+            Weight::Texture2d => "texture2d",
+        }
+    }
+    /// `tile_n4` of the host
+    pub fn tile_n4(self) -> u32 {
+        if let Weight::Panel(n) = self { n } else { 0 }
+    }
+}
+
 /// A layer as the host sees it.
 #[derive(Clone, Copy, Debug)]
 pub struct Layer {
@@ -40,6 +69,8 @@ pub struct Layer {
     pub bias: bool,
     pub io: Io,
     pub zp: Zp,
+    /// fp16 only: this layout of the weight instead of the host's
+    pub weight: Option<Weight>,
 }
 
 /// A kernel row: CF:175-225, `radv_integrated_rows`.
@@ -174,6 +205,8 @@ pub struct Plan {
 pub struct Custom {
     /// rows and columns of the output that one work group writes
     pub tile: [u32; 2],
+    /// the work groups count the rows on x and the columns on y, not the other way round
+    pub rows_on_x: bool,
     pub local: [u32; 3],
     pub sg: u32,
     /// shared memory of the device, in bytes
@@ -198,6 +231,7 @@ pub fn plan(l: &Layer, r: &Row) -> Plan {
     let suffix = if s.kind == Kind::Da8W4 { format!("_{}", l.zp.name()) } else { String::new() };
     let c = Custom {
         tile: [r.tile[0], r.tile[1]],
+        rows_on_x: false,
         local: [r.wg(), 1, 1],
         sg: r.sg,
         shared: r.shared[(l.io == Io::Buffer) as usize],
@@ -232,22 +266,101 @@ pub fn plan_custom(l: &Layer, shader: String, c: &Custom) -> Plan {
     let linear = Run {
         shader,
         spec: constants,
-        groups: [s.n.div_ceil(c.tile[1]), s.m.div_ceil(c.tile[0]), 1],
+        groups: c.groups(s),
         sg: Some(c.sg),
         shared: c.shared,
     };
     Plan { pack, quant, linear }
+}
+impl Custom {
+    fn groups(&self, s: &Shape) -> [u32; 3] {
+        let (n, m) = (s.n.div_ceil(self.tile[1]), s.m.div_ceil(self.tile[0]));
+        if self.rows_on_x { [m, n, 1] } else { [n, m, 1] }
+    }
+}
+
+// ---------------------------------------------------------------- fp16
+
+/// The largest side of a 2D image, RADV (`maxImageDimension2D`).
+const MAX_EXTENT: u32 = 16384;
+
+/// LI:139-207, `pick_linear_weight_tile_n4`, for half tensors of two dimensions on a GPU that is not an Adreno and
+/// can read fp16 buffers, and GC:46-58.
+pub fn fp_weight(l: &Layer) -> Weight {
+    let s = &l.s;
+    if let Some(w) = l.weight {
+        return w;
+    }
+    if l.io == Io::Texture3d || s.k <= 1536 {
+        let wide = s.n >= 1536 || s.m >= 1024 && s.n >= 512 && s.k >= 512;
+        return Weight::Panel(if wide && l.io == Io::Texture3d && s.k <= 4096 { 4 } else { 2 });
+    }
+    if s.n.next_multiple_of(4) > MAX_EXTENT || s.k.div_ceil(4) > MAX_EXTENT { Weight::Buffer } else { Weight::Texture2d }
+}
+
+/// GC:98-168: the pack shader of the layout `w`.
+fn fp_pack(s: &Shape, w: Weight) -> Run {
+    let g = [s.n.div_ceil(4), s.k.div_ceil(4), 1];
+    let lwg = create_lwg(g);
+    let own = if w.tile_n4() > 0 { vec![w.tile_n4()] } else { vec![] };
+    let to = if w == Weight::Texture2d { "texture2d" } else { "buffer" };
+    Run { shader: format!("pack_fp_linear_weight_{to}_half_half"), spec: spec(lwg, &own), groups: groups(g, lwg), sg: None, shared: 16384 }
+}
+
+/// LI:399-402: constants {apply_bias, single_batch, tile_n4}, for the panels only
+fn fp_constants(w: Weight) -> Vec<u32> {
+    if w.tile_n4() > 0 { vec![0, 1, w.tile_n4()] } else { vec![] }
+}
+
+/// The dispatches of an fp16 layer: LI:210-328. (`linear_coopmat` asks for a discrete GPU with a subgroup size of
+/// 64, LinearCoopmat.cpp `is_coopmat_eligible`.)
+pub fn fp_plan(l: &Layer) -> Result<Plan, String> {
+    let (s, w) = (&l.s, fp_weight(l));
+    if l.bias || l.batch != 1 {
+        return Err("bias and batch are not transcribed for fp16".into());
+    }
+    if s.m == 1 {
+        return Err("M = 1, gemv (LI:223), is not transcribed".into());
+    }
+    let (n4, io) = (s.n.div_ceil(4), l.io.name());
+    let (shader, g, lwg) = if w.tile_n4() > 0 {
+        let acc = if s.k > 4096 { "_acc32" } else { "" };
+        let g = [s.m.div_ceil(2), n4.div_ceil(w.tile_n4()), 1];
+        let max = if w.tile_n4() == 4 || l.io == Io::Buffer { 8 } else { 32 };
+        (format!("linear_vec_panel_n{}{acc}_{io}_buffer_half", 4 * w.tile_n4()), g, [g[0].next_power_of_two().min(max), 8, 1])
+    } else {
+        // MM:40-61
+        let tile = *[4, 2, 1].iter().find(|t| n4 * s.m.div_ceil(**t) >= 4096).unwrap_or(&1);
+        let name = ["", "_tile_row_1", "_tile_row_2", "", ""][tile as usize];
+        let g = [n4, s.m.div_ceil(tile), 1];
+        (format!("linear_vec{name}_{io}_{}_half", w.name()), g, local_size([1, 1, 0], g))
+    };
+    let linear = Run { shader, spec: spec(lwg, &fp_constants(w)), groups: groups(g, lwg), sg: None, shared: 16384 };
+    Ok(Plan { pack: fp_pack(s, w), quant: None, linear })
+}
+
+/// The same for a shader of the caller.
+pub fn fp_plan_custom(l: &Layer, shader: String, c: &Custom) -> Plan {
+    let w = fp_weight(l);
+    let mut constants = spec(c.local, &fp_constants(w));
+    constants.extend(&c.more);
+    let linear = Run { shader, spec: constants, groups: c.groups(&l.s), sg: Some(c.sg), shared: c.shared };
+    Plan { pack: fp_pack(&l.s, w), quant: None, linear }
 }
 
 /// `ComputeGraph::create_lwg` (graph/ComputeGraph.cpp:1034-1051) with 64 invocations, the default
 /// of `Adapter::recommended_lwg_nthreads`; DG:44-60, 64-85, 107-160, 244-275. The result of the
 /// pack shader must not depend on it.
 pub fn create_lwg(g: [u32; 3]) -> [u32; 3] {
-    const EXP: u32 = 6;
     let mut w = g.map(|x| (x > 1) as u32);
     if w == [0; 3] {
         w[0] = 1;
     }
+    local_size(w, g)
+}
+/// The same with weights `w` for the axes.
+fn local_size(w: [u32; 3], g: [u32; 3]) -> [u32; 3] {
+    const EXP: u32 = 6;
     // D'Hondt: the axis with the highest weight / (exponent + 1), the first of equal ones
     let give = |mut n: u32, lim: [u32; 3], e: &mut [u32; 3]| {
         while n > 0 {
@@ -308,7 +421,24 @@ mod tests {
     }
 
     fn layer(kind: Kind, io: Io, m: u32, n: u32, k: u32, g: u32) -> Layer {
-        Layer { s: Shape { kind, m, n, k, g }, batch: 1, bias: false, io, zp: Zp::Int8 }
+        Layer { s: Shape { kind, m, n, k, g }, batch: 1, bias: false, io, zp: Zp::Int8, weight: None }
+    }
+    #[test]
+    fn fp16_selection() {
+        let p = |io, m, n, k| {
+            let p = fp_plan(&layer(Kind::Fp16, io, m, n, k, k)).unwrap().linear;
+            (p.shader, p.groups)
+        };
+        let is = |name: &str, g| (name.to_string(), g);
+        assert_eq!(p(Io::Texture3d, 128, 256, 2048), is("linear_vec_panel_n8_texture3d_buffer_half", [2, 4, 1]));
+        assert_eq!(p(Io::Texture3d, 128, 2048, 2048), is("linear_vec_panel_n16_texture3d_buffer_half", [8, 16, 1]));
+        assert_eq!(p(Io::Texture3d, 1024, 512, 512).0, "linear_vec_panel_n16_texture3d_buffer_half");
+        assert_eq!(p(Io::Texture3d, 128, 2048, 8192).0, "linear_vec_panel_n8_acc32_texture3d_buffer_half");
+        assert_eq!(p(Io::Buffer, 6, 2048, 1536), is("linear_vec_panel_n8_buffer_buffer_half", [1, 32, 1]));
+        assert_eq!(p(Io::Buffer, 128, 2048, 2048), is("linear_vec_buffer_texture2d_half", [64, 4, 1]));
+        assert_eq!(p(Io::Buffer, 16, 2048, 2048).0, "linear_vec_tile_row_2_buffer_texture2d_half");
+        assert_eq!(p(Io::Buffer, 8, 16388, 2048).0, "linear_vec_tile_row_4_buffer_buffer_half".replace("_tile_row_4", ""));
+        assert_eq!(p(Io::Buffer, 2, 256, 2048).0, "linear_vec_tile_row_1_buffer_texture2d_half");
     }
     #[test]
     fn selection() {

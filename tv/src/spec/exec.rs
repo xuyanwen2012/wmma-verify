@@ -195,7 +195,7 @@ pub fn sees_work_group(m: &Module) -> Option<String> {
     ids.extend(&size);
     for i in &m.insts {
         let sees = match i.op {
-            op::DECORATE | op::NAME | op::CONSTANT | op::EXECUTION_MODE | op::ENTRY_POINT => false,
+            op::DECORATE | op::NAME | op::CONSTANT | op::EXECUTION_MODE | op::EXECUTION_MODE_ID | op::ENTRY_POINT => false,
             op::VARIABLE => {
                 i.w[2] == sc::WORKGROUP
                     || i.w[2] == sc::INPUT && !matches!(m.builtin(i.w[1]), Some(28 | 36 | 38 | 40 | 41))
@@ -217,15 +217,21 @@ pub fn sees_work_group(m: &Module) -> Option<String> {
 /// host sets it (the third may be the literal 1). If it fixes the size itself, the number of work
 /// groups the host derives from its own size does not belong to it.
 pub fn size_from_constants(m: &Module) -> bool {
+    let given = |ids: &[Id]| {
+        ids.len() == 3
+            && (0..3).all(|k| {
+                let c = m.inst(ids[k as usize]);
+                c.op == op::SPEC_CONSTANT && m.spec_id(c.w[1]) == Some(k) || k == 2 && c.op == op::CONSTANT && c.w[2] == 1
+            })
+    };
     let ids: Vec<Id> = m.insts.iter().filter(|i| i.op == op::DECORATE && i.w[1] == 11 && i.w[2] == 25).map(|i| i.w[0]).collect();
-    let [id] = ids[..] else { return false };
-    let i = m.inst(id);
-    i.op == op::SPEC_CONSTANT_COMPOSITE
-        && i.w.len() == 5
-        && (0..3).all(|k| {
-            let c = m.inst(i.w[2 + k as usize]);
-            c.op == op::SPEC_CONSTANT && m.spec_id(c.w[1]) == Some(k) || k == 2 && c.op == op::CONSTANT && c.w[2] == 1
-        })
+    match ids[..] {
+        // WorkgroupSize wins over every execution mode
+        [id] => m.inst(id).op == op::SPEC_CONSTANT_COMPOSITE && given(&m.inst(id).w[2..]),
+        // LocalSizeId, which glslc writes for Vulkan 1.3
+        [] => m.insts.iter().any(|i| i.op == op::EXECUTION_MODE_ID && i.w[1] == 38 && given(&i.w[2..])),
+        _ => false,
+    }
 }
 
 /// Everything a module can see of its dispatch, by binding.
@@ -786,6 +792,52 @@ impl<'m> Prog<'m> {
         Ok(())
     }
 
+    /// The cooperative matrices are of a size that ExecuTorch looks for on the 780M, 16 x 16, with fp16 or fp32
+    /// elements. (Which products there are follows: fp16 factors, sums in fp16 or fp32.)
+    pub fn matrices_of_the_family(&self) -> R<()> {
+        for t in self.types.iter().flatten() {
+            if let T::Coop { comp, rows, cols, .. } = t {
+                if (*rows, *cols) != (16, 16) || !matches!(self.ty(*comp)?, T::Float(_)) {
+                    return unk(format!("a {rows} x {cols} cooperative matrix of {:?}, which the host does not look for on the device", self.ty(*comp)?));
+                }
+            }
+        }
+        Ok(())
+    }
+    /// Bytes of the shared variables, as Vulkan counts them against maxComputeSharedMemorySize: each
+    /// laid out by the rules of std430 (a vec3 takes 16) from a multiple of 16 on.
+    pub fn shared_bytes(&self) -> R<u64> {
+        // size and alignment
+        fn of(p: &Prog, t: Id) -> R<(u64, u64)> {
+            Ok(match p.ty(t)? {
+                T::Bool | T::Int | T::Float(32) => (4, 4),
+                T::Float(_) => (2, 2),
+                T::Vec(e, n) => {
+                    let (s, _) = of(p, *e)?;
+                    (s * *n as u64, s * n.next_power_of_two() as u64)
+                }
+                T::Arr(e, n) => {
+                    let (s, a) = of(p, *e)?;
+                    (s.next_multiple_of(a) * *n as u64, a)
+                }
+                T::Struct(ms, _) => {
+                    let (mut at, mut al) = (0u64, 1);
+                    for m in ms {
+                        let (s, a) = of(p, *m)?;
+                        (at, al) = (at.next_multiple_of(a) + s, al.max(a));
+                    }
+                    (at.next_multiple_of(al), al)
+                }
+                t => return unk(format!("shared variable containing {t:?}")),
+            })
+        }
+        let mut n = 0u64;
+        for v in &self.shared_vars {
+            let T::Ptr(_, t) = *self.ty(self.m.inst(*v).w[0])? else { unreachable!() };
+            n = n.next_multiple_of(16) + of(self, t)?.0;
+        }
+        Ok(n)
+    }
     fn ty(&self, t: Id) -> R<&T> {
         self.types[t as usize].as_ref().ok_or_else(|| Bad::Unknown(format!("unknown type %{t}")))
     }
@@ -1069,6 +1121,16 @@ impl<'m> Prog<'m> {
             IS_INF => lift1(&a[0], &mut |x| ar.firm(fl(x)?).map(|e| ar.fclass(Op::IsInf, e))),
             // rounding is not modelled: `calc` admits no constant that would be rounded, and of the push
             // constants the host's rounded copy is known (`Arena::to_f16`)
+            // the same elements: values are exact, and a computed one that becomes fp16 is a doubt
+            F_CONVERT if matches!(self.ty(rt)?, T::Coop { .. }) => match &a[0] {
+                V::Mat(m) => {
+                    if self.half(rt)? && !self.half(self.type_of(ids[0])?)? {
+                        ar.narrow_mat(*m);
+                    }
+                    Ok(V::Mat(*m))
+                }
+                _ => unk("conversion of a cooperative matrix that was written element by element"),
+            },
             F_CONVERT => {
                 let narrow = matches!(self.scalar(rt)?.0, T::Float(16));
                 lift1(&a[0], &mut |x| fl(x).map(|e| S::F(if narrow { ar.to_f16(e) } else { e })))
@@ -1775,6 +1837,8 @@ pub struct Machine<'p, 'm> {
     pub viol: Vec<Violation>,
     pub raced: bool,
     pub steps: u64,
+    /// the instructions that ran, in any work group
+    pub seen: Vec<bool>,
 }
 
 /// Instructions one work group may execute before the tool gives up.
@@ -1887,6 +1951,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             viol: vec![],
             raced: false,
             steps: 0,
+            seen: vec![false; p.m.insts.len()],
         })
     }
 
@@ -2908,7 +2973,7 @@ impl<'p, 'm> Machine<'p, 'm> {
     /// load or store are multiples of the smaller of 16 bytes and the size of a row (column-major:
     /// of a column). The tool knows offsets, not addresses: a variable is taken to start at a
     /// multiple of the base alignment of its type, as the Standard Storage Buffer Layout has it,
-    /// and of nothing larger. Where that does not give the alignment the answer is not ACCEPT.
+    /// and of nothing larger (`Atoms::shared_at_16`: a multiple of 16). Where that does not give the alignment the answer is not ACCEPT.
     fn coop_aligned(&mut self, pc: usize, q: &Ptr, layout: u32, stride: u32, t: (u32, u32, u32, u32)) -> R<()> {
         if q.relaxed && matches!(self.p.scalar(q.ty)?.0, T::Int) {
             return unk("a cooperative matrix in integers with RelaxedPrecision");
@@ -2931,7 +2996,8 @@ impl<'p, 'm> Machine<'p, 'm> {
             }
         }
         let at = if buffer { Some(q.off) } else { p.byte_of(whole, q.off - p.var_at[&q.var].0)? };
-        let (base, step) = (p.layout(whole)?.map(|l| l.1), p.layout(q.ty)?.map(|l| l.0 * stride as u64));
+        let start = if self.io.at.shared_at_16 { 16 } else { 1 };
+        let (base, step) = (p.layout(whole)?.map(|l| l.1.max(start)), p.layout(q.ty)?.map(|l| l.0 * stride as u64));
         let why = match (at, base, step) {
             (_, _, Some(step)) if step % need != 0 => format!("its stride of {stride} elements is {step} bytes"),
             (Some(at), _, _) if at % need != 0 => format!("its pointer is at byte {at} of {}", p.var_name(q.var)),
@@ -3087,6 +3153,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             let i = &m.insts[pc];
             let w = &i.w;
             self.invs[k].pc += 1;
+            self.seen[pc] = true;
             self.steps += 1;
             if self.steps > FUEL {
                 return unk("too many instructions (a loop that does not end?)");
@@ -3230,7 +3297,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                         None => V::C(vec![V::S(self.undef("an out-of-bounds read")); 4].into()),
                         Some(c) => {
                             let at = io.at;
-                            let none = if *kind == Img::Gathered { self.ar.undefined("a texel of the gathered input that was not written") } else { 0 };
+                            let none = if *kind == Img::Gathered { self.ar.undefined(&format!("a texel of {nm} that was not written")) } else { 0 };
                             V::C(
                                 (0..4)
                                     .map(|l| {
@@ -3240,7 +3307,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                                             Img::Zeros => ZERO,
                                             Img::Scale => E::A(at.scale(4 * c[0] + l)),
                                             Img::Gathered => {
-                                                let i = c[0] as usize + ext[0] as usize * (c[1] as usize + ext[1] as usize * c[2] as usize);
+                                                let i = c[0] as usize + ext[0] as usize * (c[1] as usize + ext[1] as usize * c.get(2).map_or(0, |z| *z as usize));
                                                 io.gathered[4 * i + l as usize].map_or(E::U(none), |x| io.stored(&mut self.ar, x))
                                             }
                                             _ => E::A(at.residual(c[0], c[1], 4 * c[2] + l)),
@@ -3274,7 +3341,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     }
                     if let Some(c) = c {
                         let lanes = [fl(ls[0])?, fl(ls[1])?, fl(ls[2])?, fl(ls[3])?];
-                        self.out.push(OutWrite { at: [c[0], c[1], c[2]], lanes, lid: self.invs[k].lid, pc });
+                        self.out.push(OutWrite { at: [c[0], c[1], c.get(2).copied().unwrap_or(0)], lanes, lid: self.invs[k].lid, pc });
                     }
                 }
                 op::CONTROL_BARRIER => {

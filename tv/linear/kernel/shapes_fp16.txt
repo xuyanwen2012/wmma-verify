@@ -1,0 +1,3 @@
+# Layers for a foreign fp16 kernel of tile 32 x 32
+one   fp16 32 32 16 - buffer - weight=buffer
+parts fp16 64 96 48 - buffer - weight=buffer

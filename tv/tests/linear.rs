@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use tv::check::repo_root;
-use tv::linear::cli::{run_case, shipped, Case, Modules};
+use tv::linear::cli::{plan_of, run_case, run_with, shipped, shipped_fp16, Case, Modules};
 use tv::linear::def::{self, El, Kind as Op, Shape};
 use tv::linear::exec::Numbering;
 use tv::linear::host;
@@ -21,17 +21,24 @@ fn plan(c: &Case) -> host::Plan {
     host::plan(&c.layer, c.row().unwrap())
 }
 
+/// Kernels of ExecuTorch without cooperative matrices, for `--kernel`.
+fn tiled() -> PathBuf {
+    repo_root().join("ref/linear-tiled-66ce9d4fb1/build")
+}
+
 /// The modules are the ones README.md of the reference directory lists.
 #[test]
 fn modules_are_the_shipped_ones() {
-    let readme = std::fs::read_to_string(repo_root().join("ref/linear-e21d1ed1c7/README.md")).unwrap();
-    let mut n = 0;
-    for l in readme.lines().filter(|l| l.contains(".spv | ")) {
-        let v: Vec<&str> = l.split('|').map(str::trim).collect();
-        assert_eq!(sha256(&std::fs::read(shipped().join(v[1])).unwrap()), v[2], "{}", v[1]);
-        n += 1;
+    for (d, count) in [(shipped(), 19), (shipped_fp16(), 19), (tiled(), 4)] {
+        let readme = std::fs::read_to_string(d.join("../README.md")).unwrap();
+        let mut n = 0;
+        for l in readme.lines().filter(|l| l.contains(".spv | ")) {
+            let v: Vec<&str> = l.split('|').map(str::trim).collect();
+            assert_eq!(sha256(&std::fs::read(d.join(v[1])).unwrap()), v[2], "{}", v[1]);
+            n += 1;
+        }
+        assert_eq!(n, count);
     }
-    assert_eq!(n, 19);
 }
 
 struct Rng(u64);
@@ -69,6 +76,7 @@ fn definition_matches_the_reference_loops() {
                         want += w * match kind {
                             Op::W4 => x[b * ku + i],
                             Op::Da8W4 => (x[b * ku + i] - zp[b]) * sx[b],
+                            Op::Fp16 => unreachable!(),
                         };
                     }
                     let mut got = 0.0;
@@ -78,6 +86,7 @@ fn definition_matches_the_reference_loops() {
                                 El::X(m, k) | El::Xq(m, k) => x[m as usize * ku + k as usize],
                                 El::Sx(m) => sx[m as usize],
                                 El::Zp(m) => zp[m as usize],
+                                El::W(..) => unreachable!(),
                                 El::S(n, g) => scales[g as usize * nu + n as usize],
                                 El::Q(n, k) => {
                                     let (at, shift) = def::weight_at(&s, n, k);
@@ -329,6 +338,11 @@ fn foreign_kernels() {
     assert!(code == 0 && count(&text, "\"verdict\": \"accept\"") == 4, "{text}");
     assert!(text.contains("\"schema\": \"wmma_verify.check.v1\"") && count(&text, "\"numberings_run\": 3") == 3, "{text}");
     assert!(text.contains(&sha256(&std::fs::read(d.join("right.spv")).unwrap())), "{text}");
+    // the last layer has one chunk of K, so nothing comes to the barrier in the loop; in the others something does
+    let never: Vec<bool> = text.lines().filter(|l| l.contains("blocks_never_run")).map(|l| {
+        l.split("blocks_never_run").nth(1).unwrap().contains("OpControlBarrier")
+    }).collect();
+    assert!(never.len() == 3 && never.iter().filter(|x| **x).count() == 1, "{text}");
     let (code, text) = ask("subgroup-barrier", &[]);
     assert!(code == 1 && count(&text, "\"kind\": \"race\"") == 3, "{text}");
     // one chunk of K never comes to the barrier in the loop
@@ -344,4 +358,161 @@ fn foreign_kernels() {
     // usage errors: a constant that the host sets, a row of the host
     assert_eq!(ask("right", &["--constant", "5=1"]).0, 2);
     assert_eq!(ask("right", &["--row", "t128x128k32g24"]).0, 2);
+}
+
+/// ExecuTorch's fp16 kernels, by the host's own choice and with the other layouts of the weight. All but one
+/// linear module (cooperative matrices, `foreign_fp16_kernels`) and both pack modules run.
+#[test]
+fn fp16_shaders_are_accepted() {
+    let cs = file("shapes_fp16.txt");
+    let mut ms = Modules::new(&shipped());
+    let mut seen = BTreeSet::new();
+    for c in &cs {
+        let (p, name) = plan_of(c, None).unwrap();
+        seen.extend([p.pack.shader.clone(), name.clone()]);
+        let a = run_with(&mut ms, c, &p, 2, &Numbering::ALL, true);
+        assert!(matches!(a.verdict, Verdict::Accept), "{}: {:?}", c.name, a.verdict);
+        assert_eq!((a.stats.linear, a.stats.numberings), (a.stats.groups, 3), "{}", c.name);
+        assert_eq!(a.stats.elements, c.layer.s.m as u64 * c.layer.s.n as u64, "{}", c.name);
+        // texture3d kernels without panels, and `_acc32`, add up in fp32
+        let fp32 = name.contains("_acc32") || name.contains("texture3d") && !name.contains("panel");
+        assert_eq!(a.stats.halved, !fp32, "{}", c.name);
+        if c.layer.s.m < 8 && c.layer.s.k < 64 {
+            let a = run_case(&mut ms, c, &p, 1, &Numbering::ALL);
+            let why = if let Verdict::Unknown(e) = &a.verdict { e.as_str() } else { "" };
+            assert!(if fp32 { matches!(a.verdict, Verdict::Accept) } else { why.contains("in fp16") }, "{}: {:?}", c.name, a.verdict);
+        }
+    }
+    let all: BTreeSet<String> = std::fs::read_dir(shipped_fp16())
+        .unwrap()
+        .filter_map(|f| f.unwrap().file_name().into_string().unwrap().strip_suffix(".spv").map(String::from))
+        .filter(|n| n != "linear_coopmat_half")
+        .collect();
+    assert_eq!(seen, all);
+}
+
+/// Wrong dispatches and constants for the same kernels.
+#[test]
+fn wrong_fp16_parameters_are_rejected() {
+    let cs = file("shapes_fp16.txt");
+    let c = cs.iter().find(|c| c.name == "a1").unwrap();
+    let mut ms = Modules::new(&shipped());
+    let mut kind = |edit: &dyn Fn(&mut host::Plan)| {
+        let mut p = plan_of(c, None).unwrap().0;
+        edit(&mut p);
+        match run_with(&mut ms, c, &p, 2, &Numbering::ALL, true).verdict {
+            Verdict::Reject(v) => v[0].kind,
+            v => panic!("{v:?}"),
+        }
+    };
+    assert_eq!(kind(&|p| p.linear.groups[1] -= 1), Kind::Ownership);
+    assert_eq!(kind(&|p| p.pack.groups[0] -= 1), Kind::Value);
+    // the weight in panels of 1 block, or not in panels, read as panels of 2
+    assert_eq!(kind(&|p| _ = p.pack.spec.insert(3, 1)), Kind::Value);
+    assert_eq!(kind(&|p| _ = p.pack.spec.insert(3, 0)), Kind::Value);
+    // a bias, which the layer does not have: not decided
+    let mut p = plan_of(c, None).unwrap().0;
+    p.linear.spec.insert(3, 1);
+    let v = run_with(&mut ms, c, &p, 2, &Numbering::ALL, true).verdict;
+    assert!(matches!(&v, Verdict::Unknown(e) if e.contains("t_bias")), "{v:?}");
+}
+
+/// fp16 kernels that the host does not know: `tv/linear/kernel/fp16.comp` and ExecuTorch's kernel with cooperative
+/// matrices.
+#[test]
+fn foreign_fp16_kernels() {
+    let d = repo_root().join("tv/linear/kernel");
+    let ask = |file: PathBuf, more: &[&str]| -> (i32, String) {
+        let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fp16.json");
+        let mut a: Vec<String> = more.iter().map(|x| x.to_string()).collect();
+        a.extend(["--tile", "32,32", "--local", "64,1,1", "--sg", "32", "--shared", "32768"].map(String::from));
+        a.extend(["--kernel".into(), file.display().to_string(), "--json".into(), out.display().to_string()]);
+        if !more.contains(&"--op") {
+            a.extend(["--shapes".into(), d.join("shapes_fp16.txt").display().to_string()]);
+        }
+        (tv::linear::cli::main(&a), std::fs::read_to_string(&out).unwrap())
+    };
+    let own = |name: &str| d.join(format!("fp16-{name}.spv"));
+    let count = |t: &str, x: &str| t.matches(x).count();
+    let (code, text) = ask(own("right"), &[]);
+    assert!(code == 0 && count(&text, "\"assumes\": []") == 2 && count(&text, "\"weight_layout\": \"buffer\"") == 2, "{text}");
+    let (code, text) = ask(own("half"), &[]);
+    assert!(code == 3 && count(&text, "--fp16-sums") == 2, "{text}");
+    let (code, text) = ask(own("half"), &["--fp16-sums"]);
+    assert!(code == 0 && count(&text, "\"assumes\": [\"fp16-sums\"]") == 2, "{text}");
+    let (code, text) = ask(own("block-order"), &[]);
+    assert!(code == 1 && count(&text, "\"verdict\": \"reject\"") == 3 && !text.contains("\"bounds\""), "{text}");
+    // the last row of the input is the last of the buffer
+    let (code, text) = ask(own("input-row"), &[]);
+    assert!(code == 1 && count(&text, "\"kind\": \"value\"") >= 2 && text.contains("\"kind\": \"bounds\""), "{text}");
+    let (code, text) = ask(own("no-barrier"), &[]);
+    assert!(code == 1 && count(&text, "\"kind\": \"race\"") == 1 && count(&text, "\"verdict\": \"accept\"") == 1, "{text}");
+
+    let layer = |m: &'static str| ["--op", "fp16", "--shape", m, "--io", "buffer", "--weight", "buffer"];
+    let size = ["--tile", "64,64", "--local", "256,1,1", "--sg", "64"];
+    let coopmat = shipped_fp16().join("linear_coopmat_half.spv");
+    let (code, text) = ask(coopmat.clone(), &[&layer("128,192,96")[..], &size[..]].concat());
+    assert!(code == 0 && text.contains("\"assumes\": []"), "{text}");
+    // Linear.cpp: it needs whole tiles
+    for m in ["65,64,32", "64,64,48"] {
+        let (code, text) = ask(coopmat.clone(), &[&layer(m)[..], &size[..]].concat());
+        assert!(code == 1 && text.contains("\"kind\": \"bounds\""), "{text}");
+    }
+    // ExecuTorch counts the rows on x
+    let panel = shipped_fp16().join("linear_vec_panel_n16_texture3d_buffer_half.spv");
+    let layer = ["--op", "fp16", "--shape", "32,128,16", "--io", "texture3d", "--weight", "panel4", "--fp16-sums"];
+    let size = ["--tile", "16,128", "--local", "8,8,1"];
+    let (code, text) = ask(panel.clone(), &[&layer[..], &size[..], &["--rows-on", "x"]].concat());
+    assert!(code == 0, "{text}");
+    let (code, text) = ask(panel, &[&layer[..], &size[..]].concat());
+    assert!(code == 1 && text.contains("is never written"), "{text}");
+}
+
+/// 8da4w kernels that are not the host's: ExecuTorch's own without cooperative matrices, where a new kernel may start
+/// from, and small ones that add up the int8 x 4-bit products in six ways (tv/linear/kernel/dq8ca.comp).
+#[test]
+fn foreign_8da4w_kernels() {
+    let d = repo_root().join("tv/linear/kernel");
+    let ask = |file: PathBuf, more: &[&str]| -> (i32, String) {
+        let name = file.file_stem().unwrap().to_str().unwrap().to_string();
+        let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("{name}.json"));
+        let mut a: Vec<String> = more.iter().map(|x| x.to_string()).collect();
+        a.extend(["--tile", "32,64", "--local", "8,4,1", "--sg", "32", "--shared", "32768"].map(String::from));
+        a.extend(["--kernel".into(), file.display().to_string(), "--json".into(), out.display().to_string()]);
+        if !more.contains(&"--op") {
+            a.extend(["--shapes".into(), d.join("shapes_dq8ca.txt").display().to_string()]);
+        }
+        (tv::linear::cli::main(&a), std::fs::read_to_string(&out).unwrap())
+    };
+    let own = |name: &str| d.join(format!("dq8ca-{name}.spv"));
+    std::thread::scope(|s| {
+        for name in ["signed", "unsigned", "fields", "floats", "int8", "ints"] {
+            s.spawn(move || {
+                let (code, text) = ask(own(name), &[]);
+                assert!(code == 0 && text.matches("\"verdict\": \"accept\"").count() == 3, "{name}: {text}");
+            });
+        }
+    });
+    for name in ["no-offset", "sum-row"] {
+        let (code, text) = ask(own(name), &[]);
+        assert!(code == 1 && text.contains("\"kind\": \"value\", \"shader\": \"linear\""), "{name}: {text}");
+    }
+    let up = |name: &str| tiled().join(format!("linear_{name}_texture2d_half{}.spv", if name.starts_with('d') { "_zpint8" } else { "" }));
+    let layer = |op: &'static str, shape: &'static str, io: &'static str| {
+        ["--op", op, "--shape", shape, "--io", io, "--zp", if op == "4w" { "-" } else { "int8" }, "--local", "8,8,1", "--sg", "64"]
+    };
+    for io in ["texture3d", "buffer"] {
+        let (code, text) = ask(up(&format!("dq8ca_q4gsw_tiled_{io}")), &layer("8da4w", "36,72,128,32", io));
+        assert!(code == 0, "{text}");
+    }
+    // the fault is not the kernel's: 3 groups, for which ExecuTorch's quantize shader does not come to its barrier
+    let (code, text) = ask(up("dq8ca_q4gsw_tiled_texture3d"), &layer("8da4w", "32,64,96,32", "texture3d"));
+    assert!(code == 1 && text.contains("\"kind\": \"uniformity\", \"shader\": \"quantize\""), "{text}");
+    let (code, text) = ask(up("q4gsw_tiled_texture3d"), &layer("4w", "36,72,96,32", "texture3d"));
+    assert!(code == 0 && text.contains("\"assumes\": []"), "{text}");
+    // the output is a buffer of fp16, and the sums are
+    let (code, text) = ask(up("q4gsw_tiled_buffer"), &layer("4w", "36,72,96,32", "buffer"));
+    assert!(code == 3 && text.contains("--fp16-sums"), "{text}");
+    let (code, text) = ask(up("q4gsw_tiled_buffer"), &[&layer("4w", "36,72,96,32", "buffer")[..], &["--fp16-sums"]].concat());
+    assert!(code == 0 && text.contains("\"assumes\": [\"fp16-sums\"]"), "{text}");
 }
