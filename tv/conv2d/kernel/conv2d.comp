@@ -5,6 +5,7 @@
 //   DIRECT  the interface for kernels larger than 1x1; without it the one for 1x1
 //   SUM     type of the sums, float or float16_t
 //   BORDER  read the input with a sampler that gives zeros outside; TEXEL is where in a texel, 0.5 being its center
+//   IMAGE_SIZE  right only if the image of the input is as large as the tensor
 //   others: one fault each
 #extension GL_KHR_cooperative_matrix : require
 #extension GL_KHR_memory_scope_semantics : require
@@ -107,7 +108,11 @@ void main() {
           const ivec2 from = clamp(at, ivec2(0), in_sizes.xy - 1);
 #else
           const bool inside = m < W * H && all(greaterThanEqual(at, ivec2(0))) && all(lessThan(at, in_sizes.xy));
+#ifdef IMAGE_SIZE
+          const ivec2 from = at + textureSize(t_in, 0).xy - in_sizes.xy;
+#else
           const ivec2 from = at;
+#endif
 #endif
           f16vec4 v = f16vec4(0);
 #ifdef BORDER

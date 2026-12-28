@@ -473,6 +473,14 @@ fn foreign_fp16_kernels() {
     assert!(code == 1 && count(&text, "\"kind\": \"value\"") >= 2 && text.contains("\"kind\": \"bounds\""), "{text}");
     let (code, text) = ask(own("no-barrier"), &[]);
     assert!(code == 1 && count(&text, "\"kind\": \"race\"") == 1 && count(&text, "\"verdict\": \"accept\"") == 1, "{text}");
+    // what is in the padding of a row does not matter, but two work groups must not write it at the same time
+    for (shape, wrong) in [("32,29,16", 3), ("64,31,16", 1)] {
+        let layer = ["--op", "fp16", "--shape", shape, "--io", "buffer", "--weight", "buffer"];
+        let (code, text) = ask(own("right"), &layer);
+        assert!(code == 0, "{text}");
+        let (code, text) = ask(own("padding-twice"), &layer);
+        assert!(code == wrong && text.contains("(padding) is written twice") && text.contains("\"kind\": \"ownership\"") == (wrong == 1), "{text}");
+    }
 
     let layer = |m: &'static str| ["--op", "fp16", "--shape", m, "--io", "buffer", "--weight", "buffer"];
     let size = ["--tile", "64,64", "--local", "256,1,1", "--sg", "64"];

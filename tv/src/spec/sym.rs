@@ -321,7 +321,7 @@ pub struct Arena {
     near: Vec<Near>,
     /// there was a step in fp16 that `fp16_sums` took as right; not reset by `clear`
     pub halved: bool,
-    /// An image was read with a sampler, as `Atoms::border` allows. Not reset by `clear` either.
+    /// An image was read with a sampler, or its size was used, as `Atoms::border` allows. Not reset by `clear` either.
     pub sampled: bool,
     /// `tv linear` does not tell the kinds of undefined values apart: all of them go through every
     /// operation, as poison does, and the halves of a word are kept apart.
@@ -840,7 +840,8 @@ impl Arena {
         let error = 2.0 * (k.sums + k.factors) as f64 * 2.5 * 2f64.powi(-23) * k.size * n as f64;
         let at = k.v * n as f64;
         // a quarter of a texel is left for the precision of the sampler
-        if at.abs() > 1e6 || (at - at.floor() - 0.5).abs() + error > 0.25 {
+        // (written so that a NaN fails)
+        if !(at.abs() <= 1e6 && (at - at.floor() - 0.5).abs() + error <= 0.25) {
             return unk(format!("a coordinate of a sampler at {at:.3} texels, off by up to {error:.3}: too close to the edge of a texel"));
         }
         Ok(at.floor() as i32)
@@ -2600,6 +2601,28 @@ mod tests {
     }
 
     /// Comparisons and clamps of the host's push constants, and of those a question orders.
+    /// Coordinates of a sampler: the error grows with the steps, and what is not a number is not a texel.
+    #[test]
+    fn texels() {
+        let mut ar = Arena::default();
+        let step = ar.near(Op::Div, cst(1.0), cst(20.0)).unwrap();
+        let mut at = ar.near(Op::Mul, cst(0.5), step).unwrap();
+        for i in 0..24 {
+            assert_eq!(ar.texel(at, 20), Ok(i));
+            at = ar.near(Op::Add, at, step).unwrap();
+        }
+        assert_eq!(ar.texel(cst(-0.5), 1), Ok(-1));
+        for x in [f64::NAN, f64::INFINITY, 0.0, 1.0, 0.2] {
+            assert!(ar.texel(cst(x), 1).is_err(), "{x}");
+        }
+        let mut far = step;
+        for _ in 0..1 << 16 {
+            far = ar.near(Op::Add, far, cst(0.0)).unwrap();
+        }
+        assert!(ar.texel(step, 210) == Ok(10) && ar.texel(far, 210).is_err());
+        assert!(ar.f2(Op::Add, step, E::A(atom(IN, 0))).is_err() && ar.f1(Op::Neg, step).is_err());
+    }
+
     #[test]
     fn parameters_are_compared() {
         let (a, b) = (E::A(atom(PAR, 0)), E::A(atom(PAR, 1)));

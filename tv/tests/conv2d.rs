@@ -101,6 +101,9 @@ fn own_border_kernels() {
     let ask = |name: &str| ask("own-border", own(name), COOPMAT, &["--shapes", &layers("direct")]);
     let (code, t) = ask("direct-border");
     assert!(code == 0 && count(&t, "\"assumes\": [\"zero-border\"]") == 5, "{t}");
+    // no sampler, but the size of the image
+    let (code, t) = ask("direct-image-size");
+    assert!(code == 0 && count(&t, "\"assumes\": [\"zero-border\"]") == 5, "{t}");
     // at the corner of a texel instead of its center: the device decides which texel that is
     let (code, t) = ask("direct-border-corner");
     assert!(code == 3 && count(&t, "too close to the edge of a texel") == 5, "{t}");

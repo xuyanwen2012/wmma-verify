@@ -2,7 +2,7 @@
 // An fp16 linear layer with cooperative matrices, for `tv linear --kernel`: work groups of 32 x 32 outputs, two
 // subgroups of 32 that own 32 rows x 16 columns each. The input is loaded into matrices straight from its buffer, the
 // weight goes through shared memory. build.py sets the macros; without them the kernel is right for M, N and K that
-// are multiples of 32, 32 and 16.
+// are multiples of 32, 32 and 16, where the last 3 of the N columns may be padding.
 //   SUM    type of the sums, float or float16_t
 //   others: one fault each
 #extension GL_KHR_cooperative_matrix : require
@@ -26,7 +26,7 @@ shared f16vec4 b_tile[16 * ROW];
 
 void main() {
   const uint K4 = uint(mat1_sizes.x) / 4;
-  const uint N4 = uint(out_sizes.x) / 4;
+  const uint N4 = (uint(out_sizes.x) + 3) / 4;
   const uint m0 = 32 * gl_WorkGroupID.y;
   const uint n0 = 32 * gl_WorkGroupID.x;
   const uint col = 16 * gl_SubgroupID;
@@ -66,4 +66,9 @@ void main() {
     const MAT(float16_t, gl_MatrixUseAccumulator) y = MAT(float16_t, gl_MatrixUseAccumulator)(sums[i]);
     coopMatStore(y, t_output, (m0 + 16 * i) * N4 + (n0 + col) / 4, N4, gl_CooperativeMatrixLayoutRowMajor);
   }
+#ifdef PADDING_TWICE
+  if (gl_LocalInvocationID.x == 0) {
+    t_output[N4 - 1].w = float16_t(0);
+  }
+#endif
 }

@@ -1671,7 +1671,8 @@ impl Cell {
     }
 }
 
-/// An element written to the output: y[at / N][at % N].
+/// An element written to the output: y[at / N][at % N]. From M * N on: the padding of the rows, one row after the
+/// other.
 pub struct OutWrite {
     pub at: u64,
     pub val: E,
@@ -2516,13 +2517,13 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
     }
 
-    /// The output buffer gets `val` at scalar `at`. What goes to the padding of a row is not looked at.
+    /// The output buffer gets `val` at scalar `at`. The value does not matter in the padding of a row, but who
+    /// writes it does.
     fn output(&mut self, at: u64, val: E, who: u32) {
-        let n = self.io.s.n as u64;
-        let (m, c) = (at / row(self.io.s.n), at % row(self.io.s.n));
-        if c < n {
-            self.out.push(OutWrite { at: m * n + c, val, who });
-        }
+        let (n, all) = (self.io.s.n as u64, row(self.io.s.n));
+        let (m, c) = (at / all, at % all);
+        let at = if c < n { m * n + c } else { self.io.s.m as u64 * n + m * (all - n) + c - n };
+        self.out.push(OutWrite { at, val, who });
     }
 
     /// The scalars of a value of type `t` (undefined composites are spread).

@@ -516,25 +516,41 @@ fn linear(j: &Job, io: &Iface, numbering: Numbering, tag: &str, st: &mut Stats, 
     st.numberings += 1;
     st.linear = gs.len() as u64;
     st.steps += gs.iter().map(|g| g.steps).sum::<u64>();
-    st.elements = gs.iter().map(|g| g.data.len() as u64).sum();
+    st.elements = gs.iter().flat_map(|g| &g.data).filter(|x| x.0 < out).count() as u64;
     // a definite fault first; an undecided work group does not hide one in the ownership
     let undecided = match settle(&mut gs, tag, early) {
         Ok(Err(v)) => return Ok(Err(v)),
         Ok(Ok(())) => None,
         Err(e) => Some(e),
     };
-    let mut owner: Vec<u64> = vec![0; out as usize];
-    let el = |i: u64| format!("y[{}][{}]", i / s.n as u64, i % s.n as u64);
+    let pad = exec::row(s.n) - s.n as u64;
+    let mut owner: Vec<u64> = vec![0; (out + s.m as u64 * pad) as usize];
+    let el = |i: u64| match i.checked_sub(out) {
+        None => format!("y[{}][{}]", i / s.n as u64, i % s.n as u64),
+        Some(i) => format!("y[{}][{}] (padding)", i / pad, s.n as u64 + i % pad),
+    };
     let name = |o: u64| {
         let who = (o - 1) as u32;
         let g = group_of((o - 1) >> 32, r.groups);
         if who >> 31 == 1 { format!("subgroup {} of work group {g:?}", who & 0x7fff_ffff) } else { format!("invocation {who} of work group {g:?}") }
     };
     let mut n = 0;
+    let mut undecided = undecided;
     for g in &gs {
         for (at, who) in &g.data {
             let me = (g.index << 32 | *who as u64) + 1;
             let o = std::mem::replace(&mut owner[*at as usize], me);
+            if *at >= out {
+                // the padding may be written twice, but not at the same time; inside a work group barriers may
+                // order the writes, which the tool does not follow for buffers
+                if o == 0 || o == me {
+                    continue;
+                }
+                if (o - 1) >> 32 == g.index {
+                    undecided.get_or_insert_with(|| format!("{tag}output {} is written twice, by {} and by {}: a race unless a barrier for buffers orders them", el(*at), name(o), name(me)));
+                    continue;
+                }
+            }
             if o != 0 {
                 return Ok(Err(reject(Kind::Ownership, format!("{tag}output {} is written twice: by {} and by {}", el(*at), name(o), name(me)))));
             }
@@ -584,7 +600,7 @@ fn compare_group(m: &mut Machine, s: &def::Shape, g: &mut GroupOut<(u64, u32)>) 
     let mut bad = 0;
     for w in std::mem::take(&mut m.out) {
         g.data.push((w.at, w.who));
-        if bad == 3 {
+        if bad == 3 || w.at >= s.m as u64 * s.n as u64 {
             continue;
         }
         let (row, n) = ((w.at / s.n as u64) as u32, (w.at % s.n as u64) as u32);

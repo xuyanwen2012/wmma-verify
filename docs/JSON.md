@@ -110,7 +110,7 @@ work group; a stride and a padding; `res=sub`, because `add` and `mul` do not sh
 
 **Padding by the sampler.** The input may be read with `textureLod(t_in, (p + 0.5) / vec3(textureSize(t_in, 0)), 0)`, or `textureLodOffset`, as
 ExecuTorch's `border` variants do. The tool then assumes a sampler that takes the nearest texel and gives zeros outside, and an image as large as the
-tensor, and says so: `assumes: ["zero-border"]`. The host has to check this, as ExecuTorch does with `samples_zero_outside_tensor`.
+tensor, and says so: `assumes: ["zero-border"]`. A shader that uses `textureSize(t_in, 0)` in another way gets the same entry. The host has to check this, as ExecuTorch does with `samples_zero_outside_tensor`.
 
 `unknown`, besides the reasons for every tool: `textureLod` on another image than the input, with another Lod than 0 or near the edge of a texel, cooperative
 matrices that are not 16 x 16 in fp16 or fp32, a cooperative matrix times a scalar, a division of a negative integer that leaves a remainder, more than 65535 work groups on an axis.

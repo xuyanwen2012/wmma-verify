@@ -316,7 +316,7 @@ fn run(a: &[String]) -> Result<i32, String> {
             println!("    assumes that sums and products in fp16 are precise enough (--fp16-sums)");
         }
         if r.stats.sampled {
-            println!("    assumes that the sampler of the input takes the nearest texel and gives zeros outside of the tensor");
+            println!("    assumes that the sampler of the input takes the nearest texel and gives zeros outside of the tensor, and that its image is as large as the tensor");
         }
         n[match r.verdict { Verdict::Accept => 0, Verdict::Reject(_) => 1, Verdict::Unknown(_) => 2 }] += 1;
         let seconds = t.elapsed().as_secs_f64();

@@ -3340,6 +3340,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                         return unk(format!("the size of the image of {nm}, which may be larger than the tensor"));
                     }
                     set = Some((w[1], V::C(ext.iter().map(|x| V::S(S::I(*x))).collect())));
+                    self.ar.sampled = true;
                 }
                 op::IMAGE_SAMPLE_EXPLICIT_LOD => {
                     let V::Img(b) = self.val(k, w[2])? else { return unk("a sample of something that is not an image") };

@@ -53,7 +53,7 @@ def main() -> None:
     compile_text(text.replace(size, "layout(local_size_x = 256) in;"), "own-size")
     fp16 = (HERE / "fp16.comp").read_text()
     variants = {"right": ["SUM=float"], "half": ["SUM=float16_t"]}
-    variants |= {fault: ["SUM=float", fault.upper().replace("-", "_")] for fault in ("block-order", "input-row", "no-barrier")}
+    variants |= {fault: ["SUM=float", fault.upper().replace("-", "_")] for fault in ("block-order", "input-row", "no-barrier", "padding-twice")}
     for name, macros in variants.items():
         compile_text(fp16, f"fp16-{name}", [f"-D{macro}" for macro in macros])
     q4 = (HERE / "q4.comp").read_text()

@@ -109,7 +109,7 @@ pub struct Stats {
     pub sg_maps: Vec<&'static str>,
     /// `tv conv2d`: there was a step in fp16 that `Atoms::fp16_sums` took as right
     pub halved: bool,
-    /// `tv conv2d`: the shader read the input with a sampler (`Atoms::border`)
+    /// `tv conv2d`: the shader read the input with a sampler, or used the size of its image (`Atoms::border`)
     pub sampled: bool,
     /// `tv conv2d`: blocks of the shader that do something, and those that no invocation came to
     pub blocks: u64,
