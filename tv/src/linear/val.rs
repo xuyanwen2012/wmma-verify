@@ -8,7 +8,8 @@
 //!   of the variable (16 or 256 values), on disjoint bits. And, or, xor, shifts and carry-free
 //!   sums of such words are again such words; nothing is assumed about sign or width.
 //!   `Lin` is a sum of variables with integer coefficients that is proven to stay inside int32.
-//!   Everything else is an opaque `Op` that can only be evaluated on numbers.
+//!   Everything else is an `Op`. A sum, product or dot product that is proven to stay inside int32
+//!   (`Ar::ranges`) is read as one when it is compared; any other can only be evaluated on numbers.
 //! - **Cooperative matrix**: elements, or a product, sum or element-wise product of matrices.
 //!   Integer matrices carry a bound; a bound above int32 is UNKNOWN, never an answer.
 //!
@@ -71,6 +72,8 @@ pub const SX: u64 = 3;
 pub const ZP: u64 = 4;
 pub const Q: u64 = 5;
 pub const SC: u64 = 6;
+/// weight w[n][k] of an fp16 layer
+pub const FW: u64 = 7;
 /// x[m][k] quantized with the scale of row a and the zero point of row b, not both m
 /// (15 bits each: m, k, a, b).
 const XQO: u64 = 8;
@@ -100,6 +103,7 @@ pub fn var_of(e: &El) -> Var {
         El::Zp(m) => var(ZP, m, 0),
         El::Q(n, k) => var(Q, n, k),
         El::S(n, g) => var(SC, g, n),
+        El::W(n, k) => var(FW, n, k),
     }
 }
 
@@ -121,6 +125,7 @@ pub fn var_name(v: Var) -> String {
         ZP => format!("zp[{i}]"),
         Q => format!("q[{i}][{j}]"),
         SC => format!("s[{j}][{i}]"),
+        FW => format!("w[{i}][{j}]"),
         XQO => {
             let [m, k, a, b] = four(v);
             format!("(x[{m}][{k}] quantized with sx[{a}], zp[{b}])")
@@ -287,6 +292,26 @@ fn lin_range(c: i64, t: &[(Var, i64)]) -> (i64, i64) {
     (lo, hi)
 }
 
+fn product_range(a: (i64, i64), b: (i64, i64)) -> (i64, i64) {
+    let p = [a.0 * b.0, a.0 * b.1, a.1 * b.0, a.1 * b.1];
+    (*p.iter().min().unwrap(), *p.iter().max().unwrap())
+}
+/// The range of k * v + c, or of c if there is no variable.
+fn byte_range((k, v, c): (i64, Var, i64)) -> (i64, i64) {
+    if k == 0 { (c, c) } else { lin_range(c, &[(v, k)]) }
+}
+/// Which operands of a dot product are signed.
+fn dot_signs(o: u16) -> [bool; 2] {
+    match o {
+        op::S_DOT | op::S_DOT_ACC_SAT => [true, true],
+        op::SU_DOT | op::SU_DOT_ACC_SAT => [true, false],
+        _ => [false, false],
+    }
+}
+fn name(o: u16) -> &'static str {
+    crate::spirv::op_name(o).unwrap_or("a dot product")
+}
+
 /// A bound after `steps` more roundings: each may add half a unit in the last of 11 digits.
 fn more(b: f64, steps: i32) -> f64 {
     b * (1.0 + 2f64.powi(-11)).powi(steps)
@@ -347,6 +372,9 @@ pub struct Ar {
     pub f: Arena,
     pub words: Vec<Word>,
     word_ix: HashMap<Word, u32>,
+    /// words that are `Word::Op` and whose signed value is that of the operation over the integers, which
+    /// lies in this range: `OpIAdd`, `OpISub`, `OpIMul`, and the dot products
+    ranges: HashMap<u32, (i64, i64)>,
     pub mats: Vec<MatT>,
     mat_ix: HashMap<(u8, [u32; 5], Option<E>, bool), u32>,
     uni: HashMap<(u16, u32, u32, u32, u32, bool), (Option<Tab>, u32)>,
@@ -367,6 +395,7 @@ impl Ar {
         self.f.one_kind = true;
         self.words.clear();
         self.word_ix.clear();
+        self.ranges.clear();
         self.mats.clear();
         self.mat_ix.clear();
         self.uni.clear();
@@ -579,6 +608,65 @@ impl Ar {
         }
     }
 
+    /// The range of the signed value of a word, if one is known.
+    fn range(&self, s: S) -> Option<(i64, i64)> {
+        let all = |c: u32, f: &Tab| {
+            let v = f.0.v.iter().map(|b| (b | c) as i32 as i64);
+            Some((v.clone().min()?, v.max()?))
+        };
+        match s {
+            S::I(c) => Some((c as i32 as i64, c as i32 as i64)),
+            S::V(_, f, c) => all(c, &f),
+            S::W(i) => match &self.words[i as usize] {
+                Word::Lin { c, t } => Some(lin_range(*c, t)),
+                Word::Op(..) => self.ranges.get(&i).copied(),
+                Word::Bits { .. } => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// Byte k of a word as k1 * v + c, `signed` or not, or None. Without a variable, v is 0.
+    fn byte(&self, s: S, k: u32, signed: bool) -> Option<(i64, Var, i64)> {
+        let val = |b: u32| {
+            let b = b >> (8 * k) & 0xff;
+            if signed { b as u8 as i8 as i64 } else { b as i64 }
+        };
+        let one = |c: u32, v: Var, f: &Tab| {
+            let (a, n) = (val(f.0.v[0] | c), val(f.0.v[1] | c));
+            let even = f.0.v.windows(2).all(|w| val(w[1] | c) - val(w[0] | c) == n - a);
+            even.then_some((n - a, v, a - (n - a) * domain(v)?.0 as i64))
+        };
+        match s {
+            S::I(c) => Some((0, 0, val(c))),
+            S::V(v, f, c) => one(c, v, &f),
+            S::W(i) => match &self.words[i as usize] {
+                Word::Bits { c, t } => {
+                    let mut has = t.iter().filter(|x| x.1.0.or >> (8 * k) & 0xff != 0);
+                    match (has.next(), has.next()) {
+                        (None, _) => Some((0, 0, val(*c))),
+                        (Some((v, f)), None) => one(*c, *v, f),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// The operation as a word that is read as one, if it cannot leave int32.
+    fn proven(&mut self, w: Word, (lo, hi): (i64, i64)) -> R<S> {
+        if lo < i32::MIN as i64 || hi > i32::MAX as i64 {
+            return unk(format!("an integer sum that may leave int32 (range {lo} to {hi})"));
+        }
+        let s = self.word(w);
+        if let S::W(i) = s {
+            self.ranges.insert(i, (lo, hi));
+        }
+        Ok(s)
+    }
+
     /// Integer operation `x o y` (a SPIR-V opcode), on any words.
     pub fn int(&mut self, o: u16, x: S, y_: S) -> R<S> {
         if let (S::I(a), S::I(b)) = (x, y_) {
@@ -645,6 +733,21 @@ impl Ar {
                 if let Some(w) = w {
                     return Ok(self.word(w));
                 }
+            }
+        }
+        // a left shift of a sum is a multiple
+        let (o, y_) = match (o, y_) {
+            (op::SHIFT_LEFT_LOGICAL, S::I(n)) if n < 31 => (op::I_MUL, S::I(1 << n)),
+            _ => (o, y_),
+        };
+        if matches!(o, op::I_ADD | op::I_SUB | op::I_MUL) {
+            if let (Some(a), Some(b)) = (self.range(x), self.range(y_)) {
+                let r = match o {
+                    op::I_ADD => (a.0 + b.0, a.1 + b.1),
+                    op::I_SUB => (a.0 - b.1, a.1 - b.0),
+                    _ => product_range(a, b),
+                };
+                return self.proven(Word::Op(o, x, y_, S::I(0)), r);
             }
         }
         Ok(self.word(Word::Op(o, x, y_, S::I(0))))
@@ -726,36 +829,62 @@ impl Ar {
         Ok(self.word(Word::Bits { c: 0, t: t.into() }))
     }
 
-    /// Byte k of a word, sign-extended.
-    pub fn sbyte(&mut self, w: S, k: u32) -> R<S> {
+    /// Byte k of a word as a 32-bit integer, `signed` or not.
+    pub fn byte_of(&mut self, w: S, k: u32, signed: bool) -> R<S> {
+        if let S::U(_) = w {
+            return Ok(w);
+        }
         let t = self.int(op::SHIFT_LEFT_LOGICAL, w, S::I(24 - 8 * k))?;
-        self.int(op::SHIFT_RIGHT_ARITHMETIC, t, S::I(24))
+        self.int(if signed { op::SHIFT_RIGHT_ARITHMETIC } else { op::SHIFT_RIGHT_LOGICAL }, t, S::I(24))
     }
 
-    /// OpSDotAccSat on packed 4 x 8 bit vectors. The sum is exact and proven not to saturate.
-    pub fn dot_acc_sat(&mut self, a: S, b: S, acc: S) -> R<S> {
+    /// A word from the low bytes of four, the first in the low bits.
+    pub fn pack_bytes(&mut self, b: &[S]) -> R<S> {
+        let mut w = S::I(0);
+        for (k, x) in b.iter().enumerate() {
+            if let S::U(_) = x {
+                return Ok(*x);
+            }
+            let x = self.int(op::BITWISE_AND, *x, S::I(0xff))?;
+            let x = self.int(op::SHIFT_LEFT_LOGICAL, x, S::I(8 * k as u32))?;
+            w = self.int(op::BITWISE_OR, w, x)?;
+        }
+        Ok(w)
+    }
+
+    /// The integer dot products `o` (OpSDot .. OpSUDotAccSat) on packed 4 x 8 bit vectors, plus `acc`. The
+    /// sum is exact and proven to stay in int32, so it does not saturate either.
+    pub fn dot(&mut self, o: u16, a: S, b: S, acc: S) -> R<S> {
         for s in [a, b, acc] {
             if let S::U(_) = s {
                 return Ok(s);
             }
         }
-        let mut c;
-        let mut t;
-        match Self::lin(&self.get(acc)?) {
-            Some(l) => (c, t) = l,
-            None => return unk("dot product added to a value that is not a sum"),
+        let over = |_| Bad::Unknown(format!("{} that may {}", name(o), if o >= op::S_DOT_ACC_SAT { "saturate" } else { "leave int32" }));
+        let signed = dot_signs(o);
+        let Some(mut r) = self.range(acc) else { return unk("dot product added to a value that is not a sum") };
+        if signed == [false; 2] && r.0 < 0 {
+            return unk("an unsigned dot product added to a value that may be negative");
         }
+        let (mut c, mut t, mut linear) = (0, vec![], true);
         for k in 0..4 {
-            let (x, z) = (self.sbyte(a, k)?, self.sbyte(b, k)?);
-            let (Some(x), Some(z)) = (Self::lin(&self.get(x)?), Self::lin(&self.get(z)?)) else {
+            let (Some(x), Some(z)) = (self.byte(a, k, signed[0]), self.byte(b, k, signed[1])) else {
                 return unk("dot product of bytes that are not elements");
             };
-            let (x, z) = if z.1.is_empty() { (x, z.0) } else if x.1.is_empty() { (z, x.0) } else { return unk("dot product of two data vectors") };
-            c += x.0 * z;
-            t.extend(x.1.into_iter().map(|(v, k)| (v, k * z)));
+            let p = product_range(byte_range(x), byte_range(z));
+            r = (r.0 + p.0, r.1 + p.1);
+            c += x.2 * z.2;
+            t.extend([(x.1, x.0 * z.2), (z.1, z.0 * x.2)].into_iter().filter(|x| x.1 != 0));
+            linear &= x.0 == 0 || z.0 == 0;
         }
-        let w = mk_lin(c, t).map_err(|_| Bad::Unknown("OpSDotAccSat that may saturate".into()))?;
-        Ok(self.word(w))
+        if linear {
+            if let Some((c0, t0)) = Self::lin(&self.get(acc)?) {
+                t.extend(t0);
+                let w = mk_lin(c + c0, t).map_err(over)?;
+                return Ok(self.word(w));
+            }
+        }
+        self.proven(Word::Op(o, a, b, acc), r).map_err(over)
     }
 
     /// OpConvertFToS. Only a whole-numbered variable gives a word with a known form.
@@ -859,7 +988,7 @@ impl Ar {
                     let ok = match w {
                         Word::Bits { c, t } => t.iter().fold(*c, |a, x| a | x.1.0.or) >> 31 == 0,
                         Word::Lin { c, t } => lin_range(*c, t).0 >= 0,
-                        Word::Op(..) => false,
+                        Word::Op(..) => self.range(s).is_some_and(|r| r.0 >= 0),
                     };
                     if !ok {
                         return unk("conversion of data as an unsigned integer");
@@ -890,7 +1019,10 @@ impl Ar {
                     Some(l.abs().max(h.abs()))
                 }
                 Word::Bits { c, t } if t.len() == 1 => t[0].1.0.v.iter().map(|b| ((b | c) as i32 as i64).abs()).max(),
-                _ => Some(1 << 31),
+                _ => match self.ranges.get(&(a as u32)) {
+                    Some((l, h)) => Some(l.abs().max(h.abs())),
+                    None => Some(1 << 31),
+                },
             },
             E::A(a) => domain(a).map(|(l, n)| (l as i64).abs().max(l as i64 + n as i64 - 1)),
             // undefined elements are reported when they reach an output
@@ -990,7 +1122,7 @@ impl Ar {
 
     /// Whether a value `v` of 16-bit floats, a sum or (if `mul`) product of `a`, is what the definition
     /// has: a 4-bit weight times its scale, a tensor element itself, a whole number that 16 bits hold, or
-    /// one times a power of two. Any other sum or product is one of fp32 values there, and rounding is not
+    /// one times a power of two; or it is one of `a` unchanged. Any other sum or product is one of fp32 values there, and rounding is not
     /// modelled. Without `a`: a value that is only kept in 16 bits.
     pub fn half_step(&mut self, mul: bool, a: &[V], v: &V) -> bool {
         let whole = |b: Option<f64>| b.is_some_and(|b| b <= 2048.0);
@@ -998,6 +1130,8 @@ impl Ar {
         let shift = |e: E| matches!(e, E::C(b) if f64::from_bits(b).abs() >= 2f64.powi(-14) && b << 12 == 0);
         match v {
             V::S(S::F(E::A(_) | E::C(_) | E::Z)) | V::S(S::U(_) | S::F(E::U(_))) => true,
+            // plus 0, times 1
+            V::S(S::F(e)) if a.iter().any(|x| matches!(x, V::S(S::F(x)) if x == e)) => true,
             V::S(S::F(e)) => {
                 let (small, scale) = (|b: Option<f64>| b.is_some_and(|b| b <= 8.0), |e: E| matches!(e, E::A(x) if tag(x) == SC));
                 whole(self.size(*e))
@@ -1298,8 +1432,7 @@ impl Ar {
             E::A(a) if tag(a) == WORD => {
                 let w = &self.words[(a & 0xffff_ffff) as usize];
                 if let Word::Op(..) = w {
-                    // it may hide an undefined value, which a difference would cancel
-                    return unk("an integer without a known form in an output");
+                    return self.expand_word(S::W(a as u32), m, k, out);
                 }
                 match Self::lin(w) {
                     Some((c, t)) => {
@@ -1339,6 +1472,63 @@ impl Ar {
                     Op::Mul => self.product(fe(0)?, fe(1)?, m, k, out),
                     o => unk(format!("{o:?} in an output")),
                 }
+            }
+        }
+    }
+
+    /// out += k * mono * s, for a sum, product or dot product that stays in int32
+    fn expand_word(&self, mut s: S, m: &Mono, k: f64, out: &mut Poly) -> R<()> {
+        // along the chain of sums without recursion
+        loop {
+            if out.0.len() > MAX_POLY {
+                return unk("expression too large");
+            }
+            let e = match s {
+                S::I(v) => return self.expand(cst(v as i32 as f64), m, k, out),
+                S::V(v, f, c) => {
+                    let w = Word::Bits { c, t: Box::new([(v, f)]) };
+                    let Some((c, t)) = Self::lin(&w) else { return unk("an integer without a known form in an output") };
+                    out.0.push((*m, exact(true, k, c as f64)?));
+                    for (v, x) in t {
+                        out.0.push((times(m, &[v])?, exact(true, k, x as f64)?));
+                    }
+                    return Ok(());
+                }
+                S::W(i) => i,
+                _ => return unk("an integer without a known form in an output"),
+            };
+            match &self.words[e as usize] {
+                Word::Op(o, x, y, acc) if self.ranges.contains_key(&e) => match *o {
+                    op::I_ADD | op::I_SUB => {
+                        self.expand_word(*y, m, if *o == op::I_SUB { -k } else { k }, out)?;
+                        s = *x;
+                    }
+                    op::I_MUL => {
+                        let mut p = Poly::default();
+                        self.expand_word(*x, &[0; 4], 1.0, &mut p)?;
+                        p.canon()?;
+                        for (a, c) in &p.0 {
+                            self.expand_word(*y, &times(m, a)?, exact(true, k, *c)?, out)?;
+                        }
+                        return Ok(());
+                    }
+                    o => {
+                        let signed = dot_signs(o);
+                        for b in 0..4 {
+                            let (x, y) = (self.byte(*x, b, signed[0]), self.byte(*y, b, signed[1]));
+                            let ((p, v, c), (q, u, d)) = (x.expect("checked in `dot`"), y.expect("checked in `dot`"));
+                            for (f, v) in [(p * q, [v, u]), (p * d, [0, v]), (c * q, [0, u]), (c * d, [0, 0])] {
+                                if f != 0 {
+                                    out.0.push((times(m, &v)?, exact(true, k, f as f64)?));
+                                }
+                            }
+                        }
+                        s = *acc;
+                    }
+                },
+                // it may hide an undefined value, which a difference would cancel
+                Word::Op(..) => return unk("an integer without a known form in an output"),
+                _ => return self.expand(E::A(atom(WORD, e as u64)), m, k, out),
             }
         }
     }
@@ -1654,6 +1844,12 @@ impl Eval<'_> {
                 let (x, l, h) = (self.word(*x)? as i32, self.word(*lo)? as i32, self.word(*hi)? as i32);
                 x.clamp(l, h) as u32
             }
+            Word::Op(o @ op::S_DOT..=op::SU_DOT_ACC_SAT, a, b, acc) => {
+                let (a, b, sign) = (self.word(*a)?.to_le_bytes(), self.word(*b)?.to_le_bytes(), dot_signs(*o));
+                let val = |b: u8, s: bool| if s { b as i8 as i64 } else { b as i64 };
+                let p: i64 = (0..4).map(|k| val(a[k], sign[0]) * val(b[k], sign[1])).sum();
+                (self.word(*acc)? as i32 as i64 + p) as u32
+            }
             Word::Op(o, a, b, _) => int_bin(*o, self.word(*a)?, self.word(*b)?).ok()?,
         };
         self.words.insert(i, v);
@@ -1851,6 +2047,68 @@ mod tests {
         }
         // the test means little if most results are opaque
         assert!(known * 2 > all, "{known} of {all}");
+    }
+
+    /// The dot products of packed bytes agree with numbers, and are the polynomial that they should be.
+    #[test]
+    fn dot_products_agree_with_numbers() {
+        for o in op::S_DOT..=op::SU_DOT_ACC_SAT {
+            let mut ar = Ar::default();
+            let x = fields((0..4u32).map(|i| (var(XQ, 0, i), (0..256u32).map(|x| ((x as i32 - 128) as u8 as u32) << (8 * i)).collect())).collect()).unwrap();
+            let x = ar.word(x);
+            let w = fields((0..4u32).map(|i| (var(Q, 0, i), (0..16u32).map(|x| x << (8 * i)).collect())).collect()).unwrap();
+            let w = ar.word(w);
+            let signed = o == op::S_DOT || o == op::S_DOT_ACC_SAT;
+            // as an unsigned byte, xq is no sum of elements: xq + 128 is one
+            let flip = ar.int(op::BITWISE_XOR, x, S::I(0x8080_8080)).unwrap();
+            assert_eq!(ar.dot(o, x, w, S::I(5)).is_ok(), signed || dot_signs(o) == [true, false]);
+            let first = if dot_signs(o)[0] { x } else { flip };
+            let one = ar.dot(o, first, w, S::I(5)).unwrap();
+            let two = ar.dot(o, first, w, one).unwrap();
+            for t in 0..32 {
+                let mut e = Eval { ar: &ar, trial: t, memo: HashMap::default(), words: HashMap::default() };
+                let add = if dot_signs(o)[0] { 0.0 } else { 128.0 };
+                let sum: f64 = (0..4).map(|k| (value(var(XQ, 0, k), t) + add) * (value(var(Q, 0, k), t) + 8.0)).sum();
+                assert_eq!((e.word(one).unwrap() as i32 as f64, e.word(two).unwrap() as i32 as f64), (sum + 5.0, 2.0 * sum + 5.0));
+            }
+            // 2 * sum over k of (xq + add) * (q + 8), + 5
+            let add = if dot_signs(o)[0] { 0.0 } else { 128.0 };
+            let want = |f: &mut dyn FnMut(f64, &[El])| {
+                f(5.0, &[]);
+                for k in 0..4 {
+                    f(2.0, &[El::Xq(0, k), El::Q(0, k)]);
+                    f(16.0, &[El::Xq(0, k)]);
+                    f(2.0 * add, &[El::Q(0, k)]);
+                    f(16.0 * add, &[]);
+                }
+            };
+            assert!(matches!(ar.compare_word(two, &want, &mut Scratch::default()), Cmp::Equal));
+            assert!(matches!(ar.compare_word(one, &want, &mut Scratch::default()), Cmp::Different(_)));
+            // the sum may leave int32
+            assert!(ar.dot(o, first, w, S::I(i32::MAX as u32 - 1000)).is_err());
+        }
+    }
+
+    /// Products of sums: the range decides whether the word has a form.
+    #[test]
+    fn products_of_integers() {
+        let mut ar = Ar::default();
+        let lin = |ar: &mut Ar, t: u64, k: i64| { let w = mk_lin(0, vec![(var(t, 0, 0), k)]).unwrap(); ar.word(w) };
+        let (z, q) = (lin(&mut ar, ZP, 1), lin(&mut ar, Q, 8));
+        let p = ar.int(op::I_MUL, z, q).unwrap();
+        assert_eq!(ar.range(p), Some((-8128, 8192)));
+        let s = ar.int(op::SHIFT_LEFT_LOGICAL, p, S::I(3)).unwrap();
+        let d = ar.int(op::I_SUB, S::I(1), s).unwrap();
+        let want = |f: &mut dyn FnMut(f64, &[El])| {
+            f(1.0, &[]);
+            f(-64.0, &[El::Zp(0), El::Q(0, 0)]);
+        };
+        assert!(matches!(ar.compare_word(d, &want, &mut Scratch::default()), Cmp::Equal));
+        assert!(ar.int(op::SHIFT_LEFT_LOGICAL, p, S::I(18)).is_err() && ar.int(op::SHIFT_LEFT_LOGICAL, p, S::I(17)).is_ok());
+        assert!(ar.int(op::I_MUL, p, S::I(1 << 18)).is_err());
+        // no form, so no answer: and with a constant is not a sum
+        let a = ar.int(op::BITWISE_AND, d, S::I(0xff)).unwrap();
+        assert!(ar.range(a).is_none() && matches!(ar.compare_word(a, &want, &mut Scratch::default()), Cmp::Unknown(_) | Cmp::Different(_)));
     }
 
     #[test]

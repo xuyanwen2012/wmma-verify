@@ -65,6 +65,13 @@
             "uniformity"
           ]
         },
+        "shader": {
+          "enum": [
+            "pack",
+            "quantize",
+            "linear"
+          ]
+        },
         "text": {
           "type": "string"
         }
@@ -79,7 +86,6 @@
         "M",
         "N",
         "K",
-        "group_size",
         "storage",
         "sha256",
         "verdict",
@@ -98,7 +104,8 @@
         "op": {
           "enum": [
             "4w",
-            "8da4w"
+            "8da4w",
+            "fp16"
           ]
         },
         "M": {
@@ -129,6 +136,14 @@
             "zpinherit"
           ]
         },
+        "weight_layout": {
+          "enum": [
+            "panel2",
+            "panel4",
+            "buffer",
+            "texture2d"
+          ]
+        },
         "sha256": {
           "type": [
             "string",
@@ -150,6 +165,15 @@
             "string",
             "null"
           ]
+        },
+        "assumes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "fp16-sums"
+            ]
+          },
+          "uniqueItems": true
         },
         "workgroups_run": {
           "type": "integer",
@@ -255,6 +279,25 @@
                 "type": "string"
               }
             }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "fp16"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "weight_layout"
+            ]
+          },
+          "else": {
+            "required": [
+              "group_size"
+            ]
           }
         }
       ]

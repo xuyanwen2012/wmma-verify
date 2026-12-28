@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use super::cli::{plan_of, Case, Modules};
 use super::def::Kind;
 use super::exec::Numbering;
-use super::host::Custom;
+use super::host::{fp_weight, Custom};
 use super::Answer;
-use crate::spec::Verdict;
+use crate::spec::{Verdict, Violation};
 use crate::spirv::sha256;
 
 pub const SCHEMA: &str = "wmma_verify.check.v1";
@@ -33,13 +33,19 @@ fn object(items: &[(&str, String)]) -> String {
     format!("{{{}}}", items.iter().map(|(k, v)| format!("{}: {v}", quote(k))).collect::<Vec<_>>().join(", "))
 }
 
+/// The shader a fault is in: ExecuTorch's pack or quantize shader, which run first, or the linear one.
+fn shader(text: &str) -> &'static str {
+    ["pack", "quantize"].into_iter().find(|s| text.strip_prefix(s).is_some_and(|t| t.starts_with(" shader"))).unwrap_or("linear")
+}
+
 /// "accept", "reject" or "unknown"; the faults of a reject; the reason of an unknown.
 fn verdict(v: &Verdict) -> (&'static str, String, String) {
     let none = || "null".to_string();
     match v {
         Verdict::Accept => ("accept", list([]), none()),
         Verdict::Reject(l) => {
-            ("reject", list(l.iter().map(|x| object(&[("kind", quote(x.kind.name())), ("text", quote(&x.text))]))), none())
+            let fault = |x: &Violation| object(&[("kind", quote(x.kind.name())), ("shader", quote(shader(&x.text))), ("text", quote(&x.text))]);
+            ("reject", list(l.iter().map(fault)), none())
         }
         Verdict::Unknown(e) => ("unknown", list([]), quote(e)),
     }
@@ -58,13 +64,18 @@ pub fn result(
         let (l, s) = (&c.layer, &c.layer.s);
         let mut o = vec![
             ("name", quote(&c.name)),
-            ("op", quote(if s.kind == Kind::W4 { "4w" } else { "8da4w" })),
+            ("op", quote(s.kind.name())),
             ("M", s.m.to_string()),
             ("N", s.n.to_string()),
             ("K", s.k.to_string()),
-            ("group_size", s.g.to_string()),
-            ("storage", quote(l.io.name())),
         ];
+        if s.kind != Kind::Fp16 {
+            o.push(("group_size", s.g.to_string()));
+        }
+        o.push(("storage", quote(l.io.name())));
+        if s.kind == Kind::Fp16 {
+            o.push(("weight_layout", quote(fp_weight(l).name())));
+        }
         if s.kind == Kind::Da8W4 {
             o.push(("zero_point", quote(l.zp.name())));
         }
@@ -83,6 +94,7 @@ pub fn result(
             ("verdict", quote(word)),
             ("faults", faults),
             ("reason", reason),
+            ("assumes", list(st.halved.then(|| quote("fp16-sums")))),
             ("workgroups_run", st.linear.to_string()),
             ("workgroups", st.groups.to_string()),
             ("numberings_run", st.numberings.to_string()),

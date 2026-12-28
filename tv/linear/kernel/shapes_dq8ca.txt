@@ -1,0 +1,5 @@
+# Layers for the 8da4w kernels without cooperative matrices, tile 32 x 64. K is 4 groups or more: ExecuTorch's quantize
+# shader returns before a barrier in part of the work group if the number of groups is not a multiple of 4 (group < 128)
+# or 2, and with texture3d it reads past the input if M is not a multiple of 4
+one    8da4w 12  24 256  64 texture3d int8
+tiles  8da4w 36  72 128  32 texture3d int8

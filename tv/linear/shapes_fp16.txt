@@ -1,0 +1,33 @@
+# fp16 layers for `tv linear`: name fp16 M N K - io - [weight=LAYOUT]   (format: tv/src/linear/cli.rs)
+# The kernels are the ones ExecuTorch chooses on the 780M (tv/src/linear/host.rs). Run with --fp16-sums:
+# all but the last group and l1 add up in fp16.
+
+# --- texture3d: panels of 2 blocks; whole tiles, partial tiles, N and K that are not multiples of 4, one chunk of K
+a1    fp16   64  128   64 - texture3d -
+a2    fp16    6   24   12 - texture3d -
+a3    fp16    5   23   10 - texture3d -
+a4    fp16    3   12    2 - texture3d -
+a5    fp16  129  300   68 - texture3d -
+# --- panels of 4 blocks: N >= 1536; a last panel with 1 of 4 blocks
+w1    fp16    4 1536   16 - texture3d -
+w2    fp16    3 1540    8 - texture3d -
+# --- fp32 sums: K > 4096
+l1    fp16    3    8 4100 - texture3d -
+# --- buffer: panels for K <= 1536, else a 2D texture
+b1    fp16   64  128   64 - buffer    -
+b2    fp16    5   23   10 - buffer    -
+b3    fp16    6   32 1536 - buffer    -
+t1    fp16    5   24 1540 - buffer    -
+# --- the kernels with 2 and 4 rows per invocation, with less K than the host gives them
+t2    fp16    8 4096   12 - buffer    - weight=texture2d
+t4    fp16   16 4096   12 - buffer    - weight=texture2d
+z1    fp16    5   24   12 - buffer    - weight=buffer
+z2    fp16    8 4096   12 - buffer    - weight=buffer
+z4    fp16   16 4096   12 - buffer    - weight=buffer
+# --- weight layouts the host does not choose for this storage: fp32 sums, rounded by the shader to fp16
+v1    fp16    5   23   10 - texture3d - weight=buffer
+v2    fp16    8 4096   12 - texture3d - weight=buffer
+v4    fp16   16 4096   12 - texture3d - weight=buffer
+x1    fp16    5   24   12 - texture3d - weight=texture2d
+x2    fp16    8 4096   12 - texture3d - weight=texture2d
+x4    fp16   16 4096   12 - texture3d - weight=texture2d

@@ -25,7 +25,7 @@ Read it before you rely on one.
 
 | Folder | What | Language |
 |---|---|---|
-| `tv/` | The checker. `tv spec` checks convolutions, `tv linear` 4-bit linear layers, `tv attn` attention | Rust, no dependencies |
+| `tv/` | The checker. `tv spec` checks convolutions, `tv linear` 4-bit and fp16 linear layers, `tv attn` attention | Rust, no dependencies |
 | `isa/` | Runs the machine code that the RADV driver makes for the Radeon 780M and compares it with the SPIR-V | Rust |
 | `lean/` | Proofs for one convolution shader: indices in bounds, all outputs covered, gather and multiply equal conv2d, no races | Lean 4, no Mathlib |
 | `probes/` | Vulkan programs that measure how cooperative matrices behave on a real GPU | Rust, needs a GPU |
@@ -45,6 +45,8 @@ build wrong shaders also need `glslc` and `spirv-as`.
 tv/target/release/tv spec --kernels tv/variants/kernels.txt --shapes tv/variants/shapes.txt
 # 4-bit linear layers
 tv/target/release/tv linear --shapes tv/linear/shapes.txt
+# fp16 linear layers
+tv/target/release/tv linear --shapes tv/linear/shapes_fp16.txt --fp16-sums
 # the same for a shader of your own, with the answer as JSON: docs/JSON.md
 tv/target/release/tv linear --kernel FILE.spv --tile 128,128 --local 256,1,1 --sg 32 --shared 65536 --json answer.json
 # attention
@@ -70,6 +72,7 @@ cd lean && lake build
 | conv2d of [#26341](https://github.com/pytorch/executorch/pull/26341), 3 variants | every shape of the set that the host code admits, 3 subgroup numberings | ACCEPT |
 | 32 newer conv2d variants for AMD | 2184 combinations of shape and variant | ACCEPT |
 | 9 4-bit linear kernels | 316 layers | ACCEPT |
+| 16 fp16 linear kernels of ExecuTorch main | 23 layers | ACCEPT, if sums in fp16 are taken as right (`--fp16-sums`) |
 | Prefill attention of [#27328](https://github.com/pytorch/executorch/pull/27328) | 37 steps, two passes | ACCEPT for finite scores inside the range of fp16 |
 | Machine code of the first conv2d variants on the Radeon 780M | 69 programs | same reads, writes and values as the SPIR-V |
 

@@ -1,0 +1,101 @@
+#version 450 core
+// An 8da4w linear layer without cooperative matrices, for `tv linear --kernel`: each invocation computes 8 rows x 8
+// columns. build.py sets the macros; without a fault the kernel is right for N that are multiples of 8.
+//   WAY  how the products of a group are summed: 1 signed dot products, 2 unsigned ones of the input + 128,
+//        3 bit fields and integer products, 4 floats, 5 vectors of int8, 6 vectors of int
+//   others: one fault each
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_integer_dot_product : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int8 : require
+
+layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
+layout(set = 0, binding = 0, rgba16f) uniform restrict writeonly image3D t_output;
+layout(set = 0, binding = 2) buffer restrict readonly Input { ivec4 t_input[]; };
+layout(set = 0, binding = 3) buffer restrict readonly InputSums { ivec4 t_input_sums[]; };
+layout(set = 0, binding = 4) uniform sampler3D t_input_scales;
+layout(set = 0, binding = 5) uniform isampler3D t_input_zps;
+layout(set = 0, binding = 6) uniform isampler2D t_weight;
+layout(set = 0, binding = 7) buffer restrict readonly WeightSums { ivec4 t_weight_sums[]; };
+layout(set = 0, binding = 8) buffer restrict readonly WeightScales { f16vec4 t_weight_scales[]; };
+layout(set = 0, binding = 10) uniform restrict readonly OutSizes { ivec4 out_sizes; };
+layout(set = 0, binding = 11) uniform restrict readonly InSizes { ivec4 in_sizes; };
+layout(constant_id = 4) const int K4_PER_GROUP = 0;
+
+// 4 bytes of the input times the 4 weights of output `n` of the 8 in `block`, which are stored as weight + 8
+#if WAY == 4
+#define SUM float
+float products(const int x, const ivec4 block, const int n, const int zp) {
+  float sum = 0.0;
+  for (int k = 0; k < 4; ++k) {
+    const int w = ((block[n & 3] >> (8 * k + (n & 4))) & 15) - 8;
+    sum += float(bitfieldExtract(x, 8 * k, 8) - zp) * float(w);
+  }
+  return sum;
+}
+#else
+#define SUM int
+int products(const int x, const ivec4 block, const int n, const int zp) {
+  const int w = (block[n & 3] >> (n & 4)) & 0x0F0F0F0F;
+#if WAY == 1
+  return dotPacked4x8EXT(x, w);
+#elif WAY == 2
+  return int(dotPacked4x8EXT(uint(x) ^ 0x80808080u, uint(w)));
+#elif WAY == 5
+  return dotEXT(unpack8(x), unpack8(w));
+#elif WAY == 6
+  return dotEXT(ivec4(unpack8(x)), ivec4(w) >> ivec4(0, 8, 16, 24) & 15);
+#else
+  int sum = 0;
+  for (int k = 0; k < 4; ++k) {
+    sum += bitfieldExtract(x, 8 * k, 8) * bitfieldExtract(w, 8 * k, 8);
+  }
+  return sum;
+#endif
+}
+#endif
+
+void main() {
+  const int n0 = 8 * int(gl_GlobalInvocationID.x);
+  const int m0 = 8 * int(gl_GlobalInvocationID.y);
+  const int K4 = in_sizes.x / 4;
+  const int M4 = (in_sizes.y + 3) / 4;
+  const int N4 = out_sizes.x / 4;
+  const int GROUP = 4 * K4_PER_GROUP;
+  if (n0 >= out_sizes.x) {
+    return;
+  }
+  for (int m = m0; m < min(m0 + 8, in_sizes.y); ++m) {
+    const float scale = texelFetch(t_input_scales, ivec3(m / 4, 0, 0), 0)[m % 4];
+    const int zp = texelFetch(t_input_zps, ivec3(m / 4, 0, 0), 0)[m % 4];
+    float y[8] = float[8](0, 0, 0, 0, 0, 0, 0, 0);
+    for (int g = 0; g < K4 / K4_PER_GROUP; ++g) {
+      SUM sums[8] = SUM[8](0, 0, 0, 0, 0, 0, 0, 0);
+      for (int k4 = g * K4_PER_GROUP; k4 < (g + 1) * K4_PER_GROUP; ++k4) {
+        const ivec4 block = texelFetch(t_weight, ivec2(k4, n0 / 8), 0);
+        const int x = t_input[(m / 4) * K4 + k4][m % 4];
+        for (int n = 0; n < 8; ++n) {
+          sums[n] += products(x, block, n, zp);
+        }
+      }
+#ifdef SUM_ROW
+      const int input_sum = t_input_sums[g * M4 + m / 4][0];
+#else
+      const int input_sum = t_input_sums[g * M4 + m / 4][m % 4];
+#endif
+      for (int n = 0; n < 8; ++n) {
+        const int weight_sum = t_weight_sums[g * N4 + (n0 + n) / 4][n % 4];
+#if WAY == 4
+        const float total = sums[n];
+#elif WAY == 2 && !defined(NO_OFFSET)
+        const int total = sums[n] - 128 * (weight_sum + 8 * GROUP) - 8 * input_sum - weight_sum * zp;
+#else
+        const int total = sums[n] - 8 * input_sum - weight_sum * zp;
+#endif
+        y[n] += float(total) * (scale * float(t_weight_scales[g * N4 + (n0 + n) / 4][n % 4]));
+      }
+    }
+    imageStore(t_output, ivec3(n0 / 4, m, 0), vec4(y[0], y[1], y[2], y[3]));
+    imageStore(t_output, ivec3(n0 / 4 + 1, m, 0), vec4(y[4], y[5], y[6], y[7]));
+  }
+}
