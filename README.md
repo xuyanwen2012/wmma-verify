@@ -53,6 +53,8 @@ tv/target/release/tv attn
 uv run --no-project python exam/run.py
 ```
 
+`tv spec` on all shapes takes about 6 minutes and `tv attn` about 3 on a small cloud machine.
+
 The proofs need [elan](https://github.com/leanprover/elan); the version of Lean is in `lean/lean-toolchain`:
 
 ```sh
@@ -89,7 +91,7 @@ rate to expect on a shader that nobody has prepared.
 
 ## Related work
 
-`docs/related-work/OVERVIEW.md` summarises what others have done. The exam takes the kinds of errors from
+`docs/related-work/OVERVIEW.md` summarises what others have done (in Chinese). The exam takes the kinds of errors from
 [SentryWard](https://github.com/gpu-verifier/sentryward) and from the tests of the
 [Vulkan validation layers](https://github.com/KhronosGroup/Vulkan-ValidationLayers); no text of either is copied.
 
