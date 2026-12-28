@@ -49,11 +49,11 @@ impl Weight {
 /// The two interfaces.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Route {
-    /// 1x1, `conv2d_pw_tiled` (PW:474-515): 6 input sizes {W, H, C, 1}, 7 output sizes; push constants stride_h,
+    /// 1x1, `conv2d_pw_tiled` (PW:331-390): 6 input sizes {W, H, C, 1}, 7 output sizes; push constants stride_h,
     /// stride_w, padding_h, padding_w, activation_a, activation_b, residual_alpha; constants 3 stride 1 without
     /// padding, 4 to 8 the epilogue, 9 folded accumulation (false: only on Adreno).
     Pointwise,
-    /// Everything else, `conv2d_tiled` (DI:534-590): 6 {W, H, C / 4} of the output, 7 input sizes, 8 {kernel, stride,
+    /// Everything else, `conv2d_tiled` (DI:481-557): 6 {W, H, C / 4} of the output, 7 input sizes, 8 {kernel, stride,
     /// padding, dilation} each x then y, 9 {extent of the kernel in x and y, C_in rounded up to 4}, 10 activation_a,
     /// activation_b, residual_alpha; constants 3 groups (1), 4 C_in / 4, 5 kernel width, 6 has_bias, 7 C_in, 8 C_out,
     /// 9 to 13 the epilogue, 14 which taps to skip.
@@ -77,11 +77,11 @@ impl Route {
 
 impl Layer {
     pub fn route(&self) -> Route {
-        // CO:180, get_conv2d_method
+        // CO:122, get_conv2d_method
         if self.shape.kh == 1 && self.shape.kw == 1 { Route::Pointwise } else { Route::Direct }
     }
     /// What the host packs the weight into on a GPU that is neither a Mali nor an Adreno and reads fp16 buffers
-    /// (PW:325-340, DI:618).
+    /// (PW:285, DI:588).
     pub fn weight(&self) -> Weight {
         self.weight.unwrap_or(match self.route() {
             Route::Pointwise => Weight::Buffer,
@@ -162,12 +162,12 @@ pub fn pack(l: &Layer) -> Pack {
     let (n4, k4, to) = (s.cout.div_ceil(4), s.cin.div_ceil(4), l.weight());
     match l.route() {
         Route::Pointwise => {
-            // PW:307-373: {N, K, B, is_transposed}
+            // PW:267-324: {N, K, B, is_transposed}
             let to = to.name();
             Pack { run: run(format!("pack_fp_linear_weight_{to}_half_half"), [n4, k4, 1], &[]), push: vec![s.cout, s.cin, 1, 1], texels: [4 * n4, k4] }
         }
         Route::Direct => {
-            // DI:55-150: {4, H, W} of the tensor, reversed; then {W, H, C, N} of the weight; constant packed_dim = channels
+            // DI:53-123: {4, H, W} of the tensor, reversed; then {W, H, C, N} of the weight; constant packed_dim = channels
             let texels = [4 * k4 * s.kw, s.cout.next_multiple_of(8) / 4 * s.kh];
             let to = if to == Weight::Buffer { "_buffer" } else { "" };
             Pack {
@@ -275,7 +275,7 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
     }
     let v = par.map(|x| x as f64);
     let par = Some(Params { v: [v[0], v[1], v[2], v[0], v[1], v[2]], f16: false });
-    let at = Atoms { s, bias: l.bias, par, ordered: false, fp16_sums: q.fp16_sums };
+    let at = Atoms { s, bias: l.bias, par, ordered: false, fp16_sums: q.fp16_sums, shared_at_16: true };
 
     let spec = constants(l, q.custom);
     let groups = q.custom.groups(&s)?;

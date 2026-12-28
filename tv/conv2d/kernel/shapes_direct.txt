@@ -1,0 +1,6 @@
+# layers for the kernels with the interface for more than 1x1
+three    16 32 3 3 1 1 1 1 1 1 12 12 bias
+odd      10 21 3 3 2 2 1 1 1 1 11 13 act=relu res=sub:0.5
+seven    3 16 7 7 2 2 3 3 1 1 20 20 bias
+dilated  8 16 3 3 1 1 2 2 2 2 9 8 bias act=clamp:-1:1 res=mul scale
+row      8 24 1 5 1 1 0 2 1 1 3 14

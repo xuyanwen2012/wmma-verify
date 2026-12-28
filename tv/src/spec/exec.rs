@@ -1121,6 +1121,16 @@ impl<'m> Prog<'m> {
             IS_INF => lift1(&a[0], &mut |x| ar.firm(fl(x)?).map(|e| ar.fclass(Op::IsInf, e))),
             // rounding is not modelled: `calc` admits no constant that would be rounded, and of the push
             // constants the host's rounded copy is known (`Arena::to_f16`)
+            // the same elements: values are exact, and a computed one that becomes fp16 is a doubt
+            F_CONVERT if matches!(self.ty(rt)?, T::Coop { .. }) => match &a[0] {
+                V::Mat(m) => {
+                    if self.half(rt)? && !self.half(self.type_of(ids[0])?)? {
+                        ar.narrow_mat(*m);
+                    }
+                    Ok(V::Mat(*m))
+                }
+                _ => unk("conversion of a cooperative matrix that was written element by element"),
+            },
             F_CONVERT => {
                 let narrow = matches!(self.scalar(rt)?.0, T::Float(16));
                 lift1(&a[0], &mut |x| fl(x).map(|e| S::F(if narrow { ar.to_f16(e) } else { e })))
@@ -2963,7 +2973,7 @@ impl<'p, 'm> Machine<'p, 'm> {
     /// load or store are multiples of the smaller of 16 bytes and the size of a row (column-major:
     /// of a column). The tool knows offsets, not addresses: a variable is taken to start at a
     /// multiple of the base alignment of its type, as the Standard Storage Buffer Layout has it,
-    /// and of nothing larger. Where that does not give the alignment the answer is not ACCEPT.
+    /// and of nothing larger (`Atoms::shared_at_16`: a multiple of 16). Where that does not give the alignment the answer is not ACCEPT.
     fn coop_aligned(&mut self, pc: usize, q: &Ptr, layout: u32, stride: u32, t: (u32, u32, u32, u32)) -> R<()> {
         if q.relaxed && matches!(self.p.scalar(q.ty)?.0, T::Int) {
             return unk("a cooperative matrix in integers with RelaxedPrecision");
@@ -2986,7 +2996,8 @@ impl<'p, 'm> Machine<'p, 'm> {
             }
         }
         let at = if buffer { Some(q.off) } else { p.byte_of(whole, q.off - p.var_at[&q.var].0)? };
-        let (base, step) = (p.layout(whole)?.map(|l| l.1), p.layout(q.ty)?.map(|l| l.0 * stride as u64));
+        let start = if self.io.at.shared_at_16 { 16 } else { 1 };
+        let (base, step) = (p.layout(whole)?.map(|l| l.1.max(start)), p.layout(q.ty)?.map(|l| l.0 * stride as u64));
         let why = match (at, base, step) {
             (_, _, Some(step)) if step % need != 0 => format!("its stride of {stride} elements is {step} bytes"),
             (Some(at), _, _) if at % need != 0 => format!("its pointer is at byte {at} of {}", p.var_name(q.var)),

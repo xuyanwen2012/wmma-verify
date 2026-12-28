@@ -93,6 +93,8 @@ pub struct Atoms {
     pub ordered: bool,
     /// steps in fp16 where the definition has fp32 are taken as right, and `Arena::halved` says that there were any
     pub fp16_sums: bool,
+    /// every variable starts at a multiple of 16 bytes, whatever its type: `tv linear` takes this as given too
+    pub shared_at_16: bool,
 }
 
 /// Values of the atoms `PAR`, in the order of `PARAMS`. The atoms stay symbols where two
@@ -106,7 +108,7 @@ pub struct Params {
 
 impl Atoms {
     pub fn new(s: Shape) -> Self {
-        Atoms { s, bias: true, par: None, ordered: false, fp16_sums: false }
+        Atoms { s, bias: true, par: None, ordered: false, fp16_sums: false, shared_at_16: false }
     }
     pub fn input(&self, x: u32, y: u32, c: u32) -> u64 {
         atom(IN, x as u64 + self.s.in_w as u64 * (y as u64 + self.s.in_h as u64 * c as u64))
