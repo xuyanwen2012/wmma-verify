@@ -154,7 +154,7 @@ pub fn known(m: &Module, i: &Inst) -> Result<(), String> {
 /// - OpCooperativeMatrixMulAddKHR: cooperative matrix operands used (`linear::exec`: none, or all four signed).
 pub fn known_to_linear(m: &Module, i: &Inst) -> Result<(), String> {
     match i.op {
-        op::EXTENSION if decode_string(&i.w).0 == "SPV_KHR_integer_dot_product" => Ok(()),
+        op::EXTENSION if matches!(&decode_string(&i.w).0[..], "SPV_KHR_integer_dot_product" | "SPV_KHR_8bit_storage") => Ok(()),
         op::S_DOT..=op::SU_DOT_ACC_SAT | op::BIT_FIELD_INSERT..=op::BIT_FIELD_U_EXTRACT => Ok(()),
         o if groups::is(o) => Ok(()),
         op::ARRAY_LENGTH => Ok(()),

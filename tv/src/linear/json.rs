@@ -92,6 +92,11 @@ pub fn result(
             ("verdict", quote(word)),
             ("faults", faults),
             ("reason", reason),
+        ]);
+        if st.harmless {
+            o.extend([("harmless", "true".into()), ("opaque", list(st.opaque.iter().map(|x| quote(x))))]);
+        }
+        o.extend([
             ("assumes", list(st.halved.then(|| quote("fp16-sums")))),
             ("workgroups_run", st.linear.to_string()),
             ("workgroups", st.groups.to_string()),

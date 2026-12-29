@@ -215,6 +215,9 @@ pub fn report(a: &Answer) -> String {
     if s.halved {
         t += "    assumes that sums and products in fp16 are precise enough (--fp16-sums)\n";
     }
+    if s.harmless {
+        t += "    harmless: the kernel ran to its end without a fault, only the numbers in the output are open\n";
+    }
     if let Some(r) = &a.rest {
         let _ = write!(t, "    apart from that: {}\n{}", r.word(), reasons(r, "        "));
     }

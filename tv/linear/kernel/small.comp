@@ -1,0 +1,241 @@
+#version 450 core
+// An 8da4w linear layer with integers of 8 and 16 bits, for `tv linear --kernel`: work groups of 16 x 16 outputs, one
+// subgroup of 32. build.py sets the macros; without a fault the kernel is right for N and K that are multiples of 16.
+//   WAY  1 int8 matrices out of int8 arrays, the input read as int8 from its buffer
+//        2 the input + 128 as a uint8 matrix    3 both factors as uint8, sums as uint32
+//        4 single elements of matrices, in a way that does not depend on who holds them
+//        5 int8 matrices out of arrays of int16 and of int    6 no matrix: products and short sums in int16
+//        7 the same with vectors, an unsigned view of the input and min, max and abs
+//   FAULT  1 the offset of 128 is not taken back  2 right for one order of the elements only  3 a sum that leaves int16
+//        4 a signed byte read without its sign  5 one invocation treats its elements otherwise  6 no barrier
+//        7 an element behind the last
+//   ROOT  the output goes through a square root, for which the tool has no value. 1 nothing else  2 one of its bits is an
+//        index  3 a branch  4 decides whether a barrier comes
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_EXT_shader_explicit_arithmetic_types : require
+#extension GL_EXT_shader_8bit_storage : require
+#extension GL_EXT_shader_16bit_storage : require
+
+layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
+layout(set = 0, binding = 0, rgba16f) uniform restrict writeonly image3D t_output;
+layout(set = 0, binding = 2) buffer restrict readonly Input { ivec4 t_input[]; };
+layout(set = 0, binding = 2) buffer restrict readonly InputBytes { int8_t t_input_bytes[]; };
+layout(set = 0, binding = 2) buffer restrict readonly InputHalves { u16vec2 t_input_halves[]; };
+layout(set = 0, binding = 3) buffer restrict readonly InputSums { ivec4 t_input_sums[]; };
+layout(set = 0, binding = 4) uniform sampler3D t_input_scales;
+layout(set = 0, binding = 5) uniform isampler3D t_input_zps;
+layout(set = 0, binding = 6) uniform isampler2D t_weight;
+layout(set = 0, binding = 7) buffer restrict readonly WeightSums { ivec4 t_weight_sums[]; };
+layout(set = 0, binding = 8) buffer restrict readonly WeightScales { f16vec4 t_weight_scales[]; };
+layout(set = 0, binding = 10) uniform restrict readonly OutSizes { ivec4 out_sizes; };
+layout(set = 0, binding = 11) uniform restrict readonly InSizes { ivec4 in_sizes; };
+layout(constant_id = 4) const int K4_PER_GROUP = 0;
+
+#ifndef FAULT
+#define FAULT 0
+#endif
+#if WAY == 2
+#define A_TYPE uint8_t
+#define B_TYPE int8_t
+#define SUM int
+#elif WAY == 3
+#define A_TYPE uint8_t
+#define B_TYPE uint8_t
+#define SUM uint
+#else
+#define A_TYPE int8_t
+#define B_TYPE int8_t
+#define SUM int
+#endif
+#define MAT(T, use) coopmat<T, gl_ScopeSubgroup, 16, 16, use>
+
+#if WAY == 5
+shared int16_t a_tile[128];
+shared ivec2 b_tile[32];
+#else
+shared A_TYPE a_tile[256];
+shared B_TYPE b_tile[256];
+#endif
+shared SUM sum_tile[256];
+shared float float_tile[256];
+
+int input_at(const int m, const int k) {
+#if WAY == 1
+  return t_input_bytes[16 * (m / 4 * (in_sizes.x / 4) + k / 4) + 4 * (m % 4) + k % 4];
+#elif WAY == 7
+  const uint16_t two = t_input_halves[4 * (m / 4 * (in_sizes.x / 4) + k / 4) + m % 4][k % 4 / 2];
+  return int(int8_t(two >> uint16_t(8 * (k % 2))));
+#elif FAULT == 4
+  return int(uint8_t(t_input_halves[4 * (m / 4 * (in_sizes.x / 4) + k / 4) + m % 4][k % 4 / 2] >> uint16_t(8 * (k % 2))));
+#else
+  return int(unpack8(t_input[m / 4 * (in_sizes.x / 4) + k / 4][m % 4])[k % 4]);
+#endif
+}
+
+int weight_at(const int n, const int k) {
+  const ivec4 block = texelFetch(t_weight, ivec2(k / 4, n / 8), 0);
+  return ((block[n & 3] >> (8 * (k & 3) + (n & 4))) & 15) - 8;
+}
+
+void main() {
+  const int lane = int(gl_LocalInvocationID.x);
+  const int M = in_sizes.y;
+  const int M4 = (M + 3) / 4;
+  const int N4 = out_sizes.x / 4;
+  const int GROUP = 4 * K4_PER_GROUP;
+  const int m0 = 16 * int(gl_WorkGroupID.y);
+  const int n0 = 16 * int(gl_WorkGroupID.x);
+  const int row = min(m0 + lane / 2, M - 1);
+  const int col = n0 + 8 * (lane % 2);
+  const float scale = texelFetch(t_input_scales, ivec3(row / 4, 0, 0), 0)[row % 4];
+  const int zp = texelFetch(t_input_zps, ivec3(row / 4, 0, 0), 0)[row % 4];
+  float y[8] = float[8](0, 0, 0, 0, 0, 0, 0, 0);
+  for (int g = 0; g < in_sizes.x / GROUP; ++g) {
+#if WAY <= 5
+    MAT(SUM, gl_MatrixUseAccumulator) sums = MAT(SUM, gl_MatrixUseAccumulator)(0);
+    for (int k = g * GROUP; k < (g + 1) * GROUP; k += 16) {
+#if WAY == 5
+      for (int i = lane; i < 128; i += 32) {
+        const int m = min(m0 + i / 8, M - 1);
+        a_tile[i] = pack16(i8vec2(input_at(m, k + i % 8 * 2), input_at(m, k + i % 8 * 2 + 1)));
+      }
+      ivec2 four = ivec2(0);
+      for (int j = 0; j < 8; ++j) {
+        four[j / 4] |= (weight_at(n0 + lane % 2 * 8 + j, k + lane / 2) & 255) << (8 * (j % 4));
+      }
+      b_tile[lane] = four;
+#else
+      for (int i = lane; i < 256; i += 32) {
+        const int x = input_at(min(m0 + i / 16, M - 1), k + i % 16);
+        const int w = weight_at(n0 + i % 16, k + i / 16);
+#if WAY == 2 || WAY == 3
+        a_tile[i] = uint8_t(x + 128);
+#else
+        a_tile[i] = int8_t(x);
+#endif
+#if WAY == 3
+        b_tile[i] = uint8_t(w + 8);
+#else
+        b_tile[i] = int8_t(w);
+#endif
+      }
+#endif
+#if FAULT != 6
+      barrier();
+#endif
+      MAT(A_TYPE, gl_MatrixUseA) a;
+      MAT(B_TYPE, gl_MatrixUseB) b;
+#if WAY == 5
+      coopMatLoad(a, a_tile, 0, 8, gl_CooperativeMatrixLayoutRowMajor);
+      coopMatLoad(b, b_tile, 0, 2, gl_CooperativeMatrixLayoutRowMajor);
+#else
+      coopMatLoad(a, a_tile, 0, 16, gl_CooperativeMatrixLayoutRowMajor);
+      coopMatLoad(b, b_tile, 0, 16, gl_CooperativeMatrixLayoutRowMajor);
+#endif
+      sums = coopMatMulAdd(a, b, sums);
+      barrier();
+    }
+#if WAY == 4
+    // every element is treated alike
+    MAT(float, gl_MatrixUseAccumulator) halves;
+    for (int i = 0; i < sums.length() + (FAULT == 7 ? 1 : 0); ++i) {
+      sums[i] = sums[i] * 2 + 6;
+      halves[i] = float(sums[i] - 6) * 0.5;
+#if FAULT == 2
+      if (8 * int(gl_SubgroupInvocationID) + i == 17) {
+        // right if the elements lie row by row: element 17 is the second of row 1
+        halves[i] += 1.0;
+      }
+#elif FAULT == 5
+      if (gl_SubgroupInvocationID == 0) {
+        halves[i] *= 2.0;
+      }
+#endif
+    }
+    coopMatStore(halves, float_tile, 0, 16, gl_CooperativeMatrixLayoutRowMajor);
+#else
+    coopMatStore(sums, sum_tile, 0, 16, gl_CooperativeMatrixLayoutRowMajor);
+#endif
+    barrier();
+#if FAULT == 2
+    if (lane == 0) {
+      float_tile[17] -= 1.0;
+    }
+    barrier();
+#endif
+#else
+    int sums[8] = int[8](0, 0, 0, 0, 0, 0, 0, 0);
+    for (int j = 0; j < 8; ++j) {
+      for (int k = g * GROUP; k < (g + 1) * GROUP; k += 16) {
+        int16_t part = int16_t(0);
+#if WAY == 6
+        for (int i = 0; i < 16; ++i) {
+#if FAULT == 3
+          part += int16_t(input_at(row, k + i)) * int16_t(weight_at(col + j, k + i) * 4);
+#else
+          part += int16_t(input_at(row, k + i)) * int16_t(weight_at(col + j, k + i));
+#endif
+        }
+#else
+        i16vec2 parts = i16vec2(0);
+        for (int i = 0; i < 16; i += 2) {
+          const i8vec2 x = i8vec2(input_at(row, k + i), input_at(row, k + i + 1));
+          const i8vec2 w = i8vec2(weight_at(col + j, k + i), weight_at(col + j, k + i + 1));
+          // the clamp changes nothing, and |w| + w - |w| is w
+          parts += i16vec2(min(max(x, i8vec2(-128)), i8vec2(127))) * (i16vec2(abs(ivec2(w))) + i16vec2(w) - i16vec2(abs(ivec2(w))));
+        }
+        part = parts.x + parts.y;
+#endif
+        sums[j] += part;
+      }
+    }
+#endif
+    for (int j = 0; j < 8; ++j) {
+      const int n = col + j;
+      const int weight_sum = t_weight_sums[g * N4 + n / 4][n % 4];
+      const int input_sum = t_input_sums[g * M4 + row / 4][row % 4];
+#if WAY == 4
+      const float products = float_tile[8 * lane + j];
+#elif WAY <= 5
+      int products = int(sum_tile[8 * lane + j]);
+#else
+      int products = sums[j];
+#endif
+#if WAY == 2 && FAULT != 1
+      products -= 128 * weight_sum;
+#elif WAY == 3
+      products -= 8 * input_sum + 128 * weight_sum + 1024 * GROUP;
+#endif
+      const float factor = scale * float(t_weight_scales[g * N4 + n / 4][n % 4]);
+#if WAY == 4
+      y[j] += products * factor - float(weight_sum * zp) * factor;
+#else
+      y[j] += float(products - weight_sum * zp) * factor;
+#endif
+    }
+    barrier();
+  }
+#ifdef ROOT
+  for (int j = 0; j < 8; ++j) {
+    y[j] = sqrt(abs(y[j])) * sqrt(abs(y[j])) * sign(y[j]);
+  }
+  const int bit = floatBitsToInt(y[0]) & 1;
+#if ROOT == 2
+  y[1] = y[bit];
+#elif ROOT == 3
+  if (bit == 1) {
+    y[1] = 0.0;
+  }
+#elif ROOT == 4
+  if (bit == 1) {
+    barrier();
+  }
+#endif
+#endif
+  if (m0 + lane / 2 < M) {
+    imageStore(t_output, ivec3(col / 4, row, 0), vec4(y[0], y[1], y[2], y[3]));
+    imageStore(t_output, ivec3(col / 4 + 1, row, 0), vec4(y[4], y[5], y[6], y[7]));
+  }
+}

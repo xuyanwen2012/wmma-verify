@@ -12,6 +12,7 @@ pub mod host;
 pub mod json;
 pub mod val;
 
+use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
@@ -21,7 +22,7 @@ use crate::spec::sym::Bad;
 use crate::spec::{Kind, Verdict, Violation};
 use crate::spirv::Module;
 use def::El;
-use exec::{Buf, Dispatch, Iface, Img, Machine, Numbering, Prog};
+use exec::{Elems, Buf, Dispatch, Iface, Img, Machine, Numbering, Prog};
 use host::{Io, Layer, Plan, Run, Zp};
 use val::{Cmp, Scratch, Word, S};
 
@@ -59,6 +60,12 @@ pub struct Stats {
     pub never: Vec<(u32, String)>,
     /// the linear shader adds or multiplies tensor data in fp16, which `Job::fp16_sums` allowed
     pub halved: bool,
+    /// With `Verdict::Unknown`: the linear shader ran to its end in every numbering and did nothing that is wrong whatever
+    /// the open values are. No access is out of bounds, no two race, all invocations come to the same barriers, and no
+    /// address, branch or barrier depends on an open value. What is open is the numbers in the output.
+    pub harmless: bool,
+    /// the operations whose result the tool did not compute, if `harmless`
+    pub opaque: Vec<String>,
 }
 
 pub struct Answer {
@@ -83,6 +90,8 @@ struct GroupOut<T> {
     index: u64,
     viol: Vec<Violation>,
     unknown: Option<String>,
+    /// likewise, but only about the numbers in the output (`Stats::harmless`)
+    soft: Option<String>,
     returned: Option<String>,
     data: Vec<T>,
     steps: u64,
@@ -96,10 +105,12 @@ fn text(e: Bad) -> String {
     }
 }
 
-/// What the work groups have in common: the instructions that ran (`Machine::seen`), `Machine::halved`.
+/// What the work groups have in common: the instructions that ran (`Machine::seen`), `Machine::halved` and `Machine::opaque`.
+#[derive(Default)]
 struct Seen {
     ran: Vec<bool>,
     halved: bool,
+    opaque: BTreeSet<String>,
 }
 
 /// Runs all work groups of a dispatch but those with every index below `skip`. They are handed out in order and no more are started once
@@ -146,7 +157,7 @@ fn run_all<T: Send>(
                     if (0..3).all(|k| wg[k] < skip[k]) {
                         continue;
                     }
-                    let mut g = GroupOut { index: i, viol: vec![], unknown: None, returned: None, data: vec![], steps: 0 };
+                    let mut g = GroupOut { index: i, viol: vec![], unknown: None, soft: None, returned: None, data: vec![], steps: 0 };
                     if let Err(e) = mach.run_group(wg) {
                         g.unknown = Some(text(e));
                     }
@@ -162,6 +173,9 @@ fn run_all<T: Send>(
                     if let (Some(e), true) = (mach.apart.take().or(mach.range.take()), g.viol.is_empty()) {
                         g.unknown.get_or_insert(e);
                     }
+                    if let (Some(e), true) = (mach.soft.take(), g.viol.is_empty()) {
+                        g.soft.get_or_insert(e);
+                    }
                     if !g.viol.is_empty() || g.steps > exec::FUEL {
                         stop.fetch_min(i, Ordering::SeqCst);
                     }
@@ -172,6 +186,7 @@ fn run_all<T: Send>(
                     let mut s = s.lock().unwrap();
                     s.ran.iter_mut().zip(&mach.seen).for_each(|(a, b)| *a |= b);
                     s.halved |= mach.halved;
+                    s.opaque.append(&mut mach.opaque);
                 }
             });
             if let Err(e) = started {
@@ -201,7 +216,7 @@ fn reject(kind: Kind, text: String) -> Verdict {
 /// Either a verdict that ends the check, or a value to go on with.
 type Step<T> = Result<Result<T, Verdict>, String>;
 
-/// The violations of the first faulty work group, else the reason of the first undecided one.
+/// The violations of the first faulty work group, else the reason of the first undecided one. (Not `GroupOut::soft`.)
 fn settle<T>(gs: &mut [GroupOut<T>], who: &str, early: &mut Vec<String>) -> Step<()> {
     let n = gs.iter().filter(|g| g.returned.is_some()).count();
     if let Some(t) = gs.iter_mut().find_map(|g| g.returned.take()) {
@@ -225,7 +240,7 @@ fn words(m: &mut Machine, g: &mut GroupOut<Written>) {
             S::I(c) => Some(Word::Bits { c, t: Box::new([]) }),
             S::V(v, f, c) => Some(Word::Bits { c, t: Box::new([(v, f)]) }),
             S::W(i) if m.ar.words[i as usize].portable() => Some(m.ar.words[i as usize].clone()),
-            S::U(_) => None,
+            S::U(u) if m.ar.behind_opaque(u).is_none() => None,
             _ => {
                 g.unknown.get_or_insert(format!("work group {:?}: a stored word whose form is not known", m.wg));
                 return;
@@ -267,6 +282,10 @@ pub fn check(j: &Job) -> Answer {
         Err(e) => Verdict::Unknown(e),
     };
     st.seconds = t.elapsed().as_secs_f64();
+    st.harmless &= early.is_empty() && matches!(v, Verdict::Unknown(_));
+    if !st.harmless {
+        st.opaque.clear();
+    }
     if early.is_empty() {
         return Answer { verdict: v, rest: None, stats: st };
     }
@@ -275,7 +294,7 @@ pub fn check(j: &Job) -> Answer {
 }
 
 fn dispatch(r: &Run, numbering: Numbering) -> Dispatch {
-    Dispatch { groups: r.groups, sg_size: r.sg, numbering, spare: 0 }
+    Dispatch { groups: r.groups, sg_size: r.sg, numbering, spare: 0, elems: Elems::Rows }
 }
 
 /// The length of a buffer that a shader sees is that of what the host binds, which may be more than the tensor. The host does
@@ -326,7 +345,7 @@ fn past_the_grid<T: Send>(
     let l = [0, 1, 2].map(|k| r.spec.get(&k).copied().unwrap_or(1).max(1));
     let no = |t: String| Err(format!("pack shader: {t}, so the answer depends on its work-group size, which the host does not fix"));
     let dim = [(grid[0] + PAST).div_ceil(l[0]), (grid[1] + PAST).div_ceil(l[1]), r.groups[2]];
-    let d = Dispatch { groups: dim, sg_size: None, numbering: Numbering::Consecutive, spare: 0 };
+    let d = Dispatch { groups: dim, sg_size: None, numbering: Numbering::Consecutive, spare: 0, elems: Elems::Rows };
     let more = run_all(j.pack, &r.spec, io, d, j.threads, r.groups, finish, None).map_err(|e| format!("pack shader: {e}"))?;
     for (gs, dim) in [(gs, r.groups), (&more[..], dim)] {
         for g in gs {
@@ -415,6 +434,9 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
         if let Err(v) = settle(&mut gs, "quantize shader, ", early)? {
             return Ok(Err(v));
         }
+        if let Some(e) = gs.iter_mut().find_map(|g| g.soft.take()) {
+            return Err(format!("quantize shader, {e}"));
+        }
         for (b, len, to) in [(0, qlen, &mut xq), (1, slen, &mut sums)] {
             match collect(&mut gs, b, len, r.groups, "quantize shader, output: word") {
                 Ok(w) => *to = w,
@@ -487,6 +509,9 @@ fn pack<T: Send + Clone>(
     if let Err(v) = settle(&mut gs, "pack shader, ", early)? {
         return Ok(Err(v));
     }
+    if let Some(e) = gs.iter_mut().find_map(|g| g.soft.take()) {
+        return Err(format!("pack shader, {e}"));
+    }
     past_the_grid(j, io, grid, &gs, finish)?;
     let unit = if io.s.kind == def::Kind::Fp16 { "element" } else { "word" };
     Ok(collect(&mut gs, 0, len, r.groups, &format!("pack shader, packed weight: {unit}")))
@@ -499,16 +524,22 @@ fn all_numberings(j: &Job, io: &Iface, st: &mut Stats, early: &mut Vec<String>) 
         return Err("no numbering of the subgroups to run".into());
     }
     // a fault in one numbering is an answer, even if another is undecided
-    let mut undecided = None;
+    let (mut undecided, mut soft) = (None, None);
     let spares: &[u64] = if sees_lengths(j.linear) { &[0, SPARE] } else { &[0] };
-    for spare in spares {
+    // Vulkan does not say which elements of a matrix an invocation holds, so the kernel has to be right for another way too
+    let apart = Prog::new(j.linear, &j.plan.linear.spec).map_err(text)?.elements;
+    let elems: &[Elems] = if apart { &[Elems::Rows, Elems::Scattered] } else { &[Elems::Rows] };
+    for (spare, elems) in spares.iter().flat_map(|s| elems.iter().map(move |e| (s, *e))) {
         for n in j.numberings {
             let mut who = if *spare == 0 { String::new() } else { format!("buffers bound with {SPARE} bytes past their end, which .length() sees: ") };
+            if elems == Elems::Scattered {
+                who += "it depends on which elements of a cooperative matrix each invocation holds, and Vulkan leaves that to the device. With another order: ";
+            }
             if *n != Numbering::Consecutive {
                 who += &format!("subgroups numbered {}: ", n.name());
             }
-            let r = linear(j, io, Dispatch { spare: *spare, ..dispatch(&j.plan.linear, *n) }, &who, st, early);
-            // those of the second size are the same numberings again
+            let r = linear(j, io, Dispatch { spare: *spare, elems, ..dispatch(&j.plan.linear, *n) }, &who, &mut soft, st, early);
+            // the same numberings again with another size or order
             st.numberings = st.numberings.min(j.numberings.len() as u64);
             match r {
                 Ok(Ok(())) => {}
@@ -517,21 +548,24 @@ fn all_numberings(j: &Job, io: &Iface, st: &mut Stats, early: &mut Vec<String>) 
             }
         }
     }
-    match undecided {
+    st.harmless = undecided.is_none() && soft.is_some();
+    match undecided.or(soft) {
         Some(e) => Err(e),
         None => Ok(Ok(Verdict::Accept)),
     }
 }
 
-/// The linear shader with one numbering of the subgroups and one size of the buffers.
-fn linear(j: &Job, io: &Iface, d: Dispatch, tag: &str, st: &mut Stats, early: &mut Vec<String>) -> Step<()> {
+/// The linear shader with one numbering of the subgroups and one size of the buffers. `soft`: gets a doubt that is about the
+/// numbers in the output only, all else being right.
+fn linear(j: &Job, io: &Iface, d: Dispatch, tag: &str, soft: &mut Option<String>, st: &mut Stats, early: &mut Vec<String>) -> Step<()> {
     let (s, r) = (j.layer.s, &j.plan.linear);
     let out = s.m as u64 * s.n as u64;
-    let seen = Mutex::new(Seen { ran: vec![false; j.linear.insts.len()], halved: false });
+    let seen = Mutex::new(Seen { ran: vec![false; j.linear.insts.len()], ..Default::default() });
     let mut gs = run_all(j.linear, &r.spec, io, d, j.threads, [0; 3], &|m, g| compare_group(m, &s, g), Some(&seen))
         .map_err(|e| format!("{tag}{e}"))?;
     let seen = seen.into_inner().unwrap();
     st.halved |= seen.halved;
+    seen.opaque.into_iter().for_each(|o| if !st.opaque.contains(&o) { st.opaque.push(o) });
     let all = crate::analysis::blocks(j.linear, &seen.ran);
     let never = all.iter().filter(|b| !b.1 && (st.numberings == 0 || st.never.iter().any(|n| n.0 == b.0)));
     st.never = never.map(|b| (b.0, b.2.clone())).collect();
@@ -587,6 +621,9 @@ fn linear(j: &Job, io: &Iface, d: Dispatch, tag: &str, st: &mut Stats, early: &m
         let i = owner.iter().position(|o| *o == 0).unwrap() as u64;
         return Ok(Err(reject(Kind::Ownership, format!("{tag}output {} is never written; {} of {out} elements are missing", el(i), out - n))));
     }
+    if let Some(e) = gs.iter_mut().find_map(|g| g.soft.take()) {
+        soft.get_or_insert(format!("{tag}{e}"));
+    }
     Ok(Ok(()))
 }
 
@@ -636,7 +673,7 @@ fn compare_group(m: &mut Machine, s: &def::Shape, g: &mut GroupOut<(u64, u32)>) 
                 g.viol.push(Violation { kind: Kind::Value, text: format!("{}: {t}", head()) });
             }
             Cmp::Unknown(t) => {
-                g.unknown.get_or_insert(format!("{}: {t}", head()));
+                g.soft.get_or_insert(format!("{}: {t}", head()));
             }
         }
     }
