@@ -618,7 +618,7 @@ fn harmless_or_not() {
     let ask = |name: &str| made("small", name, "16,16", "32,1,1", &[]);
     let (code, text) = ask("r1");
     assert!(code == 3 && count(&text, HARMLESS) == 2 && count(&text, "\"opaque\": [\"GLSL.std.450 instruction 31") == 2, "{text}");
-    for (name, what) in [("r2", "an address that depends"), ("r3", "control flow that depends"), ("r4", "control flow that depends")] {
+    for (name, what) in [("r2", "an address that depends"), ("r3", "control flow (invocation"), ("r4", "control flow (invocation")] {
         let (code, text) = ask(name);
         assert!(code == 3 && count(&text, what) == 2 && !text.contains("harmless") && !text.contains("opaque"), "{name}: {text}");
     }
