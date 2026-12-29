@@ -33,7 +33,7 @@ use super::exec::Numbering;
 use super::host::{self, Custom, Io, Layer, Plan, Row, Weight, Zp};
 use super::{check, json, Answer, Job};
 use crate::check::repo_root;
-use crate::spec::cli::{load, peak_mib};
+use crate::spec::cli::{load_with, peak_mib};
 use crate::spec::Verdict;
 use crate::spirv::Module;
 
@@ -125,7 +125,7 @@ impl Modules {
     }
     fn read(&mut self, name: &str) {
         if !self.cache.contains_key(name) {
-            self.cache.insert(name.into(), load(&self.path(name)));
+            self.cache.insert(name.into(), load_with(&self.path(name), true));
         }
     }
 }

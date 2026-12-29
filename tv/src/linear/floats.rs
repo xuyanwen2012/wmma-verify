@@ -165,6 +165,38 @@ pub fn sums(ar: &Ar, a: &V, b: &V, width: u32, dot: bool) -> R<()> {
     if dot { partial(ar, &p, width) } else { p.iter().try_for_each(|x| partial(ar, &[*x], width)) }
 }
 
+/// Whether the sum (`mul`: the product) of any of these numbers is exact in `width` bits, whatever the order: all are
+/// whole multiples of one power of two, and the largest that a sum can be is one that the mantissa holds.
+pub fn any_order(xs: &[f64], width: u32, mul: bool) -> bool {
+    let (digits, most) = if width == 16 { (2f64.powi(11), 65504.0) } else { (2f64.powi(24), f32::MAX as f64) };
+    if mul && xs.contains(&0.0) {
+        // a product that overflows on the way would not come back to 0
+        return xs.iter().all(|x| x.abs() <= 1.0);
+    }
+    let xs: Vec<f64> = xs.iter().copied().filter(|x| *x != if mul { 1.0 } else { 0.0 }).collect();
+    if xs.len() < 2 {
+        return true;
+    }
+    if xs.iter().any(|x| !x.is_finite()) {
+        return false;
+    }
+    // x = odd * low(x); no number here is denormal in f64
+    let low = |x: f64| {
+        let m = x.to_bits() & (1 << 52) - 1 | 1 << 52;
+        2f64.powi((x.to_bits() >> 52 & 0x7ff) as i32 - 1075 + m.trailing_zeros() as i32)
+    };
+    let small = xs.iter().map(|x| low(*x)).fold(f64::INFINITY, f64::min);
+    if mul {
+        let odd: f64 = xs.iter().map(|x| (x / low(*x)).abs()).product();
+        let up: f64 = xs.iter().map(|x| x.abs().max(1.0)).product();
+        let down: f64 = xs.iter().map(|x| x.abs().min(1.0)).product();
+        odd <= digits && up <= most && down >= least(width)
+    } else {
+        let sum: f64 = xs.iter().map(|x| x.abs()).sum();
+        sum / small <= digits && sum <= most && small >= least(width)
+    }
+}
+
 /// Whether the float constant is a zero, whose sign is open if a float step gave it.
 pub fn zero(e: E) -> bool {
     matches!(e, E::C(b) if f64::from_bits(b) == 0.0)
@@ -176,6 +208,19 @@ mod tests {
 
     fn v(x: &[f64]) -> V {
         V::C(x.iter().map(|x| V::S(S::F(cst(*x)))).collect())
+    }
+
+    #[test]
+    fn sums_in_any_order() {
+        let big = 16777216.0;
+        assert!(any_order(&[big, -big, 1.0], 32, false) == false && any_order(&[1.0, 2.0, 3.0, -6.0], 16, false));
+        assert!(any_order(&[1024.0, 1024.0], 16, false) && !any_order(&[1024.0, 1024.0, 1.0], 16, false));
+        assert!(any_order(&[0.5, 0.25, 0.0], 16, false) && !any_order(&[1024.0, 0.5, 2.0], 16, false));
+        assert!(any_order(&[big], 16, false) && any_order(&[0.0, 0.0], 32, false));
+        assert!(any_order(&[3.0, 0.5, 5.0, 1.0], 16, true) && !any_order(&[45.0, 47.0], 16, true) && any_order(&[45.0, 45.0], 16, true));
+        assert!(!any_order(&[256.0, 512.0, 0.5], 16, true) && !any_order(&[0.0, 4.0], 32, true));
+        assert!(!any_order(&[2f64.powi(-10), 0.125, 0.25], 16, true));
+        assert!(!any_order(&[1.0, 2f64.powi(-15)], 16, false) && !any_order(&[f64::INFINITY, 1.0], 32, false));
     }
 
     #[test]

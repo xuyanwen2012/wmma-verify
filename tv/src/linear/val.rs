@@ -1082,7 +1082,7 @@ impl Ar {
 
     /// Bound on the magnitude of a float that is computed from integers and constants alone; none if
     /// tensor data goes in, or an operation without a rule.
-    fn size(&mut self, e: E) -> Option<f64> {
+    pub fn size(&mut self, e: E) -> Option<f64> {
         // the arguments first, without recursion: sums may be thousands of nodes deep
         let mut todo = vec![e];
         while let Some(e) = todo.last().copied() {

@@ -13,6 +13,10 @@
 //!   violation, but the execution goes on, without that invocation, so that the rest of the
 //!   shader is checked as well (`Machine::returned`).
 //!
+//! - operations over the subgroup (`groups.rs`): `Machine::meet`. They bring the invocations of a subgroup together
+//!   and order no shared memory. All of the subgroup has to take part, else the answer is UNKNOWN;
+//! - the length of a buffer (OpArrayLength), which `check` runs with two sizes (`Dispatch::spare`).
+//!
 //! What the host does not fix, a shader must not see: a dispatch without a subgroup size
 //! (`Dispatch::sg_size` None) makes every use of subgroups UNKNOWN, and which invocations form a
 //! subgroup is one of several numberings (`Numbering`), all of which `check` runs.
@@ -50,6 +54,7 @@ use super::val::{mk_lin, unk, var, Ar, Mat, Word, FW, Q, S, SC, SX, X, ZP};
 use super::def;
 use super::floats::{self, Made};
 use crate::spec::sym::{cst, Bad, Op, E, R, ZERO};
+use crate::groups;
 use crate::spec::{operands, Kind, Violation};
 use crate::rules::{self, Lit, Trail, Way};
 use crate::spirv::{decode_string, op, op_name, Id, Inst, Module};
@@ -170,6 +175,15 @@ pub enum Buf<'a> {
     /// f16 elements for a later shader
     OutHalves,
 }
+impl Buf<'_> {
+    /// The bytes of an element, of which `Iface::bufs` has the number.
+    fn element(&self) -> u64 {
+        match self {
+            Buf::Weight | Buf::Words(_) | Buf::WeightSums | Buf::OutWords => 4,
+            Buf::Input | Buf::Scales | Buf::Bias | Buf::Source | Buf::Halves(_) | Buf::Out | Buf::OutHalves => 2,
+        }
+    }
+}
 /// Scalars of a row of a width-packed buffer: whole vec4.
 pub fn row(n: u32) -> u64 {
     n.next_multiple_of(4) as u64
@@ -197,6 +211,7 @@ pub fn sees_work_group(m: &Module) -> Option<String> {
                     || i.w[3..].iter().any(|x| ids.contains(x))
             }
             op::CONTROL_BARRIER => true,
+            o if groups::is(o) => true,
             // gl_WorkGroupSize itself
             _ if i.result().is_some_and(|r| ids.contains(&r)) => false,
             _ => i.w.iter().any(|x| ids.contains(x)),
@@ -256,6 +271,8 @@ pub struct Prog<'m> {
     /// there is an instruction that invocations have to execute together (a control barrier or one on
     /// matrices), so the ways of the invocations are compared
     tangled: bool,
+    /// there are operations over the subgroup
+    groups: bool,
     /// ids decorated RelaxedPrecision
     relaxed: Vec<bool>,
     /// ids decorated NoContraction
@@ -280,10 +297,18 @@ enum Tangle {
     Move,
 }
 
-const CAPS: [(u32, &str); 13] = [
+const CAPS: [(u32, &str); 21] = [
     (1, "Shader"),
     (9, "Float16"),
     (61, "GroupNonUniform"),
+    (62, "GroupNonUniformVote"),
+    (63, "GroupNonUniformArithmetic"),
+    (64, "GroupNonUniformBallot"),
+    (65, "GroupNonUniformShuffle"),
+    (66, "GroupNonUniformShuffleRelative"),
+    (67, "GroupNonUniformClustered"),
+    (68, "GroupNonUniformQuad"),
+    (6026, "GroupNonUniformRotateKHR"),
     (4433, "StorageBuffer16BitAccess"),
     (4434, "UniformAndStorageBuffer16BitAccess"),
     (5345, "VulkanMemoryModel"),
@@ -320,7 +345,8 @@ impl<'m> Prog<'m> {
             weak: vec![false; m.insts.len()],
             has_weak: false,
             tangle: vec![Tangle::No; m.insts.len()],
-            tangled: m.insts.iter().any(|i| matches!(i.op, op::CONTROL_BARRIER | op::TYPE_COOPERATIVE_MATRIX_KHR)),
+            tangled: m.insts.iter().any(|i| groups::is(i.op) || matches!(i.op, op::CONTROL_BARRIER | op::TYPE_COOPERATIVE_MATRIX_KHR)),
+            groups: m.insts.iter().any(|i| groups::is(i.op)),
             relaxed: vec![false; m.bound as usize],
             fixed: vec![false; m.bound as usize],
             made: vec![Made::Bits; m.bound as usize],
@@ -420,6 +446,7 @@ impl<'m> Prog<'m> {
                 op::SWITCH => &w[..1],
                 op::I_EQUAL..=op::S_LESS_THAN_EQUAL | op::SHIFT_RIGHT_LOGICAL..=op::BIT_FIELD_U_EXTRACT => &w[2..],
                 op::ACCESS_CHAIN | op::IN_BOUNDS_ACCESS_CHAIN | op::VECTOR_EXTRACT_DYNAMIC => &w[2..],
+                op::GROUP_NON_UNIFORM_ALL_EQUAL => &w[3..4],
                 _ => &[],
             };
             if read.iter().any(|x| p.rtype[*x as usize] != 0 && byte(p.rtype[*x as usize])) {
@@ -547,7 +574,7 @@ impl<'m> Prog<'m> {
                         }
                         _ => {
                             let a: Vec<V> = w[3..].iter().map(|x| p.konst(*x)).collect::<R<_>>()?;
-                            if let Some(doubt) = p.settled(&ar, o, None, w[1], &w[3..], &a)? {
+                            if let Some(doubt) = p.settled(&ar, o, None, w[1], &w[3..], &a, &|x| p.made[x as usize])? {
                                 return unk(doubt);
                             }
                             let v = p.pure(&mut ar, o, w[0], &w[3..], &a)?;
@@ -714,8 +741,8 @@ impl<'m> Prog<'m> {
                 op::MEMORY_BARRIER => &i.w[..1],
                 _ => &[],
             };
-            let mut dep = i.op == op::TYPE_COOPERATIVE_MATRIX_KHR;
-            dep |= i.op == op::VARIABLE && i.w[2] == sc::INPUT && matches!(self.m.builtin(i.w[1]), Some(36 | 38 | 40 | 41));
+            let mut dep = i.op == op::TYPE_COOPERATIVE_MATRIX_KHR || groups::is(i.op);
+            dep |= i.op == op::VARIABLE && i.w[2] == sc::INPUT && self.m.builtin(i.w[1]).is_some_and(|b| matches!(b, 36 | 38 | 40 | 41) || groups::MASKS.contains(&b));
             for s in scopes {
                 dep |= self.k32(*s)? == 3;
             }
@@ -775,6 +802,7 @@ impl<'m> Prog<'m> {
                 let ok = match b {
                     Some(24 | 26 | 27 | 28) => matches!(self.ty(t)?, T::Vec(_, 3)),
                     Some(29 | 36 | 38 | 40 | 41) => matches!(self.ty(t)?, T::Int),
+                    Some(b) if groups::MASKS.contains(&b) => matches!(self.ty(t)?, T::Vec(_, 4)),
                     _ => false,
                 };
                 if !ok {
@@ -933,9 +961,13 @@ impl<'m> Prog<'m> {
     // ---- float steps on constants
 
     fn how(&self, i: &Inst) -> Made {
+        self.how_from(i, &|x| self.made[x as usize])
+    }
+    /// How the result of an instruction came about, if `made` says it of its operands.
+    fn how_from(&self, i: &Inst, made: &dyn Fn(Id) -> Made) -> Made {
         use op::*;
         let w = &i.w;
-        let of = |ids: &[Id]| ids.iter().fold(Made::Bits, |m, x| if self.made[*x as usize] > m { self.made[*x as usize] } else { m });
+        let of = |ids: &[Id]| ids.iter().map(|x| made(*x)).fold(Made::Bits, |m, x| if x > m { x } else { m });
         let step = |m: Made| if m > Made::Step { m } else { Made::Step };
         let loose = |m: Made| if self.fixed[w[1] as usize] { Made::Step } else { m };
         let most = |a: Made, b: Made| if a > b { a } else { b };
@@ -945,7 +977,7 @@ impl<'m> Prog<'m> {
                 Some(T::Ptr(sc::UNIFORM | sc::PUSH_CONSTANT | sc::STORAGE_BUFFER, _)) => Made::Bits,
                 _ => Made::Chain,
             },
-            PHI => ids.iter().step_by(2).fold(Made::Bits, |m, x| most(m, self.made[*x as usize])),
+            PHI => ids.iter().step_by(2).fold(Made::Bits, |m, x| most(m, made(*x))),
             FUNCTION_CALL | FUNCTION_PARAMETER | COOPERATIVE_MATRIX_LOAD_KHR => Made::Chain,
             F_MUL | VECTOR_TIMES_SCALAR => loose(most(Made::Product, of(ids))),
             F_ADD | F_SUB | F_DIV | DOT | COOPERATIVE_MATRIX_MUL_ADD_KHR => loose(Made::Chain),
@@ -959,6 +991,10 @@ impl<'m> Prog<'m> {
             COMPOSITE_EXTRACT | COPY_OBJECT | VECTOR_EXTRACT_DYNAMIC => of(&ids[..1]),
             COMPOSITE_INSERT | VECTOR_SHUFFLE => of(&ids[..2]),
             COMPOSITE_CONSTRUCT => of(ids),
+            // (after the scope, and the group operation)
+            o if groups::moves(o) => of(&ids[1..2]),
+            GROUP_NON_UNIFORM_F_ADD | GROUP_NON_UNIFORM_F_MUL => loose(Made::Chain),
+            GROUP_NON_UNIFORM_F_MIN | GROUP_NON_UNIFORM_F_MAX => step(of(&ids[2..3])),
             // the bits may be those of a computed float, whose zero has an open sign
             BITCAST if matches!(self.scalar(w[0]), Ok((T::Float(_), _))) => Made::Step,
             // constants, bit casts to integers, integers and booleans
@@ -970,7 +1006,9 @@ impl<'m> Prog<'m> {
     /// (see `floats`). `o` is the opcode, or `ext` the number of the extended instruction. A step that may
     /// be rearranged is returned as a doubt: a device may also run it as written, so a fault that is
     /// found then is one, but the answer cannot be ACCEPT.
-    fn settled(&self, ar: &Ar, o: u16, ext: Option<u32>, id: Id, ids: &[Id], a: &[V]) -> R<Option<&'static str>> {
+    /// `made`: how each operand came about.
+    #[allow(clippy::too_many_arguments)]
+    fn settled(&self, ar: &Ar, o: u16, ext: Option<u32>, id: Id, ids: &[Id], a: &[V], made: &dyn Fn(Id) -> Made) -> R<Option<&'static str>> {
         use op::*;
         let arithmetic = match ext {
             None => matches!(o, F_ADD | F_SUB | F_MUL | F_DIV | VECTOR_TIMES_SCALAR | DOT),
@@ -1016,12 +1054,12 @@ impl<'m> Prog<'m> {
         }
         // what a rounding to a whole number gave can be rearranged with a sum, not with a product
         let from = if compares || matches!(o, F_MUL | VECTOR_TIMES_SCALAR) { Made::Product } else { Made::Rounded };
-        let chain = |i: usize| self.made[ids[i] as usize] >= from;
+        let chain = |i: usize| made(ids[i]) >= from;
         if compares || arithmetic && !self.fixed[id as usize] {
             // two constants, one of which is such a result
             let pair = |i: usize, j: usize| (chain(i) || chain(j)) && floats::both(ar, &a[i], &a[j]);
             if pair(0, 1) || a.len() > 2 && (pair(0, 2) || pair(1, 2)) {
-                return Ok(Some("several float steps on constants without NoContraction, which a device may rearrange"));
+                return Ok(Some(REARRANGED));
             }
         }
         Ok(None)
@@ -1335,6 +1373,7 @@ impl<'m> Prog<'m> {
     }
 }
 
+const REARRANGED: &str = "several float steps on constants without NoContraction, which a device may rearrange";
 const REVERSED: &str = "a clamp with minVal > maxVal";
 
 /// (pointer, memory operands, is a write) of the instructions that can access shared memory.
@@ -1389,8 +1428,17 @@ fn moves_bytes(o: u16) -> bool {
     use op::*;
     matches!(o, CONSTANT | CONSTANT_NULL | CONSTANT_COMPOSITE | UNDEF | BITCAST | S_CONVERT | U_CONVERT)
         || matches!(o, COMPOSITE_EXTRACT | COMPOSITE_CONSTRUCT | COMPOSITE_INSERT | VECTOR_SHUFFLE | COPY_OBJECT | SELECT | PHI)
+        || groups::moves(o)
 }
 
+/// Whether all of a scalar or vector is the float 0.
+fn zeros(v: &V) -> bool {
+    match v {
+        V::S(S::F(e)) => floats::zero(*e),
+        V::C(xs) => xs.iter().all(zeros),
+        _ => false,
+    }
+}
 fn concrete(v: &V) -> bool {
     match v {
         V::S(S::I(_) | S::B(_) | S::F(E::C(_))) => true,
@@ -1587,12 +1635,16 @@ struct Frame {
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Status {
     Run,
+    /// before an operation over the subgroup
+    Group(usize),
     Barrier(usize),
     Done,
 }
 
 struct Inv {
     regs: Vec<V>,
+    /// how the values in `regs` came about, on the way that this invocation took (`Machine::made`)
+    made: Vec<Made>,
     mem: Vec<V>,
     frames: Vec<Frame>,
     pc: usize,
@@ -1694,6 +1746,9 @@ pub struct Dispatch {
     /// None: the question does not say, so nothing may depend on it
     pub sg_size: Option<u32>,
     pub numbering: Numbering,
+    /// Bytes past the end of each storage buffer that its length (OpArrayLength) includes. Nothing may be there,
+    /// so an access is a fault all the same.
+    pub spare: u64,
 }
 
 /// Which invocations form a subgroup, and their order in it. Vulkan promises no relation between
@@ -1740,6 +1795,8 @@ pub struct Machine<'p, 'm> {
     pub d: Dispatch,
     pub ar: Ar,
     invs: Vec<Inv>,
+    /// the invocations of each subgroup in their order
+    lanes: Vec<Vec<usize>>,
     shared: Vec<S>,
     cells: Vec<Cell>,
     ever: Vec<Cell>,
@@ -1844,6 +1901,8 @@ impl<'p, 'm> Machine<'p, 'm> {
             }
         };
         let place = d.numbering.of(n, sg_size);
+        let mut lanes = vec![vec![0; sg_size as usize]; (n / sg_size) as usize];
+        place.iter().enumerate().for_each(|(k, (sg, at))| lanes[*sg as usize][*at as usize] = k);
         Ok(Machine {
             p,
             io,
@@ -1852,6 +1911,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             invs: (0..n)
                 .map(|lid| Inv {
                     regs: vec![V::None; p.consts.len()],
+                    made: if p.groups { p.made.clone() } else { vec![] },
                     mem: vec![V::None; p.priv_slots],
                     frames: vec![],
                     pc: 0,
@@ -1866,6 +1926,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     coop: [0; 2],
                 })
                 .collect(),
+            lanes,
             shared: vec![S::U(0); p.shared_slots],
             cells: vec![EMPTY; p.shared_slots],
             ever: vec![EMPTY; if p.has_weak { p.shared_slots } else { 0 }],
@@ -1940,6 +2001,9 @@ impl<'p, 'm> Machine<'p, 'm> {
         for k in 0..self.invs.len() {
             let inv = &mut self.invs[k];
             inv.regs.fill(V::None);
+            if p.groups {
+                inv.made.copy_from_slice(&p.made);
+            }
             inv.mem.fill(V::S(S::U(undef)));
             inv.frames.clear();
             inv.trail.clear();
@@ -1977,16 +2041,22 @@ impl<'p, 'm> Machine<'p, 'm> {
             }
         }
         loop {
-            for k in 0..self.invs.len() {
-                if self.invs[k].st != Status::Done {
-                    self.invs[k].st = Status::Run;
-                    if !self.run(k)? {
+            self.invs.iter_mut().filter(|i| i.st != Status::Done).for_each(|i| i.st = Status::Run);
+            loop {
+                for k in 0..self.invs.len() {
+                    if self.invs[k].st == Status::Run && !self.run(k)? {
                         return Ok(()); // undefined behaviour, reported
                     }
                 }
-            }
-            if self.raced {
-                return Ok(());
+                if self.raced {
+                    return Ok(());
+                }
+                // Operations over the subgroup order no shared memory: the interval goes on.
+                match self.meet()? {
+                    None => return Ok(()),
+                    Some(true) => {}
+                    Some(false) => break,
+                }
             }
             // cooperative instructions: the same number in every invocation of a subgroup
             for k in 0..self.invs.len() {
@@ -2078,6 +2148,331 @@ impl<'p, 'm> Machine<'p, 'm> {
             self.apart.get_or_insert(t);
         }
         uniform
+    }
+
+    /// Executes the operation over the subgroup at which the invocations of one wait, for each subgroup, and lets them go
+    /// on. Returns whether there was one; None: undefined behaviour, reported.
+    ///
+    /// The whole subgroup has to be there. SPIR-V defines the operations for a part of it too, those invocations that
+    /// came the same way, but which these are at any place but the first of a branch is up to the device. Whether all of them
+    /// provably came together is seen at the next barrier (`converged`), with the rest of the way.
+    fn meet(&mut self) -> R<Option<bool>> {
+        if !self.p.groups {
+            return Ok(Some(false));
+        }
+        let mut any = false;
+        for sg in 0..self.lanes.len() {
+            let of = std::mem::take(&mut self.lanes[sg]);
+            let r = self.meet_one(&of);
+            self.lanes[sg] = of;
+            match r? {
+                None => return Ok(None),
+                Some(b) => any |= b,
+            }
+        }
+        Ok(Some(any))
+    }
+    fn meet_one(&mut self, of: &[usize]) -> R<Option<bool>> {
+        let waits = |k: &usize| if let Status::Group(pc) = self.invs[*k].st { Some((*k, pc)) } else { None };
+        let Some((first, pc)) = of.iter().find_map(waits) else { return Ok(Some(false)) };
+        let path = path_of(&self.invs[first]);
+        if let Some(k) = of.iter().find(|k| self.invs[**k].st != Status::Group(pc) || path_of(&self.invs[**k]) != path) {
+            return unk(format!(
+                "{} is executed by a part of the subgroup: invocation {} comes to it, invocation {} of the same subgroup does not, or in another iteration",
+                self.at(pc), self.invs[first].lid, self.invs[*k].lid
+            ));
+        }
+        let id = self.p.m.insts[pc].w[1];
+        let r = self.over_subgroup(of, pc).map_err(|e| match e {
+            Bad::Unknown(s) => Bad::Unknown(format!("{s} ({})", self.at(pc))),
+            e => e,
+        })?;
+        match r {
+            Err(why) => {
+                let t = format!("subgroup {}: {}: {why}", self.invs[first].sg, self.at(pc));
+                self.violation(Kind::Value, t);
+                return Ok(None);
+            }
+            Ok(vs) => {
+                for (k, (v, made)) in of.iter().zip(vs) {
+                    if self.p.relaxed[id as usize] {
+                        self.thin(&v, pc)?;
+                    }
+                    let inv = &mut self.invs[*k];
+                    inv.regs[id as usize] = v;
+                    inv.made[id as usize] = made;
+                    inv.pc = pc + 1;
+                    inv.st = Status::Run;
+                    inv.trail.log.push(Way::Tangled(pc as u32));
+                }
+            }
+        }
+        Ok(Some(true))
+    }
+
+    /// The results of an operation for the invocations `of` a subgroup, in their order, and how they came about. Err: undefined
+    /// behaviour.
+    fn over_subgroup(&mut self, of: &[usize], pc: usize) -> R<Result<Vec<(V, Made)>, String>> {
+        macro_rules! sure {
+            ($e:expr) => {
+                match $e {
+                    Ok(x) => x,
+                    Err(groups::Fail::Unknown(t)) => return unk(t),
+                    Err(groups::Fail::Fault(t)) => return Ok(Err(t)),
+                }
+            };
+        }
+        let p = self.p;
+        let i = &p.m.insts[pc];
+        let (o, rt, id) = (i.op, i.w[0], i.w[1]);
+        let f = groups::form(i);
+        let size = of.len() as u32;
+        if p.k32(f.scope)? != groups::SUBGROUP {
+            return unk("a scope other than Subgroup");
+        }
+        let cluster = f.cluster.map(|c| p.k32(c)).transpose()?;
+        let mut values = Vec::with_capacity(of.len());
+        let mades: Vec<Made> = f.value.map_or(vec![], |x| of.iter().map(|k| self.made(*k, x)).collect());
+        if let Some(x) = f.value {
+            let t = p.type_of(x)?;
+            for k in of {
+                let v = self.val(*k, x)?;
+                let v = self.spread(t, v)?;
+                if p.relaxed[id as usize] {
+                    self.thin(&v, pc)?;
+                }
+                comps(&v)?; // a scalar or vector
+                values.push(v);
+            }
+        }
+        let mut by = Vec::new();
+        if let Some(x) = f.by {
+            for k in of {
+                by.push(match self.val(*k, x)? {
+                    V::S(S::I(x)) => groups::Arg::Is(x),
+                    V::S(S::U(_)) => groups::Arg::Undefined,
+                    _ => groups::Arg::Data,
+                });
+            }
+        }
+        if groups::moves(o) {
+            let from = sure!(groups::sources(o, &by, cluster, size));
+            let mut out = Vec::with_capacity(of.len());
+            for x in from {
+                out.push(match x {
+                    Some(k) => (values[k as usize].clone(), mades[k as usize]),
+                    None => {
+                        let u = self.undef(&format!("the value that {} takes from an invocation that the subgroup does not have", self.at(pc)));
+                        (self.spread(rt, V::S(u))?, Made::Bits)
+                    }
+                });
+            }
+            return Ok(Ok(out));
+        }
+        if groups::reduces(o) {
+            let ranges = sure!(groups::folded(f.how.unwrap_or(u32::MAX), cluster, size));
+            return self.reduce(o, id, &ranges, &values, &mades, pc).map(Ok);
+        }
+        let all = |s: S| Ok(Ok(vec![(V::S(s), Made::Bits); of.len()]));
+        match o {
+            op::GROUP_NON_UNIFORM_ELECT => Ok(Ok((0..size).map(|k| (V::S(S::B(k == 0)), Made::Bits)).collect())),
+            op::GROUP_NON_UNIFORM_ALL | op::GROUP_NON_UNIFORM_ANY => {
+                let and = o == op::GROUP_NON_UNIFORM_ALL;
+                let mut r = S::B(and);
+                for v in &values {
+                    r = self.ar.logic(if and { Op::And } else { Op::Or }, r, one(v)?)?;
+                }
+                all(r)
+            }
+            op::GROUP_NON_UNIFORM_ALL_EQUAL => {
+                let mut r = true;
+                let first = comps(&values[0])?;
+                for v in &values {
+                    floats::usable(&self.ar, v, 32)?;
+                    for (x, y) in first.iter().zip(comps(v)?) {
+                        r &= match (*x, y) {
+                            (S::U(_), _) => return all(*x),
+                            (_, S::U(_)) => return all(y),
+                            (S::I(x), S::I(y)) => x == y,
+                            (S::B(x), S::B(y)) => x == y,
+                            (S::F(E::C(x)), S::F(E::C(y))) => f64::from_bits(x) == f64::from_bits(y),
+                            _ => return unk("a comparison over the subgroup of values that depend on data"),
+                        };
+                    }
+                }
+                if matches!(first[0], S::F(_)) && mades.iter().any(|m| *m >= Made::Product) && self.range.is_none() {
+                    self.range = Some(format!("{REARRANGED} ({})", self.at(pc)));
+                }
+                all(S::B(r))
+            }
+            op::GROUP_NON_UNIFORM_BALLOT => {
+                let mut yes = Vec::with_capacity(of.len());
+                for v in &values {
+                    match one(v)? {
+                        S::B(b) => yes.push(b),
+                        S::U(u) => {
+                            let v = self.spread(rt, V::S(S::U(u)))?;
+                            return Ok(Ok(vec![(v, Made::Bits); of.len()]));
+                        }
+                        _ => return unk("a ballot on data"),
+                    }
+                }
+                let v = V::C(groups::ballot(&yes).map(|x| V::S(S::I(x))).to_vec().into());
+                Ok(Ok(vec![(v, Made::Bits); of.len()]))
+            }
+            _ => {
+                let mut out = Vec::with_capacity(of.len());
+                let mut first = None;
+                for (k, v) in values.iter().enumerate() {
+                    let mut x = [0; 4];
+                    let mut bad = None;
+                    for (x, s) in x.iter_mut().zip(comps(v)?) {
+                        match s {
+                            S::I(b) => *x = b,
+                            S::U(_) => bad = Some(s),
+                            _ => return unk("a ballot that depends on data"),
+                        }
+                    }
+                    if o == op::GROUP_NON_UNIFORM_INVERSE_BALLOT {
+                        if bad.is_some() || *first.get_or_insert(x) != x {
+                            return Ok(Err("a ballot that is undefined or not the same in the whole subgroup".into()));
+                        }
+                    }
+                    let r = sure!(groups::read(o, x, k as u32, size, by.get(k).copied(), f.how));
+                    let s = match (bad, r) {
+                        (Some(u), _) => u,
+                        (_, groups::Out::I(x)) => S::I(x),
+                        (_, groups::Out::B(b)) => S::B(b),
+                        (_, groups::Out::Undefined(t)) => self.undef(t),
+                    };
+                    out.push((V::S(s), Made::Bits));
+                }
+                Ok(Ok(out))
+            }
+        }
+    }
+
+    /// A reduction or scan (instruction `o` with result `id`) of the values of a subgroup; `mades`: how each came about.
+    ///
+    /// Nothing states the order in which a device adds up. It does not matter for integers, and rounding of tensor data is not
+    /// judged; what may depend on it, constants and what is computed in 16 bits, is looked at in `any_order`.
+    fn reduce(&mut self, o: u16, id: Id, ranges: &[std::ops::Range<u32>], values: &[V], mades: &[Made], pc: usize) -> R<Vec<(V, Made)>> {
+        use op::*;
+        let p = self.p;
+        let t = p.type_of(id)?;
+        let width = match p.scalar(t)?.0 {
+            T::Float(w) => Some(if p.relaxed[id as usize] { 16 } else { *w }),
+            _ => None,
+        };
+        if let Some(w) = width {
+            for r in groups::widest(ranges) {
+                let r = r.start as usize..r.end as usize;
+                self.any_order(o, &values[r.clone()], &mades[r], w, pc)?;
+            }
+        }
+        let e = match (groups::identity(o), groups::identity_f(o)) {
+            (_, Some(x)) => S::F(cst(x)),
+            (Some(x), _) if matches!(p.scalar(t)?.0, T::Bool) => S::B(x != 0),
+            (Some(x), _) => S::I(x),
+            _ => return unk(name(o)),
+        };
+        let e = match p.ty(t)? {
+            T::Vec(_, n) => V::C(vec![V::S(e); *n as usize].into()),
+            _ => V::S(e),
+        };
+        let ar = &mut self.ar;
+        let mut add = |x: S, y: S| -> R<S> {
+            Ok(match o {
+                GROUP_NON_UNIFORM_F_ADD => S::F(ar.f2(Op::Add, fl(x)?, fl(y)?)?),
+                GROUP_NON_UNIFORM_F_MUL => S::F(ar.mul(fl(x)?, fl(y)?)?),
+                GROUP_NON_UNIFORM_F_MIN => S::F(ar.f2(Op::Min, fl(x)?, fl(y)?)?),
+                GROUP_NON_UNIFORM_F_MAX => S::F(ar.f2(Op::Max, fl(x)?, fl(y)?)?),
+                GROUP_NON_UNIFORM_I_ADD => ar.int(I_ADD, x, y)?,
+                GROUP_NON_UNIFORM_I_MUL => ar.int(I_MUL, x, y)?,
+                GROUP_NON_UNIFORM_BITWISE_AND => ar.int(BITWISE_AND, x, y)?,
+                GROUP_NON_UNIFORM_BITWISE_OR => ar.int(BITWISE_OR, x, y)?,
+                GROUP_NON_UNIFORM_BITWISE_XOR => ar.int(BITWISE_XOR, x, y)?,
+                GROUP_NON_UNIFORM_LOGICAL_AND => ar.logic(Op::And, x, y)?,
+                GROUP_NON_UNIFORM_LOGICAL_OR => ar.logic(Op::Or, x, y)?,
+                _ => match (x, y) {
+                    (S::U(_), _) => x,
+                    (_, S::U(_)) => y,
+                    (S::I(a), S::I(b)) => S::I(groups::add(o, a, b).expect("an integer operation")),
+                    (S::B(a), S::B(b)) => S::B(a != b),
+                    _ => return unk("this reduction of values that depend on data"),
+                },
+            })
+        };
+        let out = groups::fold(ranges, values, &mut || Ok(e.clone()), &mut |x, y| lift2(x, y, &mut add))?;
+        if let (Some(w), GROUP_NON_UNIFORM_F_ADD | GROUP_NON_UNIFORM_F_MUL) = (width, o) {
+            for v in &out {
+                if w == 16 {
+                    self.half_range(v, pc);
+                }
+                representable(&self.ar, v, w)?;
+            }
+        }
+        let most = mades.iter().fold(Made::Step, |m, x| if *x > m { *x } else { m });
+        Ok(out
+            .into_iter()
+            .zip(ranges)
+            .map(|(v, r)| {
+                let plain = |k: u32| mades[k as usize] <= Made::Step && zeros(&values[k as usize]);
+                let made = match o {
+                    _ if width.is_none() => Made::Bits,
+                    GROUP_NON_UNIFORM_F_ADD if r.clone().all(plain) => Made::Step,
+                    GROUP_NON_UNIFORM_F_ADD | GROUP_NON_UNIFORM_F_MUL => if p.fixed[id as usize] { Made::Step } else { Made::Chain },
+                    _ => most,
+                };
+                (v, made)
+            })
+            .collect())
+    }
+
+    /// The values of a float reduction whose order is open, in `width` bits.
+    /// - Constants: every sum or product of some of them has to be exact, or a device may get another number.
+    /// - Sums and products in 16 bits, as in `half_step`: whole numbers that stay small in every order, or a doubt.
+    fn any_order(&mut self, o: u16, values: &[V], mades: &[Made], width: u32, pc: usize) -> R<()> {
+        let mul = o == op::GROUP_NON_UNIFORM_F_MUL;
+        let sums = mul || o == op::GROUP_NON_UNIFORM_F_ADD;
+        let from = if o == op::GROUP_NON_UNIFORM_F_ADD { Made::Rounded } else { Made::Product };
+        let all: Vec<Vec<S>> = values.iter().map(comps).collect::<R<_>>()?;
+        for c in 0..all[0].len() {
+            let es: Vec<E> = all.iter().map(|v| fl(v[c])).collect::<R<_>>()?;
+            let v = V::C(es.iter().map(|e| V::S(S::F(*e))).collect());
+            floats::usable(&self.ar, &v, width)?;
+            let known: Vec<f64> = es.iter().filter_map(|e| if let E::C(b) = e { Some(f64::from_bits(*b)) } else { None }).collect();
+            let hidden = es.iter().filter(|e| !matches!(e, E::C(_)) && self.ar.konst(**e)).count();
+            if hidden > 0 && hidden + known.iter().filter(|x| **x != 0.0).count() > 1 {
+                return unk("a reduction of several constants, one of them out of a matrix");
+            }
+            let chain = es.iter().zip(mades).any(|(e, m)| matches!(e, E::C(_)) && *m >= from);
+            if known.len() > 1 && chain && self.range.is_none() {
+                self.range = Some(format!("{REARRANGED} ({})", self.at(pc)));
+            }
+            if !sums {
+                continue;
+            }
+            if !floats::any_order(&known, width, mul) {
+                return unk(format!("a reduction of constants that is not exact in every order in {width} bits"));
+            }
+            if width == 16 {
+                let one = cst(1.0);
+                let es: Vec<E> = es.into_iter().filter(|e| if mul { *e != one } else { !floats::zero(*e) }).collect();
+                if es.len() > 1 {
+                    // the largest that a partial result can be
+                    let sizes: Option<Vec<f64>> = es.iter().map(|e| self.ar.size(*e)).collect();
+                    let most = sizes.map(|s| if mul { s.iter().map(|x| x.max(1.0)).product::<f64>() } else { s.iter().sum() });
+                    if most.is_some_and(|m| m >= 65520.0) && self.range.is_none() {
+                        self.range = Some(format!("an integer that may be too large for 16-bit floats ({})", self.at(pc)));
+                    }
+                    if most.is_none_or(|m| m > 2048.0) {
+                        self.computed_in_half(pc);
+                    }
+                }
+            }
+        }
+        Ok(())
     }
 
     fn barrier_class(&self, pc: usize) -> R<Class> {
@@ -2308,6 +2703,14 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
         match q.sc {
             sc::UNIFORM_CONSTANT => Ok(V::Img(p.m.binding(q.var).unwrap())),
+            sc::INPUT if groups::MASKS.contains(&p.m.builtin(q.var).unwrap()) => {
+                let v = groups::mask(p.m.builtin(q.var).unwrap(), self.invs[k].sg_lid, self.lanes[0].len() as u32);
+                let mut o = q.off as usize;
+                self.gather(q.ty, &mut |_| {
+                    o += 1;
+                    Ok(V::S(S::I(v[o - 1])))
+                })
+            }
             sc::INPUT => {
                 let i = match p.m.builtin(q.var).unwrap() {
                     24 => 0,
@@ -2663,6 +3066,31 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
     }
 
+    /// How the value of an id came about in invocation k. With operations over the subgroup, many invocations have a 0
+    /// in place of data, and what counts is where that 0 is from. Without them: anywhere in the module (`Prog::made`).
+    fn made(&self, k: usize, id: Id) -> Made {
+        if self.p.groups { self.invs[k].made[id as usize] } else { self.p.made[id as usize] }
+    }
+    /// Whether the value is a zero, and nothing but zeros went into it: it stays 0 however steps are rearranged.
+    fn plain_zero(&mut self, k: usize, id: Id) -> R<bool> {
+        Ok(self.made(k, id) <= Made::Step && zeros(&self.val(k, id)?))
+    }
+    /// `made` for the result `v` of an instruction that invocation k has executed.
+    fn trace(&mut self, k: usize, i: &Inst, v: &V) -> R<Made> {
+        use op::*;
+        let w = &i.w;
+        let m = match (i.op, zeros(v)) {
+            (F_ADD | F_SUB, true) if self.plain_zero(k, w[2])? && self.plain_zero(k, w[3])? => Made::Step,
+            (F_MUL | VECTOR_TIMES_SCALAR, true) if self.plain_zero(k, w[2])? || self.plain_zero(k, w[3])? => Made::Step,
+            (SELECT, _) => match self.val(k, w[2])? {
+                V::S(S::B(c)) => self.made(k, w[if c { 3 } else { 4 }]),
+                _ => self.p.how_from(i, &|x| self.made(k, x)),
+            },
+            _ => self.p.how_from(i, &|x| self.made(k, x)),
+        };
+        Ok(m)
+    }
+
     /// A matrix with all elements equal to a scalar.
     fn fill(&mut self, rows: u32, cols: u32, int: bool, s: S) -> R<u32> {
         let e = match s {
@@ -2700,11 +3128,14 @@ impl<'p, 'm> Machine<'p, 'm> {
             if self.p.relaxed[i.w[1] as usize] {
                 self.thin(&v, pc)?;
             }
-            news.push((i.w[1], v));
+            news.push((i.w[1], v, self.made(k, c[0])));
             self.invs[k].pc += 1;
         }
-        for (id, v) in news {
+        for (id, v, made) in news {
             self.invs[k].regs[id as usize] = v;
+            if self.p.groups {
+                self.invs[k].made[id as usize] = made;
+            }
         }
         Ok(())
     }
@@ -3254,6 +3685,22 @@ impl<'p, 'm> Machine<'p, 'm> {
                     return Ok(true);
                 }
                 op::MEMORY_BARRIER => self.membar_iv = Some(self.iv),
+                o if groups::is(o) => {
+                    self.invs[k].st = Status::Group(pc);
+                    return Ok(true);
+                }
+                op::ARRAY_LENGTH => {
+                    let q = self.ptr(k, w[2])?;
+                    let T::Struct(ms, off) = p.ty(q.ty)? else { return unk("the length of something that is not in a block") };
+                    let (Some(t), Some(Some(at)), sc::STORAGE_BUFFER) = (ms.get(w[3] as usize), off.get(w[3] as usize), q.sc) else {
+                        return unk("the length of an array that is not in a storage buffer");
+                    };
+                    let T::RtArr(_, stride @ 1..) = p.ty(*t)? else { return unk("the length of an array without a stride") };
+                    let b = p.m.binding(q.var).unwrap();
+                    let (_, _, buf, len) = self.io.bufs.iter().find(|x| x.0 == b).unwrap();
+                    let size = buf.element() * len + self.d.spare;
+                    set = Some((w[1], V::S(S::I((size.saturating_sub(q.off + *at as u64) / *stride as u64) as u32))));
+                }
                 op::COOPERATIVE_MATRIX_LOAD_KHR => {
                     if w.len() < 5 {
                         return unk("coopMatLoad without a stride");
@@ -3536,7 +3983,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                         return Ok(false);
                     }
                     let by = if p.tangle[pc] == Tangle::Choice { Some(self.list(&a[..1])?) } else { None };
-                    let v = p.settled(&self.ar, o, ext.then(|| w[3]), w[1], ids, &a).and_then(|doubt| {
+                    let v = p.settled(&self.ar, o, ext.then(|| w[3]), w[1], ids, &a, &|x| self.made(k, x)).and_then(|doubt| {
                         if let (Some(t), None) = (doubt, &self.range) {
                             self.range = Some(format!("{t} ({})", self.at(pc)));
                         }
@@ -3573,6 +4020,10 @@ impl<'p, 'm> Machine<'p, 'm> {
             if let Some((id, v)) = set {
                 if p.relaxed[id as usize] {
                     self.thin(&v, pc)?;
+                }
+                if p.groups {
+                    let made = self.trace(k, i, &v)?;
+                    self.invs[k].made[id as usize] = made;
                 }
                 self.invs[k].regs[id as usize] = v;
             }

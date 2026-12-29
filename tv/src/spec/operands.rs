@@ -60,13 +60,15 @@
 //! | OpUnreachable, OpKill, OpSampledImage, OpImageRead, OpUConvert, OpSConvert | not supported: UNKNOWN when one is executed |
 
 use super::exec::sc;
+use crate::groups;
 use crate::spirv::{decode_string, op, op_name, Inst, Module};
 
-const EXTENSIONS: [&str; 4] = [
+const EXTENSIONS: [&str; 5] = [
     "SPV_KHR_cooperative_matrix",
     "SPV_KHR_vulkan_memory_model",
     "SPV_KHR_storage_buffer_storage_class",
     "SPV_KHR_16bit_storage",
+    "SPV_KHR_subgroup_rotate",
 ];
 
 /// Whether every operand of the instruction has an entry in the table above. An error says which has not.
@@ -104,7 +106,8 @@ pub fn known(m: &Module, i: &Inst) -> Result<(), String> {
         SPEC_CONSTANT_OP if w[2] <= 0xffff => Ok(()),
         SPEC_CONSTANT_OP => no(format!("opcode {}", w[2])),
         // Only `tv attn` and `tv linear` execute these.
-        MATRIX_TIMES_SCALAR | GROUP_NON_UNIFORM_ALL | GROUP_NON_UNIFORM_ANY | VECTOR_EXTRACT_DYNAMIC | VECTOR_INSERT_DYNAMIC
+        o if groups::is(o) => no("not executed by tv spec".into()),
+        MATRIX_TIMES_SCALAR | ARRAY_LENGTH | VECTOR_EXTRACT_DYNAMIC | VECTOR_INSERT_DYNAMIC
         | S_DOT..=SU_DOT_ACC_SAT | BIT_FIELD_INSERT..=BIT_FIELD_U_EXTRACT => no("not executed by tv spec".into()),
         FUNCTION if w[2] <= 2 => Ok(()),
         FUNCTION => no(format!("function control {:#x} (only None, Inline and DontInline are hints)", w[2])),
@@ -146,11 +149,15 @@ pub fn known(m: &Module, i: &Inst) -> Result<(), String> {
 ///   format used.
 /// - OpBitFieldInsert, OpBitFieldSExtract, OpBitFieldUExtract: operands used.
 /// - OpVectorExtractDynamic, OpVectorInsertDynamic, OpMatrixTimesScalar: operands used, or UNKNOWN when executed.
+/// - OpGroupNonUniform...: operands used (`groups.rs`, `linear::exec::Machine::meet`).
+/// - OpArrayLength: structure and member used.
 /// - OpCooperativeMatrixMulAddKHR: cooperative matrix operands used (`linear::exec`: none, or all four signed).
 pub fn known_to_linear(m: &Module, i: &Inst) -> Result<(), String> {
     match i.op {
         op::EXTENSION if decode_string(&i.w).0 == "SPV_KHR_integer_dot_product" => Ok(()),
         op::S_DOT..=op::SU_DOT_ACC_SAT | op::BIT_FIELD_INSERT..=op::BIT_FIELD_U_EXTRACT => Ok(()),
+        o if groups::is(o) => Ok(()),
+        op::ARRAY_LENGTH => Ok(()),
         op::COOPERATIVE_MATRIX_MUL_ADD_KHR | op::VECTOR_EXTRACT_DYNAMIC | op::VECTOR_INSERT_DYNAMIC | op::MATRIX_TIMES_SCALAR => Ok(()),
         _ => known(m, i),
     }

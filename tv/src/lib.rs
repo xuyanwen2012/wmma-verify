@@ -3,6 +3,7 @@
 pub mod analysis;
 pub mod attn;
 pub mod check;
+pub mod groups;
 pub mod compare;
 pub mod interp;
 pub mod kernel;

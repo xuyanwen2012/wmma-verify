@@ -148,8 +148,42 @@ pub mod op {
     pub const RETURN_VALUE: u16 = 254;
     pub const UNREACHABLE: u16 = 255;
     pub const NO_LINE: u16 = 317;
+    pub const ARRAY_LENGTH: u16 = 68;
+    pub const GROUP_NON_UNIFORM_ELECT: u16 = 333;
     pub const GROUP_NON_UNIFORM_ALL: u16 = 334;
     pub const GROUP_NON_UNIFORM_ANY: u16 = 335;
+    pub const GROUP_NON_UNIFORM_ALL_EQUAL: u16 = 336;
+    pub const GROUP_NON_UNIFORM_BROADCAST: u16 = 337;
+    pub const GROUP_NON_UNIFORM_BROADCAST_FIRST: u16 = 338;
+    pub const GROUP_NON_UNIFORM_BALLOT: u16 = 339;
+    pub const GROUP_NON_UNIFORM_INVERSE_BALLOT: u16 = 340;
+    pub const GROUP_NON_UNIFORM_BALLOT_BIT_EXTRACT: u16 = 341;
+    pub const GROUP_NON_UNIFORM_BALLOT_BIT_COUNT: u16 = 342;
+    pub const GROUP_NON_UNIFORM_BALLOT_FIND_LSB: u16 = 343;
+    pub const GROUP_NON_UNIFORM_BALLOT_FIND_MSB: u16 = 344;
+    pub const GROUP_NON_UNIFORM_SHUFFLE: u16 = 345;
+    pub const GROUP_NON_UNIFORM_SHUFFLE_XOR: u16 = 346;
+    pub const GROUP_NON_UNIFORM_SHUFFLE_UP: u16 = 347;
+    pub const GROUP_NON_UNIFORM_SHUFFLE_DOWN: u16 = 348;
+    pub const GROUP_NON_UNIFORM_I_ADD: u16 = 349;
+    pub const GROUP_NON_UNIFORM_F_ADD: u16 = 350;
+    pub const GROUP_NON_UNIFORM_I_MUL: u16 = 351;
+    pub const GROUP_NON_UNIFORM_F_MUL: u16 = 352;
+    pub const GROUP_NON_UNIFORM_S_MIN: u16 = 353;
+    pub const GROUP_NON_UNIFORM_U_MIN: u16 = 354;
+    pub const GROUP_NON_UNIFORM_F_MIN: u16 = 355;
+    pub const GROUP_NON_UNIFORM_S_MAX: u16 = 356;
+    pub const GROUP_NON_UNIFORM_U_MAX: u16 = 357;
+    pub const GROUP_NON_UNIFORM_F_MAX: u16 = 358;
+    pub const GROUP_NON_UNIFORM_BITWISE_AND: u16 = 359;
+    pub const GROUP_NON_UNIFORM_BITWISE_OR: u16 = 360;
+    pub const GROUP_NON_UNIFORM_BITWISE_XOR: u16 = 361;
+    pub const GROUP_NON_UNIFORM_LOGICAL_AND: u16 = 362;
+    pub const GROUP_NON_UNIFORM_LOGICAL_OR: u16 = 363;
+    pub const GROUP_NON_UNIFORM_LOGICAL_XOR: u16 = 364;
+    pub const GROUP_NON_UNIFORM_QUAD_BROADCAST: u16 = 365;
+    pub const GROUP_NON_UNIFORM_QUAD_SWAP: u16 = 366;
+    pub const GROUP_NON_UNIFORM_ROTATE_KHR: u16 = 4431;
     pub const MODULE_PROCESSED: u16 = 330;
     pub const S_DOT: u16 = 4450;
     pub const U_DOT: u16 = 4451;
@@ -258,8 +292,42 @@ pub fn op_name(o: u16) -> Option<&'static str> {
         S_MOD => "OpSMod",
         VECTOR_TIMES_SCALAR => "OpVectorTimesScalar",
         MATRIX_TIMES_SCALAR => "OpMatrixTimesScalar",
+        ARRAY_LENGTH => "OpArrayLength",
+        GROUP_NON_UNIFORM_ELECT => "OpGroupNonUniformElect",
         GROUP_NON_UNIFORM_ALL => "OpGroupNonUniformAll",
         GROUP_NON_UNIFORM_ANY => "OpGroupNonUniformAny",
+        GROUP_NON_UNIFORM_ALL_EQUAL => "OpGroupNonUniformAllEqual",
+        GROUP_NON_UNIFORM_BROADCAST => "OpGroupNonUniformBroadcast",
+        GROUP_NON_UNIFORM_BROADCAST_FIRST => "OpGroupNonUniformBroadcastFirst",
+        GROUP_NON_UNIFORM_BALLOT => "OpGroupNonUniformBallot",
+        GROUP_NON_UNIFORM_INVERSE_BALLOT => "OpGroupNonUniformInverseBallot",
+        GROUP_NON_UNIFORM_BALLOT_BIT_EXTRACT => "OpGroupNonUniformBallotBitExtract",
+        GROUP_NON_UNIFORM_BALLOT_BIT_COUNT => "OpGroupNonUniformBallotBitCount",
+        GROUP_NON_UNIFORM_BALLOT_FIND_LSB => "OpGroupNonUniformBallotFindLSB",
+        GROUP_NON_UNIFORM_BALLOT_FIND_MSB => "OpGroupNonUniformBallotFindMSB",
+        GROUP_NON_UNIFORM_SHUFFLE => "OpGroupNonUniformShuffle",
+        GROUP_NON_UNIFORM_SHUFFLE_XOR => "OpGroupNonUniformShuffleXor",
+        GROUP_NON_UNIFORM_SHUFFLE_UP => "OpGroupNonUniformShuffleUp",
+        GROUP_NON_UNIFORM_SHUFFLE_DOWN => "OpGroupNonUniformShuffleDown",
+        GROUP_NON_UNIFORM_I_ADD => "OpGroupNonUniformIAdd",
+        GROUP_NON_UNIFORM_F_ADD => "OpGroupNonUniformFAdd",
+        GROUP_NON_UNIFORM_I_MUL => "OpGroupNonUniformIMul",
+        GROUP_NON_UNIFORM_F_MUL => "OpGroupNonUniformFMul",
+        GROUP_NON_UNIFORM_S_MIN => "OpGroupNonUniformSMin",
+        GROUP_NON_UNIFORM_U_MIN => "OpGroupNonUniformUMin",
+        GROUP_NON_UNIFORM_F_MIN => "OpGroupNonUniformFMin",
+        GROUP_NON_UNIFORM_S_MAX => "OpGroupNonUniformSMax",
+        GROUP_NON_UNIFORM_U_MAX => "OpGroupNonUniformUMax",
+        GROUP_NON_UNIFORM_F_MAX => "OpGroupNonUniformFMax",
+        GROUP_NON_UNIFORM_BITWISE_AND => "OpGroupNonUniformBitwiseAnd",
+        GROUP_NON_UNIFORM_BITWISE_OR => "OpGroupNonUniformBitwiseOr",
+        GROUP_NON_UNIFORM_BITWISE_XOR => "OpGroupNonUniformBitwiseXor",
+        GROUP_NON_UNIFORM_LOGICAL_AND => "OpGroupNonUniformLogicalAnd",
+        GROUP_NON_UNIFORM_LOGICAL_OR => "OpGroupNonUniformLogicalOr",
+        GROUP_NON_UNIFORM_LOGICAL_XOR => "OpGroupNonUniformLogicalXor",
+        GROUP_NON_UNIFORM_QUAD_BROADCAST => "OpGroupNonUniformQuadBroadcast",
+        GROUP_NON_UNIFORM_QUAD_SWAP => "OpGroupNonUniformQuadSwap",
+        GROUP_NON_UNIFORM_ROTATE_KHR => "OpGroupNonUniformRotateKHR",
         ANY => "OpAny",
         ALL => "OpAll",
         IS_NAN => "OpIsNan",
@@ -422,7 +490,8 @@ impl Module {
         Module::parse_with(bytes, false)
     }
 
-    /// `groups`: with operations over the subgroup beyond any and all, which only `tv attn --passes` can run.
+    /// `groups`: with operations over the subgroup and the length of a buffer, which only `tv linear`, `tv conv2d` and
+    /// `tv attn --passes` can run.
     pub fn parse_with(bytes: &[u8], groups: bool) -> Result<Module, String> {
         let w = read_words(bytes)?;
         let bound = w[3];
@@ -434,15 +503,11 @@ impl Module {
             if n == 0 || i + n > w.len() {
                 return Err(format!("bad instruction length at word {i}"));
             }
-            if op_name(o).is_none() && !(groups && (337..=364).contains(&o)) {
-                let known = match o {
-                    337 => " (OpGroupNonUniformBroadcast)",
-                    338 => " (OpGroupNonUniformBroadcastFirst)",
-                    345..=348 => " (a shuffle in the subgroup)",
-                    349..=364 => " (a reduction or scan over the subgroup)",
-                    _ => "",
-                };
-                return Err(format!("unsupported opcode {o}{known} at word {i}"));
+            let more = o == op::ARRAY_LENGTH || crate::groups::is(o) && !matches!(o, op::GROUP_NON_UNIFORM_ALL | op::GROUP_NON_UNIFORM_ANY);
+            match op_name(o) {
+                None => return Err(format!("unsupported opcode {o} at word {i}")),
+                Some(name) if more && !groups => return Err(format!("unsupported opcode {o} ({name}) at word {i}")),
+                _ => {}
             }
             insts.push(Inst { op: o, w: w[i + 1..i + n].to_vec(), word: i });
             i += n;

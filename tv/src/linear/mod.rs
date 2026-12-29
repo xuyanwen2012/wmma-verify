@@ -275,7 +275,15 @@ pub fn check(j: &Job) -> Answer {
 }
 
 fn dispatch(r: &Run, numbering: Numbering) -> Dispatch {
-    Dispatch { groups: r.groups, sg_size: r.sg, numbering }
+    Dispatch { groups: r.groups, sg_size: r.sg, numbering, spare: 0 }
+}
+
+/// The length of a buffer that a shader sees is that of what the host binds, which may be more than the tensor. The host does
+/// not say how much, so a shader has to be right with nothing and with this many bytes past the end.
+const SPARE: u64 = 1 << 16;
+
+fn sees_lengths(m: &Module) -> bool {
+    m.insts.iter().any(|i| i.op == crate::spirv::op::ARRAY_LENGTH)
 }
 
 /// Whether the module is one the dispatch of the host fits: it takes its work-group size from the
@@ -318,7 +326,7 @@ fn past_the_grid<T: Send>(
     let l = [0, 1, 2].map(|k| r.spec.get(&k).copied().unwrap_or(1).max(1));
     let no = |t: String| Err(format!("pack shader: {t}, so the answer depends on its work-group size, which the host does not fix"));
     let dim = [(grid[0] + PAST).div_ceil(l[0]), (grid[1] + PAST).div_ceil(l[1]), r.groups[2]];
-    let d = Dispatch { groups: dim, sg_size: None, numbering: Numbering::Consecutive };
+    let d = Dispatch { groups: dim, sg_size: None, numbering: Numbering::Consecutive, spare: 0 };
     let more = run_all(j.pack, &r.spec, io, d, j.threads, r.groups, finish, None).map_err(|e| format!("pack shader: {e}"))?;
     for (gs, dim) in [(gs, r.groups), (&more[..], dim)] {
         for g in gs {
@@ -399,6 +407,9 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
         let any = Numbering::Consecutive; // no subgroup size, so the numbering cannot be seen
         if l.io == Io::Buffer { io.bufs.push(x_buf(2)) } else { io.images.push(x_img(2)) }
         fits(m, r, false).map_err(|e| format!("quantize shader: {e}"))?;
+        if sees_lengths(m) {
+            return Err("quantize shader: the length of a buffer".into());
+        }
         let mut gs = run_all(m, &r.spec, &io, dispatch(r, any), j.threads, [0; 3], &words, None).map_err(|e| format!("quantize shader: {e}"))?;
         st.quant = gs.len() as u64;
         if let Err(v) = settle(&mut gs, "quantize shader, ", early)? {
@@ -462,6 +473,9 @@ fn pack<T: Send + Clone>(
 ) -> Step<Vec<Option<T>>> {
     let r = &j.plan.pack;
     fits(j.pack, r, false).map_err(|e| format!("pack shader: {e}"))?;
+    if sees_lengths(j.pack) {
+        return Err("pack shader: the length of a buffer".into());
+    }
     // the host leaves its work-group size to the adapter (`host::create_lwg`)
     if let Some(i) = exec::sees_work_group(j.pack) {
         return Err(format!("pack shader: {i} depends on the work group, whose size is not fixed by the host"));
@@ -486,12 +500,21 @@ fn all_numberings(j: &Job, io: &Iface, st: &mut Stats, early: &mut Vec<String>) 
     }
     // a fault in one numbering is an answer, even if another is undecided
     let mut undecided = None;
-    for n in j.numberings {
-        let who = if *n == Numbering::Consecutive { String::new() } else { format!("subgroups numbered {}: ", n.name()) };
-        match linear(j, io, *n, &who, st, early) {
-            Ok(Ok(())) => {}
-            Ok(Err(v)) => return Ok(Err(v)),
-            Err(e) => drop(undecided.get_or_insert(e)),
+    let spares: &[u64] = if sees_lengths(j.linear) { &[0, SPARE] } else { &[0] };
+    for spare in spares {
+        for n in j.numberings {
+            let mut who = if *spare == 0 { String::new() } else { format!("buffers bound with {SPARE} bytes past their end, which .length() sees: ") };
+            if *n != Numbering::Consecutive {
+                who += &format!("subgroups numbered {}: ", n.name());
+            }
+            let r = linear(j, io, Dispatch { spare: *spare, ..dispatch(&j.plan.linear, *n) }, &who, st, early);
+            // those of the second size are the same numberings again
+            st.numberings = st.numberings.min(j.numberings.len() as u64);
+            match r {
+                Ok(Ok(())) => {}
+                Ok(Err(v)) => return Ok(Err(v)),
+                Err(e) => drop(undecided.get_or_insert(e)),
+            }
         }
     }
     match undecided {
@@ -500,12 +523,12 @@ fn all_numberings(j: &Job, io: &Iface, st: &mut Stats, early: &mut Vec<String>) 
     }
 }
 
-/// The linear shader with one numbering of the subgroups.
-fn linear(j: &Job, io: &Iface, numbering: Numbering, tag: &str, st: &mut Stats, early: &mut Vec<String>) -> Step<()> {
+/// The linear shader with one numbering of the subgroups and one size of the buffers.
+fn linear(j: &Job, io: &Iface, d: Dispatch, tag: &str, st: &mut Stats, early: &mut Vec<String>) -> Step<()> {
     let (s, r) = (j.layer.s, &j.plan.linear);
     let out = s.m as u64 * s.n as u64;
     let seen = Mutex::new(Seen { ran: vec![false; j.linear.insts.len()], halved: false });
-    let mut gs = run_all(j.linear, &r.spec, io, dispatch(r, numbering), j.threads, [0; 3], &|m, g| compare_group(m, &s, g), Some(&seen))
+    let mut gs = run_all(j.linear, &r.spec, io, d, j.threads, [0; 3], &|m, g| compare_group(m, &s, g), Some(&seen))
         .map_err(|e| format!("{tag}{e}"))?;
     let seen = seen.into_inner().unwrap();
     st.halved |= seen.halved;

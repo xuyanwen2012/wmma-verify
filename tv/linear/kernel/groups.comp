@@ -1,0 +1,244 @@
+#version 460 core
+// A 4w linear layer with operations over the subgroup, for `tv linear --kernel`: work groups of 2 x 4 outputs, two subgroups
+// of 32 that own one row each. An invocation multiplies four elements of K, and the subgroup adds up what its invocations
+// have, in the way that WAY says. build.py sets the macros. The kernel is right for K up to 128.
+//   WAY 1 to 15: see `total`; FAULT 1 to 13: one thing each that is wrong, or that nobody can decide
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_vote : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+#extension GL_KHR_shader_subgroup_shuffle_relative : require
+#extension GL_KHR_shader_subgroup_clustered : require
+#extension GL_KHR_shader_subgroup_quad : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_subgroup_extended_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_control_flow_attributes : require
+#if WAY == 5
+#extension GL_KHR_shader_subgroup_rotate : require
+#endif
+#ifndef FAULT
+#define FAULT 0
+#endif
+
+layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
+layout(set = 0, binding = 0, rgba16f) uniform restrict writeonly image3D t_output;
+layout(set = 0, binding = 1) uniform sampler3D t_input;
+layout(set = 0, binding = 2) uniform isampler2D t_weight;
+layout(set = 0, binding = 3) buffer restrict readonly Scales { f16vec4 t_scales[]; };
+layout(set = 0, binding = 5) uniform restrict readonly OutSizes { ivec4 out_sizes; };
+layout(set = 0, binding = 6) uniform restrict readonly InSizes { ivec4 in_sizes; };
+layout(constant_id = 4) const uint K4_PER_GROUP = 1;
+
+shared vec4 box[64];
+
+const uint LANES = 32;
+#if FAULT == 1
+// the numbers of the invocations in a subgroup are not those in the work group
+#define lane (gl_LocalInvocationID.x % LANES)
+#else
+#define lane gl_SubgroupInvocationID
+#endif
+
+vec4 total(vec4 x, const uint K4) {
+#if WAY == 1
+#if FAULT == 2
+  // executed by a part of the subgroup
+  if (lane < 16) {
+    x = subgroupAdd(x);
+  }
+  return x;
+#else
+  return subgroupAdd(x);
+#endif
+#elif WAY == 2
+  // the last invocation has everything
+#if FAULT == 3
+  const vec4 all = subgroupExclusiveAdd(x);
+#else
+  const vec4 all = (subgroupExclusiveAdd(x) + x + subgroupInclusiveAdd(x)) * 0.5;
+#endif
+  return subgroupBroadcast(all, LANES - 1);
+#elif WAY == 3
+  x = subgroupClusteredAdd(x, 8);
+  return subgroupBroadcast(x, 0) + subgroupBroadcast(x, 8) + subgroupBroadcast(x, 23) + subgroupBroadcast(x, 31);
+#elif WAY == 4
+  [[unroll]] for (uint d = 1; d < LANES; d *= 2) {
+#if FAULT == 4
+    x += subgroupShuffleXor(x, 2 * d);
+#else
+    x += subgroupShuffleXor(x, d);
+#endif
+  }
+  return subgroupShuffle(x, (lane * 7 + 5) % LANES);
+#elif WAY == 5
+  for (uint d = 1; d < 8; d *= 2) {
+    x += subgroupClusteredRotate(x, d, 8);
+  }
+  return x + subgroupRotate(x, 8) + subgroupRotate(x, 16) + subgroupRotate(x, 24);
+#elif WAY == 6
+  for (uint d = 1; d < LANES; d *= 2) {
+    // the last ones get nothing that is defined, and it never comes to the first one
+    x += subgroupShuffleDown(x, d);
+  }
+#if FAULT == 5
+  return subgroupShuffleUp(x, 1);
+#else
+  return subgroupShuffleUp(x, lane);
+#endif
+#elif WAY == 7
+  vec4 sum = subgroupBroadcastFirst(x);
+  for (uint i = 1; i < LANES; ++i) {
+#if FAULT == 6
+    sum += subgroupBroadcast(x, i ^ (lane & 1));
+#else
+    sum += subgroupBroadcast(x, i);
+#endif
+  }
+  return sum;
+#elif WAY == 8
+  // those that have something, one after the other
+  const uvec4 have = subgroupBallot(lane < K4);
+  const uint count = subgroupBallotBitCount(have);
+  const uint first = subgroupBallotFindLSB(have);
+  const uint last = subgroupBallotFindMSB(have);
+  vec4 sum = vec4(0.0);
+  for (uint i = first; i <= last; ++i) {
+    if (subgroupBallotBitExtract(have, i)) {
+      sum += subgroupBroadcast(x, i);
+    }
+  }
+  const uint before = subgroupBallotExclusiveBitCount(have);
+  const uint with = subgroupBallotInclusiveBitCount(have);
+  // 1.0 in every invocation
+  const bool me = subgroupInverseBallot(have);
+  return sum * float(with - before + (me ? 0 : 1) + count - K4);
+#elif WAY == 9
+#if FAULT == 7
+  // one of the quad is taken twice
+  vec4 sum = subgroupQuadBroadcast(x, 0) + subgroupQuadBroadcast(x, 1) + subgroupQuadBroadcast(x, 2) + subgroupQuadBroadcast(x, 2);
+#else
+  vec4 sum = subgroupQuadBroadcast(x, 0) + subgroupQuadBroadcast(x, 1) + subgroupQuadBroadcast(x, 2) + subgroupQuadBroadcast(x, 3);
+#endif
+  const vec4 other = x + subgroupQuadSwapHorizontal(x) + subgroupQuadSwapVertical(x) + subgroupQuadSwapDiagonal(x);
+  sum = (sum + other) * 0.5;
+  return subgroupAdd(lane % 4 == 2 ? sum : vec4(0.0));
+#elif WAY == 10
+  // votes and masks on numbers that are the same everywhere, or are not
+  const bool same = subgroupAllEqual(gl_WorkGroupID.x) && !subgroupAllEqual(lane) && subgroupAllEqual(vec2(1.0, K4));
+  const bool votes = subgroupAll(lane < LANES) && !subgroupAll(lane < 31) && subgroupAny(lane == 31) && !subgroupAny(lane == 32);
+  const uvec4 own = uvec4(1u << lane, 0, 0, 0);
+  const uint below = own.x - 1;
+  const bool masks = gl_SubgroupEqMask == own && gl_SubgroupLtMask.x == below && gl_SubgroupLeMask.x == (below | own.x) &&
+      gl_SubgroupGeMask == uvec4(~below, 0, 0, 0) && gl_SubgroupGtMask == uvec4(~(below | own.x), 0, 0, 0);
+  if (same && votes && subgroupAll(masks)) {
+    return subgroupAdd(x);
+  }
+  return vec4(0.0);
+#elif WAY == 11
+  // integers: every one of these is 0, or 1 for the last
+  const uint a = subgroupAdd(lane) - LANES * (LANES - 1) / 2;
+  const uint b = subgroupMin(lane + 3) - 3 + subgroupMax(lane) - (LANES - 1);
+  const int c = subgroupMin(int(lane) - 16) + 16 + subgroupMax(-int(lane));
+  const uint d = subgroupAnd(lane | 32u) - 32 + subgroupOr(lane) - (LANES - 1) + subgroupXor(1u << lane) + 1;
+  const uint e = subgroupMul(lane < 5 ? 2u : 1u) - 32 + subgroupClusteredMax(lane, 4) - (lane | 3u) + subgroupInclusiveMul(1u) - 1;
+  const uint f = subgroupExclusiveMin(100u) + (lane == 0 ? 101u : 0u) + subgroupExclusiveMax(100u) + (lane == 0 ? 100u : 0u) - 200u;
+  const bool g = subgroupAnd(lane < 32) && subgroupOr(lane == 7) && !subgroupXor(lane < 2);
+  // and floats that are exact in every order
+  const uint h = uint(subgroupAdd(float(lane))) - 496 + uint(subgroupMax(float(lane))) - 31 + uint(subgroupMin(float(lane))) +
+      uint(subgroupMul(lane < 5 ? 2.0 : 1.0)) - 32;
+  return subgroupAdd(x) * (g ? float(a + b + uint(c) + d + e + f + h + 1) : 0.0);
+#elif WAY == 12
+  // sums in fp16
+  return vec4(subgroupAdd(f16vec4(x)));
+#elif WAY == 13
+  // constants whose sum depends on the order
+  return subgroupAdd(x) * (subgroupAdd(lane == 0 ? 16777216.0 : lane == 1 ? 1.0 : lane == 2 ? -16777216.0 : 0.0));
+#elif WAY == 14
+  // through shared memory
+  box[gl_LocalInvocationID.x] = x;
+#if FAULT == 8
+  // an operation over the subgroup is no barrier
+  const uint n = subgroupAdd(1u);
+#else
+  const uint n = subgroupAdd(1u);
+  barrier();
+#endif
+  vec4 sum = vec4(0.0);
+  const uint me = gl_LocalInvocationID.x;
+  for (uint i = 0; i < n; ++i) {
+    const uint at = subgroupBroadcast(me, i);
+    sum += box[at];
+  }
+  return sum;
+#else
+  vec4 sum = vec4(0.0);
+  for (uint i = 0; i < 2; ++i) {
+    // after a `continue` nothing says that the subgroup is together again in the next iteration
+#if FAULT == 9
+    if (i == 0 && lane < 16) {
+      sum += vec4(1.0);
+      continue;
+    }
+    if (i == 0) {
+      sum += vec4(1.0);
+      continue;
+    }
+#else
+    if (i == 0 && lane < 16) {
+      sum += vec4(0.0);
+    }
+#endif
+    sum += subgroupAdd(x) * 0.5;
+  }
+#if FAULT == 9
+  sum = (sum - vec4(1.0)) * 2.0;
+#endif
+  return sum;
+#endif
+}
+
+void main() {
+#if FAULT == 10
+  // .length() is that of what the host binds, which may be more than the tensor
+  const uint N4 = uint(t_scales.length()) / ((uint(in_sizes.x) / 4) / K4_PER_GROUP);
+#else
+  const uint N4 = uint(out_sizes.x) / 4;
+#endif
+  const uint K4 = uint(in_sizes.x) / 4;
+  const uint M = uint(in_sizes.y);
+  const uint m = 2 * gl_WorkGroupID.y + gl_SubgroupID;
+  const uint n4 = gl_WorkGroupID.x;
+  const uint k4 = lane;
+#if FAULT == 11
+  // some leave before the others come together
+  if (k4 >= K4) {
+    return;
+  }
+#endif
+  vec4 part = vec4(0.0);
+  const uint at = k4 / K4_PER_GROUP * N4 + n4;
+  if (k4 < K4 && at < t_scales.length()) {
+    const vec4 x = texelFetch(t_input, ivec3(k4, min(m, M - 1), 0), 0);
+    const uvec4 texel = uvec4(texelFetch(t_weight, ivec2(k4, n4 / 2), 0)) >> (4 * (n4 % 2));
+    [[unroll]] for (uint j = 0; j < 4; ++j) {
+      part += x[j] * (vec4(texel >> (8 * j) & 0xFu) - 8.0);
+    }
+    part *= vec4(t_scales[at]);
+  }
+  vec4 y = total(part, K4);
+#if FAULT == 13
+  // no bit is set
+  y *= float(subgroupBallotFindLSB(uvec4(0)) + 1);
+#endif
+#if FAULT == 12
+  // two of them
+  if (subgroupBallotExclusiveBitCount(gl_SubgroupEqMask) == 0 && lane < 2 && m < M) {
+#else
+  if (subgroupElect() && m < M) {
+#endif
+    imageStore(t_output, ivec3(n4, m, 0), y);
+  }
+}
