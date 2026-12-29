@@ -2,7 +2,7 @@
 //!
 //! Vulkan allows an error for divisions and for functions such as Exp and Log2 ("Precision and Operation of SPIR-V Instructions").
 //! In a sum such an error is a matter of the tolerance. It is not where something is decided by the number: a comparison, a float
-//! that becomes a whole number, arithmetic on its bits. `decides` looks for such an instruction in the code, for `passes.rs` to run
+//! that becomes a whole number, arithmetic on its bits. `of` looks for such an instruction in the code, for `passes.rs` to run
 //! the kernel with errors too. It follows results through instructions, variables and buffers, whatever their index is, so it may
 //! find one that is none, never the other way round.
 
@@ -48,8 +48,17 @@ fn moves(m: &Module, i: &Inst) -> bool {
     }
 }
 
+/// How passes use numbers with an error.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Use {
+    Not,
+    /// Only in sums, products, the larger of two and the like. (A difference times a large number may still show the error.)
+    Smooth,
+    Decides,
+}
+
 /// `passes`: each with the names of the buffers at its bindings.
-pub fn decides(passes: &[(&Module, &[String])]) -> bool {
+pub fn of(passes: &[(&Module, &[String])]) -> Use {
     const BLOCK: u32 = 2;
     // what holds such a number: a variable of a pass, one of all shared blocks, a buffer
     #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -95,14 +104,14 @@ pub fn decides(passes: &[(&Module, &[String])]) -> bool {
                     }
                     op::ACCESS_CHAIN | op::IN_BOUNDS_ACCESS_CHAIN => {
                         if i.w[3..].iter().any(has) {
-                            return true;
+                            return Use::Decides;
                         }
                     }
                     _ => {
                         let gets = i.args().iter().any(has);
                         // (OpFMod may be off by the whole divisor)
                         if gets && !moves(m, i) || matches!(i.op, op::F_MOD | op::F_REM) {
-                            return true;
+                            return Use::Decides;
                         }
                         if let (true, Some(id)) = (gets || source(i), i.result()) {
                             ids[n].insert(id);
@@ -112,7 +121,8 @@ pub fn decides(passes: &[(&Module, &[String])]) -> bool {
             }
         }
         if before == held.len() + ids.iter().map(HashSet::len).sum::<usize>() {
-            return false;
+            let any = ids.iter().any(|x| !x.is_empty());
+            return if any { Use::Smooth } else { Use::Not };
         }
     }
 }

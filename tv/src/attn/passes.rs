@@ -30,7 +30,7 @@ use std::time::Instant;
 use super::config::Variant;
 use super::dom::{round16, splitmix, Ieee};
 use super::exec::{Buf, Elems, Exec, Findings, Off};
-use super::inexact;
+use super::inexact::{self, Use};
 use super::iface::Rules;
 use super::{never_written, reference_row, Case, Inputs, Order};
 use crate::analysis::blocks;
@@ -118,7 +118,7 @@ const fn off(off: Off) -> Way {
     Way { elems: Elems::Rows, spare: 0, off }
 }
 const WAYS: [Way; 3] = [off(Off::Not), Way { elems: Elems::Scattered, spare: 0, off: Off::Not }, Way { elems: Elems::Rows, spare: SPARE, off: Off::Not }];
-/// Each input runs with one pair, to save time: a layer runs with all.
+/// Each input runs with one pair, to save time: a layer runs with all. Only the first two inputs do if nothing is decided.
 const ERRORS: [[Off; 2]; 3] = [[Off::Up, Off::Down], [Off::Mixed(1), Off::Mixed(!1)], [Off::Mixed(2), Off::Mixed(!2)]];
 
 /// Whether the first way showed that the others may differ.
@@ -209,11 +209,15 @@ pub fn check(passes: &[Pass], c: &Case, shared: u32) -> Answer {
     let (mut cov, mut worst) = (vec![vec![]; passes.len()], 0.0f64);
     let lengths = passes.iter().any(|p| p.module.iter().flat_map(|m| &m.insts).any(|i| i.op == op::ARRAY_LENGTH));
     let known: Vec<_> = passes.iter().filter_map(|p| Some((p.module.as_ref().ok()?, &p.bound[..]))).collect();
-    let errors = inexact::decides(&known);
+    let errors = inexact::of(&known);
     for (turn, input) in INPUTS.into_iter().enumerate() {
         let mut sees = Sees::default();
         for way in WAYS.into_iter().chain(ERRORS[turn % ERRORS.len()].map(off)) {
-            if way.elems == Elems::Scattered && !sees.apart || way.spare > 0 && !lengths || way.off != Off::Not && !errors {
+            if way.elems == Elems::Scattered && !sees.apart || way.spare > 0 && !lengths || way.off != Off::Not && match errors {
+                Use::Not => true,
+                Use::Smooth => turn > 1,
+                Use::Decides => false,
+            } {
                 continue;
             }
             let Some(verdict) = one(passes, c, input, shared, way, &mut cov, &mut worst, &mut sees) else { continue };
@@ -222,7 +226,7 @@ pub fn check(passes: &[Pass], c: &Case, shared: u32) -> Answer {
             } else if way.spare > 0 {
                 format!("buffers bound with {SPARE} bytes past their end, which .length() sees: ")
             } else if way.off != Off::Not {
-                "a comparison, a whole number or the bits of a float depend on a function such as log2 or on a division, and with the error that Vulkan allows for these it comes out another way: ".into()
+                "the output hangs on the last bits of a function such as log2 or of a division, and with the error that Vulkan allows for these it comes out another way: ".into()
             } else if sees.apart {
                 "with the elements of a cooperative matrix held row by row, which Vulkan does not promise: ".into()
             } else {

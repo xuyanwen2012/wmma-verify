@@ -103,6 +103,9 @@ fn faults_in_what_else_kernels_use() {
         (2, 18, 1, "with the error that Vulkan allows for these it comes out another way"),
         (2, 19, 1, "with the error that Vulkan allows for these it comes out another way"),
         (2, 20, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 21, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 22, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 23, 1, "with the error that Vulkan allows for these it comes out another way"),
         (4, 13, 1, "buffers bound with 65536 bytes past their end"),
     ] {
         let name = format!("more-f{fault}");

@@ -111,6 +111,15 @@ float wrong(uint id) {
 #if FAULT == 16
   bad += uint(uint(log2(float(8u << (id & 7u)))) != 3u + (id & 7u)); // or one less
 #endif
+#if FAULT == 21
+  bad += uint(step(10.0, pow(10.0, float(id & 7u)) / pow(10.0, float(id & 7u) - 1.0)) != 1.0); // or 9.999999
+#endif
+#if FAULT == 22
+  bad += uint(16.0 * clamp((float(3u + (id & 7u)) - log2(float(8u << (id & 7u)))) * 1e9, 0.0, 1.0) + 0.5); // no comparison, but the same
+#endif
+#if FAULT == 23
+  bad += uint(floatBitsToUint(exp2(float(id & 7u))) != floatBitsToUint(float(1u << (id & 7u)))); // the bits
+#endif
 #if FAULT == 20
   bad += uint(mod(float(3u * id), 3.0) > 1.0); // or nearly 3
 #endif
