@@ -86,6 +86,10 @@ pub fn of(passes: &[(&Module, &[String])]) -> Use {
             roots[n].insert(i.w[1], at);
         }
     }
+    // a pointer that a select or a phi chose may point to any of them
+    let lost = passes.iter().zip(&roots).any(|((m, _), roots)| {
+        m.insts.iter().any(|i| matches!(i.op, op::LOAD | op::COOPERATIVE_MATRIX_LOAD_KHR) && !roots.contains_key(&i.w[2]))
+    });
     loop {
         let before = held.len() + ids.iter().map(HashSet::len).sum::<usize>();
         for (n, (m, _)) in passes.iter().enumerate() {
@@ -122,7 +126,44 @@ pub fn of(passes: &[(&Module, &[String])]) -> Use {
         }
         if before == held.len() + ids.iter().map(HashSet::len).sum::<usize>() {
             let any = ids.iter().any(|x| !x.is_empty());
-            return if any { Use::Smooth } else { Use::Not };
+            return if any && lost { Use::Decides } else if any { Use::Smooth } else { Use::Not };
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The pass of more.comp named so. `chosen`: every load goes through an OpSelect of its pointer.
+    fn used(name: &str, chosen: bool) -> Use {
+        let file = format!("{}/attn/passes/{name}.spv", env!("CARGO_MANIFEST_DIR"));
+        let mut m = Module::parse_with(&std::fs::read(file).unwrap(), true).unwrap();
+        if chosen {
+            let mut insts = vec![];
+            for mut i in m.insts.drain(..) {
+                if i.op == op::LOAD {
+                    insts.push(Inst { op: op::SELECT, w: vec![0, m.bound, 0, i.w[2], i.w[2]], word: i.word });
+                    i.w[2] = m.bound;
+                    m.bound += 1;
+                }
+                insts.push(i);
+            }
+            m.def = insts.iter().enumerate().filter_map(|(n, i)| Some((i.result()?, n))).collect();
+            m.insts = insts;
+        }
+        of(&[(&m, &["weights_b".into(), "weights_a".into()])])
+    }
+
+    #[test]
+    fn what_decides() {
+        for f in [16, 17, 18, 19, 20, 21, 23] {
+            assert_eq!(used(&format!("more-f{f}"), false), Use::Decides, "{f}");
+        }
+        // no function in them
+        for name in ["more-1", "more-3", "scores"] {
+            assert_eq!((used(name, false), used(name, true)), (Use::Not, Use::Not), "{name}");
+        }
+        assert_eq!((used("softmax", false), used("softmax", true)), (Use::Smooth, Use::Decides));
     }
 }
