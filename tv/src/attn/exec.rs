@@ -251,6 +251,8 @@ const GROUP_S_MAX: u16 = 356;
 const GROUP_U_MAX: u16 = 357;
 const GROUP_F_MAX: u16 = 358;
 
+/// Nothing else is indexed that has no parts.
+const ELEMENT: &str = "single elements of a cooperative matrix are not supported: Vulkan does not say which lane holds which element. Go through shared memory or a buffer";
 const ONE_SUBGROUP: &str = "a subgroup size is required and the work group is one such subgroup, SIZE x 1 x 1";
 
 /// The subgroup lane of each invocation of a work group that is one subgroup: not in the same order, because Vulkan does
@@ -665,7 +667,7 @@ impl<'a, D: Dom> Exec<'a, D> {
             sc::FUNCTION | sc::PRIVATE | sc::INPUT => {
                 let mut v = &inv.vars[&q.var];
                 for &k in path {
-                    let Val::C(xs) = v else { return Err("index into a scalar".into()) };
+                    let Val::C(xs) = v else { return Err(ELEMENT.into()) };
                     if k as usize >= xs.len() {
                         return Err(self.private_oob(k, xs.len(), pc, me));
                     }
@@ -732,7 +734,7 @@ impl<'a, D: Dom> Exec<'a, D> {
             sc::FUNCTION | sc::PRIVATE => {
                 let mut t = inv.vars.get_mut(&q.var).unwrap();
                 for &k in path {
-                    let Val::C(xs) = t else { return Err("index into a scalar".into()) };
+                    let Val::C(xs) = t else { return Err(ELEMENT.into()) };
                     if k as usize >= xs.len() {
                         return Err(self.private_oob(k, xs.len(), pc, me));
                     }
@@ -1342,11 +1344,12 @@ impl<'a, D: Dom> Exec<'a, D> {
         let to16 = self.is_half[w[0] as usize];
         Ok(match i.op {
             UNDEF => Val::Undef,
+            COOPERATIVE_MATRIX_LENGTH_KHR => return Err(ELEMENT.into()),
             COPY_OBJECT => g(2).clone(),
             COMPOSITE_EXTRACT => {
                 let mut v = g(2);
                 for &k in &w[3..] {
-                    let Val::C(xs) = v else { return Err("extract from a non-composite".into()) };
+                    let Val::C(xs) = v else { return Err(ELEMENT.into()) };
                     v = xs.get(k as usize).ok_or("extract index")?;
                 }
                 v.clone()
@@ -1372,7 +1375,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                         *into = x.clone();
                         return Ok(());
                     };
-                    let Val::C(xs) = into else { return Err("insert into a non-composite".into()) };
+                    let Val::C(xs) = into else { return Err(ELEMENT.into()) };
                     put(Rc::make_mut(xs).get_mut(*k as usize).ok_or("insert index")?, x, rest)
                 }
                 let mut v = match g(3) {
