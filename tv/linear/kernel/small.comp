@@ -234,7 +234,8 @@ void main() {
   // 32 * 255 = 224 in 8 bits
   const uint8_t sum = subgroupAdd(uint8_t(in_sizes.w + 254));
   uint8_t one = uint8_t(223 + in_sizes.w);
-  if (gl_SubgroupInvocationID == 0) {
+  // a loop and no `if`, of which the compiler makes a select, which would cut the bits off
+  for (uint i = gl_SubgroupInvocationID; i < 1; ++i) {
     one = sum;
   }
   const bool good = subgroupAllEqual(one) == (SCAN == 3);
