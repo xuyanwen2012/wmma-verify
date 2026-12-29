@@ -38,5 +38,5 @@ void main() {
   const float off = wrong();
   const uint i = gl_GlobalInvocationID.x;
   // a softmax does not notice a number that is added to all
-  to[i] = from[i] * float16_t(1.0 + off * float(i & 7u));
+  to[i] = from[i] * float16_t(1.0 + off * float(1u + (i & 7u)));
 }
