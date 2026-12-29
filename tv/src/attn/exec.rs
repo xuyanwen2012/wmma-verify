@@ -165,6 +165,9 @@ struct Shared<F> {
 }
 
 struct Inv<F> {
+    /// LocalInvocationIndex, SubgroupLocalInvocationId
+    me: u32,
+    lane: usize,
     env: Vec<Val<F>>,
     pc: usize,
     prev: Id,
@@ -253,10 +256,10 @@ const GROUP_F_MAX: u16 = 358;
 
 /// Nothing else is indexed that has no parts.
 const ELEMENT: &str = "single elements of a cooperative matrix are not supported: Vulkan does not say which lane holds which element. Go through shared memory or a buffer";
-const ONE_SUBGROUP: &str = "a subgroup size is required and the work group is one such subgroup, SIZE x 1 x 1";
+const FULL: &str = "a subgroup size is required and the work group is one such subgroup, SIZE x 1 x 1, or, in a pass, consists of full ones";
 
-/// The subgroup lane of each invocation of a work group that is one subgroup: not in the same order, because Vulkan does
-/// not promise one.
+/// A place for each invocation of a work group, lane + size * subgroup: not in the same order, because Vulkan does not
+/// promise which invocations share a subgroup, nor their lanes.
 fn lanes(n: usize) -> Vec<usize> {
     let mut sg: Vec<usize> = (0..n).collect();
     sg.sort_by_key(|&i| splitmix(i as u64));
@@ -285,8 +288,8 @@ pub struct Exec<'a, D: Dom> {
     var_ids: Vec<Id>,
     start: usize,
     face: Iface,
-    /// The work group is one full subgroup.
-    one_sg: bool,
+    /// The size of the full subgroups that the work group consists of, if the host makes sure of them.
+    sg_size: Option<u32>,
     // per work group
     wg: [u32; 3],
     wg_no: u32,
@@ -309,7 +312,8 @@ impl<'a, D: Dom> Exec<'a, D> {
     pub fn new(p: &'a Prog<'a>, d: &'a mut D, scale_ids: &[u32], scale: D::F, subgroup: Option<u32>, rules: Rules) -> R<Self> {
         let m = p.m;
         let face = iface::check(p, scale_ids, rules)?;
-        let one_sg = subgroup.is_some_and(|n| face.local == [n, 1, 1]);
+        // VUID-VkPipelineShaderStageCreateInfo-module-08987 for full subgroups: a multiple in x
+        let sg_size = subgroup.filter(|n| face.local == [*n, 1, 1] || rules.passes && *n > 0 && face.local[0] % n == 0);
         let mut consts: Vec<Val<D::F>> = vec![Val::Undef; m.bound as usize];
         let n = m.bound as usize;
         let (mut vars, mut labels, mut is_coop) = (vec![None; n], vec![0; n], vec![false; n]);
@@ -370,8 +374,8 @@ impl<'a, D: Dom> Exec<'a, D> {
         if p.func_start.len() != 1 {
             return Err("more than one function".into());
         }
-        if is_coop.contains(&true) && !one_sg {
-            return Err(format!("cooperative matrices in a work group of {:?}, which is not one subgroup in x (subgroup size {subgroup:?})", face.local));
+        if is_coop.contains(&true) && sg_size.is_none() {
+            return Err(format!("cooperative matrices in a work group of {:?}, which is not one subgroup in x (subgroup size {subgroup:?}): {FULL}", face.local));
         }
         let has_membar = m.insts.iter().any(|i| i.op == op::MEMORY_BARRIER);
         let mut find = Findings::default();
@@ -380,7 +384,7 @@ impl<'a, D: Dom> Exec<'a, D> {
         }
         Ok(Exec {
             m, p, d, bufs: HashMap::new(), ubos: HashMap::new(), find,
-            cov: vec![false; m.insts.len()], consts, types, labels, loops: loops_of(m), is_coop, is_half, vars, var_ids, start, face, one_sg,
+            cov: vec![false; m.insts.len()], consts, types, labels, loops: loops_of(m), is_coop, is_half, vars, var_ids, start, face, sg_size,
             wg: [0; 3], wg_no: 0, sh: HashMap::new(), iv: 0, coop_n: 0, coop_pc: Vec::new(),
             weak: false, has_membar, implicit: m.memory_model().1 == 1, groups: [0; 3], barriers: 0,
         })
@@ -389,7 +393,12 @@ impl<'a, D: Dom> Exec<'a, D> {
     /// Whether a memory scope covers the work group: Device, Workgroup, QueueFamily, and Subgroup
     /// if the work group is one.
     fn scope_ok(&self, s: u32) -> bool {
-        matches!(s, 1 | 2 | 5) || s == 3 && self.one_sg
+        matches!(s, 1 | 2 | 5) || s == 3 && self.one_sg()
+    }
+
+    /// The work group is one full subgroup.
+    fn one_sg(&self) -> bool {
+        self.sg_size == Some(self.face.local.iter().product())
     }
 
     fn ty(&self, t: Id) -> &Ty {
@@ -456,9 +465,15 @@ impl<'a, D: Dom> Exec<'a, D> {
         self.reset_shared()?;
         let l = self.face.local;
         let n = l[0] * l[1] * l[2];
-        let sg = lanes(n as usize);
+        let place = lanes(n as usize);
+        let size = self.sg_size.unwrap_or(n);
         let mut invs: Vec<Inv<D::F>> = Vec::with_capacity(n as usize);
-        for i in 0..n {
+        // By subgroup, and in each by LocalInvocationIndex
+        let mut order: Vec<u32> = (0..n).collect();
+        order.sort_by_key(|&i| place[i as usize] as u32 / size);
+        for i in order {
+            let (sg, lane) = (place[i as usize] as u32 / size, place[i as usize] as u32 % size);
+            let full = self.sg_size.is_some();
             let lid = [i % l[0], i / l[0] % l[1], i / l[0] / l[1]];
             let mut vars = HashMap::new();
             for id in &self.var_ids {
@@ -471,13 +486,13 @@ impl<'a, D: Dom> Exec<'a, D> {
                             26 => v3(wg),
                             27 => v3(lid),
                             28 => v3([wg[0] * l[0] + lid[0], wg[1] * l[1] + lid[1], wg[2] * l[2] + lid[2]]),
-                            41 if self.one_sg => Val::I(sg[i as usize] as u32),
-                            36 if self.one_sg => Val::I(n),
-                            38 if self.one_sg => Val::I(1),
-                            40 if self.one_sg => Val::I(0),
+                            41 if full => Val::I(lane),
+                            36 if full => Val::I(size),
+                            38 if full => Val::I(n / size),
+                            40 if full => Val::I(sg),
                             24 if self.groups[0] > 0 => v3(self.groups),
                             29 => Val::I(i),
-                            36..=41 => return Err(format!("built-in {b} about the subgroup: only supported if {ONE_SUBGROUP}")),
+                            36..=41 => return Err(format!("built-in {b} about the subgroup: only supported if {FULL}")),
                             _ => return Err(format!("built-in {b} is not supported")),
                         };
                         vars.insert(*id, v);
@@ -489,37 +504,51 @@ impl<'a, D: Dom> Exec<'a, D> {
                     s => return Err(format!("storage class {s} is not supported")),
                 }
             }
-            invs.push(Inv { env: self.consts.clone(), pc: self.start, prev: 0, cur: 0, vars, iter: vec![0; self.loops.len()], done: false });
+            invs.push(Inv { me: i, lane: lane as usize, env: self.consts.clone(), pc: self.start, prev: 0, cur: 0, vars, iter: vec![0; self.loops.len()], done: false });
         }
-        for _ in 0..MAX_GROUP_OPS {
-            for (i, inv) in invs.iter_mut().enumerate() {
-                if !inv.done {
-                    self.run_inv(inv, i as u32)?;
+        // Each subgroup by itself up to a barrier of the work group, where they meet.
+        let mut left = MAX_GROUP_OPS;
+        loop {
+            for invs in invs.chunks_mut(size as usize) {
+                loop {
+                    for inv in invs.iter_mut().filter(|v| !v.done) {
+                        self.run_inv(inv, inv.me)?;
+                    }
+                    self.together(invs)?;
+                    if invs[0].done || self.m.insts[invs[0].pc].op == op::CONTROL_BARRIER {
+                        break;
+                    }
+                    left = left.checked_sub(1).ok_or_else(|| format!("work group {wg:?} does not end within {MAX_GROUP_OPS} barriers and group operations"))?;
+                    self.group_op(invs)?;
                 }
             }
-            let first = (invs[0].pc, invs[0].done);
-            if let Some(k) = invs.iter().position(|v| (v.pc, v.done) != first) {
-                let show = |v: &Inv<D::F>| if v.done { "has returned".to_string() } else { format!("is at {}", self.at(v.pc)) };
-                let msg = format!("control flow is not uniform in work group {wg:?}: invocation 0 {}, invocation {k} {}", show(&invs[0]), show(&invs[k]));
-                self.find.race.add(|| msg.clone());
-                return Err(msg);
-            }
-            if first.1 {
+            self.together(&invs)?;
+            if invs[0].done {
                 return Ok(());
             }
-            for (k, l) in self.loops.iter().enumerate().filter(|(_, l)| l.body.contains(&invs[0].cur)) {
-                if let Some(j) = invs.iter().position(|v| v.iter[k] != invs[0].iter[k]) {
-                    let msg = format!(
-                        "control flow is not uniform in work group {wg:?}: {} is reached by invocation 0 in iteration {} and by invocation {j} in iteration {} of the loop %{}",
-                        self.at(first.0), invs[0].iter[k], invs[j].iter[k], l.header
-                    );
-                    self.find.race.add(|| msg.clone());
-                    return Err(msg);
-                }
-            }
+            left = left.checked_sub(1).ok_or_else(|| format!("work group {wg:?} does not end within {MAX_GROUP_OPS} barriers and group operations"))?;
             self.group_op(&mut invs)?;
         }
-        Err(format!("work group {wg:?} does not end within {MAX_GROUP_OPS} barriers and group operations"))
+    }
+
+    /// All of them are at the same instruction, in the same iteration of the loops around it.
+    fn together(&mut self, invs: &[Inv<D::F>]) -> R<()> {
+        let (wg, one) = (self.wg, &invs[0]);
+        let msg = if let Some(v) = invs.iter().find(|v| (v.pc, v.done) != (one.pc, one.done)) {
+            let show = |v: &Inv<D::F>| if v.done { "has returned".to_string() } else { format!("is at {}", self.at(v.pc)) };
+            format!("control flow is not uniform in work group {wg:?}: invocation {} {}, invocation {} {}", one.me, show(one), v.me, show(v))
+        } else if one.done {
+            return Ok(());
+        } else {
+            let around = self.loops.iter().enumerate().filter(|(_, l)| l.body.contains(&one.cur));
+            let Some((k, l, v)) = around.filter_map(|(k, l)| Some((k, l, invs.iter().find(|v| v.iter[k] != one.iter[k])?))).next() else { return Ok(()) };
+            format!(
+                "control flow is not uniform in work group {wg:?}: {} is reached by invocation {} in iteration {} and by invocation {} in iteration {} of the loop %{}",
+                self.at(one.pc), one.me, one.iter[k], v.me, v.iter[k], l.header
+            )
+        };
+        self.find.race.add(|| msg.clone());
+        Err(msg)
     }
 
     /// Execute until the next group operation (pc stays on it) or the return.
@@ -995,7 +1024,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                     _ => x == y,
                 };
                 if !eq {
-                    let msg = format!("operand %{id} of {} differs between invocations 0 and {k} of work group {:?}", self.at(pc), self.wg);
+                    let msg = format!("operand %{id} of {} differs between invocations {} and {} of work group {:?}", self.at(pc), invs[0].me, invs[k].me, self.wg);
                     self.find.race.add(|| msg.clone());
                     return Err(msg);
                 }
@@ -1004,7 +1033,10 @@ impl<'a, D: Dom> Exec<'a, D> {
         match i.op {
             op::CONTROL_BARRIER => {
                 let (ex, ms, sem) = (self.p.const_u32(w[0])?, self.p.const_u32(w[1])?, self.p.const_u32(w[2])?);
-                if ex != 2 && !(ex == 3 && self.one_sg) {
+                if ex == 3 && !self.one_sg() {
+                    return Err(format!("a barrier of the subgroup in a work group of several: use barrier(), {}", self.at(pc)));
+                }
+                if !matches!(ex, 2 | 3) {
                     return Err(format!("execution scope {ex}, {}", self.at(pc)));
                 }
                 // Acquire .. SequentiallyConsistent, the storage classes, MakeAvailable, MakeVisible
@@ -1019,7 +1051,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 }
             }
             op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL => {
-                if self.p.const_u32(w[2])? != 3 || !self.one_sg {
+                if self.p.const_u32(w[2])? != 3 || self.sg_size.is_none() {
                     return Err(format!("scope of {}", self.at(pc)));
                 }
                 let (mut any, mut all) = (false, true);
@@ -1149,17 +1181,16 @@ impl<'a, D: Dom> Exec<'a, D> {
         Err(format!("an integer with RelaxedPrecision that may not fit in 16 bits, {}", self.at(pc)))
     }
 
-    /// A value of another invocation of the subgroup, which is the work group. Undefined if there is no such invocation.
+    /// A value of another invocation of the subgroup `invs`. Undefined if there is no such invocation.
     fn shuffle(&mut self, i: &Inst, invs: &mut [Inv<D::F>]) -> R<()> {
         let w = &i.w;
         if !matches!(i.op, GROUP_BROADCAST | GROUP_BROADCAST_FIRST | GROUP_SHUFFLE..=GROUP_SHUFFLE_DOWN) {
             return Err(format!("subgroup operation {} is not supported", i.op));
         }
         self.whole_subgroup(w[2])?;
-        let lanes = lanes(invs.len());
         let mut values = vec![Val::Undef; invs.len()];
-        for (v, lane) in invs.iter().zip(&lanes) {
-            values[*lane] = v.env[w[3] as usize].clone();
+        for v in invs.iter() {
+            values[v.lane] = v.env[w[3] as usize].clone();
         }
         let mut by = vec![0; invs.len()];
         if i.op != GROUP_BROADCAST_FIRST {
@@ -1171,8 +1202,8 @@ impl<'a, D: Dom> Exec<'a, D> {
                 return Err("the last operand is not the same in the whole subgroup".into());
             }
         }
-        for (me, v) in invs.iter_mut().enumerate() {
-            let (me, by) = (lanes[me] as u32, by[me]);
+        for (v, by) in invs.iter_mut().zip(by) {
+            let me = v.lane as u32;
             let from = match i.op {
                 GROUP_SHUFFLE_XOR => Some(me ^ by),
                 GROUP_SHUFFLE_UP => me.checked_sub(by),
@@ -1185,13 +1216,13 @@ impl<'a, D: Dom> Exec<'a, D> {
     }
 
     fn whole_subgroup(&self, scope: Id) -> R<()> {
-        if !self.one_sg || self.p.const_u32(scope)? != 3 {
-            return Err(format!("operations over the subgroup are only supported if {ONE_SUBGROUP}"));
+        if self.sg_size.is_none() || self.p.const_u32(scope)? != 3 {
+            return Err(format!("operations over the subgroup are only supported if {FULL}"));
         }
         Ok(())
     }
 
-    /// Reductions and scans over the subgroup, which is the work group, in the order of its lanes.
+    /// Reductions and scans over the subgroup `invs` in the order of its lanes.
     fn reduce(&mut self, i: &Inst, invs: &mut [Inv<D::F>]) -> R<()> {
         let w = &i.w;
         self.whole_subgroup(w[2])?;
@@ -1208,10 +1239,9 @@ impl<'a, D: Dom> Exec<'a, D> {
             _ => return Err("this exclusive scan is not supported".into()),
         };
         let half = self.is_half[w[0] as usize];
-        let lanes = lanes(invs.len());
         let mut values = vec![Val::Undef; invs.len()];
-        for (v, lane) in invs.iter().zip(&lanes) {
-            values[*lane] = v.env[w[4] as usize].clone();
+        for v in invs.iter() {
+            values[v.lane] = v.env[w[4] as usize].clone();
         }
         let mut sum = values[0].clone();
         let mut sums = vec![sum.clone()];
@@ -1234,7 +1264,8 @@ impl<'a, D: Dom> Exec<'a, D> {
         }
         // a vector has the first value in each of its elements
         let start = start.map(|x| if let Val::C(xs) = &sum { Val::C(Rc::new(vec![x; xs.len()])) } else { x });
-        for (v, k) in invs.iter_mut().zip(lanes) {
+        for v in invs.iter_mut() {
+            let k = v.lane;
             v.env[w[1] as usize] = match scan {
                 0 => sum.clone(),
                 1 => sums[k].clone(),

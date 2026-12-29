@@ -176,7 +176,7 @@ A pass has the number of its work groups and what is bound at 0, 1, .. of it. Fi
 
 Races, bounds, writes to an input, elements that are written twice in a pass or never, and loops without an end are decided as above. **The numbers are only compared for six concrete inputs, in fp32 and fp16 arithmetic**, with a tolerance of 0.15 for V in -8 to 8: enough for a wrong mask, a lost column or a value from memory that nobody wrote, not a statement about precision. `largest_error` is the largest difference that was seen. `sha256` is a list with one entry for each pass, and a block in `blocks_never_run` names its `pass`.
 
-Besides what `--kernel` takes, a shader may use the memory model GLSL450 with shared memory, shared arrays of fp16, `fma`, `dot`, `packHalf2x16`, reductions over the subgroup, and sums of cooperative matrices in fp16. `unknown`: a buffer that a pass both reads and writes, buffers of another type than fp16, shared variables that are no array, several subgroups in a work group that uses subgroup operations.
+Besides what `--kernel` takes, a shader may use the memory model GLSL450 with shared memory, shared arrays of fp16, `fma`, `dot`, `packHalf2x16`, reductions over the subgroup, and sums of cooperative matrices in fp16. `unknown`: a buffer that a pass both reads and writes, buffers of another type than fp16, shared variables that are no array, work groups that use subgroups and are not made of full ones of a required size, barriers of one subgroup among several. Which invocations share a subgroup, and their lanes, are shuffled: Vulkan does not say it, so a shader has to go by `gl_SubgroupID` and `gl_SubgroupInvocationID`.
 
 ## Sums in fp16
 

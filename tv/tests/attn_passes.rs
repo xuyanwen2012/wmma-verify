@@ -11,7 +11,7 @@ fn run(name: &str, plan: &str) -> (i32, String, String) {
     let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let (file, json) = (folder.join(format!("{name}.plan")), folder.join(format!("{name}.json")));
     let shaders = repo_root().join("tv/attn/passes");
-    let plan = ["scores", "softmax", "output", "race", "groups", "clustered"].iter().fold(plan.to_string(), |t, s| t.replace(&format!(" {s}.spv"), &format!(" {}/{s}.spv", shaders.display())));
+    let plan = ["scores", "softmax", "output", "race", "groups", "clustered", "parts", "parts-mixed", "parts-race", "parts-narrow"].iter().fold(plan.to_string(), |t, s| t.replace(&format!(" {s}.spv"), &format!(" {}/{s}.spv", shaders.display())));
     std::fs::write(&file, plan).unwrap();
     let _ = std::fs::remove_file(&json);
     let o = Command::new(env!("CARGO_BIN_EXE_tv")).args(["attn", "--shared", "65536", "--passes"]).arg(&file).arg("--json").arg(&json).output().unwrap();
@@ -62,13 +62,29 @@ fn operations_over_the_subgroup() {
     assert_eq!(code, 0, "{out}");
 }
 
+/// The same with two subgroups in a work group, which bring the scores through shared memory with cooperative matrices.
+#[test]
+fn several_subgroups() {
+    let plan = |shader: &str| with_groups().replace("groups.spv 64 24,1,1", &format!("{shader}.spv 32 3,1,1"));
+    let (code, out, _) = run("parts", &plan("parts"));
+    assert_eq!(code, 0, "{out}");
+    for (shader, code, text) in [
+        ("parts-mixed", 1, "differs between invocations"),
+        ("parts-race", 1, "in the same barrier interval"),
+        ("parts-narrow", 3, "a barrier of the subgroup in a work group of several"),
+    ] {
+        let (got, out, json) = run(shader, &plan(shader));
+        assert!(got == code && (out.clone() + &json).contains(text), "{shader}: {out}");
+    }
+}
+
 /// The judge that asks has to tell the author why, so this is no wrong question.
 #[test]
 fn what_the_tool_cannot_run_has_no_verdict() {
     let (code, out, json) = run("clustered", &with_groups().replace("groups.spv", "clustered.spv"));
     assert!(code == 3 && json.contains("\"reason\": \"groups: a reduction over clusters or a partition is not supported"), "{out}");
-    // a subgroup that is not the whole work group
-    let (code, out, json) = run("part", &with_groups().replace("groups.spv 64", "groups.spv 32"));
+    // subgroups that are not full
+    let (code, out, json) = run("part", &with_groups().replace("groups.spv 64", "groups.spv 48"));
     assert!(code == 3 && json.contains("SIZE x 1 x 1"), "{out}");
 }
 

@@ -28,6 +28,8 @@ mod dec {
 
 const WORKGROUP_SIZE: u32 = 25;
 const SUBGROUP_LOCAL_INVOCATION_ID: u32 = 41;
+/// SubgroupSize, NumSubgroups, SubgroupId
+const SUBGROUPS: [u32; 3] = [36, 38, 40];
 /// The one configuration the host admits (SdpaCoopmat.cpp:66-72): 16x16x16, fp16 in, fp32 out.
 const MMA: u32 = 16;
 /// maxComputeSharedMemorySize that every Vulkan device has.
@@ -140,7 +142,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
                 local = Some(<[u32; 3]>::try_from(v).map_err(|_| "WorkgroupSize is not a vector of 3")?);
             }
             dec::BUILT_IN => {}
-            // 16 bits are enough for a subgroup id; anything else may lose bits.
+            // 16 bits are enough for the numbers of subgroups and lanes; anything else may lose bits.
             dec::RELAXED_PRECISION => {
                 let d = m.inst(id);
                 let var = if d.op == op::LOAD { d.w[2] } else { id };
@@ -151,7 +153,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
                 let known = rules.relaxed && ARITHMETIC.contains(&d.op) || rules.passes && (MORE.contains(&d.op) || GROUPS.contains(&d.op));
                 if known && integer(d.w[0]) {
                     relaxed.insert(id);
-                } else if !builtin(var, SUBGROUP_LOCAL_INVOCATION_ID) {
+                } else if !(builtin(var, SUBGROUP_LOCAL_INVOCATION_ID) || rules.passes && SUBGROUPS.iter().any(|b| builtin(var, *b))) {
                     return Err(format!("RelaxedPrecision of %{id}"));
                 }
             }
