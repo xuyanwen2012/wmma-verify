@@ -5,6 +5,8 @@
 //   DIRECT  the interface for kernels larger than 1x1; without it the one for 1x1
 //   SUM     type of the sums, float or float16_t
 //   BORDER  read the input with a sampler that gives zeros outside; TEXEL is where in a texel, 0.5 being its center
+//   ELEMENTS  right with single elements of a matrix
+//   ROW_MAJOR  right only if the invocations hold the elements of a matrix in that order
 //   IMAGE_SIZE  right only if the image of the input is as large as the tensor
 //   others: one fault each
 #extension GL_KHR_cooperative_matrix : require
@@ -147,6 +149,18 @@ void main() {
         for (uint i = 0; i < 2; ++i) {
           MAT(float16_t, gl_MatrixUseA) a;
           coopMatLoad(a, a_tile, 16 * i * A_ROW, A_ROW, gl_CooperativeMatrixLayoutRowMajor);
+#ifdef ELEMENTS
+          // each invocation moves the elements that it holds, whichever they are
+          float16_t held[256];
+          for (uint e = 0; e < a.length(); ++e) held[e] = a[e];
+          for (uint e = 0; e < a.length(); ++e) a[e] = held[e];
+#endif
+#ifdef ROW_MAJOR
+          for (uint e = 0; e < 256 / gl_SubgroupSize; ++e) {
+            const uint n = gl_SubgroupInvocationID * 256 / gl_SubgroupSize + e;
+            a[e] = a_tile[(16 * i + n / 16) * A_ROW + n % 16 / 4][n % 4];
+          }
+#endif
           sums[i] = coopMatMulAdd(a, b, sums[i]);
         }
 #ifndef NO_BARRIER

@@ -1852,6 +1852,8 @@ pub struct Machine<'p, 'm> {
     pub steps: u64,
     /// the instructions that ran, in any work group
     pub seen: Vec<bool>,
+    /// The shader read or wrote single elements of a cooperative matrix, so the answer may depend on `Elems`.
+    pub elements: bool,
 }
 
 /// Instructions one work group may execute before the tool gives up.
@@ -1965,6 +1967,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             raced: false,
             steps: 0,
             seen: vec![false; p.m.insts.len()],
+            elements: false,
         })
     }
 
@@ -2409,6 +2412,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             sc::FUNCTION | sc::PRIVATE => {
                 if let Some(i) = q.el {
                     let (m, n) = (self.invs[k].mem[q.off as usize].clone(), self.share(q.mat)?);
+                    self.elements = true;
                     let els = self.own_elements(k, &m, q.mat, n)?;
                     return Ok(V::S(S::F(els[i as usize])));
                 }
@@ -2521,6 +2525,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                 if let Some(i) = q.el {
                     let V::S(x) = v else { return unk("store of a composite to a matrix element") };
                     let (m, n) = (std::mem::replace(&mut self.invs[k].mem[q.off as usize], V::None), self.share(q.mat)?);
+                    self.elements = true;
                     let mut els = self.own_elements(k, &m, q.mat, n)?;
                     drop(m);
                     Rc::make_mut(&mut els)[i as usize] = fl(*x)?;

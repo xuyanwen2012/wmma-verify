@@ -1,6 +1,6 @@
 # The answers as JSON
 
-`tv linear --json FILE`, `tv conv2d --json FILE` and `tv attn --kernel K --json FILE` write `wmma_verify.check.v1`. The schema is
+`tv linear --json FILE`, `tv conv2d --json FILE` `tv attn --kernel K --json FILE` and `tv attn --passes PLAN --json FILE` write `wmma_verify.check.v1`. The schema is
 [check.v1.json](../tv/linear/schemas/check.v1.json). `tool` says which of the three wrote the file, and with it which fields a layer has. All three
 take a kernel that ExecuTorch does not know, if it has the interface of ExecuTorch's kernels.
 
@@ -104,6 +104,9 @@ ExecuTorch's shader packs the weight first, in the storage that the host chooses
 A layer in the JSON has the numbers of the line (`kernel`, `stride`, `padding`, `dilation`, `input` and `output` are `[height, width]`), `interface`
 and `weight_storage`. A fault is in the shader `pack` or `conv2d`. `numberings_run` is 1 if nothing in the kernel depends on the subgroups, else 3.
 
+A kernel that reads or writes single elements of a cooperative matrix (`m[i]`) runs with two orders of the elements, because Vulkan does not say which ones an
+invocation holds. One that is right only for the first is a `reject` whose text begins with "it depends on which elements", even if the driver at hand uses that order.
+
 **Layers to choose**: more input channels than one step of the loop over them takes, so that a barrier in the loop runs; sizes that do not fill the last
 work group; a stride and a padding; `res=sub`, because `add` and `mul` do not show a wrong sign or operator for it; an activation. The files
 `shapes_pw.txt` and `shapes_direct.txt` in `tv/conv2d/kernel` do this for tiles of 32 x 32.
@@ -151,6 +154,32 @@ A layer has `head_dim`, `rows`, `query_heads`, `kv_heads`, `input_pos` and `cont
 `unknown`, besides the reasons for every tool: cooperative matrices that are not 16 x 16 with fp16 x fp16 + fp32 (so there is no `--fp16-sums`), a work group with cooperative matrices that is not one subgroup in x, `gl_SubgroupID` and most subgroup operations, a number converted to fp16 that is not known to fit, or a branch on a comparison that the order of the scores does not decide.
 
 Kernels to try are in `tv/attn/kernel`: `right`, three with one fault each (`mask`, `no-barrier`, `last-rows`), and `own-size`, which is `unknown`.
+
+## Attention in several dispatches
+
+`tv attn --passes PLAN` runs any shaders one after the other and compares the end with causal attention. It is for kernels that do not have the interface above, such as the three that ExecuTorch uses without cooperative matrices.
+
+```sh
+tv/target/release/tv attn --passes tv/attn/passes/right.plan --shared 65536 --json answer.json
+```
+
+```text
+layer NAME D S H_q H_kv input_pos C_max
+pass NAME FILE.spv SUBGROUP|- X,Y,Z RESOURCE,RESOURCE,..
+```
+
+A pass has the number of its work groups and what is bound at 0, 1, .. of it. Files are relative to the plan. All specialization constants have to be filled in, `scale = 1 / sqrt(D)` among them. The resources:
+
+| Name | What |
+|---|---|
+| `output`, `q` | fp16 buffers, `[row][query head][d]` |
+| `k`, `v` | the caches, fp16 buffers, `[column][kv head][d]`, with C_max columns. What lies behind the context is NaN |
+| `weights_a`, `weights_b` | scratch, fp16 buffers of `H_q * up4(S) * up4(input_pos + S)` numbers. NaN before the first pass |
+| `q_sizes`, `kv_sizes`, `input_pos` | uniforms: `ivec4 {D, H_q, S, 1}`, `ivec4 {D, H_kv, C_max, 1}`, `int` |
+
+Races, bounds, writes to an input, elements that are written twice in a pass or never, and loops without an end are decided as above. **The numbers are only compared for six concrete inputs, in fp32 and fp16 arithmetic**, with a tolerance of 0.15 for V in -8 to 8: enough for a wrong mask, a lost column or a value from memory that nobody wrote, not a statement about precision. `largest_error` is the largest difference that was seen. `sha256` is a list with one entry for each pass, and a block in `blocks_never_run` names its `pass`.
+
+Besides what `--kernel` takes, a shader may use the memory model GLSL450 with shared memory, shared arrays of fp16, `fma`, `dot`, `packHalf2x16`, reductions over the subgroup, and sums of cooperative matrices in fp16. `unknown`: a buffer that a pass both reads and writes, buffers of another type than fp16, shared variables that are no array, work groups that use subgroups and are not made of full ones of a required size, barriers of one subgroup among several. Which invocations share a subgroup, and their lanes, are shuffled: Vulkan does not say it, so a shader has to go by `gl_SubgroupID` and `gl_SubgroupInvocationID`.
 
 ## Sums in fp16
 

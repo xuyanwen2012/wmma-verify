@@ -1,0 +1,307 @@
+#version 450 core
+// Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+// BSD-style license of ExecuTorch, see LICENSE there. One file made from several by tools/flatten.py.
+
+
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+#extension GL_EXT_control_flow_attributes : require
+
+layout(std430) buffer;
+
+int safe_idx(const ivec4 v, const int idx) {
+  if (idx == 0) return v.x;
+  if (idx == 1) return v.y;
+  if (idx == 2) return v.z;
+  return v.w;
+}
+
+uint safe_idx(const uvec4 v, const int idx) {
+  if (idx == 0) return v.x;
+  if (idx == 1) return v.y;
+  if (idx == 2) return v.z;
+  return v.w;
+}
+
+int safe_idx(const ivec3 v, const int idx) {
+  if (idx == 0) return v.x;
+  if (idx == 1) return v.y;
+  return v.z;
+}
+
+void safe_set(inout ivec4 v, const int idx, const int val) {
+  if (idx == 0) { v.x = val; }
+  else if (idx == 1) { v.y = val; }
+  else if (idx == 2) { v.z = val; }
+  else { v.w = val; }
+}
+
+int sign_extend_8bit(const int val) {
+  if ( (val & 0x80) != 0) {
+    return val | (~ 0xFF);
+  }
+  return val;
+}
+
+int extract_8bit_from_packed_int_le(const int packed, const int i) {
+
+  int byte = sign_extend_8bit(packed >> (8 * i) & 0xFF);
+  return byte;
+}
+
+ivec4 unpack_int8x4(const int packed) {
+  return ivec4(
+    bitfieldExtract(packed, 0, 8),
+    bitfieldExtract(packed, 8, 8),
+    bitfieldExtract(packed, 16, 8),
+    bitfieldExtract(packed, 24, 8));
+}
+
+int pack_4xqint_into_int32(
+    const int val0,
+    const int val1,
+    const int val2,
+    const int val3) {
+  int packed = (val0 & 0xFF) | ( (val1 & 0xFF) << 8) | ( (val2 & 0xFF) << 16) |
+      ( (val3 & 0xFF) << 24);
+
+  return packed;
+}
+
+int pack_into_int32(const ivec4 quant_vals) {
+  int packed = ( (quant_vals[0] & 0xFF) << 0) | ( (quant_vals[1] & 0xFF) << 8) |
+      ( (quant_vals[2] & 0xFF) << 16) | ( (quant_vals[3] & 0xFF) << 24);
+
+  return packed;
+}
+
+vec4 unpack_and_dequantize(
+    const int packed_int8_vals,
+    const float scale,
+    const int zp) {
+  ivec4 unpacked = unpack_int8x4(packed_int8_vals);
+  return vec4(unpacked - zp) * scale;
+}
+
+int quantize_and_pack(const vec4 vals, const float inv_scale, const int zp) {
+  ivec4 quantized = ivec4(round(vals * inv_scale) + zp);
+  quantized = clamp(quantized, - 128, 127);
+  return pack_into_int32(quantized);
+}
+
+int dotPacked4x8Acc_fallback(const int a, const int b, const int acc) {
+  const vec4 fa = vec4(unpack_int8x4(a));
+  const vec4 fb = vec4(unpack_int8x4(b));
+  return acc + int(dot(fa, fb));
+}
+
+layout(set = 0, binding = 0) buffer highp restrict writeonly t_attn_weights_softmaxBuffer {
+    f16vec4 t_attn_weights_softmax[];
+};
+
+layout(set = 0, binding = 1) buffer highp restrict readonly t_attn_weightsBuffer {
+    f16vec4 t_attn_weights[];
+};
+
+layout(set = 0, binding = 2) uniform highp restrict readonly q_sizes_UBO {
+  ivec4 q_sizes;
+};
+
+layout(set = 0, binding = 3) uniform highp restrict readonly k_sizes_UBO {
+  ivec4 k_sizes;
+};
+
+layout(set = 0, binding = 4) uniform highp restrict readonly input_pos_UBO {
+  int input_pos;
+};
+
+layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
+layout(constant_id = 3) const int is_causal = 1;
+
+                f16vec4 load_attn_weights_c4(
+    const int c4,
+    const int s,
+    const int q_h,
+    const int C4,
+    const int S,
+    const int Q_H) {
+
+  return t_attn_weights[ (q_h * S * C4) + (s * C4) + c4];
+
+}
+
+void store_attn_weights_softmax_c4(
+    const f16vec4 out_texel,
+    const int c4,
+    const int s,
+    const int q_h,
+    const int C4,
+    const int S,
+    const int Q_H) {
+
+  t_attn_weights_softmax[ (q_h * S * C4) + (s * C4) + c4] = out_texel;
+
+}
+
+#extension GL_EXT_control_flow_attributes : require
+
+shared float16_t shared_max[64];
+shared float16_t shared_exp_sum[64];
+
+void softmax_attn_weights_row(
+    const int worker_id,
+    const int s,
+    const int q_h,
+    const int context_len,
+    const int attn_S,
+    const int Q_H) {
+  const int context_texel_len = ( ( (context_len) + 3) >> 2);
+
+  const int context_len_aligned_down = context_len - ( (context_len) & 3);
+  const int C4_limit = ( (context_len_aligned_down) >> 2);
+
+  const float16_t neg_inf = float16_t(uintBitsToFloat(0xff800000));
+              float16_t local_max = neg_inf;
+
+  for (int c4 = worker_id; c4 < C4_limit; c4 += 64) {
+                    f16vec4 in_texel = load_attn_weights_c4(
+        c4, s, q_h, context_texel_len, attn_S, Q_H);
+
+    for (int comp = 0; comp < 4; comp ++) {
+      local_max = max(local_max, float16_t(in_texel[comp]));
+    }
+  }
+  if (worker_id == 0) {
+    for (int c4 = C4_limit; c4 < context_texel_len; ++ c4) {
+      const int c_base = ( (c4) << 2);
+                      f16vec4 in_texel = load_attn_weights_c4(
+          c4, s, q_h, context_texel_len, attn_S, Q_H);
+
+      [[unroll]] for (int comp = 0; comp < 4; comp ++) {
+        if (c_base + comp < context_len) {
+          local_max = max(local_max, float16_t(in_texel[comp]));
+        }
+      }
+    }
+  }
+
+  shared_max[worker_id] = local_max;
+
+  memoryBarrierShared();
+  barrier();
+
+  for (int i = 64 / 2; i > 0; i >>= 1) {
+    if (worker_id < i) {
+      shared_max[worker_id] = max(
+          shared_max[worker_id], shared_max[worker_id + i]);
+    }
+    memoryBarrierShared();
+    barrier();
+  }
+
+  const float16_t global_max = shared_max[0];
+
+  if (global_max == neg_inf) {
+    for (int c4 = worker_id; c4 < context_texel_len; c4 += 64) {
+      store_attn_weights_softmax_c4(
+               f16vec4(0), c4, s, q_h, context_texel_len, attn_S, Q_H);
+    }
+    return;
+  }
+
+              float16_t local_exp_sum = float16_t(0);
+
+  for (int c4 = worker_id; c4 < C4_limit; c4 += 64) {
+                    f16vec4 in_texel = load_attn_weights_c4(
+        c4, s, q_h, context_texel_len, attn_S, Q_H);
+
+    for (int comp = 0; comp < 4; comp ++) {
+      local_exp_sum += exp(float16_t(in_texel[comp]) - global_max);
+    }
+  }
+  if (worker_id == 0) {
+    for (int c4 = C4_limit; c4 < context_texel_len; ++ c4) {
+      const int c_base = ( (c4) << 2);
+                      f16vec4 in_texel = load_attn_weights_c4(
+          c4, s, q_h, context_texel_len, attn_S, Q_H);
+
+      [[unroll]] for (int comp = 0; comp < 4; comp ++) {
+        if (c_base + comp < context_len) {
+          local_exp_sum += exp(float16_t(in_texel[comp]) - global_max);
+        }
+      }
+    }
+  }
+
+  shared_exp_sum[worker_id] = local_exp_sum;
+
+  memoryBarrierShared();
+  barrier();
+
+  for (int i = 64 / 2; i > 0; i >>= 1) {
+    if (worker_id < i) {
+      shared_exp_sum[worker_id] = shared_exp_sum[worker_id] +
+          shared_exp_sum[worker_id + i];
+    }
+    memoryBarrierShared();
+    barrier();
+  }
+
+  local_exp_sum = shared_exp_sum[0];
+
+  for (int c4 = worker_id; c4 < C4_limit; c4 += 64) {
+                    f16vec4 in_texel = load_attn_weights_c4(
+        c4, s, q_h, context_texel_len, attn_S, Q_H);
+
+         f16vec4 out_texel;
+    [[unroll]] for (int comp = 0; comp < 4; comp ++) {
+      out_texel[comp] = float16_t(
+          exp(float16_t(in_texel[comp]) - global_max) / local_exp_sum);
+    }
+    store_attn_weights_softmax_c4(
+        out_texel, c4, s, q_h, context_texel_len, attn_S, Q_H);
+  }
+  if (worker_id == 0) {
+    for (int c4 = C4_limit; c4 < context_texel_len; ++ c4) {
+      const int c_base = ( (c4) << 2);
+                      f16vec4 in_texel = load_attn_weights_c4(
+          c4, s, q_h, context_texel_len, attn_S, Q_H);
+
+           f16vec4 out_texel = f16vec4(0);
+      [[unroll]] for (int comp = 0; comp < 4; comp ++) {
+        if (c_base + comp < context_len) {
+          out_texel[comp] = float16_t(
+              exp(float16_t(in_texel[comp]) - global_max) / local_exp_sum);
+        }
+      }
+      store_attn_weights_softmax_c4(
+          out_texel, c4, s, q_h, context_texel_len, attn_S, Q_H);
+    }
+  }
+}
+
+void main() {
+  const int worker_id = int(gl_LocalInvocationID.x);
+
+  const int s = int(gl_GlobalInvocationID.y);
+
+  const int q_h = int(gl_GlobalInvocationID.z);
+
+  const int Q_H = q_sizes.y;
+  const int S = q_sizes.z;
+
+  const int S_aligned = ( (S + 3) & - 4);
+
+  const int context_len = is_causal != 0 ? input_pos + S : k_sizes.z;
+
+  const int attn_S = S_aligned;
+
+  if (s >= S || q_h >= Q_H * q_sizes.w) {
+    return;
+  }
+
+  softmax_attn_weights_row(worker_id, s, q_h, context_len, attn_S, Q_H);
+}

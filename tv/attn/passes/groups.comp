@@ -1,0 +1,51 @@
+#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+#extension GL_KHR_shader_subgroup_clustered : enable
+#extension GL_KHR_shader_subgroup_shuffle : require
+#extension GL_KHR_shader_subgroup_shuffle_relative : require
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_shader_subgroup_extended_types_float16 : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0) writeonly buffer To { float16_t to[]; };
+layout(set = 0, binding = 1) readonly buffer From { float16_t from[]; };
+
+// 0 if every operation gives what it should in a subgroup of 64
+float wrong() {
+  const uint id = gl_SubgroupInvocationID;
+  const float me = float(id);
+  uint bad = 0;
+  bad += uint(subgroupAdd(me) != 2016.0);
+  bad += uint(subgroupMax(me) != 63.0) + uint(subgroupMin(-me) != -63.0);
+  bad += uint(subgroupMax(f16vec2(me, -me)) != f16vec2(63.0, 0.0));
+  bad += uint(subgroupMin(id + 5u) != 5u) + uint(subgroupMin(int(id) - 5) != -5);
+  bad += uint(subgroupInclusiveAdd(id) != id * (id + 1u) / 2u);
+  bad += uint(subgroupExclusiveAdd(vec2(me, 1.0)) != vec2(id * max(id, 1u) - id * (id + 1u) / 2u, me));
+  bad += uint(subgroupExclusiveMax(me) != (id == 0u ? -1.0 / 0.0 : me - 1.0));
+  bad += uint(subgroupBroadcast(id, 7u) != 7u) + uint(subgroupBroadcastFirst(id + 3u) != 3u);
+  bad += uint(subgroupShuffle(id, 63u - id) != 63u - id) + uint(subgroupShuffleXor(id, 21u) != (id ^ 21u));
+  const uint up = subgroupShuffleUp(id, 1u), down = subgroupShuffleDown(id, 1u); // undefined at one end
+  if (id > 0u) bad += uint(up != id - 1u);
+  if (id < 63u) bad += uint(down != id + 1u);
+  // and what else kernels use
+  bad += uint(clamp(me, 3.0, 9.0) != min(max(me, 3.0), 9.0)) + uint(clamp(int(id) - 5, -1, 2) != min(max(int(id) - 5, -1), 2));
+  bad += uint(mix(me, 10.0, 0.5) != 0.5 * me + 5.0) + uint(any(lessThan(vec2(me), vec2(0.0))));
+  // glslc gives what it computes from the lane RelaxedPrecision
+  const int q = int(gl_SubgroupInvocationID) - 5;
+  const uint row = gl_SubgroupInvocationID % 16u, part = gl_SubgroupInvocationID / 16u;
+  uint most = row == 3u ? row : part;
+  for (uint k = row; k < 20u; ++k) {
+    most = max(most, k);
+  }
+  bad += uint(most != 19u) + uint(abs(q) != (id < 5u ? 5 - int(id) : int(id) - 5));
+  bad += uint(subgroupShuffleXor(row + 16u * part, 1u) != (id ^ 1u));
+  return float(bad);
+}
+
+void main() {
+  const float off = wrong();
+  const uint i = gl_GlobalInvocationID.x;
+  // a softmax does not notice a number that is added to all
+  to[i] = from[i] * float16_t(1.0 + off * float(1u + (i & 7u)));
+}

@@ -28,6 +28,8 @@ mod dec {
 
 const WORKGROUP_SIZE: u32 = 25;
 const SUBGROUP_LOCAL_INVOCATION_ID: u32 = 41;
+/// SubgroupSize, NumSubgroups, SubgroupId
+const SUBGROUPS: [u32; 3] = [36, 38, 40];
 /// The one configuration the host admits (SdpaCoopmat.cpp:66-72): 16x16x16, fp16 in, fp32 out.
 const MMA: u32 = 16;
 /// maxComputeSharedMemorySize that every Vulkan device has.
@@ -40,9 +42,12 @@ pub struct Rules {
     pub shared: u32,
     /// Integer arithmetic with RelaxedPrecision, where every number fits in 16 bits (`exec.rs` looks).
     pub relaxed: bool,
+    /// Any kernel of `tv attn --passes`: also the memory model GLSL450 with shared memory, where a barrier alone makes
+    /// writes visible, and sums of matrices in fp16.
+    pub passes: bool,
 }
 impl Rules {
-    pub const HOST: Rules = Rules { shared: SHARED_BYTES, relaxed: false };
+    pub const HOST: Rules = Rules { shared: SHARED_BYTES, relaxed: false, passes: false };
 }
 
 /// maxComputeWorkGroupInvocations of the devices this is for; the host asks for 32 and 64.
@@ -52,6 +57,14 @@ const INVOCATIONS: u64 = 1024;
 const ARITHMETIC: [u16; 10] = [
     op::I_ADD, op::I_SUB, op::I_MUL, op::U_DIV, op::U_MOD, op::SHIFT_LEFT_LOGICAL, op::SHIFT_RIGHT_LOGICAL, op::BITWISE_AND, op::BITWISE_OR, op::BITWISE_XOR,
 ];
+
+/// And what else `Rules::passes` allows: glslc marks everything that it computes from gl_SubgroupInvocationID.
+const MORE: [u16; 13] = [
+    op::S_DIV, op::S_REM, op::S_MOD, op::S_NEGATE, op::SHIFT_RIGHT_ARITHMETIC, op::BITCAST, op::SELECT, op::PHI, op::EXT_INST, op::COPY_OBJECT,
+    op::COMPOSITE_CONSTRUCT, op::COMPOSITE_EXTRACT, op::VECTOR_SHUFFLE,
+];
+/// The operations over a subgroup that move or add numbers.
+const GROUPS: std::ops::RangeInclusive<u16> = 337..=364;
 
 pub struct Iface {
     /// Work group size of the module itself, with the specialization constants of the host. The
@@ -82,7 +95,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
     match m.memory_model() {
         (0, 3) => {}
         // The rules for shared memory and barriers are those of the Vulkan memory model.
-        (0, 1) if !shared => {}
+        (0, 1) if !shared || rules.passes => {}
         (a, b) => return Err(format!("addressing model {a}, memory model {b}{}", if shared { " with shared memory or barriers" } else { "" })),
     }
     for i in of(op::EXT_INST_IMPORT) {
@@ -129,7 +142,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
                 local = Some(<[u32; 3]>::try_from(v).map_err(|_| "WorkgroupSize is not a vector of 3")?);
             }
             dec::BUILT_IN => {}
-            // 16 bits are enough for a subgroup id; anything else may lose bits.
+            // 16 bits are enough for the numbers of subgroups and lanes; anything else may lose bits.
             dec::RELAXED_PRECISION => {
                 let d = m.inst(id);
                 let var = if d.op == op::LOAD { d.w[2] } else { id };
@@ -137,9 +150,10 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
                     Ty::Vec { e, .. } => matches!(p.ty(*e), Ty::Int { .. }),
                     t => matches!(t, Ty::Int { .. }),
                 };
-                if rules.relaxed && ARITHMETIC.contains(&d.op) && integer(d.w[0]) {
+                let known = rules.relaxed && ARITHMETIC.contains(&d.op) || rules.passes && (MORE.contains(&d.op) || GROUPS.contains(&d.op));
+                if known && integer(d.w[0]) {
                     relaxed.insert(id);
-                } else if !builtin(var, SUBGROUP_LOCAL_INVOCATION_ID) {
+                } else if !(builtin(var, SUBGROUP_LOCAL_INVOCATION_ID) || rules.passes && SUBGROUPS.iter().any(|b| builtin(var, *b))) {
                     return Err(format!("RelaxedPrecision of %{id}"));
                 }
             }
@@ -172,7 +186,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
     };
     for i in of(op::COOPERATIVE_MATRIX_MUL_ADD_KHR) {
         let w = [width(i.w[2])?, width(i.w[3])?, width(i.w[4])?, width(i.w[1])?];
-        if w != [16, 16, 32, 32] {
+        if w != [16, 16, 32, 32] && !(rules.passes && w == [16; 4]) {
             return Err(format!("coopMatMulAdd of fp{} x fp{} + fp{} to fp{}, the host admits fp16 x fp16 + fp32 to fp32 only", w[0], w[1], w[2], w[3]));
         }
     }
@@ -197,8 +211,9 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
         let Ty::Ptr { t, .. } = *p.ty(i.w[0]) else { return Err("variable without pointer type".into()) };
         if class == sc::WORKGROUP {
             let Ty::Arr { e, len } = p.ty(t) else { return Err(format!("shared variable %{id} is not an array")) };
-            let n = if let Ty::Vec { n, .. } = p.ty(*e) { *n } else { 1 };
-            bytes = bytes.saturating_add(p.const_u32(*len)?.saturating_mul(4 * n));
+            let (n, e) = if let Ty::Vec { n, e } = p.ty(*e) { (*n, *e) } else { (1, *e) };
+            let one = if matches!(p.ty(e), Ty::Float { w: 16 }) { 2 } else { 4 };
+            bytes = bytes.saturating_add(p.const_u32(*len)?.saturating_mul(one * n));
         }
         if !matches!(class, sc::STORAGE_BUFFER | sc::UNIFORM) {
             continue;

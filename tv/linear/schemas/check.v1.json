@@ -621,12 +621,15 @@
           "const": "attention"
         },
         "interface": {
-          "const": "sdpa_coopmat_prefill"
+          "enum": [
+            "sdpa_coopmat_prefill",
+            "passes"
+          ]
         },
         "head_dim": {
           "type": "integer",
-          "minimum": 16,
-          "multipleOf": 16
+          "minimum": 4,
+          "multipleOf": 4
         },
         "rows": {
           "type": "integer",
@@ -649,8 +652,23 @@
           "minimum": 1
         },
         "sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "type": [
+            "string",
+            "array"
+          ],
+          "pattern": "^[0-9a-f]{64}$",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "largest_error": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
         },
         "verdict": {
           "$ref": "#/$defs/verdict"
@@ -711,6 +729,9 @@
               "holds"
             ],
             "properties": {
+              "pass": {
+                "type": "string"
+              },
               "label": {
                 "type": "integer"
               },
@@ -739,7 +760,10 @@
                 "type": "null"
               },
               "sha256": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "array"
+                ]
               }
             }
           }

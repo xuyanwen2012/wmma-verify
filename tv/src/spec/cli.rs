@@ -72,9 +72,13 @@ pub fn validate(module: &[u8]) -> Result<(), String> {
 /// Read a module. An error is a reason for UNKNOWN: the file is not a valid module or uses something the
 /// parser does not know. `check` validates it again with the constants of the question.
 pub fn load(path: &Path) -> Result<Module, String> {
+    load_with(path, false)
+}
+
+pub fn load_with(path: &Path, groups: bool) -> Result<Module, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     validate(&bytes)?;
-    guarded(|| Module::parse(&bytes)).and_then(|r| r)
+    guarded(|| Module::parse_with(&bytes, groups)).and_then(|r| r)
 }
 
 pub fn report(a: &Answer) -> String {
