@@ -220,11 +220,12 @@ fn loops_of(m: &Module) -> Vec<Loop> {
 const MAX_STEPS: u32 = 1 << 20;
 const MAX_GROUP_OPS: u32 = 1 << 15;
 
-/// The same number in 16 bits, signed or not.
-fn fits16<F>(v: &Val<F>) -> bool {
+/// The same number in 16 bits: below 2^15 also where nobody says whether it has a sign. The condition of a select is no number.
+fn fits16<F>(v: &Val<F>, signed: bool) -> bool {
     match v {
-        Val::I(x) => *x < 1 << 15,
-        Val::C(xs) => xs.iter().all(fits16),
+        Val::I(x) => *x < 1 << 15 || signed && *x as i32 >= -(1 << 15),
+        Val::C(xs) => xs.iter().all(|x| fits16(x, signed)),
+        Val::B(_) | Val::Undef => true,
         _ => false,
     }
 }
@@ -545,6 +546,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                         let pw = &m.insts[k].w;
                         let v = pw[2..].chunks(2).find(|c| c[1] == inv.prev)
                             .ok_or_else(|| format!("OpPhi %{} without the edge from %{}", pw[1], inv.prev))?[0];
+                        self.relaxed(pw[1], &inv.env[v as usize], &[v], &inv.env, k)?;
                         new.push((pw[1], inv.env[v as usize].clone()));
                         self.cov[k] = true;
                         k += 1;
@@ -607,9 +609,13 @@ impl<'a, D: Dom> Exec<'a, D> {
                         return Ok(());
                     }
                     let v = self.pure(i, &inv.env).map_err(|e| format!("{e}, {}", self.at(pc)))?;
-                    if self.face.relaxed.contains(&w[1]) && !(fits16(&v) && w[2..].iter().all(|x| fits16(&inv.env[*x as usize]))) {
-                        return Err(format!("an integer with RelaxedPrecision that may not fit in 16 bits, {}", self.at(pc)));
-                    }
+                    let from = match i.op {
+                        op::EXT_INST => &w[4..],
+                        op::COMPOSITE_EXTRACT => &w[2..3],
+                        op::VECTOR_SHUFFLE => &w[2..4],
+                        _ => &w[2..],
+                    };
+                    self.relaxed(w[1], &v, from, &inv.env, pc)?;
                     inv.env[w[1] as usize] = v;
                 }
             }
@@ -1116,8 +1122,29 @@ impl<'a, D: Dom> Exec<'a, D> {
                 invs.iter_mut().for_each(|x| x.env[w[1] as usize] = v.clone());
             }
         }
+        if (GROUP_BROADCAST..=GROUP_LAST).contains(&i.op) {
+            for v in invs.iter() {
+                self.relaxed(w[1], &v.env[w[1] as usize], if i.op >= GROUP_FIRST { &w[4..5] } else { &w[3..4] }, &v.env, pc)?;
+            }
+        }
         invs.iter_mut().for_each(|v| v.pc += 1);
         Ok(())
+    }
+
+    /// Refuses an instruction with RelaxedPrecision whose result, or an operand in `from`, may lose bits.
+    fn relaxed(&self, id: Id, v: &Val<D::F>, from: &[Id], env: &[Val<D::F>], pc: usize) -> R<()> {
+        if !self.face.relaxed.contains(&id) {
+            return Ok(());
+        }
+        let signed = |id: Id| {
+            let t = self.m.inst(id).result_type().map(|t| self.ty(t));
+            let t = if let Some(Ty::Vec { e, .. }) = t { Some(self.ty(*e)) } else { t };
+            matches!(t, Some(Ty::Int { signed: true, .. }))
+        };
+        if fits16(v, signed(id)) && from.iter().all(|x| fits16(&env[*x as usize], signed(*x))) {
+            return Ok(());
+        }
+        Err(format!("an integer with RelaxedPrecision that may not fit in 16 bits, {}", self.at(pc)))
     }
 
     /// A value of another invocation of the subgroup, which is the work group. Undefined if there is no such invocation.
@@ -1407,6 +1434,15 @@ impl<'a, D: Dom> Exec<'a, D> {
                         lift2(&p, g(6), &mut |x, y| match (x, y) {
                             (Val::F(x), Val::F(y)) => Ok(Val::F(self.d.add(*x, *y))),
                             _ => Err("fma of non-floats".into()),
+                        })?
+                    }
+                    // FAbs, SAbs
+                    4 | 5 => {
+                        let zero = self.d.konst(0.0);
+                        lift1(g(4), &mut |x| match x {
+                            Val::F(f) if n == 4 => { let less = self.d.sub(zero, *f); Ok(Val::F(self.d.max(*f, less))) }
+                            Val::I(k) if n == 5 => Ok(Val::I((*k as i32).wrapping_abs() as u32)),
+                            _ => Err("abs of another operand".into()),
                         })?
                     }
                     // FClamp and NClamp, UClamp, SClamp: the smaller of the upper limit and the larger of the other two

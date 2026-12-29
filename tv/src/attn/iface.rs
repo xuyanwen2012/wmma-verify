@@ -56,6 +56,14 @@ const ARITHMETIC: [u16; 10] = [
     op::I_ADD, op::I_SUB, op::I_MUL, op::U_DIV, op::U_MOD, op::SHIFT_LEFT_LOGICAL, op::SHIFT_RIGHT_LOGICAL, op::BITWISE_AND, op::BITWISE_OR, op::BITWISE_XOR,
 ];
 
+/// And what else `Rules::passes` allows: glslc marks everything that it computes from gl_SubgroupInvocationID.
+const MORE: [u16; 13] = [
+    op::S_DIV, op::S_REM, op::S_MOD, op::S_NEGATE, op::SHIFT_RIGHT_ARITHMETIC, op::BITCAST, op::SELECT, op::PHI, op::EXT_INST, op::COPY_OBJECT,
+    op::COMPOSITE_CONSTRUCT, op::COMPOSITE_EXTRACT, op::VECTOR_SHUFFLE,
+];
+/// The operations over a subgroup that move or add numbers.
+const GROUPS: std::ops::RangeInclusive<u16> = 337..=364;
+
 pub struct Iface {
     /// Work group size of the module itself, with the specialization constants of the host. The
     /// host's own size only decides how many work groups are dispatched.
@@ -140,7 +148,8 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
                     Ty::Vec { e, .. } => matches!(p.ty(*e), Ty::Int { .. }),
                     t => matches!(t, Ty::Int { .. }),
                 };
-                if rules.relaxed && ARITHMETIC.contains(&d.op) && integer(d.w[0]) {
+                let known = rules.relaxed && ARITHMETIC.contains(&d.op) || rules.passes && (MORE.contains(&d.op) || GROUPS.contains(&d.op));
+                if known && integer(d.w[0]) {
                     relaxed.insert(id);
                 } else if !builtin(var, SUBGROUP_LOCAL_INVOCATION_ID) {
                     return Err(format!("RelaxedPrecision of %{id}"));
