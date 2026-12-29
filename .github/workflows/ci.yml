@@ -63,7 +63,7 @@ jobs:
           - { name: tv item7, dir: tv, args: --test item7 }
           - { name: tv spec, dir: tv, args: --test spec }
           - { name: tv conv2d and host, dir: tv, args: --test conv2d --test host }
-          - { name: tv attn, dir: tv, args: --test attn --test attn_foreign }
+          - { name: tv attn, dir: tv, args: --test attn --test attn_foreign --test attn_passes }
           - { name: isa, dir: isa, args: "" }
           - { name: probes without a GPU, dir: probes, args: "" }
     steps:

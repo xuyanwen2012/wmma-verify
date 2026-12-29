@@ -156,6 +156,8 @@ struct Shared<F> {
     comps: u32,
     len: u32,
     float: bool,
+    /// An array of fp16: each element is a word of its own here, because Vulkan makes it a memory location of its own.
+    half: bool,
     words: Vec<Val<F>>,
     cells: Vec<Cell>,
     /// Bit h: half h of the word was written.
@@ -230,6 +232,16 @@ fn fits16<F>(v: &Val<F>) -> bool {
 /// First agent number of cooperative instances.
 const COOP: u32 = 1 << 20;
 
+/// OpGroupNonUniformIAdd to OpGroupNonUniformLogicalXor.
+const GROUP_FIRST: u16 = 349;
+const GROUP_LAST: u16 = 364;
+const GROUP_I_ADD: u16 = 349;
+const GROUP_F_ADD: u16 = 350;
+const GROUP_F_MIN: u16 = 355;
+const GROUP_S_MAX: u16 = 356;
+const GROUP_U_MAX: u16 = 357;
+const GROUP_F_MAX: u16 = 358;
+
 pub struct Exec<'a, D: Dom> {
     m: &'a Module,
     p: &'a Prog<'a>,
@@ -263,6 +275,10 @@ pub struct Exec<'a, D: Dom> {
     coop_pc: Vec<u32>,
     weak: bool,
     has_membar: bool,
+    /// The GLSL450 memory model: shared memory is coherent, so a barrier alone makes writes visible.
+    implicit: bool,
+    /// Work groups of the dispatch, for the built-in.
+    pub groups: [u32; 3],
     pub barriers: u64,
 }
 
@@ -345,7 +361,7 @@ impl<'a, D: Dom> Exec<'a, D> {
             m, p, d, bufs: HashMap::new(), ubos: HashMap::new(), find,
             cov: vec![false; m.insts.len()], consts, types, labels, loops: loops_of(m), is_coop, is_half, vars, var_ids, start, face, one_sg,
             wg: [0; 3], wg_no: 0, sh: HashMap::new(), iv: 0, coop_n: 0, coop_pc: Vec::new(),
-            weak: false, has_membar, barriers: 0,
+            weak: false, has_membar, implicit: m.memory_model().1 == 1, groups: [0; 3], barriers: 0,
         })
     }
 
@@ -390,16 +406,17 @@ impl<'a, D: Dom> Exec<'a, D> {
                 Ty::Vec { e, n } => (*n, self.p.ty(*e)),
                 x => (1, x),
             };
+            let half = matches!(scalar, Ty::Float { w: 16 });
             let float = match scalar {
-                Ty::Float { w: 32 } => true,
+                Ty::Float { w: 16 | 32 } => true,
                 Ty::Int { w: 32, .. } => false,
                 x => return Err(format!("shared array of {x:?}")),
             };
-            let ty = if float { ["float", "vec"] } else { ["uint", "uvec"] };
+            let ty = if half { ["float16_t", "f16vec"] } else if float { ["float", "vec"] } else { ["uint", "uvec"] };
             let ty = if comps == 1 { ty[0].to_string() } else { format!("{}{comps}", ty[1]) };
             let n = (len * comps) as usize;
             self.sh.insert(*id, Shared {
-                name: format!("shared {ty}[{len}] %{id}"), comps, len, float,
+                name: format!("shared {ty}[{len}] %{id}"), comps, len, float, half,
                 words: vec![Val::H2(bad, bad); n],
                 cells: vec![Cell { w: NO_ACC, r1: NO_ACC, r2: NO_ACC }; n],
                 mask: vec![0; n],
@@ -434,6 +451,10 @@ impl<'a, D: Dom> Exec<'a, D> {
                             27 => v3(lid),
                             28 => v3([wg[0] * l[0] + lid[0], wg[1] * l[1] + lid[1], wg[2] * l[2] + lid[2]]),
                             41 if self.one_sg => Val::I(sg[i as usize]),
+                            36 if self.one_sg => Val::I(n),
+                            38 if self.one_sg => Val::I(1),
+                            40 if self.one_sg => Val::I(0),
+                            24 if self.groups[0] > 0 => v3(self.groups),
                             29 => Val::I(i),
                             _ => return Err(format!("built-in {b} is not supported")),
                         };
@@ -534,7 +555,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                     inv.done = true;
                     return Ok(());
                 }
-                op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL | op::COOPERATIVE_MATRIX_LOAD_KHR
+                op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL | GROUP_FIRST..=GROUP_LAST | op::COOPERATIVE_MATRIX_LOAD_KHR
                 | op::COOPERATIVE_MATRIX_STORE_KHR | op::COOPERATIVE_MATRIX_MUL_ADD_KHR => return Ok(()),
                 op::ACCESS_CHAIN | op::IN_BOUNDS_ACCESS_CHAIN => {
                     let Ty::Ptr { t, .. } = *self.ty(w[0]) else { return Err("access chain type".into()) };
@@ -591,7 +612,7 @@ impl<'a, D: Dom> Exec<'a, D> {
     /// Whether memory operands give NonPrivatePointer and availability (write) or visibility
     /// (read) at a scope that covers the work group.
     fn synced(&self, ops: &[u32], write: bool) -> R<bool> {
-        let Some(&mask) = ops.first() else { return Ok(false) };
+        let Some(&mask) = ops.first() else { return Ok(self.implicit) };
         // Nontemporal, MakePointerAvailable, MakePointerVisible, NonPrivatePointer
         if mask & !0x3c != 0 {
             return Err(format!("memory operands {mask:#x}"));
@@ -607,7 +628,7 @@ impl<'a, D: Dom> Exec<'a, D> {
             }
         }
         ok &= need;
-        Ok(ok)
+        Ok(ok || self.implicit)
     }
 
     // ---- memory ----
@@ -629,6 +650,11 @@ impl<'a, D: Dom> Exec<'a, D> {
             }
             sc::UNIFORM => {
                 let u = self.ubos.get(&binding).ok_or_else(|| format!("uniform buffer {binding} is not bound"))?;
+                if let ([0], Ty::Vec { n, .. }) = (path, self.p.ty(q.ty)) {
+                    let at = self.face.offset[&q.var] as usize / 4;
+                    let v = u.get(at..at + *n as usize).ok_or_else(|| format!("read past the end of uniform buffer {binding}"))?;
+                    return Ok(Val::C(Rc::new(v.iter().map(|x| Val::I(*x)).collect())));
+                }
                 let i = match path {
                     [0] if matches!(self.p.ty(q.ty), Ty::Int { .. }) => 0,
                     [0, i] => *i,
@@ -925,7 +951,7 @@ impl<'a, D: Dom> Exec<'a, D> {
         let w = &i.w;
         // Operands every invocation must agree on.
         let same: Vec<Id> = match i.op {
-            op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL => vec![],
+            op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL | GROUP_FIRST..=GROUP_LAST => vec![],
             op::COOPERATIVE_MATRIX_LOAD_KHR => w[2..].iter().take(3).copied().collect(),
             op::COOPERATIVE_MATRIX_STORE_KHR => w.iter().take(4).copied().collect(),
             op::COOPERATIVE_MATRIX_MUL_ADD_KHR => w[2..5].to_vec(),
@@ -978,6 +1004,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 let r = if i.op == op::GROUP_NON_UNIFORM_ANY { any } else { all };
                 invs.iter_mut().for_each(|v| v.env[w[1] as usize] = Val::B(r));
             }
+            GROUP_FIRST..=GROUP_LAST => self.reduce(i, invs).map_err(|e| format!("{e}, {}", self.at(pc)))?,
             op::COOPERATIVE_MATRIX_LOAD_KHR => {
                 let q = self.ptr(&invs[0], w[2])?;
                 let (r, c, bits) = coop_dims(self.p, w[0])?;
@@ -1057,7 +1084,10 @@ impl<'a, D: Dom> Exec<'a, D> {
                 if a.n != b.m || c.m != a.m || c.n != b.n {
                     return Err("coopMatMulAdd shapes".into());
                 }
-                let e = self.d.muladd(&a.e, &b.e, &c.e, (a.m, a.n, b.n));
+                let mut e = self.d.muladd(&a.e, &b.e, &c.e, (a.m, a.n, b.n));
+                if coop_dims(self.p, w[0])?.2 == 16 {
+                    e.iter_mut().for_each(|x| *x = self.d.to16(*x));
+                }
                 let v = Val::M(Rc::new(Mat { m: a.m, n: b.n, e }));
                 invs.iter_mut().for_each(|x| x.env[w[1] as usize] = v.clone());
             }
@@ -1068,6 +1098,39 @@ impl<'a, D: Dom> Exec<'a, D> {
         }
         invs.iter_mut().for_each(|v| v.pc += 1);
         Ok(())
+    }
+
+    /// Reductions over the subgroup, which is the work group. The sum is made in the order of the invocations.
+    fn reduce(&mut self, i: &Inst, invs: &mut [Inv<D::F>]) -> R<()> {
+        let w = &i.w;
+        if !self.one_sg || self.p.const_u32(w[2])? != 3 || w.get(3) != Some(&0) || w.len() != 5 {
+            return Err("only reductions over the subgroup are supported, in a work group that is one subgroup".into());
+        }
+        let half = self.is_half[w[0] as usize];
+        let mut sum = invs[0].env[w[4] as usize].clone();
+        for v in &invs[1..] {
+            sum = lift2(&sum, &v.env[w[4] as usize], &mut |x, y| Ok(match (i.op, x, y) {
+                (GROUP_F_ADD, Val::F(x), Val::F(y)) => {
+                    let r = self.d.add(*x, *y);
+                    Val::F(if half { self.d.to16(r) } else { r })
+                }
+                (GROUP_F_MAX, Val::F(x), Val::F(y)) => Val::F(self.d.max(*x, *y)),
+                (GROUP_F_MIN, Val::F(x), Val::F(y)) => Val::F(self.min(*x, *y)),
+                (GROUP_I_ADD, Val::I(x), Val::I(y)) => Val::I(x.wrapping_add(*y)),
+                (GROUP_U_MAX, Val::I(x), Val::I(y)) => Val::I(*x.max(y)),
+                (GROUP_S_MAX, Val::I(x), Val::I(y)) => Val::I((*x as i32).max(*y as i32) as u32),
+                _ => return Err("this reduction is not supported".into()),
+            }))?;
+        }
+        invs.iter_mut().for_each(|v| v.env[w[1] as usize] = sum.clone());
+        Ok(())
+    }
+
+    fn min(&mut self, x: D::F, y: D::F) -> D::F {
+        let zero = self.d.konst(0.0);
+        let (x, y) = (self.d.sub(zero, x), self.d.sub(zero, y));
+        let m = self.d.max(x, y);
+        self.d.sub(zero, m)
     }
 
     fn instance(&mut self, pc: usize) -> u32 {
@@ -1094,6 +1157,9 @@ impl<'a, D: Dom> Exec<'a, D> {
         let Some(Val::I(stride)) = stride.map(|s| &env[*s as usize]) else { return Err("coopmat access without a stride".into()) };
         let elt = size_of(self.p, q.ty)? as u64;
         let (s, _, _) = self.var(q.var);
+        if s == sc::WORKGROUP && self.sh[&q.var].half {
+            return Err("a cooperative matrix in a shared array of fp16: use uint or uvec4, with packFloat2x16".into());
+        }
         let base = match (s, &q.path[..q.n as usize]) {
             (sc::WORKGROUP, [i]) => *i as u64 * elt,
             (sc::STORAGE_BUFFER, [0, i]) => self.buf_offset(q.var, write)? + *i as u64 * elt,
@@ -1180,6 +1246,43 @@ impl<'a, D: Dom> Exec<'a, D> {
                 let xs = w[4..].iter().map(|&k| x.iter().chain(y.iter()).nth(k as usize).cloned().unwrap_or(Val::Undef)).collect();
                 Val::C(Rc::new(xs))
             }
+            COMPOSITE_INSERT => {
+                fn put<F: Clone>(into: &mut Val<F>, x: &Val<F>, path: &[u32]) -> R<()> {
+                    let Some((k, rest)) = path.split_first() else {
+                        *into = x.clone();
+                        return Ok(());
+                    };
+                    let Val::C(xs) = into else { return Err("insert into a non-composite".into()) };
+                    put(Rc::make_mut(xs).get_mut(*k as usize).ok_or("insert index")?, x, rest)
+                }
+                let mut v = match g(3) {
+                    Val::Undef => blank(self.p, w[0])?,
+                    v => v.clone(),
+                };
+                put(&mut v, g(2), &w[4..])?;
+                v
+            }
+            VECTOR_EXTRACT_DYNAMIC => {
+                let (Val::C(xs), Val::I(k)) = (g(2), g(3)) else { return Err("extract from a non-vector".into()) };
+                xs.get(*k as usize).ok_or("a component that the vector does not have")?.clone()
+            }
+            F_NEGATE => {
+                let zero = self.d.konst(0.0);
+                lift1(g(2), &mut |x| match x {
+                    Val::F(f) => Ok(Val::F(self.d.sub(zero, *f))),
+                    _ => Err("negation of a non-float".into()),
+                })?
+            }
+            DOT => {
+                let (Val::C(x), Val::C(y)) = (g(2), g(3)) else { return Err("dot of non-vectors".into()) };
+                let mut sum = self.d.konst(0.0);
+                for (x, y) in x.iter().zip(y.iter()) {
+                    let (Val::F(x), Val::F(y)) = (x, y) else { return Err("dot of non-floats".into()) };
+                    let p = self.d.mul(*x, *y);
+                    sum = self.d.add(sum, p);
+                }
+                Val::F(if to16 { self.d.to16(sum) } else { sum })
+            }
             BITCAST => self.bitcast(w[0], &g(2).clone())?,
             SELECT => match (g(2), g(3), g(4)) {
                 (Val::B(c), x, y) => if *c { x.clone() } else { y.clone() },
@@ -1197,6 +1300,26 @@ impl<'a, D: Dom> Exec<'a, D> {
                 let n = w[3];
                 let v = match n {
                     27 => lift1(g(4), &mut |x| match x { Val::F(f) => Ok(Val::F(self.d.exp(*f))), _ => Err("exp of a non-float".into()) })?,
+                    50 => {
+                        let p = lift2(g(4), g(5), &mut |x, y| match (x, y) {
+                            (Val::F(x), Val::F(y)) => Ok(Val::F(self.d.mul(*x, *y))),
+                            _ => Err("fma of non-floats".into()),
+                        })?;
+                        lift2(&p, g(6), &mut |x, y| match (x, y) {
+                            (Val::F(x), Val::F(y)) => Ok(Val::F(self.d.add(*x, *y))),
+                            _ => Err("fma of non-floats".into()),
+                        })?
+                    }
+                    // packHalf2x16, unpackHalf2x16
+                    58 => {
+                        let Val::C(xs) = g(4) else { return Err("packHalf2x16 of a non-vector".into()) };
+                        let (Val::F(a), Val::F(b)) = (&xs[0], &xs[1]) else { return Err("packHalf2x16 of non-floats".into()) };
+                        Val::H2(self.d.to16(*a), self.d.to16(*b))
+                    }
+                    62 => {
+                        let h = self.halves(&g(4).clone())?;
+                        Val::C(Rc::new(vec![Val::F(h.0), Val::F(h.1)]))
+                    }
                     38 | 39 | 41 | 42 | 37 | 40 | 79 | 80 => lift2(g(4), g(5), &mut |x, y| Ok(match (x, y) {
                         (Val::I(x), Val::I(y)) => Val::I(match n {
                             38 => *x.min(y),
@@ -1206,6 +1329,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                             _ => return Err("float min / max of integers".into()),
                         }),
                         (Val::F(x), Val::F(y)) if matches!(n, 40 | 80) => Val::F(self.d.max(*x, *y)),
+                        (Val::F(x), Val::F(y)) if matches!(n, 37 | 79) => Val::F(self.min(*x, *y)),
                         _ => return Err(format!("extended instruction {n} on these operands")),
                     }))?,
                     _ => return Err(format!("extended instruction {n} is not supported")),
@@ -1339,6 +1463,10 @@ fn int_op<F>(o: u16, x: u32, y: u32) -> R<Val<F>> {
         U_DIV | U_MOD if y == 0 => return Err("integer division by zero".into()),
         U_DIV => Val::I(x / y),
         U_MOD => Val::I(x % y),
+        S_DIV | S_REM | S_MOD if y == 0 || (sx, sy) == (i32::MIN, -1) => return Err("integer division by zero, or that overflows".into()),
+        S_DIV => Val::I((sx / sy) as u32),
+        S_REM => Val::I((sx % sy) as u32),
+        S_MOD => Val::I(((sx % sy + sy) % sy) as u32),
         SHIFT_LEFT_LOGICAL | SHIFT_RIGHT_LOGICAL | SHIFT_RIGHT_ARITHMETIC if y >= 32 => return Err("shift by 32 or more".into()),
         SHIFT_LEFT_LOGICAL => Val::I(x << y),
         SHIFT_RIGHT_LOGICAL => Val::I(x >> y),

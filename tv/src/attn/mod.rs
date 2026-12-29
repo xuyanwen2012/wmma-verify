@@ -10,6 +10,7 @@ pub mod dom;
 pub mod exec;
 pub mod foreign;
 pub mod iface;
+pub mod passes;
 pub mod special;
 
 use std::collections::HashMap;
@@ -47,7 +48,7 @@ impl Case {
     pub fn cap(&self) -> usize {
         self.cmax.next_multiple_of(self.align)
     }
-    fn kv_of(&self, h: usize) -> usize {
+    pub(super) fn kv_of(&self, h: usize) -> usize {
         h * self.kvh / self.h
     }
     /// The orders of `orders` that this case has: `Alone` only for rows of a tile. `ORDERS` stands
@@ -858,6 +859,9 @@ Default modules: tv/attn_variants.txt (format there); --variant replaces its pre
 
 /// Exit code: 0 all ACCEPT, 1 a REJECT, 3 no REJECT but an UNKNOWN, 2 usage.
 pub fn main(a: &[String]) -> i32 {
+    if a.iter().any(|x| x == "--passes") {
+        return passes::main(&a[1..]);
+    }
     if a.iter().any(|x| x == "--kernel") {
         return foreign::main(&a[1..]);
     }

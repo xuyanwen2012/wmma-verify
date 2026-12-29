@@ -1,0 +1,5 @@
+# D 64, 21 rows behind a context of 10, two heads of Q for one of K and V. Files are relative to this one.
+layer small 64 21 2 1 10 40
+pass scores scores.spv 64 1,1,2 weights_a,q,k,q_sizes,kv_sizes,input_pos
+pass softmax softmax.spv 64 1,21,2 weights_b,weights_a,q_sizes,kv_sizes,input_pos
+pass output output.spv 64 2,1,2 output,weights_b,v,q_sizes,kv_sizes,input_pos

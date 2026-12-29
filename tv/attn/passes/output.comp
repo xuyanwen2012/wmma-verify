@@ -1,0 +1,454 @@
+#version 450 core
+// Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+// BSD-style license of ExecuTorch, see LICENSE there. One file made from several by tools/flatten.py.
+
+
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+layout(std430) buffer;
+
+int safe_idx(const ivec4 v, const int idx) {
+  if (idx == 0) return v.x;
+  if (idx == 1) return v.y;
+  if (idx == 2) return v.z;
+  return v.w;
+}
+
+uint safe_idx(const uvec4 v, const int idx) {
+  if (idx == 0) return v.x;
+  if (idx == 1) return v.y;
+  if (idx == 2) return v.z;
+  return v.w;
+}
+
+int safe_idx(const ivec3 v, const int idx) {
+  if (idx == 0) return v.x;
+  if (idx == 1) return v.y;
+  return v.z;
+}
+
+void safe_set(inout ivec4 v, const int idx, const int val) {
+  if (idx == 0) { v.x = val; }
+  else if (idx == 1) { v.y = val; }
+  else if (idx == 2) { v.z = val; }
+  else { v.w = val; }
+}
+
+int sign_extend_8bit(const int val) {
+  if ( (val & 0x80) != 0) {
+    return val | (~ 0xFF);
+  }
+  return val;
+}
+
+int extract_8bit_from_packed_int_le(const int packed, const int i) {
+
+  int byte = sign_extend_8bit(packed >> (8 * i) & 0xFF);
+  return byte;
+}
+
+ivec4 unpack_int8x4(const int packed) {
+  return ivec4(
+    bitfieldExtract(packed, 0, 8),
+    bitfieldExtract(packed, 8, 8),
+    bitfieldExtract(packed, 16, 8),
+    bitfieldExtract(packed, 24, 8));
+}
+
+int pack_4xqint_into_int32(
+    const int val0,
+    const int val1,
+    const int val2,
+    const int val3) {
+  int packed = (val0 & 0xFF) | ( (val1 & 0xFF) << 8) | ( (val2 & 0xFF) << 16) |
+      ( (val3 & 0xFF) << 24);
+
+  return packed;
+}
+
+int pack_into_int32(const ivec4 quant_vals) {
+  int packed = ( (quant_vals[0] & 0xFF) << 0) | ( (quant_vals[1] & 0xFF) << 8) |
+      ( (quant_vals[2] & 0xFF) << 16) | ( (quant_vals[3] & 0xFF) << 24);
+
+  return packed;
+}
+
+vec4 unpack_and_dequantize(
+    const int packed_int8_vals,
+    const float scale,
+    const int zp) {
+  ivec4 unpacked = unpack_int8x4(packed_int8_vals);
+  return vec4(unpacked - zp) * scale;
+}
+
+int quantize_and_pack(const vec4 vals, const float inv_scale, const int zp) {
+  ivec4 quantized = ivec4(round(vals * inv_scale) + zp);
+  quantized = clamp(quantized, - 128, 127);
+  return pack_into_int32(quantized);
+}
+
+int dotPacked4x8Acc_fallback(const int a, const int b, const int acc) {
+  const vec4 fa = vec4(unpack_int8x4(a));
+  const vec4 fb = vec4(unpack_int8x4(b));
+  return acc + int(dot(fa, fb));
+}
+
+layout(set = 0, binding = 0) buffer highp restrict writeonly t_outputBuffer {
+    f16vec4 t_output[];
+};
+
+layout(set = 0, binding = 1) buffer highp restrict readonly t_attn_weightsBuffer {
+    f16vec4 t_attn_weights[];
+};
+
+layout(set = 0, binding = 2) buffer highp restrict readonly t_vBuffer {
+    f16vec4 t_v[];
+};
+
+layout(set = 0, binding = 3) uniform highp restrict readonly q_sizes_UBO {
+  ivec4 q_sizes;
+};
+
+layout(set = 0, binding = 4) uniform highp restrict readonly v_sizes_UBO {
+  ivec4 v_sizes;
+};
+
+layout(set = 0, binding = 5) uniform highp restrict readonly input_pos_UBO {
+  int input_pos;
+};
+
+layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
+layout(constant_id = 5) const int is_causal = 1;
+
+#extension GL_EXT_control_flow_attributes : require
+
+#extension GL_EXT_control_flow_attributes : require
+
+struct FPInputTile {
+                            f16vec4 data[4][1];
+};
+
+                          f16vec4 load_attn_weight_c4(
+    const int c4,
+    const int s,
+    const int q_h,
+    const int C4,
+    const int S,
+    const int Q_H) {
+
+  return t_attn_weights[ (q_h * S * C4) + (s * C4) + c4];
+
+}
+
+void load_attn_weight_tile_no_checks(
+    out FPInputTile tile,
+    const int c4_start,
+    const int s_start,
+    const int q_h,
+    const int C4,
+    const int S,
+    const int Q_H) {
+  [[unroll]] for (int s = 0; s < 4; ++ s) {
+    [[unroll]] for (int c4 = 0; c4 < 1; ++ c4) {
+      tile.data[s][c4] =
+          load_attn_weight_c4(c4_start + c4, s_start + s, q_h, C4, S, Q_H);
+    }
+  }
+}
+
+void load_attn_weight_tile_with_checks(
+    out FPInputTile tile,
+    const int c4_start,
+    const int s_start,
+    const int q_h,
+    const int C4,
+    const int S,
+    const int Q_H) {
+  [[unroll]] for (int s = 0; s < 4; ++ s) {
+    [[unroll]] for (int c4 = 0; c4 < 1; ++ c4) {
+      if (c4_start + c4 < C4 && s_start + s < S) {
+        tile.data[s][c4] =
+            load_attn_weight_c4(c4_start + c4, s_start + s, q_h, C4, S, Q_H);
+      } else {
+        tile.data[s][c4] = f16vec4(0.0);
+      }
+    }
+  }
+}
+
+#extension GL_EXT_control_flow_attributes : require
+
+#extension GL_EXT_control_flow_attributes : require
+
+struct FPWeightTile {
+                             f16vec4 data[4][1];
+};
+
+                           f16vec4 load_v_cache_d4(
+    const int d4,
+    const int c,
+    const int kv_h,
+    const int D4,
+    const int C,
+    const int KV_H) {
+
+    return f16vec4(t_v[ (c * KV_H * D4) + (kv_h * D4) + d4]);
+
+}
+
+void load_v_cache_tile_no_checks(
+    out FPWeightTile tile,
+    const int d4_start,
+    const int c_start,
+    const int kv_h,
+    const int D4,
+    const int context_len,
+    const int C,
+    const int KV_H) {
+  [[unroll]] for (int c = 0; c < 4; ++ c) {
+    [[unroll]] for (int d4 = 0; d4 < 1; ++ d4) {
+      tile.data[c][d4] =
+          load_v_cache_d4(d4_start + d4, c_start + c, kv_h, D4, C, KV_H);
+    }
+  }
+}
+
+void load_v_cache_tile_with_checks(
+    out FPWeightTile tile,
+    const int d4_start,
+    const int c_start,
+    const int kv_h,
+    const int D4,
+    const int context_len,
+    const int C,
+    const int KV_H) {
+  [[unroll]] for (int c = 0; c < 4; ++ c) {
+    [[unroll]] for (int d4 = 0; d4 < 1; ++ d4) {
+      if (d4_start + d4 < D4 && c_start + c < context_len) {
+        tile.data[c][d4] =
+            load_v_cache_d4(d4_start + d4, c_start + c, kv_h, D4, C, KV_H);
+      } else {
+        tile.data[c][d4] = f16vec4(0.0);
+      }
+    }
+  }
+}
+
+#extension GL_EXT_control_flow_attributes : require
+
+int extract_4bit_from_packed_int_le(const int packed, const int col) {
+
+  int val = packed >> (4 * col) & 0xF;
+  return val;
+}
+
+int extract_4bit_from_packed_uint_le(const uint packed, const int col) {
+
+  int val = int(packed >> (4 * col)) & 0xF;
+  return val;
+}
+
+#extension GL_EXT_control_flow_attributes : require
+
+struct FPOutTile {
+                             f16vec4 data[4][1];
+};
+
+void initialize(out FPOutTile out_tile) {
+  [[unroll]] for (int m = 0; m < 4; ++ m) {
+    [[unroll]] for (int n4 = 0; n4 < 1; ++ n4) {
+      out_tile.data[m][n4] = f16vec4(0);
+    }
+  }
+}
+
+#extension GL_EXT_control_flow_attributes : require
+
+struct FPPerOutChannelParams {
+       f16vec4 data[1];
+};
+
+void fp_accumulate_with_fp_weight(
+    inout FPOutTile accum,
+    FPInputTile in_tile,
+    FPWeightTile w_tile) {
+  [[unroll]] for (int m = 0; m < 4; ++ m) {
+    [[unroll]] for (int n4 = 0; n4 < 1; ++ n4) {
+      [[unroll]] for (int k4 = 0; k4 < 1; ++ k4) {
+        accum.data[m][n4] =
+
+                                     fma(f16vec4(in_tile.data[m][k4][0]), (w_tile.data[ ( (k4) << 2)][n4]), accum.data[m][n4]);
+
+        accum.data[m][n4] =
+
+                                     fma(f16vec4(in_tile.data[m][k4][1]), (w_tile.data[ ( (k4) << 2) + 1][n4]), accum.data[m][n4]);
+
+        accum.data[m][n4] =
+
+                                     fma(f16vec4(in_tile.data[m][k4][2]), (w_tile.data[ ( (k4) << 2) + 2][n4]), accum.data[m][n4]);
+
+        accum.data[m][n4] =
+
+                                     fma(f16vec4(in_tile.data[m][k4][3]), (w_tile.data[ ( (k4) << 2) + 3][n4]), accum.data[m][n4]);
+      }
+    }
+  }
+}
+
+void fp_accumulate_with_fp_weight_folded(
+    inout FPOutTile accum,
+    const FPInputTile in_tile,
+    const FPWeightTile w_tile) {
+  [[unroll]] for (int m = 0; m < 4; ++ m) {
+    [[unroll]] for (int n4 = 0; n4 < 1; ++ n4) {
+      [[unroll]] for (int k4 = 0; k4 < 1; ++ k4) {
+                                   f16vec4 t =
+                                       f16vec4(in_tile.data[m][k4][0]) *
+                                                       (w_tile.data[ ( (k4) << 2)][n4]);
+        [[unroll]] for (int k = 1; k < 4; ++ k) {
+          t += f16vec4(in_tile.data[m][k4][k]) *
+                                                             (w_tile.data[ ( (k4) << 2) + k][n4]);
+        }
+        accum.data[m][n4] += t.wzyx;
+      }
+    }
+  }
+}
+
+void apply_weight_scales(
+    inout FPOutTile tile,
+    const FPPerOutChannelParams scales) {
+  [[unroll]] for (int m = 0; m < 4; ++ m) {
+    [[unroll]] for (int n4 = 0; n4 < 1; ++ n4) {
+      tile.data[m][n4] = tile.data[m][n4] * scales.data[n4];
+    }
+  }
+}
+
+void apply_weight_scales_and_biases(
+    inout FPOutTile tile,
+    const FPPerOutChannelParams scales,
+    const FPPerOutChannelParams bias) {
+  [[unroll]] for (int m = 0; m < 4; ++ m) {
+    [[unroll]] for (int n4 = 0; n4 < 1; ++ n4) {
+      tile.data[m][n4] = tile.data[m][n4] * scales.data[n4] + bias.data[n4];
+    }
+  }
+}
+
+void add_bias_to_out_tile(
+    inout FPOutTile tile,
+    const FPPerOutChannelParams bias) {
+  [[unroll]] for (int m = 0; m < 4; ++ m) {
+    [[unroll]] for (int n4 = 0; n4 < 1; ++ n4) {
+      tile.data[m][n4] = tile.data[m][n4] + bias.data[n4];
+    }
+  }
+}
+
+void accumulate_out_tile_with_out_tile(
+    inout FPOutTile accum,
+    const FPOutTile other) {
+  [[unroll]] for (int m = 0; m < 4; ++ m) {
+    [[unroll]] for (int n4 = 0; n4 < 1; ++ n4) {
+      accum.data[m][n4] = accum.data[m][n4] + other.data[m][n4];
+    }
+  }
+}
+
+#extension GL_EXT_control_flow_attributes : require
+
+void store_out_d4(
+    const f16vec4 out_texel,
+    const int d4,
+    const int q_h,
+    const int s,
+    const int D4,
+    const int Q_H,
+    const int S) {
+
+    t_output[ (s * Q_H * D4) + (q_h * D4) + d4] = f16vec4(out_texel);
+
+}
+
+void store_sdpa_out_tile_with_checks(
+    const FPOutTile tile,
+    const int d4_start,
+    const int s_start,
+    const int q_h,
+    const int D4,
+    const int S,
+    const int Q_H) {
+  [[unroll]] for (int s = 0; s < 4; ++ s) {
+    [[unroll]] for (int d4 = 0; d4 < 1; ++ d4) {
+      if (d4_start + d4 < D4 && s_start + s < S) {
+        store_out_d4(
+            tile.data[s][d4], d4_start + d4, q_h, s_start + s, D4, Q_H, S);
+      }
+    }
+  }
+}
+
+void main() {
+  const int tile_idx_x = int(gl_GlobalInvocationID.x);
+  const int tile_idx_y = int(gl_GlobalInvocationID.y);
+
+  const int q_h = int(gl_GlobalInvocationID.z);
+
+  const int d = tile_idx_x * 4;
+  const int d4 = ( (d) >> 2);
+
+  const int s = tile_idx_y * 4;
+
+  const int D = q_sizes.x;
+  const int Q_H = q_sizes.y;
+  const int S = q_sizes.z;
+
+  const int KV_H = v_sizes.y;
+  const int C = v_sizes.z;
+
+  const int D4 = ( ( (D) + 3) >> 2);
+  const int S_aligned = ( (S + 3) & - 4);
+
+  const int context_len = is_causal != 0 ? input_pos + S : C;
+
+  const int context_texel_len = ( ( (context_len) + 3) >> 2);
+
+  int kv_h = q_h;
+  if (KV_H < Q_H) {
+    kv_h = q_h / (Q_H / KV_H);
+  }
+
+  if (d4 >= D4 || s >= S || q_h >= Q_H * q_sizes.w) {
+    return;
+  }
+
+  FPOutTile out_tile;
+  initialize(out_tile);
+
+  FPInputTile attn_weight_tile;
+  FPWeightTile w_tile;
+
+  const int attn_S = S_aligned;
+
+  const int context_len_aligned_down = context_len - ( (context_len) & 3);
+  const int C4_limit = ( (context_len_aligned_down) >> 2);
+
+  for (int c4 = 0; c4 < C4_limit; c4 ++) {
+    const int c = ( (c4) << 2);
+    load_attn_weight_tile_no_checks(
+        attn_weight_tile, c4, s, q_h, context_texel_len, attn_S, Q_H);
+    load_v_cache_tile_no_checks(w_tile, d4, c, kv_h, D4, context_len, C, KV_H);
+    fp_accumulate_with_fp_weight(out_tile, attn_weight_tile, w_tile);
+  }
+  for (int c4 = C4_limit; c4 < context_texel_len; c4 ++) {
+    const int c = ( (c4) << 2);
+    load_attn_weight_tile_with_checks(
+        attn_weight_tile, c4, s, q_h, context_texel_len, attn_S, Q_H);
+    load_v_cache_tile_with_checks(w_tile, d4, c, kv_h, D4, context_len, C, KV_H);
+    fp_accumulate_with_fp_weight(out_tile, attn_weight_tile, w_tile);
+  }
+
+  store_sdpa_out_tile_with_checks(out_tile, d4, s, q_h, D4, S, Q_H);
+}

@@ -59,7 +59,7 @@ impl Custom {
         spec.extend(self.more.iter().map(|&(i, v)| (i, SpecVal::Raw(v))));
         Variant {
             name: "kernel".into(), head_dim, tile_m: self.tile[0], tile_n: self.tile[1],
-            subgroup: self.sg, local: self.local, rules: Rules { shared: self.shared, relaxed: true }, spec,
+            subgroup: self.sg, local: self.local, rules: Rules { shared: self.shared, relaxed: true, passes: false }, spec,
         }
     }
 }
