@@ -104,6 +104,9 @@ ExecuTorch's shader packs the weight first, in the storage that the host chooses
 A layer in the JSON has the numbers of the line (`kernel`, `stride`, `padding`, `dilation`, `input` and `output` are `[height, width]`), `interface`
 and `weight_storage`. A fault is in the shader `pack` or `conv2d`. `numberings_run` is 1 if nothing in the kernel depends on the subgroups, else 3.
 
+A kernel that reads or writes single elements of a cooperative matrix (`m[i]`) runs with two orders of the elements, because Vulkan does not say which ones an
+invocation holds. One that is right only for the first is a `reject` whose text begins with "it depends on which elements", even if the driver at hand uses that order.
+
 **Layers to choose**: more input channels than one step of the loop over them takes, so that a barrier in the loop runs; sizes that do not fill the last
 work group; a stride and a padding; `res=sub`, because `add` and `mul` do not show a wrong sign or operator for it; an activation. The files
 `shapes_pw.txt` and `shapes_direct.txt` in `tv/conv2d/kernel` do this for tiles of 32 x 32.

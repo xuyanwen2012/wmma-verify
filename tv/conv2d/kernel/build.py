@@ -17,6 +17,8 @@ KINDS = {
     "pw-block-order": ["BLOCK_ORDER"],
     "pw-no-barrier": ["NO_BARRIER"],
     "pw-sub-is-add": ["SUB_IS_ADD"],
+    "pw-elements": ["ELEMENTS"],
+    "pw-row-major": ["ROW_MAJOR"],
     "direct-right": ["DIRECT"],
     "direct-half": ["DIRECT", "SUM=float16_t"],
     "direct-no-padding": ["DIRECT", "NO_PADDING"],

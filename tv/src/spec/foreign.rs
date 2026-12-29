@@ -7,10 +7,11 @@
 //! 4 residual, 5 scale (texture2d of one row). An operand that the epilogue does not have is another tensor. Without a
 //! bias a tensor of zeros is bound. The rest depends on the kernel (`Route`).
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
 
-use super::exec::{self, Buf, BufWrite, Dispatch, Iface, Img, Prog, SgMap, Spec};
+use super::exec::{self, Buf, BufWrite, Dispatch, Elems, Iface, Img, Prog, SgMap, Spec};
 use super::sym::{atom, Atoms, Params, E, PAR, S};
 use super::host::tally;
 use super::*;
@@ -384,18 +385,33 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
     drop(prog);
     let seen = Mutex::new((vec![false; q.conv.insts.len()], false, false));
     let r = every_numbering(st, maps, true, &mut |st, map| {
-        let t1 = Instant::now();
-        let d = Dispatch { groups, sg_size: Some(q.custom.sg), sg_map: map, elems: Default::default() };
-        let mut gs = run_all(q.conv, &spec, &io, d, q.threads, [0; 3], &|m, _, g: &mut GroupOut<(u64, u32)>| {
-            compare_group(m, &at, &l.epi, &[], g);
-            let mut s = seen.lock().unwrap();
-            s.0.iter_mut().zip(&m.seen).for_each(|(a, b)| *a |= b);
-            s.1 |= m.ar.halved;
-            s.2 |= m.ar.sampled;
-        })?;
-        tally(st, &gs, t1);
-        st.texels = gs.iter().map(|g| g.data.len() as u64).sum();
-        conclude(&s, &[groups], &mut gs)
+        let elements = AtomicBool::new(false);
+        let mut one = |elems| {
+            let t1 = Instant::now();
+            let d = Dispatch { groups, sg_size: Some(q.custom.sg), sg_map: map, elems };
+            let mut gs = run_all(q.conv, &spec, &io, d, q.threads, [0; 3], &|m, _, g: &mut GroupOut<(u64, u32)>| {
+                compare_group(m, &at, &l.epi, &[], g);
+                let mut s = seen.lock().unwrap();
+                s.0.iter_mut().zip(&m.seen).for_each(|(a, b)| *a |= b);
+                s.1 |= m.ar.halved;
+                s.2 |= m.ar.sampled;
+                elements.fetch_or(m.elements, Ordering::Relaxed);
+            })?;
+            tally(st, &gs, t1);
+            st.texels = gs.iter().map(|g| g.data.len() as u64).sum();
+            conclude(&s, &[groups], &mut gs)
+        };
+        let first = one(Elems::Rows)?;
+        if !matches!(first, Verdict::Accept) || !elements.load(Ordering::Relaxed) {
+            return Ok(first);
+        }
+        // Vulkan does not say which elements of a matrix an invocation holds, so the kernel has to be right for another way too
+        const OPEN: &str = "it depends on which elements of a cooperative matrix each invocation holds, and Vulkan leaves that to the device. With another order: ";
+        Ok(match one(Elems::Columns).map_err(|e| format!("{OPEN}{e}"))? {
+            Verdict::Reject(v) => Verdict::Reject(v.into_iter().map(|v| Violation { text: format!("{OPEN}{}", v.text), ..v }).collect()),
+            Verdict::Unknown(e) => Verdict::Unknown(format!("{OPEN}{e}")),
+            Verdict::Accept => Verdict::Accept,
+        })
     });
     let (ran, halved, sampled) = seen.into_inner().unwrap();
     (st.halved, st.sampled) = (halved, sampled);
