@@ -109,13 +109,34 @@ struct Way {
     elems: Elems,
     /// Bytes behind the end of the buffers that `.length()` counts.
     spare: u64,
+    /// The error of functions and divisions (`Exec::off`).
+    off: f64,
 }
 const SPARE: u64 = 1 << 16;
+/// 16 ULP of fp32 or less.
+const OFF: f64 = 1.0 / (1 << 19) as f64;
+const WAYS: [Way; 5] = [
+    Way { elems: Elems::Rows, spare: 0, off: 0.0 },
+    Way { elems: Elems::Scattered, spare: 0, off: 0.0 },
+    Way { elems: Elems::Rows, spare: SPARE, off: 0.0 },
+    Way { elems: Elems::Rows, spare: 0, off: OFF },
+    Way { elems: Elems::Rows, spare: 0, off: -OFF },
+];
 
-/// The output of all passes, and what was found on the way. `cov` gets the instructions that ran, for each pass, and `apart`
-/// whether one of them read or wrote single elements of a cooperative matrix.
+/// Whether the first way showed that the others may differ.
+#[derive(Default)]
+struct Sees {
+    /// Single elements of a cooperative matrix were read or written.
+    apart: bool,
+    /// `Exec::inexact`, `Exec::whole`
+    inexact: bool,
+    whole: bool,
+}
+
+/// The output of all passes, and what was found on the way. `cov` gets the instructions that ran, for each pass, and `sees`
+/// what else the ways of a device may change.
 #[allow(clippy::too_many_arguments)]
-fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, way: Way, cov: &mut [Vec<bool>], found: &mut Vec<(String, Findings)>, apart: &mut bool) -> Result<Buf<f32>, String> {
+fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, way: Way, cov: &mut [Vec<bool>], found: &mut Vec<(String, Findings)>, sees: &mut Sees) -> Result<Buf<f32>, String> {
     let d = c.v.head_dim;
     let scratch = c.h * up4(c.s) * up4(c.ctx());
     let mut bufs = HashMap::from([
@@ -136,6 +157,7 @@ fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, way: Way, co
         let mut dom = Ieee;
         let mut e = Exec::new(&p, &mut dom, &[], 0.0, pass.subgroup, rules).map_err(|e| format!("{}: {e}", pass.name))?;
         (e.groups, e.elems, e.spare) = (pass.groups, Some(way.elems), Some(way.spare));
+        (e.off, e.inexact) = (way.off, sees.inexact);
         for (at, name) in pass.bound.iter().enumerate() {
             match name.as_str() {
                 "q_sizes" => drop(e.ubos.insert(u(at), vec![u(d), u(c.h), u(c.s), 1])),
@@ -171,7 +193,9 @@ fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, way: Way, co
             cov[n] = vec![false; e.cov.len()];
         }
         cov[n].iter_mut().zip(&e.cov).for_each(|(a, b)| *a |= b);
-        *apart |= e.apart;
+        sees.apart |= e.apart;
+        sees.inexact |= e.inexact;
+        sees.whole |= e.whole;
         found.push((pass.name.clone(), std::mem::take(&mut e.find)));
         end.map_err(|e| format!("{}: {e}", pass.name))?;
     }
@@ -192,17 +216,19 @@ pub fn check(passes: &[Pass], c: &Case, shared: u32) -> Answer {
     let (mut cov, mut worst) = (vec![vec![]; passes.len()], 0.0f64);
     let lengths = passes.iter().any(|p| p.module.iter().flat_map(|m| &m.insts).any(|i| i.op == op::ARRAY_LENGTH));
     for input in INPUTS {
-        let mut apart = false;
-        for way in [Way { elems: Elems::Rows, spare: 0 }, Way { elems: Elems::Scattered, spare: 0 }, Way { elems: Elems::Rows, spare: SPARE }] {
-            if way.elems == Elems::Scattered && !apart || way.spare > 0 && !lengths {
+        let mut sees = Sees::default();
+        for way in WAYS {
+            if way.elems == Elems::Scattered && !sees.apart || way.spare > 0 && !lengths || way.off != 0.0 && !sees.whole {
                 continue;
             }
-            let Some(verdict) = one(passes, c, input, shared, way, &mut cov, &mut worst, &mut apart) else { continue };
+            let Some(verdict) = one(passes, c, input, shared, way, &mut cov, &mut worst, &mut sees) else { continue };
             let who = if way.elems == Elems::Scattered {
-                "it depends on which elements of a cooperative matrix each invocation holds, and Vulkan leaves that to the device. With another order: ".into()
+                "it depends on which elements of a cooperative matrix each invocation holds, or how many, and Vulkan leaves that to the device (loop to .length() and treat every element alike). With another order: ".into()
             } else if way.spare > 0 {
                 format!("buffers bound with {SPARE} bytes past their end, which .length() sees: ")
-            } else if apart {
+            } else if way.off != 0.0 {
+                "a float becomes a whole number, and with the error that Vulkan allows for functions such as log2 and for divisions it is another one: ".into()
+            } else if sees.apart {
                 "with the elements of a cooperative matrix held row by row, which Vulkan does not promise: ".into()
             } else {
                 String::new()
@@ -220,10 +246,10 @@ pub fn check(passes: &[Pass], c: &Case, shared: u32) -> Answer {
 
 /// One input. None: nothing is wrong. `worst` gets the largest difference to the definition.
 #[allow(clippy::too_many_arguments)]
-fn one(passes: &[Pass], c: &Case, input: Input, shared: u32, way: Way, cov: &mut [Vec<bool>], worst: &mut f64, apart: &mut bool) -> Option<Verdict> {
+fn one(passes: &[Pass], c: &Case, input: Input, shared: u32, way: Way, cov: &mut [Vec<bool>], worst: &mut f64, sees: &mut Sees) -> Option<Verdict> {
     let (inputs, mut found) = (input.make(c), vec![]);
     let copy = Inputs { q: inputs.q.clone(), k: inputs.k.clone(), v: inputs.v.clone(), scale: inputs.scale };
-    let out = guarded(|| run(passes, c, copy, shared, way, cov, &mut found, apart)).and_then(|r| r);
+    let out = guarded(|| run(passes, c, copy, shared, way, cov, &mut found, sees)).and_then(|r| r);
     let mut faults = vec![];
     for (pass, f) in &found {
         for (kind, x) in [(Kind::Race, &f.race), (Kind::Bounds, &f.bounds), (Kind::Ownership, &f.cover), (Kind::Value, &f.fault)] {

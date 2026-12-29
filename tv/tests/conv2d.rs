@@ -141,8 +141,10 @@ fn single_elements() {
     let ask = |name: &str| ask("elements", own(name), COOPMAT, &["--shapes", &layers("pw")]);
     let (code, t) = ask("pw-elements");
     assert!(code == 0 && count(&t, "\"verdict\": \"accept\"") == 6, "{t}");
-    let (code, t) = ask("pw-row-major");
-    assert!(code == 1 && count(&t, "\"verdict\": \"reject\"") == 6 && t.contains("which elements of a cooperative matrix each invocation holds"), "{t}");
+    for name in ["pw-row-major", "pw-counted"] {
+        let (code, t) = ask(name);
+        assert!(code == 1 && count(&t, "\"verdict\": \"reject\"") == 6 && t.contains("which elements of a cooperative matrix each invocation holds"), "{t}");
+    }
 }
 
 /// Wrong dispatches, and questions that have no answer.

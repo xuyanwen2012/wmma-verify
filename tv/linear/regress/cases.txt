@@ -39,7 +39,7 @@ past-grid-write | past-grid-write | pack | 4w 128 128 64 32 texture3d - | UNKNOW
 input-written | input-written | linear | 4w 129 128 96 32 texture3d - | REJECT | writes t_weight_scales, which is not an output | REJECT
 input-kept | input-kept | linear | 4w 129 128 96 32 texture3d - | REJECT | writes t_weight_scales, which is not an output | REJECT
 input-written-quant | input-written-quant | quant | 8da4w 128 64 128 32 buffer int8 | REJECT | writes t_input, which is not an output | REJECT
-input-written-coop | input-written-coop | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | a cooperative store of integers | UNKNOWN
+input-written-coop | input-written-coop | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | a cooperative store to a buffer that is not f16 elements of the output | UNKNOWN
 output-read | output-read | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | an output of the shader | UNKNOWN
 sums-added | sums-added | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | an output of the shader | UNKNOWN
 # barriers in different iterations of a loop, or not reached by all
@@ -104,7 +104,7 @@ relaxed-correction | relaxed-correction | linear | 8da4w 128 64 256 64 buffer in
 half-product | half-product | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | too large for 16-bit floats | ACCEPT
 half-product-control | half-product-control | linear | 8da4w 128 64 256 64 buffer int8 | ACCEPT |  | ACCEPT
 # (until item 14 the reason was: too large for 16-bit floats; the rule on fp16 sums and products sees it first)
-half-matrix-product | half-matrix-product | linear | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | in fp16, where the definition has fp32 | ACCEPT
+half-matrix-product | half-matrix-product | linear | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | may be too large for 16-bit floats | ACCEPT
 half-packed | half-packed | linear | 8da4w 128 64 256 64 buffer int8 | ACCEPT |  | ACCEPT
 round-half | round-half | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | is rounded in 16 bits | UNKNOWN
 # the quantization itself

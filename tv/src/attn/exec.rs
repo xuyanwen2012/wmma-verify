@@ -344,6 +344,12 @@ pub struct Exec<'a, D: Dom> {
     /// Bytes behind the end of each storage buffer that its length (OpArrayLength) includes, None: no length is given.
     /// Nothing may be there, so an access is a fault all the same.
     pub spare: Option<u64>,
+    /// How far the functions and divisions that Vulkan lets a device compute with an error are off, as a part of the
+    /// value: 0, or `OFF` with either sign.
+    pub off: f64,
+    /// One of these was computed; and after it a float was made a whole number, which such an error may change.
+    pub inexact: bool,
+    pub whole: bool,
     /// The size of the full subgroups that the work group consists of, if the host makes sure of them.
     sg_size: Option<u32>,
     // per work group
@@ -442,7 +448,7 @@ impl<'a, D: Dom> Exec<'a, D> {
         }
         Ok(Exec {
             m, p, d, bufs: HashMap::new(), ubos: HashMap::new(), find,
-            cov: vec![false; m.insts.len()], consts, types, labels, loops: loops_of(m), is_coop, is_half, vars, var_ids, start, face, sg_size, small, lay, elems: None, apart: false, spare: None,
+            cov: vec![false; m.insts.len()], consts, types, labels, loops: loops_of(m), is_coop, is_half, vars, var_ids, start, face, sg_size, small, lay, elems: None, apart: false, spare: None, off: 0.0, inexact: false, whole: false,
             wg: [0; 3], wg_no: 0, sh: HashMap::new(), iv: 0, coop_n: 0, coop_pc: Vec::new(),
             weak: false, has_membar, implicit: m.memory_model().1 == 1, groups: [0; 3], barriers: 0,
         })
@@ -1569,7 +1575,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                         *v = resize(v, bits, sign)?;
                     }
                 }
-                let one = match (groups::identity_f(o), groups::identity(o)) {
+                let one = match (groups::identity_f(o), groups::identity(o, small.map_or(32, |s| s.0))) {
                     (Some(x), _) => Val::F(self.d.konst(x)),
                     (_, Some(x)) if matches!(self.ty(e), Ty::Bool) => Val::B(x != 0),
                     // the largest or the smallest of a small type
@@ -1624,7 +1630,7 @@ impl<'a, D: Dom> Exec<'a, D> {
     // ---- single elements of cooperative matrices ----
 
     /// Elements that each invocation of a subgroup holds.
-    fn share(&mut self, t: Id) -> R<usize> {
+    fn share(&mut self, t: Id, lane: usize) -> R<usize> {
         let (r, c, _) = coop_dims(self.p, t)?;
         let s = self.sg_size.ok_or("a cooperative matrix without a subgroup size")? as usize;
         if self.elems.is_none() {
@@ -1634,13 +1640,15 @@ impl<'a, D: Dom> Exec<'a, D> {
             return Err(format!("single elements of a cooperative matrix of {r} x {c} in a subgroup of {s}"));
         }
         self.apart = true;
-        Ok(r * c / s)
+        Ok(groups::share((256 / s) as u32, lane as u32, s as u32, self.elems == Some(Elems::Scattered)) as usize)
     }
 
     /// The number, row by row, of element i of those that a lane holds.
-    fn element_of(&self, lane: usize, share: usize, i: usize) -> usize {
-        let at = lane * share + i;
-        if self.elems == Some(Elems::Rows) {
+    fn element_of(&self, lane: usize, i: usize) -> usize {
+        let s = self.sg_size.expect("`share` was asked");
+        let scattered = self.elems == Some(Elems::Scattered);
+        let at = groups::place(256 / s, lane as u32, s, scattered, i as u32) as usize;
+        if !scattered {
             return at;
         }
         // a permutation of 8 bits that keeps neither rows nor columns nor an order in them
@@ -1651,11 +1659,11 @@ impl<'a, D: Dom> Exec<'a, D> {
 
     /// The elements of a matrix that a lane holds.
     fn own(&mut self, lane: usize, m: &Val<D::F>, t: Id) -> R<Rc<Vec<D::F>>> {
-        let n = self.share(t)?;
+        let n = self.share(t, lane)?;
         Ok(match m {
             Val::Own(e) => e.clone(),
             Val::Undef => Rc::new(vec![self.d.bad(Bad::Unwritten); n]),
-            Val::M(m) => Rc::new((0..n).map(|i| m.e[self.element_of(lane, n, i)]).collect()),
+            Val::M(m) => Rc::new((0..n).map(|i| m.e[self.element_of(lane, i)]).collect()),
             _ => return Err("an element of something that is not a cooperative matrix".into()),
         })
     }
@@ -1689,7 +1697,7 @@ impl<'a, D: Dom> Exec<'a, D> {
         let w = &i.w;
         let coop = |x: &Self, id: Id| x.m.inst(id).result_type().filter(|t| x.is_coop[*t as usize]);
         let v = match i.op {
-            op::COOPERATIVE_MATRIX_LENGTH_KHR => Val::I(self.share(w[2])? as u32),
+            op::COOPERATIVE_MATRIX_LENGTH_KHR => Val::I(self.share(w[2], inv.lane)? as u32),
             op::COMPOSITE_EXTRACT if w.len() == 4 => {
                 let Some(t) = coop(self, w[2]) else { return Ok(false) };
                 self.read_element(inv.lane, &inv.env[w[2] as usize].clone(), t, w[3], pc, me)?
@@ -1713,7 +1721,7 @@ impl<'a, D: Dom> Exec<'a, D> {
         let mut e = vec![self.d.bad(Bad::Unwritten); m * n];
         for v in invs.iter() {
             for (i, x) in self.own(v.lane, &v.env[id as usize], t)?.iter().enumerate() {
-                e[self.element_of(v.lane, m * n / invs.len(), i)] = *x;
+                e[self.element_of(v.lane, i)] = *x;
             }
         }
         let whole = Val::M(Rc::new(Mat { m, n, e }));
@@ -1921,7 +1929,10 @@ impl<'a, D: Dom> Exec<'a, D> {
             EXT_INST => {
                 let n = w[3];
                 let v = match n {
-                    27 => lift1(g(4), &mut |x| { let f = self.fl(x, "exp of a non-float")?; Ok(Val::F(self.d.exp(f))) })?,
+                    27 => {
+                        let v = lift1(g(4), &mut |x| { let f = self.fl(x, "exp of a non-float")?; Ok(Val::F(self.d.exp(f))) })?;
+                        self.nudge(v, to16, |x, off| x * (1.0 + off))?
+                    }
                     50 => {
                         let p = self.arith(F_MUL, g(4), g(5))?;
                         self.arith(F_ADD, &p, g(6))?
@@ -1972,7 +1983,18 @@ impl<'a, D: Dom> Exec<'a, D> {
                     }
                     _ if D::BITS => {
                         let a = (4..w.len()).map(|k| self.view(i.op, Some(n), w[k], g(k))).collect::<R<Vec<_>>>()?;
-                        self.numeric(n, &a)?
+                        if matches!(n, 1..=3 | 8..=10) {
+                            self.whole |= self.inexact;
+                        }
+                        let v = self.numeric(n, &a)?;
+                        match n {
+                            // 2^-11, whatever the result
+                            13 | 14 => self.nudge(v, to16, |x, off| x + off.signum() / 2048.0)?,
+                            // 2^-21 where the result is close to 0
+                            28 | 30 => self.nudge(v, to16, |x, off| x + off * x.abs().max(0.25))?,
+                            21 | 26 | 29 | 31 | 32 => self.nudge(v, to16, |x, off| x * (1.0 + off))?,
+                            _ => v,
+                        }
                     }
                     _ => return Err(format!("extended instruction {n} is not supported")),
                 };
@@ -1980,11 +2002,15 @@ impl<'a, D: Dom> Exec<'a, D> {
             }
             F_CONVERT => if to16 { self.half(g(2))? } else { g(2).clone() },
             F_ADD | F_SUB | F_MUL | F_DIV => {
-                let v = self.arith(i.op, g(2), g(3))?;
+                let mut v = self.arith(i.op, g(2), g(3))?;
+                if i.op == F_DIV {
+                    v = self.nudge(v, to16, |x, off| x * (1.0 + off / 8.0))?;
+                }
                 if to16 { self.half(&v)? } else { v }
             }
             // x - y * floor(x / y), and with trunc
             F_MOD | F_REM if D::BITS => {
+                self.whole |= self.inexact;
                 let v = lift2(g(2), g(3), &mut |x, y| {
                     let (x, y) = (self.fl(x, "float arithmetic on other operands")?, self.fl(y, "float arithmetic on other operands")?);
                     let (Some(x), Some(y)) = (self.number(x), self.number(y)) else { return Ok(Val::F(self.d.bad(Bad::Unwritten))) };
@@ -2057,6 +2083,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 if to16 { self.half(&v)? } else { v }
             }
             CONVERT_F_TO_S | CONVERT_F_TO_U if D::BITS => {
+                self.whole |= self.inexact;
                 let (bits, _) = self.width(w[0]);
                 let signed = i.op == CONVERT_F_TO_S;
                 let v = lift1(g(2), &mut |x| {
@@ -2144,6 +2171,23 @@ impl<'a, D: Dom> Exec<'a, D> {
         self.d.bits(f).map(|b| f32::from_bits(b) as f64)
     }
 
+    /// The result of a function or division that a device may compute with an error of a few ULP ("Precision and Operation
+    /// of SPIR-V Instructions" in Vulkan), as `f` changes it: `Exec::off`. An error in fp16 is 2^10 times as large, which is 2 ULP there.
+    fn nudge(&mut self, v: Val<D::F>, half: bool, f: impl Fn(f64, f64) -> f64) -> R<Val<D::F>> {
+        self.inexact |= D::BITS;
+        if self.off == 0.0 {
+            return Ok(v);
+        }
+        let off = if half { self.off * 1024.0 } else { self.off };
+        lift1(&v, &mut |x| {
+            let y = self.fl(x, "a function without a float result")?;
+            Ok(match self.number(y) {
+                Some(y) if y.is_finite() => Val::F(self.d.konst(f(y, off))),
+                _ => x.clone(),
+            })
+        })
+    }
+
     /// Float arithmetic without the rounding to fp16.
     fn arith(&mut self, o: u16, x: &Val<D::F>, y: &Val<D::F>) -> R<Val<D::F>> {
         let what = "float arithmetic on other operands";
@@ -2158,7 +2202,8 @@ impl<'a, D: Dom> Exec<'a, D> {
         let round = |x: f64| x.round_ties_even();
         let one = |x: f64| -> Option<f64> {
             Some(match n {
-                1 | 2 => round(x), // the direction of a tie is left open by Round
+                1 if (x - x.trunc()).abs() == 0.5 => return None, // the direction of a tie is left open by Round
+                1 | 2 => round(x),
                 3 => x.trunc(),
                 6 => if x == 0.0 { 0.0 } else { x.signum() },
                 8 => x.floor(),

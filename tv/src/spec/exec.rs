@@ -1275,6 +1275,9 @@ impl<'m> Prog<'m> {
             }),
             // the bits above are a matter of `seen_as` and `fitted`
             U_CONVERT | S_CONVERT => Ok(a[0].clone()),
+            BIT_COUNT | BIT_REVERSE | BIT_FIELD_U_EXTRACT | BIT_FIELD_S_EXTRACT | BIT_FIELD_INSERT if !matches!(self.scalar(self.type_of(ids[0])?)?.0, T::Int) => {
+                unk("bits of an integer that has not 32, which Vulkan does not allow here")
+            }
             BIT_COUNT | BIT_REVERSE => lift1(&a[0], &mut |x| match x {
                 S::I(x) => Ok(S::I(if o == BIT_COUNT { x.count_ones() } else { x.reverse_bits() })),
                 S::U(_) => Ok(x),
@@ -2020,6 +2023,8 @@ pub enum Elems {
     #[default]
     Rows,
     Columns,
+    /// Columns, and some invocations hold more than others (`groups::share`).
+    Uneven,
 }
 
 /// Which invocations of the work group form a subgroup, and in which order. Vulkan relates neither to
@@ -2627,11 +2632,9 @@ impl<'p, 'm> Machine<'p, 'm> {
                 *v = lift1(v, &mut |x| extended(x, w))?;
             }
         }
-        let e = match (groups::identity(o), groups::identity_f(o)) {
+        let e = match (groups::identity(o, small.unwrap_or(32)), groups::identity_f(o)) {
             (_, Some(x)) => S::F(cst(x)),
             (Some(x), _) if matches!(p.scalar(t)?.0, T::Bool) => S::B(x != 0),
-            // the smallest and the largest signed number of the type
-            (Some(x), _) if signed => S::I((x as i32 >> (32 - small.unwrap_or(32))) as u32),
             (Some(x), _) => S::I(x),
             _ => return unk(name(o)),
         };
@@ -2955,7 +2958,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             }
             sc::FUNCTION | sc::PRIVATE => {
                 if let Some(i) = q.el {
-                    let (m, n) = (self.invs[k].mem[q.off as usize].clone(), self.share(q.mat)?);
+                    let (m, n) = (self.invs[k].mem[q.off as usize].clone(), self.share(k, q.mat)?);
                     self.elements = true;
                     let els = self.own_elements(k, &m, q.mat, n)?;
                     return Ok(V::S(S::F(els[i as usize])));
@@ -3075,7 +3078,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             sc::FUNCTION | sc::PRIVATE => {
                 if let Some(i) = q.el {
                     let V::S(x) = v else { return unk("store of a composite to a matrix element") };
-                    let (m, n) = (std::mem::replace(&mut self.invs[k].mem[q.off as usize], V::None), self.share(q.mat)?);
+                    let (m, n) = (std::mem::replace(&mut self.invs[k].mem[q.off as usize], V::None), self.share(k, q.mat)?);
                     self.elements = true;
                     let mut els = self.own_elements(k, &m, q.mat, n)?;
                     drop(m);
@@ -3214,7 +3217,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                 T::Vec(e, n) | T::Arr(e, n) => (*e, Some(*n)),
                 T::RtArr(e, _) => (*e, None),
                 T::Coop { comp, .. } if matches!(q.sc, sc::FUNCTION | sc::PRIVATE) => {
-                    let n = self.share(q.ty)?;
+                    let n = self.share(k, q.ty)?;
                     if i >= n {
                         if !q.bad {
                             let t = format!("invocation {}: {}: index {i} of a cooperative matrix with {n} elements per invocation", self.invs[k].lid, self.at(pc));
@@ -3267,10 +3270,13 @@ impl<'p, 'm> Machine<'p, 'm> {
     // ---- instructions
 
     /// Elements of a cooperative matrix each invocation holds (OpCooperativeMatrixLengthKHR).
-    fn share(&self, t: Id) -> R<u32> {
+    fn share(&self, k: usize, t: Id) -> R<u32> {
         let (rows, cols, _, _) = self.coop_ty(t)?;
         let (n, s) = (rows * cols, self.sg_size);
-        if n % s != 0 { unk("a cooperative matrix whose elements are not shared out evenly") } else { Ok(n / s) }
+        if n % s != 0 {
+            return unk("a cooperative matrix whose elements are not shared out evenly");
+        }
+        Ok(groups::share(n / s, self.invs[k].sg_id, s, self.d.elems == Elems::Uneven))
     }
 
     /// The elements of matrix `m` (of type `t`) that invocation `k` holds.
@@ -3305,6 +3311,11 @@ impl<'p, 'm> Machine<'p, 'm> {
             Elems::Rows => s * n + i,
             Elems::Columns => {
                 let c = i * self.sg_size + s;
+                c / rows + c % rows * cols
+            }
+            Elems::Uneven => {
+                let at = groups::place(n, s, self.sg_size, true, i);
+                let c = at % n * self.sg_size + at / n;
                 c / rows + c % rows * cols
             }
         })
@@ -4176,7 +4187,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     }
                     set = Some((w[1], V::Mat(id)));
                 }
-                op::COOPERATIVE_MATRIX_LENGTH_KHR => set = Some((w[1], V::S(S::I(self.share(w[2])?)))),
+                op::COOPERATIVE_MATRIX_LENGTH_KHR => set = Some((w[1], V::S(S::I(self.share(k, w[2])?)))),
                 op::COMPOSITE_CONSTRUCT => {
                     let v = match *p.ty(w[0])? {
                         T::Coop { rows, cols, .. } => {

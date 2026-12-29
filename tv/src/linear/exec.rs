@@ -1461,8 +1461,11 @@ impl<'m> Prog<'m> {
         let min = |ar: &mut Ar, x: S, y: S| -> R<S> { Ok(S::F(ar.f2(Op::Min, fl(x)?, fl(y)?)?)) };
         let max = |ar: &mut Ar, x: S, y: S| -> R<S> { Ok(S::F(ar.f2(Op::Max, fl(x)?, fl(y)?)?)) };
         match n {
-            // the direction of a tie is left open by Round (1); rounding is not judged here
-            1 | 2 => lift1(&a[0], &mut |x| Ok(S::F(ar.f1(Op::RoundEven, fl(x)?)?))),
+            // the direction of a tie is left open by Round (1); the rounding of data is not judged here
+            1 | 2 => lift1(&a[0], &mut |x| match fl(x)? {
+                E::C(b) if n == 1 && f64::from_bits(b).fract().abs() == 0.5 => unk("round() of a constant that ends in .5 (roundEven() has a direction)"),
+                e => Ok(S::F(ar.f1(Op::RoundEven, e)?)),
+            }),
             4 => lift1(&a[0], &mut |x| Ok(S::F(ar.f1(Op::Abs, fl(x)?)?))),
             8 => lift1(&a[0], &mut |x| Ok(S::F(ar.f1(Op::Floor, fl(x)?)?))),
             37 | 79 => lift2(&a[0], &a[1], &mut |x, y| min(ar, x, y)),
@@ -1647,11 +1650,11 @@ fn lift3(a: &V, b: &V, c: &V, f: &mut dyn FnMut(S, S, S) -> R<S>) -> R<V> {
 /// an integer.
 fn faulty(ar: &Ar, o: u16, a: &[V], bits: u32) -> R<Option<&'static str>> {
     use op::*;
-    let opaque = |s: S| matches!(s, S::U(u) | S::F(E::U(u)) if ar.behind_opaque(u).is_some());
+    let opaque = |s: S| if let S::U(u) | S::F(E::U(u)) = s { ar.behind_opaque(u) } else { None };
     let signed = matches!(o, S_DIV | S_REM | S_MOD);
     if matches!(o, CONVERT_F_TO_U | CONVERT_F_TO_S) {
-        if comps(&a[0])?.into_iter().any(opaque) {
-            return unk("a conversion to an integer of what the tool does not compute");
+        if let Some(t) = comps(&a[0])?.into_iter().find_map(opaque) {
+            return unk(format!("a conversion to an integer of what the tool does not compute: {t}"));
         }
         return Ok(comps(&a[0])?.iter().any(|x| matches!(x, S::U(_) | S::F(E::U(_)))).then_some("conversion of an undefined value"));
     }
@@ -1661,7 +1664,9 @@ fn faulty(ar: &Ar, o: u16, a: &[V], bits: u32) -> R<Option<&'static str>> {
     for (x, y) in comps(&a[0])?.into_iter().zip(comps(&a[1])?) {
         match (x, y) {
             (_, S::I(0)) => return Ok(Some("division by 0")),
-            _ if opaque(x) || opaque(y) => return unk("a division of what the tool does not compute"),
+            _ if opaque(x).or(opaque(y)).is_some() => {
+                return unk(format!("a division of what the tool does not compute: {}", opaque(x).or(opaque(y)).unwrap()));
+            }
             (_, S::U(_)) => return Ok(Some("division by an undefined value")),
             (S::I(x), S::I(0xffff_ffff)) if signed && x == (i32::MIN >> (32 - bits)) as u32 => return Ok(Some("a signed division that overflows")),
             (S::U(_), S::I(0xffff_ffff)) if signed => return Ok(Some("a signed division that overflows")),
@@ -2429,9 +2434,10 @@ impl<'p, 'm> Machine<'p, 'm> {
             if !vs.iter().any(|v| matches!(v, V::Own(_))) {
                 continue;
             }
-            let (ty, n) = (self.coop_ty(t)?, self.share(t)?);
+            let ty = self.coop_ty(t)?;
             let mut el = vec![ZERO; (ty.0 * ty.1) as usize];
             for (k, v) in of.iter().zip(&vs) {
+                let n = self.share(*k, t)?;
                 for (i, e) in self.own(*k, v, t, n)?.iter().enumerate() {
                     el[self.place(*k, t, i as u32)? as usize] = *e;
                 }
@@ -2454,10 +2460,13 @@ impl<'p, 'm> Machine<'p, 'm> {
     }
 
     /// Elements of a cooperative matrix each invocation holds (OpCooperativeMatrixLengthKHR).
-    fn share(&self, t: Id) -> R<u32> {
+    fn share(&self, k: usize, t: Id) -> R<u32> {
         let ty = self.coop_ty(t)?;
         let (n, s) = (ty.0 * ty.1, self.size);
-        if n % s != 0 { unk("a cooperative matrix whose elements are not shared out evenly") } else { Ok(n / s) }
+        if n % s != 0 {
+            return unk("a cooperative matrix whose elements are not shared out evenly");
+        }
+        Ok(groups::share(n / s, self.invs[k].sg_lid, s, self.d.elems == Elems::Scattered))
     }
     /// The `n` elements of the matrix `m` of type `t` that invocation k holds.
     fn own(&self, k: usize, m: &V, t: Id, n: u32) -> R<Rc<[E]>> {
@@ -2484,7 +2493,7 @@ impl<'p, 'm> Machine<'p, 'm> {
     fn place(&self, k: usize, t: Id, i: u32) -> R<u32> {
         let ty = self.coop_ty(t)?;
         let n = ty.0 * ty.1;
-        let at = self.invs[k].sg_lid * (n / self.size) + i;
+        let at = groups::place(n / self.size, self.invs[k].sg_lid, self.size, self.d.elems == Elems::Scattered, i);
         if self.d.elems == Elems::Rows {
             return Ok(at);
         }
@@ -2497,7 +2506,7 @@ impl<'p, 'm> Machine<'p, 'm> {
         Ok(x * 109 + 58 & 0xff)
     }
     fn read_element(&mut self, k: usize, m: &V, t: Id, i: u32) -> R<S> {
-        let n = self.share(t)?;
+        let n = self.share(k, t)?;
         if i >= n {
             let t = format!("invocation {}: element {i} of a cooperative matrix with {n} elements per invocation", self.invs[k].lid);
             self.violation(Kind::Bounds, t);
@@ -2507,7 +2516,7 @@ impl<'p, 'm> Machine<'p, 'm> {
         Ok(if self.coop_ty(t)?.4 { self.ar.whole(e)? } else { S::F(e) })
     }
     fn write_element(&mut self, k: usize, m: &V, t: Id, i: u32, x: S) -> R<V> {
-        let (n, ty) = (self.share(t)?, self.coop_ty(t)?);
+        let (n, ty) = (self.share(k, t)?, self.coop_ty(t)?);
         let mut els = self.own(k, m, t, n)?;
         if i >= n {
             let t = format!("invocation {}: element {i} of a cooperative matrix with {n} elements per invocation", self.invs[k].lid);
@@ -2694,7 +2703,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                 self.any_order(o, &values[r.clone()], &mades[r], w, pc)?;
             }
         }
-        let e = match (groups::identity(o), groups::identity_f(o)) {
+        let e = match (groups::identity(o, p.scalar(t)?.0.small().map_or(32, |x| x.0)), groups::identity_f(o)) {
             (_, Some(x)) => S::F(cst(x)),
             (Some(x), _) if matches!(p.scalar(t)?.0, T::Bool) => S::B(x != 0),
             (Some(x), _) => S::I(x),
@@ -2704,6 +2713,20 @@ impl<'p, 'm> Machine<'p, 'm> {
             T::Vec(_, n) => V::C(vec![V::S(e); *n as usize].into()),
             _ => V::S(e),
         };
+        // a small integer as the operation reads it, whatever the sign of its type
+        let mut viewed = values.to_vec();
+        if let Some((w, _)) = p.scalar(t)?.0.small() {
+            let up = 32 - w;
+            for v in &mut viewed {
+                *v = lift1(v, &mut |x| {
+                    Ok(match (x, o) {
+                        (S::I(x), GROUP_NON_UNIFORM_S_MIN | GROUP_NON_UNIFORM_S_MAX) => S::I(((x << up) as i32 >> up) as u32),
+                        (S::I(x), GROUP_NON_UNIFORM_U_MIN | GROUP_NON_UNIFORM_U_MAX) => S::I(x << up >> up),
+                        _ => x,
+                    })
+                })?;
+            }
+        }
         let ar = &mut self.ar;
         let mut add = |x: S, y: S| -> R<S> {
             Ok(match o {
@@ -2727,7 +2750,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                 },
             })
         };
-        let out = groups::fold(ranges, values, &mut || Ok(e.clone()), &mut |x, y| lift2(x, y, &mut add))?;
+        let out = groups::fold(ranges, &viewed, &mut || Ok(e.clone()), &mut |x, y| lift2(x, y, &mut add))?;
         if let (Some(w), GROUP_NON_UNIFORM_F_ADD | GROUP_NON_UNIFORM_F_MUL) = (width, o) {
             for v in &out {
                 if w == 16 {
@@ -3381,7 +3404,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                 T::Vec(e, n) | T::Arr(e, n) => (*e, Some(*n)),
                 T::RtArr(e, _) => (*e, None),
                 T::Coop { comp, .. } if matches!(q.sc, sc::FUNCTION | sc::PRIVATE) => {
-                    let n = self.share(q.ty)?;
+                    let n = self.share(k, q.ty)?;
                     if i >= n {
                         if !q.bad {
                             let t = format!("invocation {}: {}: index {i} of a cooperative matrix with {n} elements per invocation", self.invs[k].lid, self.at(pc));
@@ -4322,7 +4345,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     self.half_step(w[0], w[1], false, &[], &v, pc)?;
                     set = Some((w[1], v));
                 }
-                op::COOPERATIVE_MATRIX_LENGTH_KHR => set = Some((w[1], V::S(S::I(self.share(w[2])?)))),
+                op::COOPERATIVE_MATRIX_LENGTH_KHR => set = Some((w[1], V::S(S::I(self.share(k, w[2])?)))),
                 op::COMPOSITE_CONSTRUCT => {
                     let v = match *p.ty(w[0])? {
                         T::Coop { rows, cols, .. } => {

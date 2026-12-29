@@ -275,6 +275,11 @@ void main() {
 #ifdef ELEMENTS
           // each invocation moves the elements that it holds, whichever they are
           float16_t held[256];
+#ifdef COUNTED
+          // on a device where each holds as many
+          for (uint e = 0; e < 256 / gl_SubgroupSize; ++e) a[e] = -a[e];
+          for (uint e = 0; e < a.length(); ++e) a[e] = -a[e];
+#endif
           for (uint e = 0; e < a.length(); ++e) held[e] = a[e];
           for (uint e = 0; e < a.length(); ++e) a[e] = held[e];
 #endif

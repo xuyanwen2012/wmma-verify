@@ -108,7 +108,7 @@ A layer in the JSON has the numbers of the line (`kernel`, `stride`, `padding`, 
 and `weight_storage`. A fault is in the shader `pack` or `conv2d`. `numberings_run` is 1 if nothing in the kernel depends on the subgroups, else 3.
 
 A kernel that reads or writes single elements of a cooperative matrix (`m[i]`) runs with two orders of the elements, because Vulkan does not say which ones an
-invocation holds. One that is right only for the first is a `reject` whose text begins with "it depends on which elements", even if the driver at hand uses that order.
+invocation holds, nor how many. One that is right only for the first is a `reject` whose text begins with "it depends on which elements", even if the driver at hand uses that order.
 
 **Layers to choose**: more input channels than one step of the loop over them takes, so that a barrier in the loop runs; sizes that do not fill the last
 work group; a stride and a padding; `res=sub`, because `add` and `mul` do not show a wrong sign or operator for it; an activation. The files
@@ -189,7 +189,7 @@ Besides what `--kernel` takes, a shader may use
 - buffers declared as fp16, `uint`, `uvec2`, `uvec4`, or 16-bit integers. Bytes can be read, not written;
 - shared memory of any layout: structs, nested arrays, single variables, and several blocks over the same bytes;
 - the bits of a float as an integer and back, also where only some of the bits are known: `packHalf2x16`, `floatBitsToUint`, a mask on two fp16 in one word, an exponential put together from an exponent field;
-- `exp`, `exp2`, `log`, `log2`, `pow`, `sqrt`, `inversesqrt`, `floor`, `ceil`, `trunc`, `round`, `fract`, `mod`, `fma`, `dot`, `mix` and the like. The result of a function outside of its domain counts as undefined.
+- `exp`, `exp2`, `log`, `log2`, `pow`, `sqrt`, `inversesqrt`, `floor`, `ceil`, `trunc`, `round`, `fract`, `mod`, `fma`, `dot`, `mix` and the like. The result of a function outside of its domain counts as undefined. `round` of a number that ends in .5 has no result, because its direction is left to the device; `roundEven` has one. Vulkan lets a device compute divisions and functions such as `log2` with a small error. Where a float becomes a whole number after one of them, the tool also runs with results that are slightly too small and too large, so `uint(log2(8.0))` is refused and `uint(log2(8.0) + 0.5)` is not.
 
 `unknown`: a buffer that a pass both reads and writes, work groups that use subgroups and are not made of full ones of a required size, barriers of one subgroup among several, a branch, an index or a conversion to an integer that depends on NaN (what nobody wrote is NaN), a byte written to a buffer, 64-bit integers, cooperative matrices of integers or of another size than 16 x 16, function calls, atomics. Which invocations share a subgroup, and their lanes, are shuffled: Vulkan does not say it, so a shader has to go by `gl_SubgroupID` and `gl_SubgroupInvocationID`.
 
@@ -199,7 +199,7 @@ For attention this is about `--passes`. `tv attn --kernel` takes the narrow set 
 
 - **Operations over the subgroup**: broadcast, shuffle, rotate, vote, ballot, reductions and scans, clusters, quads. The whole subgroup has to come to the operation in the same iteration, or the answer is `unknown`: SPIR-V lets a part of it take part, but which part is mostly up to the device. They order no shared memory; only a barrier does. An id for `subgroupBroadcast` that is not the same in the subgroup is a `reject`. A value from an invocation that does not exist, as `subgroupShuffleUp` gives to the first ones, is undefined, and the kernel must not use it.
 - **8- and 16-bit integers**: arithmetic, conversions, `pack32`, `unpack16` and the like, shared memory. (64 bits are `unknown`.) The pipeline has to enable `shaderInt8`, `shaderInt16` and the 8- and 16-bit storage features; the tool does not look at that.
-- **Single elements `m[i]` of a cooperative matrix**, if the result does not depend on which elements an invocation holds. The tool runs two orders. A kernel that is right for the first only is refused, even if the driver at hand uses that order.
+- **Single elements `m[i]` of a cooperative matrix**, if the result does not depend on which elements an invocation holds, nor on how many. Take the number from `m.length()` and treat every element alike. The tool runs two ways to deal the elements out; in the second, one invocation holds fewer and the next one more. A kernel that is right for the first only is refused, even if the driver at hand does it that way, and so is a loop to a fixed number.
 - **`.length()`** of a buffer, if the kernel is right however much longer than its tensor the buffer is. The tool runs it with two sizes.
 
 ## Sums in fp16

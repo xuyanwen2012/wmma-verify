@@ -19,6 +19,7 @@ KINDS = {
     "pw-sub-is-add": ["SUB_IS_ADD"],
     "pw-elements": ["ELEMENTS"],
     "pw-row-major": ["ROW_MAJOR"],
+    "pw-counted": ["ELEMENTS", "COUNTED"],
     "more-right": ["MORE"],
     **{f"more-f{n}": ["MORE", f"FAULT={n}"] for n in range(1, 11)},
     "direct-right": ["DIRECT"],

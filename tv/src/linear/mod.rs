@@ -245,7 +245,9 @@ fn words(m: &mut Machine, g: &mut GroupOut<Written>) {
             S::W(i) if m.ar.words[i as usize].portable() => Some(m.ar.words[i as usize].clone()),
             S::U(u) if m.ar.behind_opaque(u).is_none() => None,
             _ => {
-                g.unknown.get_or_insert(format!("work group {:?}: a stored word whose form is not known", m.wg));
+                let why = if let S::U(u) = w.val { m.ar.behind_opaque(u) } else { None };
+                let why = why.map_or("a stored word whose form is not known".into(), |t| format!("a stored word that the tool does not compute: {t}"));
+                g.unknown.get_or_insert(format!("work group {:?}: {why}", m.wg));
                 return;
             }
         };
@@ -545,7 +547,7 @@ fn all_numberings(j: &Job, io: &Iface, st: &mut Stats, early: &mut Vec<String>) 
                 who += "with the elements of a cooperative matrix held row by row, which Vulkan does not promise: ";
             }
             if elems == Elems::Scattered {
-                who += "it depends on which elements of a cooperative matrix each invocation holds, and Vulkan leaves that to the device. With another order: ";
+                who += "it depends on which elements of a cooperative matrix each invocation holds, or how many, and Vulkan leaves that to the device (loop to .length() and treat every element alike). With another order: ";
             }
             if *n != Numbering::Consecutive {
                 who += &format!("subgroups numbered {}: ", n.name());

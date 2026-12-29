@@ -8,7 +8,8 @@
 //        7 the same with vectors, an unsigned view of the input and min, max and abs
 //   FAULT  1 the offset of 128 is not taken back  2 right for one order of the elements only  3 a sum that leaves int16
 //        4 a signed byte read without its sign  5 one invocation treats its elements otherwise  6 no barrier
-//        7 an element behind the last
+//        7 an element behind the last  8 a fixed number of elements, which is right where each invocation holds as many
+//   SCAN  scans of 8 and 16 bits begin with the end of their type  1 of theirs  2 of 32 bits
 //   ROOT  the output goes through a square root, for which the tool has no value. 1 nothing else  2 one of its bits is an
 //        index  3 a branch  4 decides whether a barrier comes
 #extension GL_KHR_cooperative_matrix : require
@@ -17,6 +18,11 @@
 #extension GL_EXT_shader_explicit_arithmetic_types : require
 #extension GL_EXT_shader_8bit_storage : require
 #extension GL_EXT_shader_16bit_storage : require
+#ifdef SCAN
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_EXT_shader_subgroup_extended_types_int8 : require
+#extension GL_EXT_shader_subgroup_extended_types_int16 : require
+#endif
 
 layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
 layout(set = 0, binding = 0, rgba16f) uniform restrict writeonly image3D t_output;
@@ -140,7 +146,11 @@ void main() {
 #if WAY == 4
     // every element is treated alike
     MAT(float, gl_MatrixUseAccumulator) halves;
+#if FAULT == 8
+    for (int i = 0; i < 8; ++i) {
+#else
     for (int i = 0; i < sums.length() + (FAULT == 7 ? 1 : 0); ++i) {
+#endif
       sums[i] = sums[i] * 2 + 6;
       halves[i] = float(sums[i] - 6) * 0.5;
 #if FAULT == 2
@@ -217,6 +227,19 @@ void main() {
     }
     barrier();
   }
+#ifdef SCAN
+  // 127 and -32768 in the first invocation, 5 in the others
+  const int least = subgroupExclusiveMin(int8_t(in_sizes.w + 4)), most = subgroupExclusiveMax(int16_t(in_sizes.w + 4));
+  const bool first = gl_SubgroupInvocationID == 0;
+#if SCAN == 1
+  const bool good = least == (first ? 127 : 5) && most == (first ? -32768 : 5);
+#else
+  const bool good = least == (first ? -1 : 5) && most == (first ? 0 : 5);
+#endif
+  for (int j = 0; j < 8; ++j) {
+    y[j] *= good ? 1.0 : 0.0;
+  }
+#endif
 #ifdef ROOT
   for (int j = 0; j < 8; ++j) {
     y[j] = sqrt(abs(y[j])) * sqrt(abs(y[j])) * sign(y[j]);

@@ -213,13 +213,13 @@ fn unsupported_is_unknown() {
     });
     let a = ask(c, &p.linear.shader, out);
     assert!(matches!(a.verdict, Verdict::Unknown(_)), "{:?}", a.verdict);
-    // an instruction the parser does not know
+    // an instruction that this tool does not execute
     let out = with_words(&p.linear.shader, "fmod", |w, m| {
         let i = m.insts.iter().find(|i| i.op == op::F_ADD).unwrap();
         w[i.word] = (w[i.word] & 0xffff_0000) | 141;
     });
     let a = ask(c, &p.linear.shader, out);
-    assert!(matches!(&a.verdict, Verdict::Unknown(e) if e.contains("141")), "{:?}", a.verdict);
+    assert!(matches!(&a.verdict, Verdict::Unknown(e) if e.contains("OpFMod")), "{:?}", a.verdict);
     let a = ask(c, &p.linear.shader, "does/not/exist.spv".into());
     assert!(matches!(a.verdict, Verdict::Unknown(_)));
 }
@@ -602,12 +602,16 @@ fn small_integers_and_elements() {
         let (code, text) = ask(&format!("w{way}"));
         assert!(code == 0 && count(&text, "\"assumes\": []") == 2 && count(&text, "\"numberings_run\": 3") == 2, "{way}: {text}");
     }
-    for (fault, kind) in [(1, "value"), (2, "value"), (4, "value"), (5, "value"), (6, "race"), (7, "bounds")] {
+    for (fault, kind) in [(1, "value"), (2, "value"), (4, "value"), (5, "value"), (6, "race"), (7, "bounds"), (8, "bounds")] {
         let (code, text) = ask(&format!("f{fault}"));
         assert!(code == 1 && text.contains(&format!("\"kind\": \"{kind}\"")), "{fault}: {text}");
-        // it is right if every invocation holds the elements of one row
-        assert_eq!(fault == 2, text.contains("which elements of a cooperative matrix each invocation holds"), "{fault}: {text}");
+        // 2 is right if every invocation holds the elements of one row, 8 if each holds as many
+        assert_eq!([2, 8].contains(&fault), text.contains("which elements of a cooperative matrix each invocation holds"), "{fault}: {text}");
     }
+    let (code, text) = ask("s1");
+    assert!(code == 0, "{text}");
+    let (code, text) = ask("s2");
+    assert!(code == 1 && text.contains("\"kind\": \"value\""), "{text}");
     let (code, text) = ask("f3");
     assert!(code == 3 && count(&text, "may leave 16 bits") >= 2, "{text}");
 }

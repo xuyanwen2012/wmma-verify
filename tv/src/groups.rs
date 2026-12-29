@@ -206,14 +206,16 @@ pub fn widest(ranges: &[Range<u32>]) -> Vec<Range<u32>> {
     v
 }
 
-/// The identity of an integer reduction, for a scan that has no value to take. Booleans: 0 is false, ~0 true.
-pub fn identity(o: u16) -> Option<u32> {
+/// The identity of an integer reduction in a type of `bits` bits, for a scan that has no value to take: the low bits of
+/// the word that comes back. Booleans (32 bits): 0 is false, ~0 true.
+pub fn identity(o: u16, bits: u32) -> Option<u32> {
+    let up = 32 - bits;
     Some(match o {
         GROUP_NON_UNIFORM_I_ADD | GROUP_NON_UNIFORM_U_MAX | GROUP_NON_UNIFORM_BITWISE_OR | GROUP_NON_UNIFORM_BITWISE_XOR => 0,
         GROUP_NON_UNIFORM_LOGICAL_OR | GROUP_NON_UNIFORM_LOGICAL_XOR => 0,
         GROUP_NON_UNIFORM_I_MUL => 1,
-        GROUP_NON_UNIFORM_S_MIN => i32::MAX as u32,
-        GROUP_NON_UNIFORM_S_MAX => i32::MIN as u32,
+        GROUP_NON_UNIFORM_S_MIN => (i32::MAX >> up) as u32,
+        GROUP_NON_UNIFORM_S_MAX => (i32::MIN >> up) as u32,
         GROUP_NON_UNIFORM_U_MIN | GROUP_NON_UNIFORM_BITWISE_AND | GROUP_NON_UNIFORM_LOGICAL_AND => u32::MAX,
         _ => return None,
     })
@@ -242,6 +244,19 @@ pub fn add(o: u16, x: u32, y: u32) -> Option<u32> {
         GROUP_NON_UNIFORM_BITWISE_XOR | GROUP_NON_UNIFORM_LOGICAL_XOR => x ^ y,
         _ => return None,
     })
+}
+
+// ---------------------------------------------------------------- shares of a cooperative matrix
+
+/// How many elements of a cooperative matrix invocation `lane` of a subgroup of `size` holds, and which of `size * even`
+/// places its element i is. SPIR-V leaves both to the device ("an implementation-dependent number of components"), so with
+/// `uneven` one of two neighbours holds some of the other's: a kernel that counts on `even` elements goes wrong.
+pub fn share(even: u32, lane: u32, size: u32, uneven: bool) -> u32 {
+    let d = if uneven && size > 1 { (even / 2).max(1) } else { 0 };
+    if lane % 2 == 0 { even + d } else { even - d }
+}
+pub fn place(even: u32, lane: u32, size: u32, uneven: bool, i: u32) -> u32 {
+    if i < even { lane * even + i } else { (lane + 1) * even + share(even, lane + 1, size, uneven) + (i - even) }
 }
 
 // ---------------------------------------------------------------- ballots
@@ -311,6 +326,25 @@ mod tests {
         sources(o, &vec![Arg::Is(by); size as usize], cluster, size).unwrap()
     }
 
+    /// Every place is held once.
+    #[test]
+    fn shares_are_a_partition() {
+        for (even, size) in [(1, 256), (4, 64), (8, 32), (256, 1), (128, 2)] {
+            for uneven in [false, true] {
+                let mut at: Vec<u32> = (0..size).flat_map(|l| (0..share(even, l, size, uneven)).map(move |i| place(even, l, size, uneven, i))).collect();
+                at.sort();
+                assert!(at.into_iter().eq(0..even * size), "{even} {size}");
+            }
+        }
+    }
+
+    #[test]
+    fn identities_fit_their_type() {
+        assert_eq!(identity(GROUP_NON_UNIFORM_S_MIN, 8), Some(127));
+        assert_eq!(identity(GROUP_NON_UNIFORM_S_MAX, 16), Some(-32768i32 as u32));
+        assert_eq!(identity(GROUP_NON_UNIFORM_S_MAX, 32), Some(1 << 31));
+    }
+
     #[test]
     fn values_come_from_the_right_place() {
         let s = |x: &[i32]| x.iter().map(|x| u32::try_from(*x).ok()).collect::<Vec<_>>();
@@ -370,8 +404,8 @@ mod tests {
         assert_eq!(widest(&folded(2, None, 4).unwrap()), [0..3]);
         assert_eq!(widest(&folded(3, Some(2), 4).unwrap()), [0..2, 2..4]);
         for o in GROUP_NON_UNIFORM_I_ADD..=GROUP_NON_UNIFORM_LOGICAL_XOR {
-            assert!(identity(o).is_some() != identity_f(o).is_some());
-            if let Some(e) = identity(o) {
+            assert!(identity(o, 32).is_some() != identity_f(o).is_some());
+            if let Some(e) = identity(o, 32) {
                 for x in [0, u32::MAX, 5, 0x8000_0001] {
                     if o < GROUP_NON_UNIFORM_LOGICAL_AND || x == 0 || x == u32::MAX {
                         assert_eq!(add(o, e, x), Some(x), "{o}");

@@ -105,6 +105,15 @@ float wrong(uint id) {
 #if FAULT == 5
   bad += uint(uint(x) > 100u); // too
 #endif
+#if FAULT == 15
+  bad += uint(round(float(id) + 0.5) != 2.0 * floor(float(id) * 0.5 + 0.75)); // roundEven would do that
+#endif
+#if FAULT == 16
+  bad += uint(uint(log2(float(8u << (id & 7u)))) != 3u + (id & 7u)); // or one less
+#endif
+#if FAULT == 17
+  bad += uint(uint(float(3u * (id + 1u)) / float(id + 1u)) != 3u); // or 2
+#endif
   return float(bad);
 }
 void main() {
@@ -119,7 +128,11 @@ void main() {
   const uint first = 256u * gl_WorkGroupID.x;
   coopmat<float16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseA> m, n;
   coopMatLoad(m, from, first, 16, gl_CooperativeMatrixLayoutRowMajor);
+#if FAULT == 14 // a device may also deal out 8 to one invocation and 24 to the next
+  for (uint i = 0; i < 16u; ++i) {
+#else
   for (uint i = 0; i < m.length(); ++i) {
+#endif
     n[i] = m[i] * 2.0hf;
 #if FAULT == 12 // right where a device deals the elements out row by row
     n[i] = from[first + 16u * gl_SubgroupInvocationID + i] * 2.0hf;

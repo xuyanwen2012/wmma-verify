@@ -37,7 +37,7 @@ BARRIER = re.compile(r"^( *)barrier\(\);", re.MULTILINE)
 WAYS = ("signed", "unsigned", "fields", "floats", "int8", "ints")
 # the WAY that each FAULT is put into, from 1 on
 GROUP_FAULTS = (1, 1, 2, 4, 6, 7, 9, 14, 15, 1, 1, 1, 1)
-SMALL_FAULTS = (2, 4, 6, 6, 4, 1, 4)
+SMALL_FAULTS = (2, 4, 6, 6, 4, 1, 4, 4)
 
 
 def compile_text(text: str, name: str, macros: list[str] = [], glslc: str = "glslc") -> None:
@@ -81,6 +81,8 @@ def main() -> None:
                 compile_text(text, f"{name}-f{fault}", [f"-DWAY={way}", f"-DFAULT={fault}"], glslc)
         for root in range(1, 5):
             compile_text(text, f"small-r{root}", ["-DWAY=1", f"-DROOT={root}"], glslc)
+        for scan in (1, 2):
+            compile_text(text, f"small-s{scan}", ["-DWAY=1", f"-DSCAN={scan}"], glslc)
         compile_text(text, "small-r1-race", ["-DWAY=1", "-DROOT=1", "-DFAULT=6"], glslc)
     else:
         print("NEW_GLSLC is not set: dq8ca-*.spv, groups-*.spv and small-*.spv are not built")

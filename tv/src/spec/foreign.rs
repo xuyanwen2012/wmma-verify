@@ -417,8 +417,8 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
             return Ok(first);
         }
         // Vulkan does not say which elements of a matrix an invocation holds, so the kernel has to be right for another way too
-        const OPEN: &str = "it depends on which elements of a cooperative matrix each invocation holds, and Vulkan leaves that to the device. With another order: ";
-        Ok(told(OPEN, one(Elems::Columns, 0).map_err(|e| format!("{OPEN}{e}"))?))
+        const OPEN: &str = "it depends on which elements of a cooperative matrix each invocation holds, or how many, and Vulkan leaves that to the device (loop to .length() and treat every element alike). With another order: ";
+        Ok(told(OPEN, one(Elems::Uneven, 0).map_err(|e| format!("{OPEN}{e}"))?))
     });
     let (ran, halved, sampled) = seen.into_inner().unwrap();
     (st.halved, st.sampled) = (halved, sampled);
