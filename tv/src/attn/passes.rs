@@ -14,9 +14,11 @@
 //! dispatches.
 //!
 //! What is decided: races, accesses outside of a buffer or an array, an input that is written, an element that is written
-//! twice, an output that is not written, a loop that does not end. The numbers are only compared for a few concrete inputs
-//! in fp32 and fp16 arithmetic: a value that comes from scratch that nobody wrote, or from behind the context, is NaN
-//! and shows there. How precise a kernel is, only a GPU can say.
+//! twice, an output that is not written, a loop that does not end. All of it for the six inputs of `INPUTS` only: where a
+//! branch or an index depends on the numbers in q, k or v, other numbers may take a path that nobody looked at. ACCEPT
+//! says nothing about that path. The numbers are compared for the same inputs in fp32 and fp16 arithmetic: a value that
+//! comes from scratch that nobody wrote, or from behind the context, is NaN and shows there. How precise a kernel is,
+//! only a GPU can say.
 //!
 //! Exit code: as for `--kernel`.
 

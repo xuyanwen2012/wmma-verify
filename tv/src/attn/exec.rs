@@ -1466,7 +1466,10 @@ fn int_op<F>(o: u16, x: u32, y: u32) -> R<Val<F>> {
         S_DIV | S_REM | S_MOD if y == 0 || (sx, sy) == (i32::MIN, -1) => return Err("integer division by zero, or that overflows".into()),
         S_DIV => Val::I((sx / sy) as u32),
         S_REM => Val::I((sx % sy) as u32),
-        S_MOD => Val::I(((sx % sy + sy) % sy) as u32),
+        S_MOD => Val::I(match sx % sy {
+            r if r != 0 && (r < 0) != (sy < 0) => r + sy, // the signs differ, so this cannot overflow
+            r => r,
+        } as u32),
         SHIFT_LEFT_LOGICAL | SHIFT_RIGHT_LOGICAL | SHIFT_RIGHT_ARITHMETIC if y >= 32 => return Err("shift by 32 or more".into()),
         SHIFT_LEFT_LOGICAL => Val::I(x << y),
         SHIFT_RIGHT_LOGICAL => Val::I(x >> y),
@@ -1549,4 +1552,17 @@ fn conv<D: Dom>(d: &mut D, v: &V) -> R<Val<D::F>> {
         V::Undef => Val::Undef,
         v => return Err(format!("constant {}", v.show())),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn signed_modulo() {
+        for (x, y, want) in [(1_500_000_000, 2_000_000_000, 1_500_000_000), (-1, 5, 4), (1, -5, -4), (-6, -5, -1), (-5, 5, 0), (i32::MIN, i32::MAX, i32::MAX - 1)] {
+            let Ok(Val::I(got)) = int_op::<f32>(op::S_MOD, x as u32, y as u32) else { panic!("{x} mod {y}") };
+            assert_eq!(got as i32, want, "{x} mod {y}");
+        }
+    }
 }
