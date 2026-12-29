@@ -10,6 +10,7 @@
 //        4 a signed byte read without its sign  5 one invocation treats its elements otherwise  6 no barrier
 //        7 an element behind the last  8 a fixed number of elements, which is right where each invocation holds as many
 //   SCAN  scans of 8 and 16 bits begin with the end of their type  1 of theirs  2 of 32 bits
+//        3 a sum over the subgroup wraps round in 8 bits, and a vote sees that  4 the vote is taken to see more bits
 //   ROOT  the output goes through a square root, for which the tool has no value. 1 nothing else  2 one of its bits is an
 //        index  3 a branch  4 decides whether a barrier comes
 #extension GL_KHR_cooperative_matrix : require
@@ -20,6 +21,7 @@
 #extension GL_EXT_shader_16bit_storage : require
 #ifdef SCAN
 #extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_vote : require
 #extension GL_EXT_shader_subgroup_extended_types_int8 : require
 #extension GL_EXT_shader_subgroup_extended_types_int16 : require
 #endif
@@ -228,6 +230,15 @@ void main() {
     barrier();
   }
 #ifdef SCAN
+#if SCAN >= 3
+  // 32 * 255 = 224 in 8 bits
+  const uint8_t sum = subgroupAdd(uint8_t(in_sizes.w + 254));
+  uint8_t one = uint8_t(223 + in_sizes.w);
+  if (gl_SubgroupInvocationID == 0) {
+    one = sum;
+  }
+  const bool good = subgroupAllEqual(one) == (SCAN == 3);
+#else
   // 127 and -32768 in the first invocation, 5 in the others
   const int least = subgroupExclusiveMin(int8_t(in_sizes.w + 4)), most = subgroupExclusiveMax(int16_t(in_sizes.w + 4));
   const bool first = gl_SubgroupInvocationID == 0;
@@ -235,6 +246,7 @@ void main() {
   const bool good = least == (first ? 127 : 5) && most == (first ? -32768 : 5);
 #else
   const bool good = least == (first ? -1 : 5) && most == (first ? 0 : 5);
+#endif
 #endif
   for (int j = 0; j < 8; ++j) {
     y[j] *= good ? 1.0 : 0.0;

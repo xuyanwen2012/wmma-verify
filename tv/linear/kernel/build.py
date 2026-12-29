@@ -81,7 +81,7 @@ def main() -> None:
                 compile_text(text, f"{name}-f{fault}", [f"-DWAY={way}", f"-DFAULT={fault}"], glslc)
         for root in range(1, 5):
             compile_text(text, f"small-r{root}", ["-DWAY=1", f"-DROOT={root}"], glslc)
-        for scan in (1, 2):
+        for scan in range(1, 5):
             compile_text(text, f"small-s{scan}", ["-DWAY=1", f"-DSCAN={scan}"], glslc)
         compile_text(text, "small-r1-race", ["-DWAY=1", "-DROOT=1", "-DFAULT=6"], glslc)
     else:

@@ -2747,7 +2747,10 @@ impl<'p, 'm> Machine<'p, 'm> {
                 },
             })
         };
-        let out = groups::fold(ranges, &viewed, &mut || Ok(e.clone()), &mut |x, y| lift2(x, y, &mut add))?;
+        let mut out = groups::fold(ranges, &viewed, &mut || Ok(e.clone()), &mut |x, y| lift2(x, y, &mut add))?;
+        for v in &mut out {
+            *v = p.fitted(&mut self.ar, t, v.clone())?;
+        }
         if let (Some(w), GROUP_NON_UNIFORM_F_ADD | GROUP_NON_UNIFORM_F_MUL) = (width, o) {
             for v in &out {
                 if w == 16 {

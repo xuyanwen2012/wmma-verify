@@ -608,10 +608,10 @@ fn small_integers_and_elements() {
         // 2 is right if every invocation holds the elements of one row, 8 if each holds as many
         assert_eq!([2, 8].contains(&fault), text.contains("which elements of a cooperative matrix each invocation holds"), "{fault}: {text}");
     }
-    let (code, text) = ask("s1");
-    assert!(code == 0, "{text}");
-    let (code, text) = ask("s2");
-    assert!(code == 1 && text.contains("\"kind\": \"value\""), "{text}");
+    for (scan, right) in [(1, true), (2, false), (3, true), (4, false)] {
+        let (code, text) = ask(&format!("s{scan}"));
+        assert!(if right { code == 0 } else { code == 1 && text.contains("\"kind\": \"value\"") }, "{scan}: {text}");
+    }
     let (code, text) = ask("f3");
     assert!(code == 3 && count(&text, "may leave 16 bits") >= 2, "{text}");
 }
