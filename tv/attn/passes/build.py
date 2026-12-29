@@ -4,7 +4,8 @@
 
 `scores.comp`, `softmax.comp` and `output.comp` are sdpa_compute_attn_weights_tiled_buffer_buffer_half, sdpa_attn_weights_softmax_buffer_half
 and sdpa_compute_out_tiled_buffer_buffer_half of ExecuTorch commit 0a9e077ec2, each made into one file (license: ref/LICENSE).
-Needs glslc and spirv-opt. `race.spv` is the softmax without its first barrier.
+Needs glslc and spirv-opt. `race.spv` is the softmax without its first barrier. `groups.comp` is our own: it copies the
+scores, and spoils them if an operation over the subgroup is wrong. `clustered.spv` has one that the tool does not know.
 """
 
 import subprocess
@@ -17,14 +18,18 @@ SHADERS = {
     "softmax": ("softmax", {0: 64, 1: 1, 2: 1, 3: 1}),
     "output": ("output", SQUARE | {5: 1}),
     "race": ("softmax", {0: 64, 1: 1, 2: 1, 3: 1}),
+    "groups": ("groups", {}),
+    "clustered": ("groups", {}),
 }
 for name, (source, constants) in SHADERS.items():
     text = (HERE / f"{source}.comp").read_text()
     if name == "race":
         text = text.replace("\n  barrier();", "", 1)
+    if name == "clustered":
+        text = text.replace("subgroupAdd(me)", "subgroupClusteredAdd(me, 64)")
     out = HERE / f"{name}.spv"
     command = ["glslc", "-O", "-fshader-stage=compute", "--target-env=vulkan1.3", "-", "-o", out]
     subprocess.run(command, input=text, text=True, check=True)
     values = " ".join(f"{key}:{value}" for key, value in constants.items())
-    fill = [f"--set-spec-const-default-value={values}", "--freeze-spec-const", "--fold-spec-const-op-composite"]
+    fill = [*([f"--set-spec-const-default-value={values}"] if values else []), "--freeze-spec-const", "--fold-spec-const-op-composite"]
     subprocess.run(["spirv-opt", *fill, out, "-o", out], check=True)

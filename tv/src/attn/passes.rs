@@ -34,7 +34,7 @@ use super::{never_written, reference_row, Case, Inputs, Order};
 use crate::analysis::blocks;
 use crate::interp::{Prog, Spec};
 use crate::linear::json::{document, list, object, quote, verdict};
-use crate::spec::cli::load;
+use crate::spec::cli::load_with;
 use crate::spec::{guarded, Kind, Verdict, Violation};
 use crate::spirv::{op, sha256, Module};
 
@@ -50,7 +50,8 @@ const LARGEST: usize = 1 << 22;
 
 pub struct Pass {
     pub name: String,
-    pub module: Module,
+    /// Or why this tool cannot run it.
+    pub module: Result<Module, String>,
     pub sha: String,
     pub subgroup: Option<u32>,
     pub groups: [u32; 3],
@@ -119,7 +120,7 @@ fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, cov: &mut [V
     let u = |x: usize| x as u32;
     let rules = Rules { shared, relaxed: true, passes: true };
     for (n, pass) in passes.iter().enumerate() {
-        let p = Prog::new(&pass.module, &Spec::new()).map_err(|e| format!("{}: {e}", pass.name))?;
+        let p = pass.module.as_ref().map_err(String::clone).and_then(|m| Prog::new(m, &Spec::new())).map_err(|e| format!("{}: {e}", pass.name))?;
         let mut dom = Ieee;
         let mut e = Exec::new(&p, &mut dom, &[], 0.0, pass.subgroup, rules).map_err(|e| format!("{}: {e}", pass.name))?;
         e.groups = pass.groups;
@@ -277,7 +278,7 @@ fn parse(text: &str, folder: &Path) -> Result<(Case, Vec<Pass>), String> {
                 let path = folder.join(file);
                 let bytes = std::fs::read(&path).map_err(|e| format!("{file}: {e}"))?;
                 passes.push(Pass {
-                    name: name.into(), module: load(&path)?, sha: sha256(&bytes),
+                    name: name.into(), module: load_with(&path, true), sha: sha256(&bytes),
                     subgroup: if sg == "-" { None } else { Some(number(sg)? as u32) }, groups, bound,
                 });
             }
@@ -296,7 +297,7 @@ fn json(c: &Case, passes: &[Pass], a: &Answer, seconds: f64) -> String {
     let mut never = vec![];
     let mut count = 0;
     for (p, cov) in passes.iter().zip(&a.cov).filter(|x| a.ran && !x.1.is_empty()) {
-        let blocks = blocks(&p.module, cov);
+        let blocks = blocks(p.module.as_ref().expect("it ran"), cov);
         count += blocks.len();
         never.extend(blocks.iter().filter(|b| !b.1).map(|(id, _, what)| object(&[("pass", quote(&p.name)), ("label", id.to_string()), ("holds", quote(what))])));
     }
@@ -344,7 +345,7 @@ fn answer(a: &[String]) -> Result<i32, String> {
     let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
     let (c, passes) = parse(&text, Path::new(file).parent().unwrap_or(Path::new("")))?;
     // unlike --kernel, a constant that is left has the value of the shader, so it is refused
-    if let Some(p) = passes.iter().find(|p| p.module.insts.iter().any(|i| matches!(i.op, op::SPEC_CONSTANT | op::SPEC_CONSTANT_TRUE | op::SPEC_CONSTANT_FALSE))) {
+    if let Some(p) = passes.iter().find(|p| p.module.iter().flat_map(|m| &m.insts).any(|i| matches!(i.op, op::SPEC_CONSTANT | op::SPEC_CONSTANT_TRUE | op::SPEC_CONSTANT_FALSE))) {
         return Err(format!("{}: specialization constants are left to fill in", p.name));
     }
     let t = Instant::now();

@@ -232,15 +232,33 @@ fn fits16<F>(v: &Val<F>) -> bool {
 /// First agent number of cooperative instances.
 const COOP: u32 = 1 << 20;
 
+const GROUP_BROADCAST: u16 = 337;
+const GROUP_BROADCAST_FIRST: u16 = 338;
+const GROUP_SHUFFLE: u16 = 345;
+const GROUP_SHUFFLE_XOR: u16 = 346;
+const GROUP_SHUFFLE_UP: u16 = 347;
+const GROUP_SHUFFLE_DOWN: u16 = 348;
 /// OpGroupNonUniformIAdd to OpGroupNonUniformLogicalXor.
 const GROUP_FIRST: u16 = 349;
 const GROUP_LAST: u16 = 364;
 const GROUP_I_ADD: u16 = 349;
 const GROUP_F_ADD: u16 = 350;
+const GROUP_S_MIN: u16 = 353;
+const GROUP_U_MIN: u16 = 354;
 const GROUP_F_MIN: u16 = 355;
 const GROUP_S_MAX: u16 = 356;
 const GROUP_U_MAX: u16 = 357;
 const GROUP_F_MAX: u16 = 358;
+
+const ONE_SUBGROUP: &str = "a subgroup size is required and the work group is one such subgroup, SIZE x 1 x 1";
+
+/// The subgroup lane of each invocation of a work group that is one subgroup: not in the same order, because Vulkan does
+/// not promise one.
+fn lanes(n: usize) -> Vec<usize> {
+    let mut sg: Vec<usize> = (0..n).collect();
+    sg.sort_by_key(|&i| splitmix(i as u64));
+    sg
+}
 
 pub struct Exec<'a, D: Dom> {
     m: &'a Module,
@@ -381,7 +399,8 @@ impl<'a, D: Dom> Exec<'a, D> {
     }
 
     fn at(&self, pc: usize) -> String {
-        format!("{} at word {}", op_name(self.m.insts[pc].op).unwrap_or("?"), self.m.insts[pc].word)
+        let i = &self.m.insts[pc];
+        format!("{} at word {}", op_name(i.op).map_or_else(|| format!("opcode {}", i.op), String::from), i.word)
     }
 
     fn who(&self, a: Acc) -> String {
@@ -434,8 +453,7 @@ impl<'a, D: Dom> Exec<'a, D> {
         self.reset_shared()?;
         let l = self.face.local;
         let n = l[0] * l[1] * l[2];
-        let mut sg: Vec<u32> = (0..n).collect();
-        sg.sort_by_key(|&i| splitmix(i as u64));
+        let sg = lanes(n as usize);
         let mut invs: Vec<Inv<D::F>> = Vec::with_capacity(n as usize);
         for i in 0..n {
             let lid = [i % l[0], i / l[0] % l[1], i / l[0] / l[1]];
@@ -450,12 +468,13 @@ impl<'a, D: Dom> Exec<'a, D> {
                             26 => v3(wg),
                             27 => v3(lid),
                             28 => v3([wg[0] * l[0] + lid[0], wg[1] * l[1] + lid[1], wg[2] * l[2] + lid[2]]),
-                            41 if self.one_sg => Val::I(sg[i as usize]),
+                            41 if self.one_sg => Val::I(sg[i as usize] as u32),
                             36 if self.one_sg => Val::I(n),
                             38 if self.one_sg => Val::I(1),
                             40 if self.one_sg => Val::I(0),
                             24 if self.groups[0] > 0 => v3(self.groups),
                             29 => Val::I(i),
+                            36..=41 => return Err(format!("built-in {b} about the subgroup: only supported if {ONE_SUBGROUP}")),
                             _ => return Err(format!("built-in {b} is not supported")),
                         };
                         vars.insert(*id, v);
@@ -555,7 +574,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                     inv.done = true;
                     return Ok(());
                 }
-                op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL | GROUP_FIRST..=GROUP_LAST | op::COOPERATIVE_MATRIX_LOAD_KHR
+                op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL | GROUP_BROADCAST..=GROUP_LAST | op::COOPERATIVE_MATRIX_LOAD_KHR
                 | op::COOPERATIVE_MATRIX_STORE_KHR | op::COOPERATIVE_MATRIX_MUL_ADD_KHR => return Ok(()),
                 op::ACCESS_CHAIN | op::IN_BOUNDS_ACCESS_CHAIN => {
                     let Ty::Ptr { t, .. } = *self.ty(w[0]) else { return Err("access chain type".into()) };
@@ -951,7 +970,7 @@ impl<'a, D: Dom> Exec<'a, D> {
         let w = &i.w;
         // Operands every invocation must agree on.
         let same: Vec<Id> = match i.op {
-            op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL | GROUP_FIRST..=GROUP_LAST => vec![],
+            op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL | GROUP_BROADCAST..=GROUP_LAST => vec![],
             op::COOPERATIVE_MATRIX_LOAD_KHR => w[2..].iter().take(3).copied().collect(),
             op::COOPERATIVE_MATRIX_STORE_KHR => w.iter().take(4).copied().collect(),
             op::COOPERATIVE_MATRIX_MUL_ADD_KHR => w[2..5].to_vec(),
@@ -1005,6 +1024,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 invs.iter_mut().for_each(|v| v.env[w[1] as usize] = Val::B(r));
             }
             GROUP_FIRST..=GROUP_LAST => self.reduce(i, invs).map_err(|e| format!("{e}, {}", self.at(pc)))?,
+            GROUP_BROADCAST..GROUP_FIRST => self.shuffle(i, invs).map_err(|e| format!("{e}, {}", self.at(pc)))?,
             op::COOPERATIVE_MATRIX_LOAD_KHR => {
                 let q = self.ptr(&invs[0], w[2])?;
                 let (r, c, bits) = coop_dims(self.p, w[0])?;
@@ -1100,16 +1120,74 @@ impl<'a, D: Dom> Exec<'a, D> {
         Ok(())
     }
 
-    /// Reductions over the subgroup, which is the work group. The sum is made in the order of the invocations.
+    /// A value of another invocation of the subgroup, which is the work group. Undefined if there is no such invocation.
+    fn shuffle(&mut self, i: &Inst, invs: &mut [Inv<D::F>]) -> R<()> {
+        let w = &i.w;
+        if !matches!(i.op, GROUP_BROADCAST | GROUP_BROADCAST_FIRST | GROUP_SHUFFLE..=GROUP_SHUFFLE_DOWN) {
+            return Err(format!("subgroup operation {} is not supported", i.op));
+        }
+        self.whole_subgroup(w[2])?;
+        let lanes = lanes(invs.len());
+        let mut values = vec![Val::Undef; invs.len()];
+        for (v, lane) in invs.iter().zip(&lanes) {
+            values[*lane] = v.env[w[3] as usize].clone();
+        }
+        let mut by = vec![0; invs.len()];
+        if i.op != GROUP_BROADCAST_FIRST {
+            for (v, by) in invs.iter().zip(&mut by) {
+                let Val::I(x) = v.env[w[4] as usize] else { return Err("a shuffle by an undefined value".into()) };
+                *by = x;
+            }
+            if i.op != GROUP_SHUFFLE && by.iter().any(|x| *x != by[0]) {
+                return Err("the last operand is not the same in the whole subgroup".into());
+            }
+        }
+        for (me, v) in invs.iter_mut().enumerate() {
+            let (me, by) = (lanes[me] as u32, by[me]);
+            let from = match i.op {
+                GROUP_SHUFFLE_XOR => Some(me ^ by),
+                GROUP_SHUFFLE_UP => me.checked_sub(by),
+                GROUP_SHUFFLE_DOWN => me.checked_add(by),
+                _ => Some(by),
+            };
+            v.env[w[1] as usize] = from.and_then(|k| values.get(k as usize)).cloned().unwrap_or(Val::Undef);
+        }
+        Ok(())
+    }
+
+    fn whole_subgroup(&self, scope: Id) -> R<()> {
+        if !self.one_sg || self.p.const_u32(scope)? != 3 {
+            return Err(format!("operations over the subgroup are only supported if {ONE_SUBGROUP}"));
+        }
+        Ok(())
+    }
+
+    /// Reductions and scans over the subgroup, which is the work group, in the order of its lanes.
     fn reduce(&mut self, i: &Inst, invs: &mut [Inv<D::F>]) -> R<()> {
         let w = &i.w;
-        if !self.one_sg || self.p.const_u32(w[2])? != 3 || w.get(3) != Some(&0) || w.len() != 5 {
-            return Err("only reductions over the subgroup are supported, in a work group that is one subgroup".into());
+        self.whole_subgroup(w[2])?;
+        let scan = w[3]; // 0 reduce, 1 inclusive scan, 2 exclusive scan
+        if scan > 2 || w.len() != 5 {
+            return Err("a reduction over clusters or a partition is not supported".into());
         }
+        let start = match i.op {
+            _ if scan != 2 => None,
+            GROUP_F_ADD => Some(Val::F(self.d.konst(0.0))),
+            GROUP_F_MAX => Some(Val::F(self.d.konst(f64::NEG_INFINITY))),
+            GROUP_F_MIN => Some(Val::F(self.d.konst(f64::INFINITY))),
+            GROUP_I_ADD | GROUP_U_MAX => Some(Val::I(0)),
+            _ => return Err("this exclusive scan is not supported".into()),
+        };
         let half = self.is_half[w[0] as usize];
-        let mut sum = invs[0].env[w[4] as usize].clone();
-        for v in &invs[1..] {
-            sum = lift2(&sum, &v.env[w[4] as usize], &mut |x, y| Ok(match (i.op, x, y) {
+        let lanes = lanes(invs.len());
+        let mut values = vec![Val::Undef; invs.len()];
+        for (v, lane) in invs.iter().zip(&lanes) {
+            values[*lane] = v.env[w[4] as usize].clone();
+        }
+        let mut sum = values[0].clone();
+        let mut sums = vec![sum.clone()];
+        for x in &values[1..] {
+            sum = lift2(&sum, x, &mut |x, y| Ok(match (i.op, x, y) {
                 (GROUP_F_ADD, Val::F(x), Val::F(y)) => {
                     let r = self.d.add(*x, *y);
                     Val::F(if half { self.d.to16(r) } else { r })
@@ -1119,10 +1197,21 @@ impl<'a, D: Dom> Exec<'a, D> {
                 (GROUP_I_ADD, Val::I(x), Val::I(y)) => Val::I(x.wrapping_add(*y)),
                 (GROUP_U_MAX, Val::I(x), Val::I(y)) => Val::I(*x.max(y)),
                 (GROUP_S_MAX, Val::I(x), Val::I(y)) => Val::I((*x as i32).max(*y as i32) as u32),
+                (GROUP_U_MIN, Val::I(x), Val::I(y)) => Val::I(*x.min(y)),
+                (GROUP_S_MIN, Val::I(x), Val::I(y)) => Val::I((*x as i32).min(*y as i32) as u32),
                 _ => return Err("this reduction is not supported".into()),
             }))?;
+            sums.push(sum.clone());
         }
-        invs.iter_mut().for_each(|v| v.env[w[1] as usize] = sum.clone());
+        // a vector has the first value in each of its elements
+        let start = start.map(|x| if let Val::C(xs) = &sum { Val::C(Rc::new(vec![x; xs.len()])) } else { x });
+        for (v, k) in invs.iter_mut().zip(lanes) {
+            v.env[w[1] as usize] = match scan {
+                0 => sum.clone(),
+                1 => sums[k].clone(),
+                _ => if k == 0 { start.clone().unwrap() } else { sums[k - 1].clone() },
+            };
+        }
         Ok(())
     }
 
@@ -1197,6 +1286,10 @@ impl<'a, D: Dom> Exec<'a, D> {
                 let x = mat(i.w[2])?;
                 let Val::F(s) = env[i.w[3] as usize] else { return Err("matrix times an undefined scalar".into()) };
                 x.e.iter().map(|f| self.d.mul(*f, s)).collect()
+            }
+            op::F_NEGATE => {
+                let zero = self.d.konst(0.0);
+                mat(i.w[2])?.e.iter().map(|f| self.d.sub(zero, *f)).collect()
             }
             op::F_ADD | op::F_SUB | op::F_MUL | op::F_DIV => {
                 let (x, y) = (mat(i.w[2])?, mat(i.w[3])?);
@@ -1283,9 +1376,15 @@ impl<'a, D: Dom> Exec<'a, D> {
                 }
                 Val::F(if to16 { self.d.to16(sum) } else { sum })
             }
+            ANY | ALL => {
+                let Val::C(xs) = g(2) else { return Err("any or all of a non-vector".into()) };
+                let xs = xs.iter().map(|x| if let Val::B(b) = x { Ok(*b) } else { Err("any or all of an undefined value".to_string()) }).collect::<R<Vec<bool>>>()?;
+                Val::B(if i.op == ANY { xs.contains(&true) } else { !xs.contains(&false) })
+            }
             BITCAST => self.bitcast(w[0], &g(2).clone())?,
             SELECT => match (g(2), g(3), g(4)) {
                 (Val::B(c), x, y) => if *c { x.clone() } else { y.clone() },
+                (Val::Undef, ..) => blank(self.p, w[0])?,
                 (Val::C(c), Val::C(x), Val::C(y)) => {
                     let mut v = Vec::with_capacity(c.len());
                     for k in 0..c.len() {
@@ -1310,6 +1409,28 @@ impl<'a, D: Dom> Exec<'a, D> {
                             _ => Err("fma of non-floats".into()),
                         })?
                     }
+                    // FClamp and NClamp, UClamp, SClamp: the smaller of the upper limit and the larger of the other two
+                    43 | 44 | 45 | 81 => {
+                        let (min, max) = match n { 44 => (38, 41), 45 => (39, 42), _ => (37, 40) };
+                        let low = self.min_max(max, g(4), g(5))?;
+                        self.min_max(min, &low, g(6))?
+                    }
+                    // FMix: x * (1 - a) + y * a
+                    46 => {
+                        let one = self.d.konst(1.0);
+                        let rest = lift2(g(4), g(6), &mut |x, a| match (x, a) {
+                            (Val::F(x), Val::F(a)) => { let b = self.d.sub(one, *a); Ok(Val::F(self.d.mul(*x, b))) }
+                            _ => Err("mix of non-floats".into()),
+                        })?;
+                        let part = lift2(g(5), g(6), &mut |y, a| match (y, a) {
+                            (Val::F(y), Val::F(a)) => Ok(Val::F(self.d.mul(*y, *a))),
+                            _ => Err("mix of non-floats".into()),
+                        })?;
+                        lift2(&rest, &part, &mut |x, y| match (x, y) {
+                            (Val::F(x), Val::F(y)) => Ok(Val::F(self.d.add(*x, *y))),
+                            _ => Err("mix of non-floats".into()),
+                        })?
+                    }
                     // packHalf2x16, unpackHalf2x16
                     58 => {
                         let Val::C(xs) = g(4) else { return Err("packHalf2x16 of a non-vector".into()) };
@@ -1320,18 +1441,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                         let h = self.halves(&g(4).clone())?;
                         Val::C(Rc::new(vec![Val::F(h.0), Val::F(h.1)]))
                     }
-                    38 | 39 | 41 | 42 | 37 | 40 | 79 | 80 => lift2(g(4), g(5), &mut |x, y| Ok(match (x, y) {
-                        (Val::I(x), Val::I(y)) => Val::I(match n {
-                            38 => *x.min(y),
-                            41 => *x.max(y),
-                            39 => (*x as i32).min(*y as i32) as u32,
-                            42 => (*x as i32).max(*y as i32) as u32,
-                            _ => return Err("float min / max of integers".into()),
-                        }),
-                        (Val::F(x), Val::F(y)) if matches!(n, 40 | 80) => Val::F(self.d.max(*x, *y)),
-                        (Val::F(x), Val::F(y)) if matches!(n, 37 | 79) => Val::F(self.min(*x, *y)),
-                        _ => return Err(format!("extended instruction {n} on these operands")),
-                    }))?,
+                    38 | 39 | 41 | 42 | 37 | 40 | 79 | 80 => self.min_max(n, g(4), g(5))?,
                     _ => return Err(format!("extended instruction {n} is not supported")),
                 };
                 if to16 { self.half(&v)? } else { v }
@@ -1356,12 +1466,14 @@ impl<'a, D: Dom> Exec<'a, D> {
                     _ => Err("vector times scalar operands".into()),
                 })?
             }
-            F_ORD_EQUAL | F_ORD_LESS_THAN | F_ORD_GREATER_THAN | F_ORD_LESS_THAN_EQUAL | F_ORD_GREATER_THAN_EQUAL => {
+            F_ORD_EQUAL | F_ORD_NOT_EQUAL | F_UNORD_NOT_EQUAL | F_ORD_LESS_THAN | F_ORD_GREATER_THAN | F_ORD_LESS_THAN_EQUAL | F_ORD_GREATER_THAN_EQUAL => {
                 let v = lift2(g(2), g(3), &mut |x, y| match (x, y) {
                     (Val::F(x), Val::F(y)) => {
                         let c = self.d.cmp(*x, *y);
                         Ok(Val::B(match i.op {
                             F_ORD_EQUAL => c == Some(Ordering::Equal),
+                            F_ORD_NOT_EQUAL => matches!(c, Some(Ordering::Less | Ordering::Greater)),
+                            F_UNORD_NOT_EQUAL => c != Some(Ordering::Equal),
                             F_ORD_LESS_THAN => c == Some(Ordering::Less),
                             F_ORD_GREATER_THAN => c == Some(Ordering::Greater),
                             F_ORD_LESS_THAN_EQUAL => matches!(c, Some(Ordering::Less | Ordering::Equal)),
@@ -1378,6 +1490,11 @@ impl<'a, D: Dom> Exec<'a, D> {
             LOGICAL_NOT => lift1(g(2), &mut |x| match x { Val::B(b) => Ok(Val::B(!b)), _ => Err("not of a non-boolean".into()) })?,
             LOGICAL_AND | LOGICAL_OR | LOGICAL_EQUAL | LOGICAL_NOT_EQUAL => lift2(g(2), g(3), &mut |x, y| match (x, y) {
                 (Val::B(x), Val::B(y)) => Ok(Val::B(match i.op { LOGICAL_AND => *x && *y, LOGICAL_OR => *x || *y, LOGICAL_EQUAL => x == y, _ => x != y })),
+                (Val::B(x), Val::Undef) | (Val::Undef, Val::B(x)) => Ok(match i.op {
+                    LOGICAL_AND if !*x => Val::B(false),
+                    LOGICAL_OR if *x => Val::B(true),
+                    _ => Val::Undef,
+                }),
                 _ => Err("logical operation on other operands".into()),
             })?,
             CONVERT_U_TO_F | CONVERT_S_TO_F => {
@@ -1390,9 +1507,27 @@ impl<'a, D: Dom> Exec<'a, D> {
             }
             _ => lift2(g(2), if w.len() > 3 { g(3) } else { g(2) }, &mut |x, y| match (x, y) {
                 (Val::I(x), Val::I(y)) => int_op(i.op, *x, *y),
+                // such as what a shuffle gives at the end of the subgroup; a branch, an index or an output refuses it
+                (Val::Undef, Val::I(_) | Val::Undef) | (Val::I(_), Val::Undef) if !matches!(i.op, U_DIV | S_DIV | U_MOD | S_REM | S_MOD) => Ok(Val::Undef),
                 _ => Err("integer operation on other operands".into()),
             })?,
         })
+    }
+
+    /// The extended instructions FMin, UMin, SMin, FMax, UMax, SMax, NMin and NMax.
+    fn min_max(&mut self, n: u32, x: &Val<D::F>, y: &Val<D::F>) -> R<Val<D::F>> {
+        lift2(x, y, &mut |x, y| Ok(match (x, y) {
+            (Val::I(x), Val::I(y)) => Val::I(match n {
+                38 => *x.min(y),
+                41 => *x.max(y),
+                39 => (*x as i32).min(*y as i32) as u32,
+                42 => (*x as i32).max(*y as i32) as u32,
+                _ => return Err("float min / max of integers".into()),
+            }),
+            (Val::F(x), Val::F(y)) if matches!(n, 40 | 80) => Val::F(self.d.max(*x, *y)),
+            (Val::F(x), Val::F(y)) if matches!(n, 37 | 79) => Val::F(self.min(*x, *y)),
+            _ => return Err(format!("extended instruction {n} on these operands")),
+        }))
     }
 
     /// Conversion of a float or a vector of floats to fp16.

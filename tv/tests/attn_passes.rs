@@ -11,7 +11,7 @@ fn run(name: &str, plan: &str) -> (i32, String, String) {
     let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let (file, json) = (folder.join(format!("{name}.plan")), folder.join(format!("{name}.json")));
     let shaders = repo_root().join("tv/attn/passes");
-    let plan = ["scores", "softmax", "output", "race"].iter().fold(plan.to_string(), |t, s| t.replace(&format!(" {s}.spv"), &format!(" {}/{s}.spv", shaders.display())));
+    let plan = ["scores", "softmax", "output", "race", "groups", "clustered"].iter().fold(plan.to_string(), |t, s| t.replace(&format!(" {s}.spv"), &format!(" {}/{s}.spv", shaders.display())));
     std::fs::write(&file, plan).unwrap();
     let _ = std::fs::remove_file(&json);
     let o = Command::new(env!("CARGO_BIN_EXE_tv")).args(["attn", "--shared", "65536", "--passes"]).arg(&file).arg("--json").arg(&json).output().unwrap();
@@ -47,6 +47,29 @@ fn faults() {
         assert!(out.contains(text), "{name}: {out}");
         assert!(json.contains("\"verdict\": \"reject\""), "{name}");
     }
+}
+
+/// A pass that copies the scores and spoils them if an operation over the subgroup is wrong.
+fn with_groups() -> String {
+    RIGHT
+        .replace("pass softmax softmax.spv 64 1,21,2 weights_b,weights_a", "pass groups groups.spv 64 24,1,1 weights_b,weights_a\npass softmax softmax.spv 64 1,21,2 weights_a,weights_b")
+        .replace("output,weights_b,v", "output,weights_a,v")
+}
+
+#[test]
+fn operations_over_the_subgroup() {
+    let (code, out, _) = run("groups", &with_groups());
+    assert_eq!(code, 0, "{out}");
+}
+
+/// The judge that asks has to tell the author why, so this is no wrong question.
+#[test]
+fn what_the_tool_cannot_run_has_no_verdict() {
+    let (code, out, json) = run("clustered", &with_groups().replace("groups.spv", "clustered.spv"));
+    assert!(code == 3 && json.contains("\"reason\": \"groups: a reduction over clusters or a partition is not supported"), "{out}");
+    // a subgroup that is not the whole work group
+    let (code, out, json) = run("part", &with_groups().replace("groups.spv 64", "groups.spv 32"));
+    assert!(code == 3 && json.contains("SIZE x 1 x 1"), "{out}");
 }
 
 #[test]

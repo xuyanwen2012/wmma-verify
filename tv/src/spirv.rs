@@ -419,6 +419,11 @@ pub fn decode_string(words: &[u32]) -> (String, usize) {
 
 impl Module {
     pub fn parse(bytes: &[u8]) -> Result<Module, String> {
+        Module::parse_with(bytes, false)
+    }
+
+    /// `groups`: with operations over the subgroup beyond any and all, which only `tv attn --passes` can run.
+    pub fn parse_with(bytes: &[u8], groups: bool) -> Result<Module, String> {
         let w = read_words(bytes)?;
         let bound = w[3];
         let mut insts = Vec::new();
@@ -429,10 +434,11 @@ impl Module {
             if n == 0 || i + n > w.len() {
                 return Err(format!("bad instruction length at word {i}"));
             }
-            if op_name(o).is_none() {
+            if op_name(o).is_none() && !(groups && (337..=364).contains(&o)) {
                 let known = match o {
                     337 => " (OpGroupNonUniformBroadcast)",
                     338 => " (OpGroupNonUniformBroadcastFirst)",
+                    345..=348 => " (a shuffle in the subgroup)",
                     349..=364 => " (a reduction or scan over the subgroup)",
                     _ => "",
                 };
