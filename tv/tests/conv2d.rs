@@ -146,6 +146,32 @@ fn single_elements() {
 }
 
 /// Wrong dispatches, and questions that have no answer.
+/// Operations over the subgroup, small integers, bits and `.length()`: right, and with one fault each.
+#[test]
+fn what_else_kernels_use() {
+    let list = layers("pw");
+    let run = |name: &str| ask(name, own(name), COOPMAT, &["--shapes", &list]);
+    let (code, t) = run("more-right");
+    assert!(code == 0 && count(&t, "\"verdict\": \"accept\"") == 6, "{t}");
+    for (n, code, why) in [
+        (1, 1, "wrong lanes"),
+        (2, 1, "with interleaved subgroup numbers"),
+        (3, 1, "wrong lanes"),
+        (4, 1, "with interleaved subgroup numbers"),
+        (5, 1, "with a buffer bound with 65536 bytes past its end"),
+        (6, 1, "index -126 of"),
+        (7, 1, "race on"),
+        (8, 3, "is executed by a part of the subgroup"),
+        (9, 3, "conversion of undefined"),
+        (10, 1, "wrong lanes"),
+    ] {
+        let (c, t) = run(&format!("more-f{n}"));
+        // (without a bias, a wrong one is no fault)
+        let accepted = count(&t, "\"verdict\": \"accept\"");
+        assert!(c == code && t.contains(why) && accepted == if matches!(n, 4 | 10) { 2 } else { 0 }, "{n}: {t}");
+    }
+}
+
 #[test]
 fn wrong_questions() {
     let shapes = layers("pw");

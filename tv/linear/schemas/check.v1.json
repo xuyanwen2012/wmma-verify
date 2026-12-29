@@ -182,6 +182,18 @@
             "null"
           ]
         },
+        "harmless": {
+          "const": true,
+          "description": "Only with the verdict unknown: nothing but numbers in the output is open."
+        },
+        "opaque": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "With harmless: the operations whose result the tool did not compute."
+        },
         "assumes": {
           "type": "array",
           "items": {
@@ -316,7 +328,15 @@
             ]
           }
         }
-      ]
+      ],
+      "dependentRequired": {
+        "harmless": [
+          "opaque"
+        ],
+        "opaque": [
+          "harmless"
+        ]
+      }
     },
     "conv2d_layer": {
       "type": "object",

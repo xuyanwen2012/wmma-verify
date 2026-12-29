@@ -302,7 +302,7 @@ fn run_gather(
         gathered: &[],
         undefined: &[],
     };
-    let d = Dispatch { groups: g.groups, sg_size: None, sg_map: SgMap::Linear, elems: Elems::default() };
+    let d = Dispatch { groups: g.groups, sg_size: None, sg_map: SgMap::Linear, elems: Elems::default(), spare: None };
     let mut gs = run_all(m, &spec_of(g), &io, d, threads, [0; 3], &|m, _, o: &mut GroupOut<([u32; 3], u32, [Lane; 4])>| {
         let out = std::mem::take(&mut m.out);
         let mut ex = Expander::new(&m.ar, at);
@@ -503,7 +503,7 @@ fn decide_job(j: &HostJob, modules: &Modules, o: &Options, st: &mut Stats) -> Re
         gathered: &[],
         undefined: &[],
     };
-    let d = Dispatch { groups: pack.groups, sg_size: None, sg_map: SgMap::Linear, elems: o.elems };
+    let d = Dispatch { groups: pack.groups, sg_size: None, sg_map: SgMap::Linear, elems: o.elems, spare: None };
     let m = modules(&pack.kernel)?;
     valid(&Prog::new(&m, &spec_of(pack)).map_err(text).map_err(|e| format!("pack shader: {e}"))?).map_err(|e| format!("pack shader: {e}"))?;
     let mut gs = run_all(&m, &spec_of(pack), &io, d, o.threads, [0; 3], &|m, _, g: &mut GroupOut<exec::BufWrite>| {
@@ -579,7 +579,7 @@ fn after_pack(
                 return Ok(Verdict::Reject(v.into_iter().map(|v| Violation { kind: v.kind, text: format!("{head}{}", v.text) }).collect()));
             }
         }
-        let d = Dispatch { groups: main.groups, sg_size: Some(j.subgroup), sg_map: map, elems: o.elems };
+        let d = Dispatch { groups: main.groups, sg_size: Some(j.subgroup), sg_map: map, elems: o.elems, spare: None };
         let mut io = interface(j, main, at, (weight, if merge.is_some() { "rw" } else { "r" }), image.as_ref(), &undefined)?;
         if merge.is_none() {
             io.bufs.push((2, "t_weight_packed", Buf::Packed(&buffer)));
@@ -608,7 +608,7 @@ fn after_pack(
     let t2 = Instant::now();
     let mut io = interface(j, merge, at, (weight, "r"), image.as_ref(), &undefined)?;
     io.bufs.push((2, "t_weight_packed", Buf::Packed(&buffer)));
-    let d = Dispatch { groups: merge.groups, sg_size: None, sg_map: SgMap::Linear, elems: o.elems };
+    let d = Dispatch { groups: merge.groups, sg_size: None, sg_map: SgMap::Linear, elems: o.elems, spare: None };
     let m = modules(&merge.kernel)?;
     let mut gs = run_all(&m, &spec_of(merge), &io, d, o.threads, [0; 3], &|m, _, g: &mut GroupOut<(u64, u32)>| compare_group(m, &at, epi, &parts, g))
         .map_err(|e| format!("merge shader: {e}"))?;

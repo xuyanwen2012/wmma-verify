@@ -8,12 +8,31 @@
 //   ELEMENTS  right with single elements of a matrix
 //   ROW_MAJOR  right only if the invocations hold the elements of a matrix in that order
 //   IMAGE_SIZE  right only if the image of the input is as large as the tensor
+//   MORE    right with operations over the subgroup, small integers, bits and the length of the weight; with FAULT=n
+//           wrong at the place that says so. Only for the interface for 1x1
 //   others: one fault each
 #extension GL_KHR_cooperative_matrix : require
 #extension GL_KHR_memory_scope_semantics : require
 #extension GL_KHR_shader_subgroup_basic : require
 #extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
 #extension GL_EXT_shader_16bit_storage : require
+#ifdef MORE
+#extension GL_EXT_shader_explicit_arithmetic_types : require
+#extension GL_EXT_shader_subgroup_extended_types_float16 : require
+#extension GL_EXT_shader_subgroup_extended_types_int8 : require
+#extension GL_EXT_shader_subgroup_extended_types_int16 : require
+#extension GL_KHR_shader_subgroup_vote : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+#extension GL_KHR_shader_subgroup_shuffle_relative : require
+#extension GL_KHR_shader_subgroup_clustered : require
+#extension GL_KHR_shader_subgroup_quad : require
+#extension GL_KHR_shader_subgroup_rotate : require
+#ifndef FAULT
+#define FAULT 0
+#endif
+#endif
 
 layout(local_size_x_id = 0, local_size_y_id = 1, local_size_z_id = 2) in;
 layout(set = 0, binding = 0, rgba16f) uniform restrict writeonly image3D t_out;
@@ -81,6 +100,82 @@ vec4 epilogue(vec4 v, ivec3 pos) {
   return v;
 }
 
+#ifdef MORE
+// v, on many ways
+f16vec4 around(f16vec4 v) {
+  const uint me = gl_SubgroupInvocationID, n = gl_SubgroupSize;
+  // there and back
+  v = subgroupShuffle(v, n - 1 - me);
+#if FAULT == 1
+  v = subgroupShuffle(v, (n - me) % n);
+#elif FAULT == 2
+  // right only if a subgroup numbers its invocations as the work group does
+  v = subgroupShuffle(v, n - 1 - gl_LocalInvocationID.x % n);
+#else
+  v = subgroupShuffle(v, n - 1 - me);
+#endif
+  v = subgroupRotate(subgroupRotate(v, 3), n - 3);
+  v = subgroupQuadSwapHorizontal(subgroupQuadSwapDiagonal(subgroupQuadSwapVertical(v)));
+  v = subgroupShuffleXor(subgroupClusteredRotate(subgroupShuffleXor(v, 5), 4, 8), 1);
+  // (the last two are one step of 4 and 5, 4 and 1: together none)
+  // through integers of 16 bits
+  const u16vec4 bits = float16BitsToUint16(v);
+#if FAULT == 3
+  const uvec2 words = uvec2(packUint2x16(bits.yx), packUint2x16(bits.zw));
+#else
+  const uvec2 words = uvec2(packUint2x16(bits.xy), packUint2x16(bits.zw));
+#endif
+  const uint16_t y = uint16_t(bitfieldExtract(words.x, 16, 16));
+  const u16vec2 zw = unpack16(words.y);
+  return f16vec4(uint16BitsToFloat16(uint16_t(words.x & 0xffffu)), uint16BitsToFloat16(y), uint16BitsToFloat16(zw));
+}
+int low8(int x) { return x << 24 >> 24; }
+int low16(int x) { return x << 16 >> 16; }
+// small integers against the same with 32 bits, for a number x that the compiler does not know
+bool small(int x) {
+  const int8_t a = int8_t(x * 9 + 100), b = int8_t(x - 77);
+  const uint8_t u = uint8_t(x * 9 + 100);
+  const int16_t h = int16_t(x * 2345);
+  const int A = low8(x * 9 + 100), B = x - 77, U = (x * 9 + 100) & 255, H = low16(x * 2345);
+  bool ok = int(a) == A && int(u) == U && int(h) == H && uint(a) == uint(A);
+  ok = ok && int(int8_t(a + b)) == low8(A + B) && int(int8_t(a * b)) == low8(A * B) && int(uint8_t(u + u)) == (2 * U & 255);
+  ok = ok && int(a >> 3) == A >> 3 && int(u >> 3) == U >> 3 && int(int16_t(h << 3)) == low16(H << 3) && int(int8_t(-a)) == low8(-A);
+  ok = ok && (a < b) == (A < B) && (h > int16_t(a)) == (H > A) && min(a, b) == min(A, B) && max(h, int16_t(b)) == max(H, B);
+  ok = ok && float(a) == float(A) && float(u) == float(U) && int8_t(float(B)) == b && uint8_t(~u) == (~U & 255);
+  const i8vec4 parts = unpack8(x * 0x01234567);
+  ok = ok && parts.y == low8(x * 0x01234567 >> 8) && pack32(parts) == x * 0x01234567;
+  const uint word = uint(x) * 0x9e3779b9u;
+  ok = ok && bitfieldExtract(word, 5, 9) == (word >> 5 & 511) && bitfieldExtract(int(word), 5, 9) == int(word << 18) >> 23;
+  ok = ok && bitfieldInsert(word, 0x2au, 7, 6) == (word & ~(63u << 7) | 0x2au << 7) && bitCount(uint(x) & 7u) == (x & 1) + (x >> 1 & 1) + (x >> 2 & 1);
+  ok = ok && bitfieldReverse(uint(x)) >> 27 == (x >> 4 & 1 | x >> 2 & 2 | x & 4 | x << 2 & 8 | x << 4 & 16);
+  // x is the number in the subgroup
+  const uint8_t nines = subgroupAdd(uint8_t(9));
+  const int16_t before = subgroupExclusiveMin(int16_t(5 - x)), above = subgroupExclusiveMax(int16_t(x - 9));
+#if FAULT == 10
+  // one bit more than there are
+  ok = ok && int(before) == (x == 0 ? 65535 : 6 - x);
+#else
+  ok = ok && int(before) == (x == 0 ? 32767 : 6 - x);
+#endif
+  return ok && int(above) == (x == 0 ? -32768 : x - 10) && nines == uint8_t(gl_SubgroupSize * 9);
+}
+// what the sum of one value and zeros gives each of 8 neighbours
+vec4 bias_of(int n0, int which, int N4) {
+  const int mine = int(gl_SubgroupInvocationID % 8);
+  const vec4 own = n0 + mine < N4 ? texelFetch(t_bias, ivec2(n0 + mine, 0), 0) : vec4(0);
+  vec4 r = vec4(0);
+  for (int j = 0; j < 8; ++j) {
+    const vec4 b = subgroupClusteredAdd(mine == j ? own : vec4(0), 8);
+#if FAULT == 4
+    if (j == mine) r = b;
+#else
+    if (j == which) r = b;
+#endif
+  }
+  return r;
+}
+#endif
+
 void main() {
 #ifdef DIRECT
   const int W = out_limits.x, H = out_limits.y, N4 = out_limits.z;
@@ -126,12 +221,35 @@ void main() {
             v = f16vec4(texelFetch(t_in, ivec3(from, k4 + i % 4), 0));
           }
 #endif
+#ifdef MORE
+          v = around(v);
+#endif
           a_tile[i / 4 * A_ROW + i % 4] = v;
         }
         // 16 rows of 8 vec4
         for (int i = me; i < 128; i += 64) {
           const int k = i / 8, n4 = n0 + i % 8;
           f16vec4 v = f16vec4(0);
+#ifdef MORE
+          const uint at = ((k4 + k / 4) * N4 + n4) * 4 + k % 4;
+#if FAULT == 5
+          // right only if the buffer ends with the weight
+          if (k4 + k / 4 < K4 && n4 < N4) v = t_weight[t_weight.length() - (K4 * N4 * 4 - at)];
+#else
+          if (k4 + k / 4 < K4 && n4 < N4 && at < t_weight.length()) v = t_weight[at];
+#endif
+#if FAULT == 6
+          // too large for 8 bits
+          const int8_t row = int8_t(k * B_ROW);
+#else
+          const uint8_t row = uint8_t(k * B_ROW);
+#endif
+          int16_t to = int16_t(row) + int16_t(i % 8);
+          f16vec4 turned = v;
+          for (int c = 0; c < 4; ++c) turned[(c + me) % 4] = v[(c + me) % 4];
+          b_tile[to] = turned;
+          continue;
+#endif
           if (k4 + k / 4 < K4 && n4 < N4) {
 #ifdef DIRECT
             v = f16vec4(texelFetch(t_weight, ivec2(((k4 + k / 4) * taps.x + kx) * 4 + k % 4, n4 * taps.y + ky), 0));
@@ -143,7 +261,12 @@ void main() {
           }
           b_tile[k * B_ROW + i % 8] = v;
         }
+#if defined(MORE) && FAULT == 7
+        // orders nothing
+        if (subgroupAdd(1u) == gl_SubgroupSize) memoryBarrierShared();
+#else
         barrier();
+#endif
         MAT(float16_t, gl_MatrixUseB) b;
         coopMatLoad(b, b_tile, col / 4, B_ROW, gl_CooperativeMatrixLayoutRowMajor);
         for (uint i = 0; i < 2; ++i) {
@@ -174,11 +297,33 @@ void main() {
     coopMatStore(y, sum_tile, 16 * i * 8 + col / 4, 8, gl_CooperativeMatrixLayoutRowMajor);
   }
   barrier();
+#ifdef MORE
+  const uvec4 all = subgroupBallot(true);
+  const uint rank = subgroupBallotExclusiveBitCount(all);
+  // 1 in every invocation
+  uint one = subgroupMax(rank) + 1 - subgroupMin(rank) == subgroupBallotBitCount(all) && subgroupAll(rank == gl_SubgroupInvocationID) ? 1 : 0;
+  one &= subgroupBroadcastFirst(rank) == 0 && subgroupBroadcast(rank, 5) == 5 && subgroupElect() == (rank == 0) ? 1 : 0;
+  one *= subgroupExclusiveAdd(2u) == 2 * rank && subgroupInclusiveMul(1u) == 1 && gl_SubgroupLtMask.x == (1u << rank) - 1 ? 1 : 0;
+  one &= small(int(rank)) ? 1 : 0;
+#if FAULT == 8
+  // a part of the subgroup
+  if (me % 3 == 0) one = subgroupMax(one);
+#elif FAULT == 9
+  // nobody is there to give it
+  one = subgroupShuffleUp(one, 1);
+#endif
+#endif
   for (int i = me; i < 256; i += 64) {
+#ifdef MORE
+    const vec4 bias = bias_of(n0, i % 8, N4) * float(one);
+#endif
     const int m = m0 + i / 8, n4 = n0 + i % 8;
     if (m < W * H && n4 < N4) {
       const ivec3 pos = ivec3(m % W, m / W, n4);
-      imageStore(t_out, pos, epilogue(sum_tile[i] + texelFetch(t_bias, ivec2(n4, 0), 0), pos));
+#ifndef MORE
+      const vec4 bias = texelFetch(t_bias, ivec2(n4, 0), 0);
+#endif
+      imageStore(t_out, pos, epilogue(sum_tile[i] + bias, pos));
     }
   }
 }

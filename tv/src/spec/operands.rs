@@ -24,7 +24,7 @@
 //! | OpExecutionMode, OpExecutionModeId | entry point: form, there is one; mode: listed (LocalSize, LocalSizeId), only one of them; sizes: used unless WorkgroupSize is decorated, which has precedence; x has to be a multiple of the subgroup size (`Machine::new`) |
 //! | OpDecorate, OpMemberDecorate | decoration: listed, see `decoration`; literals: used (SpecId, ArrayStride, BuiltIn, Binding, Offset) or listed (DescriptorSet 0) |
 //! | OpTypeVoid, OpTypeBool | none |
-//! | OpTypeInt | width: listed (32); signedness: not needed, the opcode says how a number is read, and an integer with RelaxedPrecision is the same with and without sign (`exec::relaxed_operands`) |
+//! | OpTypeInt | width: listed (8, 16, 32); signedness: not needed, the opcode says how a number is read, and an integer with RelaxedPrecision is the same with and without sign (`exec::relaxed_operands`) |
 //! | OpTypeFloat | width: listed (16, 32); encoding: refused |
 //! | OpTypeVector, OpTypeRuntimeArray, OpTypeStruct, OpTypePointer, OpTypeSampledImage | used. A push constant block has to lie in the range the host passes (`Machine::new`) |
 //! | OpTypeArray | element, length: used; a length of 0 is refused |
@@ -42,11 +42,11 @@
 //! | OpVariable | storage class: used; initializer: used (Function, Private), otherwise refused |
 //! | OpLoad, OpStore, OpCooperativeMatrixLoadKHR, OpCooperativeMatrixStoreKHR | pointer, object, layout, stride: used; memory operands in every storage class: see `memory` |
 //! | OpAccessChain, OpInBoundsAccessChain | base, indices: used. That the indices are in bounds is checked for both |
-//! | OpVectorShuffle, OpCompositeExtract, OpCompositeInsert, OpCopyObject, OpSelect, OpPhi | used |
+//! | OpVectorShuffle, OpCompositeExtract, OpCompositeInsert, OpCopyObject, OpCopyLogical, OpSelect, OpPhi, OpVectorExtractDynamic, OpVectorInsertDynamic | used |
 //! | OpImage | used |
 //! | OpImageFetch | image, coordinate: used; image operands: listed (none, or Lod 0) |
 //! | OpImageWrite | image, coordinate, texel: used; image operands: refused |
-//! | arithmetic, comparison, conversion, logic, OpBitcast | operands: used; OpDecorate says what is allowed about their precision |
+//! | arithmetic, comparison, conversion, logic, OpBitcast, OpBitField..., OpBitCount, OpBitReverse | operands: used; OpDecorate says what is allowed about their precision |
 //! | OpExtInst | set, instruction: listed (`Prog::ext`); operands: used |
 //! | OpControlBarrier | execution scope, memory scope, semantics: used or listed (`barrier_class`) |
 //! | OpMemoryBarrier | scope, semantics: not read. It can only add an order, and accesses that would need that order are never accepted (`touch`) |
@@ -57,13 +57,17 @@
 //! | OpReturn | none |
 //! | OpCooperativeMatrixMulAddKHR | A, B, C: used; cooperative matrix operands: refused unless 0 |
 //! | OpCooperativeMatrixLengthKHR | type: used |
-//! | OpUnreachable, OpKill, OpSampledImage, OpImageRead, OpUConvert, OpSConvert | not supported: UNKNOWN when one is executed |
+//! | OpGroupNonUniform... | scope: listed (Subgroup); operands: used (`groups.rs`, `exec::Machine::meet`) |
+//! | OpArrayLength | structure, member: used |
+//! | OpUnreachable, OpKill, OpSampledImage, OpImageRead | not supported: UNKNOWN when one is executed |
+//! | OpMatrixTimesScalar, OpSDot, OpUDot, OpSUDot and these with AccSat, OpFRem, OpFMod | refused |
 
 use super::exec::sc;
 use crate::groups;
 use crate::spirv::{decode_string, op, op_name, Inst, Module};
 
-const EXTENSIONS: [&str; 5] = [
+const EXTENSIONS: [&str; 6] = [
+    "SPV_KHR_8bit_storage",
     "SPV_KHR_cooperative_matrix",
     "SPV_KHR_vulkan_memory_model",
     "SPV_KHR_storage_buffer_storage_class",
@@ -105,10 +109,13 @@ pub fn known(m: &Module, i: &Inst) -> Result<(), String> {
         | SPEC_CONSTANT | SPEC_CONSTANT_COMPOSITE | UNDEF => Ok(()),
         SPEC_CONSTANT_OP if w[2] <= 0xffff => Ok(()),
         SPEC_CONSTANT_OP => no(format!("opcode {}", w[2])),
+        // `groups.rs`, `exec::Machine::meet`; only `tv conv2d` reads modules with these (`Module::parse_with`)
+        o if groups::is(o) => Ok(()),
+        ARRAY_LENGTH => Ok(()),
         // Only `tv attn` and `tv linear` execute these.
-        o if groups::is(o) => no("not executed by tv spec".into()),
-        MATRIX_TIMES_SCALAR | ARRAY_LENGTH | VECTOR_EXTRACT_DYNAMIC | VECTOR_INSERT_DYNAMIC
-        | S_DOT..=SU_DOT_ACC_SAT | BIT_FIELD_INSERT..=BIT_FIELD_U_EXTRACT => no("not executed by tv spec".into()),
+        MATRIX_TIMES_SCALAR | S_DOT..=SU_DOT_ACC_SAT | F_REM | F_MOD => no("not executed here".into()),
+        VECTOR_EXTRACT_DYNAMIC | VECTOR_INSERT_DYNAMIC | BIT_FIELD_INSERT..=BIT_COUNT | U_CONVERT | S_CONVERT | COPY_LOGICAL
+        | F_UNORD_EQUAL | F_UNORD_LESS_THAN | F_UNORD_GREATER_THAN | F_UNORD_LESS_THAN_EQUAL | F_UNORD_GREATER_THAN_EQUAL => Ok(()),
         FUNCTION if w[2] <= 2 => Ok(()),
         FUNCTION => no(format!("function control {:#x} (only None, Inline and DontInline are hints)", w[2])),
         FUNCTION_PARAMETER | FUNCTION_END | FUNCTION_CALL | LABEL => Ok(()),
@@ -139,7 +146,7 @@ pub fn known(m: &Module, i: &Inst) -> Result<(), String> {
         COOPERATIVE_MATRIX_MUL_ADD_KHR if w.len() == 5 || w.len() == 6 && w[5] == 0 => Ok(()),
         COOPERATIVE_MATRIX_MUL_ADD_KHR => no("cooperative matrix operands".into()),
         // no arm in `Machine::run`: UNKNOWN when executed
-        UNREACHABLE | KILL | SAMPLED_IMAGE | IMAGE_READ | U_CONVERT | S_CONVERT => Ok(()),
+        UNREACHABLE | KILL | SAMPLED_IMAGE | IMAGE_READ => Ok(()),
         _ => no(NO_ENTRY.into()),
     }
 }
@@ -154,7 +161,7 @@ pub fn known(m: &Module, i: &Inst) -> Result<(), String> {
 /// - OpCooperativeMatrixMulAddKHR: cooperative matrix operands used (`linear::exec`: none, or all four signed).
 pub fn known_to_linear(m: &Module, i: &Inst) -> Result<(), String> {
     match i.op {
-        op::EXTENSION if matches!(&decode_string(&i.w).0[..], "SPV_KHR_integer_dot_product" | "SPV_KHR_8bit_storage") => Ok(()),
+        op::EXTENSION if matches!(&decode_string(&i.w).0[..], "SPV_KHR_integer_dot_product") => Ok(()),
         op::S_DOT..=op::SU_DOT_ACC_SAT | op::BIT_FIELD_INSERT..=op::BIT_FIELD_U_EXTRACT => Ok(()),
         o if groups::is(o) => Ok(()),
         op::ARRAY_LENGTH => Ok(()),

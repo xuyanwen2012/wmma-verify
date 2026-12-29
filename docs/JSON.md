@@ -27,22 +27,25 @@ tv/target/release/tv linear --kernel FILE.spv --tile 128,128 --local 256,1,1 --s
 | `--constant ID=VALUE` | a constant of the shader with an id above 6 |
 | `--rows-on x` | the work groups count the rows of the output on x and the columns on y. Without it it is the other way round |
 | `--fp16-sums` | take sums and products in fp16 as right, see below |
+| `--no-values` | find out only whether the kernel is `harmless`, see [An unknown that does no harm](#an-unknown-that-does-no-harm). Takes a fraction of the time and never answers `accept` |
 
 For 4w and 8da4w the shader needs the bindings, the uniforms and the constants 0 to 6 of the shipped shaders in `ref/linear-e21d1ed1c7`: the tool sets the constants for each layer as ExecuTorch does. The weight and the quantized input come from the shipped pack and quantize shaders, which run first. A shader whose constants are filled in already gets `unknown`, because its values belong to one layer only.
 
 **8da4w layers to choose.** The shipped quantize shader has two limits, and a layer outside of them is a `reject` that is not the kernel's fault: K / group has to be a multiple of 4 for groups below 128 and of 2 from 128 on (else some lanes return before a barrier that others wait at), and M a multiple of 4 with `texture3d` (else it reads past the input). Each fault names the `shader` it is in: `pack` and `quantize` are ExecuTorch's, `linear` is the kernel.
 
-**Integer sums** may be written with `dotPacked4x8EXT` and `dotPacked4x8AccSatEXT` (signed, unsigned, mixed), `dotEXT` on `i8vec4`, `u8vec4` and `ivec` types, `unpack8` and `pack32`, `bitfieldExtract` and `bitfieldInsert`, shifts and masks, integer products, or cooperative matrices of int8 with int32 sums. The tool proves for each sum that it stays inside int32, whatever the data, and says `unknown` if it cannot. Arithmetic on 8-bit types and 8-bit types in memory are `unknown`. Examples: `tv/linear/kernel/dq8ca.comp`. ExecuTorch's kernels without cooperative matrices, `ref/linear-tiled-66ce9d4fb1`, are accepted with `--tile 32,64 --local 8,8,1 --sg 64`.
+**Integer sums** may be written with `dotPacked4x8EXT` and `dotPacked4x8AccSatEXT` (signed, unsigned, mixed), `dotEXT` on `i8vec4`, `u8vec4` and `ivec` types, `unpack8` and `pack32`, `bitfieldExtract` and `bitfieldInsert`, shifts and masks, integer products, or cooperative matrices of int8 with int32 sums. The tool proves for each sum that it stays inside int32, whatever the data, and says `unknown` if it cannot. A sum in 8 or 16 bits has to stay inside its own type in the same way. Examples: `tv/linear/kernel/dq8ca.comp`. ExecuTorch's kernels without cooperative matrices, `ref/linear-tiled-66ce9d4fb1`, are accepted with `--tile 32,64 --local 8,8,1 --sg 64`.
 
 **Ways to write a 4w or fp16 kernel** that are understood besides those of the shipped kernels, with an example in `tv/linear/kernel/q4.comp`:
 
 - `subgroupBarrier()` between shared accesses of one subgroup, if every invocation of the work group comes to it. It orders nothing between two subgroups.
 - The bits of an integer read as a float, if the float is a linear function of one integer: `unpackFloat2x16(w | 0x6400) - 1032` for `w - 8`. Numbers that are denormal in 16 bits are `unknown`, because a device may flush them to 0.
 - A cooperative matrix times a scalar.
+- Everything that [all three tools](#what-all-three-tools-run) run: operations over the subgroup, 8- and 16-bit integers, single elements of a cooperative matrix, `.length()`.
+- The weight and the quantized input as unsigned integers, also in cooperative matrices of uint8.
 - The hint `nontemporal` on an image that is written.
 - Loaded data under a mask that is 0, so that the compiler keeps the loads.
 
-`unknown`, with the advice in `reason`: 16-bit integers, a single element of a cooperative matrix, the quotient of a negative integer that leaves a remainder. Also `unknown`: `subgroupBroadcast`, `subgroupBroadcastFirst`, subgroup reductions, texture data converted to unsigned integers, and several float steps on constants, unless they are `precise`.
+`unknown`, with the advice in `reason`: the quotient of a negative integer that leaves a remainder (SPIR-V does not say how it is rounded), a float that may be negative or too large converted to an integer that cannot hold it, bits of an integer that may be a denormal float, several float steps on constants unless they are `precise`, a reduction of constants whose result depends on the order.
 
 ## An fp16 layer
 
@@ -115,7 +118,7 @@ work group; a stride and a padding; `res=sub`, because `add` and `mul` do not sh
 ExecuTorch's `border` variants do. The tool then assumes a sampler that takes the nearest texel and gives zeros outside, and an image as large as the
 tensor, and says so: `assumes: ["zero-border"]`. A shader that uses `textureSize(t_in, 0)` in another way gets the same entry. The host has to check this, as ExecuTorch does with `samples_zero_outside_tensor`.
 
-`unknown`, besides the reasons for every tool: `textureLod` on another image than the input, with another Lod than 0 or near the edge of a texel, cooperative
+`unknown`, besides the reasons for every tool: 8 bits in a buffer, an integer computed from the fp16 data, `textureLod` on another image than the input, with another Lod than 0 or near the edge of a texel, cooperative
 matrices that are not 16 x 16 in fp16 or fp32, a cooperative matrix times a scalar, a division of a negative integer that leaves a remainder, more than 65535 work groups on an axis.
 Convolutions in several dispatches, such as Winograd, cannot be asked for. Shared variables are taken to start at multiples of 16 bytes.
 
@@ -179,7 +182,25 @@ A pass has the number of its work groups and what is bound at 0, 1, .. of it. Fi
 
 Races, bounds, writes to an input, elements that are written twice in a pass or never, and loops without an end are decided as above. **The numbers are only compared for six concrete inputs, in fp32 and fp16 arithmetic**, with a tolerance of 0.15 for V in -8 to 8: enough for a wrong mask, a lost column or a value from memory that nobody wrote, not a statement about precision. `largest_error` is the largest difference that was seen. `sha256` is a list with one entry for each pass, and a block in `blocks_never_run` names its `pass`.
 
-Besides what `--kernel` takes, a shader may use the memory model GLSL450 with shared memory, shared arrays of fp16, `fma`, `dot`, `packHalf2x16`, reductions over the subgroup, and sums of cooperative matrices in fp16. `unknown`: a buffer that a pass both reads and writes, buffers of another type than fp16, shared variables that are no array, work groups that use subgroups and are not made of full ones of a required size, barriers of one subgroup among several. Which invocations share a subgroup, and their lanes, are shuffled: Vulkan does not say it, so a shader has to go by `gl_SubgroupID` and `gl_SubgroupInvocationID`.
+Besides what `--kernel` takes, a shader may use
+
+- the memory model GLSL450 with shared memory, sums of cooperative matrices in fp16, a cooperative matrix times a scalar;
+- everything under [What all three tools run](#what-all-three-tools-run);
+- buffers declared as fp16, `uint`, `uvec2`, `uvec4`, or 16-bit integers. Bytes can be read, not written;
+- shared memory of any layout: structs, nested arrays, single variables, and several blocks over the same bytes;
+- the bits of a float as an integer and back, also where only some of the bits are known: `packHalf2x16`, `floatBitsToUint`, a mask on two fp16 in one word, an exponential put together from an exponent field;
+- `exp`, `exp2`, `log`, `log2`, `pow`, `sqrt`, `inversesqrt`, `floor`, `ceil`, `trunc`, `round`, `fract`, `mod`, `fma`, `dot`, `mix` and the like. The result of a function outside of its domain counts as undefined.
+
+`unknown`: a buffer that a pass both reads and writes, work groups that use subgroups and are not made of full ones of a required size, barriers of one subgroup among several, a branch, an index or a conversion to an integer that depends on NaN (what nobody wrote is NaN), a byte written to a buffer, 64-bit integers, cooperative matrices of integers or of another size than 16 x 16, function calls, atomics. Which invocations share a subgroup, and their lanes, are shuffled: Vulkan does not say it, so a shader has to go by `gl_SubgroupID` and `gl_SubgroupInvocationID`.
+
+## What all three tools run
+
+For attention this is about `--passes`. `tv attn --kernel` takes the narrow set of kernels that `tv/attn/kernel` shows.
+
+- **Operations over the subgroup**: broadcast, shuffle, rotate, vote, ballot, reductions and scans, clusters, quads. The whole subgroup has to come to the operation in the same iteration, or the answer is `unknown`: SPIR-V lets a part of it take part, but which part is mostly up to the device. They order no shared memory; only a barrier does. An id for `subgroupBroadcast` that is not the same in the subgroup is a `reject`. A value from an invocation that does not exist, as `subgroupShuffleUp` gives to the first ones, is undefined, and the kernel must not use it.
+- **8- and 16-bit integers**: arithmetic, conversions, `pack32`, `unpack16` and the like, shared memory. (64 bits are `unknown`.) The pipeline has to enable `shaderInt8`, `shaderInt16` and the 8- and 16-bit storage features; the tool does not look at that.
+- **Single elements `m[i]` of a cooperative matrix**, if the result does not depend on which elements an invocation holds. The tool runs two orders. A kernel that is right for the first only is refused, even if the driver at hand uses that order.
+- **`.length()`** of a buffer, if the kernel is right however much longer than its tensor the buffer is. The tool runs it with two sizes.
 
 ## Sums in fp16
 
@@ -194,6 +215,14 @@ The definition adds up in fp32 and the tool does not model rounding, so a sum or
 | `accept` | no fault on this layer, in each of the `numberings`. **It holds for the layers that were run, not for others** |
 | `reject` | `faults` names what is wrong and in which `shader`: `race`, `bounds`, `value`, `ownership` (an output written twice or never), `alignment`, `uniformity` (lanes that do not come to the same barrier) |
 | `unknown` | `reason` says what the tool could not decide. It is not a pass |
+
+### An unknown that does no harm
+
+A layer of `tv linear` with the answer `unknown` may have `harmless: true`. Then the kernel ran to its end in every numbering, and the tool did not compute some number that ends in the output, and nothing else is open: no access is out of bounds, no two race, all invocations come to the same barriers, every output element is written once, and no address, branch or barrier depends on what was not computed. `opaque` lists the operations without a result; it is empty if the only doubt is about rounding (sums in fp16 without `--fp16-sums`). **It is not a pass**: whether the output is right has to be found out in another way, for example by numbers on a device, on which the kernel does not hang or write to a wrong place. The two fields are absent otherwise, also with every `accept` and `reject`.
+
+`--no-values` asks for nothing more: data has no value then, `opaque` says so, and a kernel that is right gets `unknown` with `harmless: true`.
+
+### Which layers
 
 Choose the layers so that every part of the shader runs. A layer with a single chunk of K never comes to a barrier inside the loop over K: the kernel `no-barrier-in-loop` in `tv/linear/kernel/` is accepted for K = 32 and rejected for K = 96.
 
