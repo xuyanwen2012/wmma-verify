@@ -205,6 +205,9 @@ pub enum Buf<'a> {
     OutHalves,
 }
 impl Buf<'_> {
+    fn written(&self) -> bool {
+        matches!(self, Buf::Out | Buf::OutWords | Buf::OutHalves)
+    }
     /// The bytes of an element, of which `Iface::bufs` has the number.
     fn element(&self) -> u64 {
         match self {
@@ -265,6 +268,8 @@ pub struct Iface<'a> {
     /// Sums and products in fp16 where the definition has fp32 are taken as right (`Machine::halved` says if
     /// there were any); else they leave a doubt.
     pub fp16_sums: bool,
+    /// Tensor data has no value (`BLIND`): only what does not depend on it is followed.
+    pub blind: bool,
 }
 
 // ---------------------------------------------------------------- the prepared module
@@ -1663,6 +1668,9 @@ fn faulty(ar: &Ar, o: u16, a: &[V], bits: u32) -> R<Option<&'static str>> {
     }
     Ok(None)
 }
+/// What a value is opaque because of that comes from a tensor, with `Iface::blind`.
+pub const BLIND: &str = "tensor data, which --no-values leaves out";
+
 /// Operations that have a result, if an undefined one, for all operands: SPIR-V does not give any of them undefined
 /// behaviour. (It does to divisions by 0 and to floats too large for the integer they are converted to.)
 fn harmless(o: u16) -> bool {
@@ -1678,6 +1686,12 @@ fn harmless(o: u16) -> bool {
 fn int2(ar: &mut Ar, o: u16, x: S, y: S) -> R<S> {
     if (x.is_data() || y.is_data()) && matches!(o, op::S_REM | op::S_MOD | op::S_DIV) {
         return unk(format!("{} on an integer that depends on data", name(o)));
+    }
+    if let (S::U(u), S::I(0)) | (S::I(0), S::U(u)) = (x, y) {
+        // tensor data has some value (`Iface::blind`), so no bit of it is left
+        if o == op::BITWISE_AND && ar.behind_opaque(u) == Some(BLIND) {
+            return Ok(S::I(0));
+        }
     }
     if let (S::I(a), S::I(b)) = (x, y) {
         let negative = a as i32 | b as i32;
@@ -2995,6 +3009,10 @@ impl<'p, 'm> Machine<'p, 'm> {
         S::U(self.ar.undefined(why))
     }
 
+    /// A value of a tensor with `Iface::blind`.
+    fn data(&mut self) -> S {
+        S::U(self.ar.opaque(BLIND))
+    }
     /// Whether a value of `what` is really undefined, and not only opaque.
     fn not_opaque(&self, u: u32, what: &str) -> R<()> {
         match self.ar.behind_opaque(u) {
@@ -3102,6 +3120,12 @@ impl<'p, 'm> Machine<'p, 'm> {
             let b = p.m.binding(q.var).unwrap();
             let (_, nm, buf, len) = io.bufs.iter().find(|x| x.0 == b).unwrap();
             let sh = &io.s;
+            if io.blind && !buf.written() && !matches!(buf, Buf::Bias) {
+                let past = at / buf.element() >= *len || (at + bytes - 1) / buf.element() >= *len;
+                if !past {
+                    return Ok(self.data());
+                }
+            }
             let f16s = |ar: &mut Ar, i: u64| -> Option<E> {
                 if i >= *len {
                     return None;
@@ -3887,7 +3911,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                             w[2..].chunks(2).find(|x| x[0] == c).map(|x| x[1]).unwrap_or(w[1])
                         }
                         V::S(S::U(u)) => {
-                            self.not_opaque(u, "control flow")?;
+                            self.not_opaque(u, &format!("control flow (invocation {}, {})", self.invs[k].lid, self.at(pc)))?;
                             let t = format!("invocation {}: {} on an undefined value ({})", self.invs[k].lid, self.at(pc), self.ar.why(u));
                             self.violation(Kind::Value, t);
                             return Ok(false);
@@ -3991,6 +4015,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                             for (j, l) in l.iter_mut().enumerate() {
                                 let x = 4 * c[0] + j as u32;
                                 *l = match kind {
+                                    _ if io.blind => self.data(),
                                     Img::Sx | Img::Zp { .. } if x >= io.s.m => self.undef("the padding of a texel of row parameters"),
                                     Img::Input if x >= io.s.k => self.undef("the padding of a texel of the input"),
                                     Img::Input => S::F(E::A(var(X, c[1], x))),

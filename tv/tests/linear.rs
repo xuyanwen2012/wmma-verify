@@ -624,4 +624,12 @@ fn harmless_or_not() {
     }
     let (code, text) = ask("r1-race");
     assert!(code == 1 && text.contains("\"kind\": \"race\"") && !text.contains("harmless"), "{text}");
+    // only the accesses, not the numbers
+    for (name, more) in [("w1", HARMLESS), ("w4", HARMLESS), ("w7", HARMLESS), ("r1", HARMLESS), ("f1", HARMLESS), ("r2", "an address"), ("f6", "\"kind\": \"race\""), ("f7", "\"kind\": \"bounds\"")] {
+        let (code, text) = made("small", name, "16,16", "32,1,1", &["--no-values"]);
+        assert!(code == if name.starts_with('f') && name != "f1" { 1 } else { 3 } && count(&text, more) >= 2, "{name}: {text}");
+    }
+    // not in every numbering
+    let (code, text) = made("small", "r1", "16,16", "32,1,1", &["--sgmap", "shuffled"]);
+    assert!(code == 3 && !text.contains("harmless"), "{text}");
 }

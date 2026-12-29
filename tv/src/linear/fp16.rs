@@ -61,11 +61,15 @@ pub fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict>
         // GC:71-84: {N, K, B, is_transposed}
         push: i4([s.n, s.k, 1, 1]),
         fp16_sums: false,
+        blind: false,
     };
     if w == Weight::Texture2d {
         io.images.push((0, "t_weight_packed", Img::OutHalves, vec![4 * n4, k4]));
     } else {
         io.bufs.push((0, "t_weight_packed", Buf::OutHalves, len));
+    }
+    if j.no_values {
+        return linear(j, w, &vec![None; len as usize], st, early);
     }
     let weight = match pack(j, &io, [n4, k4, 1], len, &halves, st, early)? {
         Ok(w) => w,
@@ -88,7 +92,7 @@ pub fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict>
 fn linear(j: &Job, w: Weight, weight: &[Option<E>], st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
     let (l, s) = (&j.layer, j.layer.s);
     let (k4, n4, texture) = (s.k.div_ceil(4), s.n.div_ceil(4), w == Weight::Texture2d);
-    let mut io = Iface { s, images: vec![], ubos: vec![], bufs: vec![], push: vec![S::I(1)], fp16_sums: j.fp16_sums };
+    let mut io = Iface { s, images: vec![], ubos: vec![], bufs: vec![], push: vec![S::I(1)], fp16_sums: j.fp16_sums, blind: j.no_values };
     if l.io == Io::Buffer {
         io.bufs.extend([(0, "t_output", Buf::Out, s.m as u64 * exec::row(s.n)), (1, "t_mat1", Buf::Input, s.m as u64 * exec::row(s.k))]);
     } else {

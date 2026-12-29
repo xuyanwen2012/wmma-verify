@@ -37,6 +37,9 @@ pub struct Job<'a> {
     pub numberings: &'a [Numbering],
     /// Take sums and products in fp16 as right where the definition has fp32 (`Stats::halved`).
     pub fp16_sums: bool,
+    /// Find out only whether the linear shader is harmless (`Stats::harmless`), which takes a fraction of the time: tensor
+    /// data has no value, nothing is compared and the shaders before it do not run. Never ACCEPT.
+    pub no_values: bool,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -406,15 +409,20 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
         bufs: vec![(1, "t_int4_weight", Buf::Weight, s.n as u64 * s.k as u64 / 8)],
         push,
         fp16_sums: false,
+        blind: false,
     };
-    let weight = match pack(j, &io, [s.k.div_ceil(8), n8, 1], plen, &words, st, early)? {
-        Ok(w) => w,
-        Err(v) => return Ok(Err(v)),
+    let weight = if j.no_values {
+        vec![]
+    } else {
+        match pack(j, &io, [s.k.div_ceil(8), n8, 1], plen, &words, st, early)? {
+            Ok(w) => w,
+            Err(v) => return Ok(Err(v)),
+        }
     };
 
     // ---- the quantize-and-pack shader (QuantizeDequantize.cpp:153-205)
     let (mut xq, mut sums) = (vec![], vec![]);
-    if let (Some(r), Some(m)) = (&j.plan.quant, j.quant) {
+    if let (Some(r), Some(m), false) = (&j.plan.quant, j.quant, j.no_values) {
         let mut io = Iface {
             s,
             images: params(3).into(),
@@ -422,6 +430,7 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
             bufs: vec![(0, "t_packed_int8_input", Buf::OutWords, qlen), (1, "t_int8_input_sums", Buf::OutWords, slen)],
             push: vec![],
             fp16_sums: false,
+        blind: false,
         };
         let any = Numbering::Consecutive; // no subgroup size, so the numbering cannot be seen
         if l.io == Io::Buffer { io.bufs.push(x_buf(2)) } else { io.images.push(x_img(2)) }
@@ -449,7 +458,7 @@ fn decide(j: &Job, st: &mut Stats, early: &mut Vec<String>) -> Step<Verdict> {
     }
 
     // ---- the linear shader
-    let mut io = Iface { s, images: vec![], ubos: vec![], bufs: vec![], push: vec![], fp16_sums: j.fp16_sums };
+    let mut io = Iface { s, images: vec![], ubos: vec![], bufs: vec![], push: vec![], fp16_sums: j.fp16_sums, blind: j.no_values };
     if l.io == Io::Buffer {
         io.bufs.extend([(0, "t_output", Buf::Out, out), x_buf(1)]);
     } else {
@@ -548,7 +557,7 @@ fn all_numberings(j: &Job, io: &Iface, st: &mut Stats, early: &mut Vec<String>) 
             }
         }
     }
-    st.harmless = undecided.is_none() && soft.is_some();
+    st.harmless = undecided.is_none() && soft.is_some() && j.numberings.len() == Numbering::ALL.len();
     match undecided.or(soft) {
         Some(e) => Err(e),
         None => Ok(Ok(Verdict::Accept)),
@@ -561,7 +570,7 @@ fn linear(j: &Job, io: &Iface, d: Dispatch, tag: &str, soft: &mut Option<String>
     let (s, r) = (j.layer.s, &j.plan.linear);
     let out = s.m as u64 * s.n as u64;
     let seen = Mutex::new(Seen { ran: vec![false; j.linear.insts.len()], ..Default::default() });
-    let mut gs = run_all(j.linear, &r.spec, io, d, j.threads, [0; 3], &|m, g| compare_group(m, &s, g), Some(&seen))
+    let mut gs = run_all(j.linear, &r.spec, io, d, j.threads, [0; 3], &|m, g| compare_group(m, &s, j.no_values, g), Some(&seen))
         .map_err(|e| format!("{tag}{e}"))?;
     let seen = seen.into_inner().unwrap();
     st.halved |= seen.halved;
@@ -654,8 +663,13 @@ fn check_sums(s: &def::Shape, sums: &[Option<Word>], st: &mut Stats) -> Step<()>
     Ok(Ok(()))
 }
 
-/// Compare every element the work group wrote with the definition.
-fn compare_group(m: &mut Machine, s: &def::Shape, g: &mut GroupOut<(u64, u32)>) {
+/// Compare every element the work group wrote with the definition; not if `blind`.
+fn compare_group(m: &mut Machine, s: &def::Shape, blind: bool, g: &mut GroupOut<(u64, u32)>) {
+    if blind {
+        g.data.extend(std::mem::take(&mut m.out).iter().map(|w| (w.at, w.who)));
+        g.soft = Some(exec::BLIND.into());
+        return;
+    }
     let mut sc = Scratch::default();
     let mut bad = 0;
     for w in std::mem::take(&mut m.out) {
