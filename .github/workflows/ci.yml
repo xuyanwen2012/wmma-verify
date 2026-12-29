@@ -69,7 +69,12 @@ jobs:
     steps:
       - &tools
         name: Install Rust, SPIRV-Tools and glslc
-        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates cargo gcc git glslc libc6-dev python3 spirv-tools
+        # Ubuntu's own Rust is too old for tv/.
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates gcc git glslc libc6-dev python3 rustup spirv-tools
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
       - &checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - &tvgen
