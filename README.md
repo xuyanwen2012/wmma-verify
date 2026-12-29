@@ -94,6 +94,8 @@ rate to expect on a shader that nobody has prepared.
 - `exam/` is the measure for that. Its expected answers were written down before the first run, and `exam/results/first.txt` keeps the
   first answers, misses included.
 - The definition of each operator is written by hand in `tv/src`. If the definition is wrong, so is the answer.
+- CI builds the proofs and runs the tests and the exam on every pull request. It has no GPU: it does not run `probes/` on a device, and
+  `isa/` checks machine code that was dumped once and committed.
 - Commit ids in `docs/` and `exam/` refer to the development history, which is not published.
 
 ## Related work
