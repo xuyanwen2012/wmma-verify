@@ -17,7 +17,8 @@
 //! twice, an output that is not written, a loop that does not end. All of it for the six inputs of `INPUTS` only: where a
 //! branch or an index depends on the numbers in q, k or v, other numbers may take a path that nobody looked at. ACCEPT
 //! says nothing about that path. The numbers are compared for the same inputs in fp32 and fp16 arithmetic: a value that
-//! comes from scratch that nobody wrote, or from behind the context, is NaN and shows there. How precise a kernel is,
+//! comes from scratch that nobody wrote, or from behind the context, is NaN and shows there; a branch or an index that
+//! depends on one has no verdict. What Vulkan leaves to the device (`Way`) runs in two ways each. How precise a kernel is,
 //! only a GPU can say.
 //!
 //! Exit code: as for `--kernel`.
@@ -28,7 +29,7 @@ use std::time::Instant;
 
 use super::config::Variant;
 use super::dom::{round16, splitmix, Ieee};
-use super::exec::{Buf, Exec, Findings};
+use super::exec::{Buf, Elems, Exec, Findings};
 use super::iface::Rules;
 use super::{never_written, reference_row, Case, Inputs, Order};
 use crate::analysis::blocks;
@@ -102,8 +103,19 @@ fn up4(x: usize) -> usize {
     x.next_multiple_of(4)
 }
 
-/// The output of all passes, and what was found on the way. `cov` gets the instructions that ran, for each pass.
-fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, cov: &mut [Vec<bool>], found: &mut Vec<(String, Findings)>) -> Result<Buf<f32>, String> {
+/// What Vulkan leaves to the device. A shader that sees it runs with each.
+#[derive(Clone, Copy)]
+struct Way {
+    elems: Elems,
+    /// Bytes behind the end of the buffers that `.length()` counts.
+    spare: u64,
+}
+const SPARE: u64 = 1 << 16;
+
+/// The output of all passes, and what was found on the way. `cov` gets the instructions that ran, for each pass, and `apart`
+/// whether one of them read or wrote single elements of a cooperative matrix.
+#[allow(clippy::too_many_arguments)]
+fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, way: Way, cov: &mut [Vec<bool>], found: &mut Vec<(String, Findings)>, apart: &mut bool) -> Result<Buf<f32>, String> {
     let d = c.v.head_dim;
     let scratch = c.h * up4(c.s) * up4(c.ctx());
     let mut bufs = HashMap::from([
@@ -120,10 +132,10 @@ fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, cov: &mut [V
     let u = |x: usize| x as u32;
     let rules = Rules { shared, relaxed: true, passes: true };
     for (n, pass) in passes.iter().enumerate() {
-        let p = pass.module.as_ref().map_err(String::clone).and_then(|m| Prog::new(m, &Spec::new())).map_err(|e| format!("{}: {e}", pass.name))?;
+        let p = pass.module.as_ref().map_err(String::clone).and_then(|m| Prog::with(m, &Spec::new(), true)).map_err(|e| format!("{}: {e}", pass.name))?;
         let mut dom = Ieee;
         let mut e = Exec::new(&p, &mut dom, &[], 0.0, pass.subgroup, rules).map_err(|e| format!("{}: {e}", pass.name))?;
-        e.groups = pass.groups;
+        (e.groups, e.elems, e.spare) = (pass.groups, Some(way.elems), Some(way.spare));
         for (at, name) in pass.bound.iter().enumerate() {
             match name.as_str() {
                 "q_sizes" => drop(e.ubos.insert(u(at), vec![u(d), u(c.h), u(c.s), 1])),
@@ -159,6 +171,7 @@ fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, cov: &mut [V
             cov[n] = vec![false; e.cov.len()];
         }
         cov[n].iter_mut().zip(&e.cov).for_each(|(a, b)| *a |= b);
+        *apart |= e.apart;
         found.push((pass.name.clone(), std::mem::take(&mut e.find)));
         end.map_err(|e| format!("{}: {e}", pass.name))?;
     }
@@ -177,62 +190,83 @@ pub struct Answer {
 
 pub fn check(passes: &[Pass], c: &Case, shared: u32) -> Answer {
     let (mut cov, mut worst) = (vec![vec![]; passes.len()], 0.0f64);
-    let mut stop = |verdict, worst| Answer { verdict, compared: 0, ran: false, cov: std::mem::take(&mut cov), worst };
-    let mut all = vec![vec![]; passes.len()];
+    let lengths = passes.iter().any(|p| p.module.iter().flat_map(|m| &m.insts).any(|i| i.op == op::ARRAY_LENGTH));
     for input in INPUTS {
-        let (inputs, mut found) = (input.make(c), vec![]);
-        let copy = Inputs { q: inputs.q.clone(), k: inputs.k.clone(), v: inputs.v.clone(), scale: inputs.scale };
-        let out = match guarded(|| run(passes, c, copy, shared, &mut all, &mut found)) {
-            Ok(r) => r,
-            Err(e) => Err(e),
-        };
-        let mut faults = vec![];
-        for (pass, f) in &found {
-            for (kind, x) in [(Kind::Race, &f.race), (Kind::Bounds, &f.bounds), (Kind::Ownership, &f.cover)] {
-                if let Some(t) = &x.first {
-                    let kind = match kind {
-                        Kind::Race if t.contains("is not uniform in work group") || t.contains(" differs between invocations ") => Kind::Barrier,
-                        Kind::Bounds if t.contains(" must be aligned to ") => Kind::Align,
-                        kind => kind,
-                    };
-                    let more = if x.n > 1 { format!(" (and {} more)", x.n - 1) } else { String::new() };
-                    faults.push(Violation { kind, text: format!("{pass}: {t}{more}") });
-                }
+        let mut apart = false;
+        for way in [Way { elems: Elems::Rows, spare: 0 }, Way { elems: Elems::Scattered, spare: 0 }, Way { elems: Elems::Rows, spare: SPARE }] {
+            if way.elems == Elems::Scattered && !apart || way.spare > 0 && !lengths {
+                continue;
             }
-        }
-        if !faults.is_empty() {
-            return stop(Verdict::Reject(faults), worst);
-        }
-        if let Some(t) = found.iter().find_map(|(p, f)| f.race_unknown.first.as_ref().map(|t| format!("{p}: ordered only by a barrier without memory semantics and separate memory barriers: {t}"))) {
-            return stop(Verdict::Unknown(t), worst);
-        }
-        let out = match out {
-            Ok(out) => out,
-            Err(e) => return stop(Verdict::Unknown(e), worst),
-        };
-        if let Some(t) = never_written(c, &out) {
-            return stop(Verdict::Reject(vec![Violation { kind: Kind::Ownership, text: t }]), worst);
-        }
-        let d = c.v.head_dim;
-        let mut bad: Option<(f64, String)> = None;
-        for s in 0..c.s {
-            for h in 0..c.h {
-                for (x, want) in reference_row(c, &inputs, s, h).into_iter().enumerate() {
-                    let got = out.data[(s * c.h + h) * d + x] as f64;
-                    let e = if got.is_finite() { (got - want).abs() } else { f64::INFINITY };
-                    worst = worst.max(e);
-                    if e > TOL && bad.as_ref().is_none_or(|b| e > b.0) {
-                        bad = Some((e, format!("{}: output [s={s}][h={h}][d={x}] is {got:.4}, expected {want:.4}{}", input.name(),
-                            if got.is_nan() { "; NaN also stands for scratch that no pass wrote and for the caches behind the context" } else { "" })));
-                    }
-                }
-            }
-        }
-        if let Some((_, text)) = bad {
-            return stop(Verdict::Reject(vec![Violation { kind: Kind::Value, text }]), worst);
+            let Some(verdict) = one(passes, c, input, shared, way, &mut cov, &mut worst, &mut apart) else { continue };
+            let who = if way.elems == Elems::Scattered {
+                "it depends on which elements of a cooperative matrix each invocation holds, and Vulkan leaves that to the device. With another order: ".into()
+            } else if way.spare > 0 {
+                format!("buffers bound with {SPARE} bytes past their end, which .length() sees: ")
+            } else if apart {
+                "with the elements of a cooperative matrix held row by row, which Vulkan does not promise: ".into()
+            } else {
+                String::new()
+            };
+            let verdict = match verdict {
+                Verdict::Reject(l) => Verdict::Reject(l.into_iter().map(|v| Violation { text: who.clone() + &v.text, ..v }).collect()),
+                Verdict::Unknown(t) => Verdict::Unknown(who + &t),
+                v => v,
+            };
+            return Answer { verdict, compared: 0, ran: false, cov: vec![], worst };
         }
     }
-    Answer { verdict: Verdict::Accept, compared: c.s * c.h * c.v.head_dim, ran: true, cov: all, worst }
+    Answer { verdict: Verdict::Accept, compared: c.s * c.h * c.v.head_dim, ran: true, cov, worst }
+}
+
+/// One input. None: nothing is wrong. `worst` gets the largest difference to the definition.
+#[allow(clippy::too_many_arguments)]
+fn one(passes: &[Pass], c: &Case, input: Input, shared: u32, way: Way, cov: &mut [Vec<bool>], worst: &mut f64, apart: &mut bool) -> Option<Verdict> {
+    let (inputs, mut found) = (input.make(c), vec![]);
+    let copy = Inputs { q: inputs.q.clone(), k: inputs.k.clone(), v: inputs.v.clone(), scale: inputs.scale };
+    let out = guarded(|| run(passes, c, copy, shared, way, cov, &mut found, apart)).and_then(|r| r);
+    let mut faults = vec![];
+    for (pass, f) in &found {
+        for (kind, x) in [(Kind::Race, &f.race), (Kind::Bounds, &f.bounds), (Kind::Ownership, &f.cover), (Kind::Value, &f.fault)] {
+            if let Some(t) = &x.first {
+                let kind = match kind {
+                    Kind::Race if t.contains("is not uniform in work group") || t.contains(" differs between invocations ") => Kind::Barrier,
+                    Kind::Bounds if t.contains(" must be aligned to ") => Kind::Align,
+                    kind => kind,
+                };
+                let more = if x.n > 1 { format!(" (and {} more)", x.n - 1) } else { String::new() };
+                faults.push(Violation { kind, text: format!("{pass}: {t}{more}") });
+            }
+        }
+    }
+    if !faults.is_empty() {
+        return Some(Verdict::Reject(faults));
+    }
+    if let Some(t) = found.iter().find_map(|(p, f)| f.race_unknown.first.as_ref().map(|t| format!("{p}: ordered only by a barrier without memory semantics and separate memory barriers: {t}"))) {
+        return Some(Verdict::Unknown(t));
+    }
+    let out = match out {
+        Ok(out) => out,
+        Err(e) => return Some(Verdict::Unknown(e)),
+    };
+    if let Some(t) = never_written(c, &out) {
+        return Some(Verdict::Reject(vec![Violation { kind: Kind::Ownership, text: t }]));
+    }
+    let d = c.v.head_dim;
+    let mut bad: Option<(f64, String)> = None;
+    for s in 0..c.s {
+        for h in 0..c.h {
+            for (x, want) in reference_row(c, &inputs, s, h).into_iter().enumerate() {
+                let got = out.data[(s * c.h + h) * d + x] as f64;
+                let e = if got.is_finite() { (got - want).abs() } else { f64::INFINITY };
+                *worst = worst.max(e);
+                if e > TOL && bad.as_ref().is_none_or(|b| e > b.0) {
+                    bad = Some((e, format!("{}: output [s={s}][h={h}][d={x}] is {got:.4}, expected {want:.4}{}", input.name(),
+                        if got.is_nan() { "; NaN also stands for scratch that no pass wrote, for the caches behind the context and for undefined values" } else { "" })));
+                }
+            }
+        }
+    }
+    bad.map(|(_, text)| Verdict::Reject(vec![Violation { kind: Kind::Value, text }]))
 }
 
 /// `folder`: of the plan, for the files that it names.

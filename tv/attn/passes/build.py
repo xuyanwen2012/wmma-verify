@@ -5,8 +5,9 @@
 `scores.comp`, `softmax.comp` and `output.comp` are sdpa_compute_attn_weights_tiled_buffer_buffer_half, sdpa_attn_weights_softmax_buffer_half
 and sdpa_compute_out_tiled_buffer_buffer_half of ExecuTorch commit 0a9e077ec2, each made into one file (license: ref/LICENSE).
 Needs glslc and spirv-opt. `race.spv` is the softmax without its first barrier. `groups.comp` is our own: it copies the
-scores, and spoils them if an operation over the subgroup is wrong. `clustered.spv` has one that the tool does not know.
+scores, and spoils them if an operation over the subgroup is wrong. `clustered.spv` has one over clusters.
 `parts.comp` does the same with two subgroups in a work group; the three beside it have a fault each.
+`more.comp` does the same with what else kernels like to use, each `more-N.spv` with one kind of it; `more-fN.spv` have a fault each.
 """
 
 import subprocess
@@ -26,6 +27,11 @@ SHADERS = {
     "parts-race": ("parts", {}),
     "parts-narrow": ("parts", {}),
 }
+MORE = {f"more-{way}": (way, 0) for way in range(1, 8)}
+for way, faults in {1: [1, 2], 2: [3, 4, 5], 3: [6, 7, 12], 4: [8, 9, 10, 13], 5: [11]}.items():
+    MORE |= {f"more-f{fault}": (way, fault) for fault in faults}
+for name, (way, fault) in MORE.items():
+    subprocess.run(["glslc", "-O", "-fshader-stage=compute", "--target-env=vulkan1.3", f"-DWAY={way}", f"-DFAULT={fault}", HERE / "more.comp", "-o", HERE / f"{name}.spv"], check=True)
 for name, (source, constants) in SHADERS.items():
     text = (HERE / f"{source}.comp").read_text()
     if name == "race":

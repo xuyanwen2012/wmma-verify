@@ -5,11 +5,13 @@
 //! The modules and their parameters come from `tv/attn_variants.txt` (`config.rs`), so another
 //! shader with the same bindings can be checked. The value check knows only the definition of the
 //! output; tile sizes are used for the dispatch and to choose interesting orders of the scores.
+mod bits;
 pub mod config;
 pub mod dom;
 pub mod exec;
 pub mod foreign;
 pub mod iface;
+mod layout;
 pub mod passes;
 pub mod special;
 

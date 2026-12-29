@@ -473,12 +473,12 @@ fn unknown_arguments_are_errors() {
 #[test]
 fn unsupported_is_unknown() {
     let mut b = bytes("d64");
-    // the first OpFDiv (136) becomes OpFRem (140), which the tool does not execute
+    // the first OpFDiv (136) becomes OpOuterProduct (147), which the tool does not execute
     let m = Module::parse(&b).unwrap();
     let w = m.insts.iter().find(|i| i.op == 136).unwrap().word;
     let x = u32::from_le_bytes(b[4 * w..4 * w + 4].try_into().unwrap());
-    b[4 * w..4 * w + 4].copy_from_slice(&(x & 0xffff_0000 | 140).to_le_bytes());
-    let f = scratch("attn_frem.spv");
+    b[4 * w..4 * w + 4].copy_from_slice(&(x & 0xffff_0000 | 147).to_le_bytes());
+    let f = scratch("attn_outer.spv");
     std::fs::write(&f, &b).unwrap();
     let (code, out) = tv_attn(&["--prefill", &format!("d64={}", f.display()), "--shape", "d64 37 2 1 40 100"]);
     assert_eq!(code, 3, "{out}");
