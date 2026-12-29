@@ -29,7 +29,8 @@ use std::time::Instant;
 
 use super::config::Variant;
 use super::dom::{round16, splitmix, Ieee};
-use super::exec::{Buf, Elems, Exec, Findings};
+use super::exec::{Buf, Elems, Exec, Findings, Off};
+use super::inexact;
 use super::iface::Rules;
 use super::{never_written, reference_row, Case, Inputs, Order};
 use crate::analysis::blocks;
@@ -110,27 +111,21 @@ struct Way {
     /// Bytes behind the end of the buffers that `.length()` counts.
     spare: u64,
     /// The error of functions and divisions (`Exec::off`).
-    off: f64,
+    off: Off,
 }
 const SPARE: u64 = 1 << 16;
-/// 16 ULP of fp32 or less.
-const OFF: f64 = 1.0 / (1 << 19) as f64;
-const WAYS: [Way; 5] = [
-    Way { elems: Elems::Rows, spare: 0, off: 0.0 },
-    Way { elems: Elems::Scattered, spare: 0, off: 0.0 },
-    Way { elems: Elems::Rows, spare: SPARE, off: 0.0 },
-    Way { elems: Elems::Rows, spare: 0, off: OFF },
-    Way { elems: Elems::Rows, spare: 0, off: -OFF },
-];
+const fn off(off: Off) -> Way {
+    Way { elems: Elems::Rows, spare: 0, off }
+}
+const WAYS: [Way; 3] = [off(Off::Not), Way { elems: Elems::Scattered, spare: 0, off: Off::Not }, Way { elems: Elems::Rows, spare: SPARE, off: Off::Not }];
+/// Each input runs with one pair, to save time: a layer runs with all.
+const ERRORS: [[Off; 2]; 3] = [[Off::Up, Off::Down], [Off::Mixed(1), Off::Mixed(!1)], [Off::Mixed(2), Off::Mixed(!2)]];
 
 /// Whether the first way showed that the others may differ.
 #[derive(Default)]
 struct Sees {
     /// Single elements of a cooperative matrix were read or written.
     apart: bool,
-    /// `Exec::inexact`, `Exec::whole`
-    inexact: bool,
-    whole: bool,
 }
 
 /// The output of all passes, and what was found on the way. `cov` gets the instructions that ran, for each pass, and `sees`
@@ -157,7 +152,7 @@ fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, way: Way, co
         let mut dom = Ieee;
         let mut e = Exec::new(&p, &mut dom, &[], 0.0, pass.subgroup, rules).map_err(|e| format!("{}: {e}", pass.name))?;
         (e.groups, e.elems, e.spare) = (pass.groups, Some(way.elems), Some(way.spare));
-        (e.off, e.inexact) = (way.off, sees.inexact);
+        e.off = way.off;
         for (at, name) in pass.bound.iter().enumerate() {
             match name.as_str() {
                 "q_sizes" => drop(e.ubos.insert(u(at), vec![u(d), u(c.h), u(c.s), 1])),
@@ -194,8 +189,6 @@ fn run(passes: &[Pass], c: &Case, inputs: Inputs<f32>, shared: u32, way: Way, co
         }
         cov[n].iter_mut().zip(&e.cov).for_each(|(a, b)| *a |= b);
         sees.apart |= e.apart;
-        sees.inexact |= e.inexact;
-        sees.whole |= e.whole;
         found.push((pass.name.clone(), std::mem::take(&mut e.find)));
         end.map_err(|e| format!("{}: {e}", pass.name))?;
     }
@@ -215,10 +208,12 @@ pub struct Answer {
 pub fn check(passes: &[Pass], c: &Case, shared: u32) -> Answer {
     let (mut cov, mut worst) = (vec![vec![]; passes.len()], 0.0f64);
     let lengths = passes.iter().any(|p| p.module.iter().flat_map(|m| &m.insts).any(|i| i.op == op::ARRAY_LENGTH));
-    for input in INPUTS {
+    let known: Vec<_> = passes.iter().filter_map(|p| Some((p.module.as_ref().ok()?, &p.bound[..]))).collect();
+    let errors = inexact::decides(&known);
+    for (turn, input) in INPUTS.into_iter().enumerate() {
         let mut sees = Sees::default();
-        for way in WAYS {
-            if way.elems == Elems::Scattered && !sees.apart || way.spare > 0 && !lengths || way.off != 0.0 && !sees.whole {
+        for way in WAYS.into_iter().chain(ERRORS[turn % ERRORS.len()].map(off)) {
+            if way.elems == Elems::Scattered && !sees.apart || way.spare > 0 && !lengths || way.off != Off::Not && !errors {
                 continue;
             }
             let Some(verdict) = one(passes, c, input, shared, way, &mut cov, &mut worst, &mut sees) else { continue };
@@ -226,8 +221,8 @@ pub fn check(passes: &[Pass], c: &Case, shared: u32) -> Answer {
                 "it depends on which elements of a cooperative matrix each invocation holds, or how many, and Vulkan leaves that to the device (loop to .length() and treat every element alike). With another order: ".into()
             } else if way.spare > 0 {
                 format!("buffers bound with {SPARE} bytes past their end, which .length() sees: ")
-            } else if way.off != 0.0 {
-                "a float becomes a whole number, and with the error that Vulkan allows for functions such as log2 and for divisions it is another one: ".into()
+            } else if way.off != Off::Not {
+                "a comparison, a whole number or the bits of a float depend on a function such as log2 or on a division, and with the error that Vulkan allows for these it comes out another way: ".into()
             } else if sees.apart {
                 "with the elements of a cooperative matrix held row by row, which Vulkan does not promise: ".into()
             } else {

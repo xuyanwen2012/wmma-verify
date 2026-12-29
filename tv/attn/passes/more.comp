@@ -74,7 +74,7 @@ float wrong(uint id) {
   bad += uint(far(exp2(x), exp(x * 0.6931471805599453))) + uint(far(log(exp(x)), x)) + uint(far(log2(exp2(x)), x));
   bad += uint(far(sqrt(x * x), abs(x))) + uint(far(inversesqrt(float(id + 1u)), 1.0 / sqrt(float(id + 1u)))) + uint(far(pow(2.0, x), exp2(x)));
   bad += uint(floor(x) > x) + uint(floor(x) + 1.0 <= x) + uint(ceil(x) != -floor(-x)) + uint(far(floor(x) + fract(x), x));
-  bad += uint(trunc(x) != sign(x) * floor(abs(x))) + uint(far(mod(x, 3.0), x - 3.0 * floor(x / 3.0))) + uint(far(tanh(x), (exp(2.0 * x) - 1.0) / (exp(2.0 * x) + 1.0)));
+  bad += uint(trunc(x) != sign(x) * floor(abs(x))) + uint(far(mod(x + 0.1, 3.0), x + 0.1 - 3.0 * floor((x + 0.1) / 3.0))) + uint(far(tanh(x), (exp(2.0 * x) - 1.0) / (exp(2.0 * x) + 1.0)));
   bad += uint(int(floor(x)) != (int(id) >> 2) - 4) + uint(step(0.0, x) != (x < 0.0 ? 0.0 : 1.0)) + uint(ldexp(x, 3) != 8.0 * x);
   // exp2 by the bits of a float
   const float whole = floor(x), part = x - whole;
@@ -110,6 +110,15 @@ float wrong(uint id) {
 #endif
 #if FAULT == 16
   bad += uint(uint(log2(float(8u << (id & 7u)))) != 3u + (id & 7u)); // or one less
+#endif
+#if FAULT == 20
+  bad += uint(mod(float(3u * id), 3.0) > 1.0); // or nearly 3
+#endif
+#if FAULT == 18
+  bad += uint(log2(float(8u << (id & 7u))) != float(3u + (id & 7u))); // compared without a margin
+#endif
+#if FAULT == 19
+  bad += uint(uint(log2(float(8u << (id & 7u)))) + 1u != uint(log2(float(16u << (id & 7u))))); // one may be low and the other not
 #endif
 #if FAULT == 17
   bad += uint(uint(float(3u * (id + 1u)) / float(id + 1u)) != 3u); // or 2

@@ -98,8 +98,11 @@ fn faults_in_what_else_kernels_use() {
         (3, 12, 1, "it depends on which elements of a cooperative matrix each invocation holds"),
         (3, 14, 1, "a cooperative matrix of which each invocation holds 8"),
         (2, 15, 3, "branch on an undefined value"),
-        (2, 16, 1, "the error that Vulkan allows for functions such as log2"),
-        (2, 17, 1, "the error that Vulkan allows for functions such as log2"),
+        (2, 16, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 17, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 18, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 19, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 20, 1, "with the error that Vulkan allows for these it comes out another way"),
         (4, 13, 1, "buffers bound with 65536 bytes past their end"),
     ] {
         let name = format!("more-f{fault}");

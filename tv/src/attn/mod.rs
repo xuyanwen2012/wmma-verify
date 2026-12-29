@@ -11,6 +11,7 @@ pub mod dom;
 pub mod exec;
 pub mod foreign;
 pub mod iface;
+mod inexact;
 mod layout;
 pub mod passes;
 pub mod special;

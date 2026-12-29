@@ -312,6 +312,35 @@ fn lanes(n: usize) -> Vec<usize> {
     sg
 }
 
+/// Errors of functions and divisions: none, all results too large or too small, or some of each, by chance. The same
+/// instruction makes the same error on the same result. `Mixed(n)` and `Mixed(!n)` are opposites.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Off {
+    Not,
+    Up,
+    Down,
+    Mixed(u64),
+}
+/// 16 ULP of fp32 or less.
+const ERROR: f64 = 1.0 / (1 << 19) as f64;
+
+impl Off {
+    fn up(self, id: Id, x: f64) -> bool {
+        match self {
+            Off::Not | Off::Up => true,
+            Off::Down => false,
+            Off::Mixed(n) => {
+                let flip = n >> 63 == 1;
+                let mut h = (if flip { !n } else { n }) ^ x.to_bits() ^ (id as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+                for k in [0xbf58_476d_1ce4_e5b9u64, 0x94d0_49bb_1331_11eb] {
+                    h = (h ^ h >> 30).wrapping_mul(k);
+                }
+                (h >> 63 == 1) != flip
+            }
+        }
+    }
+}
+
 pub struct Exec<'a, D: Dom> {
     m: &'a Module,
     p: &'a Prog<'a>,
@@ -344,12 +373,8 @@ pub struct Exec<'a, D: Dom> {
     /// Bytes behind the end of each storage buffer that its length (OpArrayLength) includes, None: no length is given.
     /// Nothing may be there, so an access is a fault all the same.
     pub spare: Option<u64>,
-    /// How far the functions and divisions that Vulkan lets a device compute with an error are off, as a part of the
-    /// value: 0, or `OFF` with either sign.
-    pub off: f64,
-    /// One of these was computed; and after it a float was made a whole number, which such an error may change.
-    pub inexact: bool,
-    pub whole: bool,
+    /// In which direction the functions and divisions are off that Vulkan lets a device compute with an error.
+    pub off: Off,
     /// The size of the full subgroups that the work group consists of, if the host makes sure of them.
     sg_size: Option<u32>,
     // per work group
@@ -448,7 +473,7 @@ impl<'a, D: Dom> Exec<'a, D> {
         }
         Ok(Exec {
             m, p, d, bufs: HashMap::new(), ubos: HashMap::new(), find,
-            cov: vec![false; m.insts.len()], consts, types, labels, loops: loops_of(m), is_coop, is_half, vars, var_ids, start, face, sg_size, small, lay, elems: None, apart: false, spare: None, off: 0.0, inexact: false, whole: false,
+            cov: vec![false; m.insts.len()], consts, types, labels, loops: loops_of(m), is_coop, is_half, vars, var_ids, start, face, sg_size, small, lay, elems: None, apart: false, spare: None, off: Off::Not,
             wg: [0; 3], wg_no: 0, sh: HashMap::new(), iv: 0, coop_n: 0, coop_pc: Vec::new(),
             weak: false, has_membar, implicit: m.memory_model().1 == 1, groups: [0; 3], barriers: 0,
         })
@@ -1931,7 +1956,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 let v = match n {
                     27 => {
                         let v = lift1(g(4), &mut |x| { let f = self.fl(x, "exp of a non-float")?; Ok(Val::F(self.d.exp(f))) })?;
-                        self.nudge(v, to16, |x, off| x * (1.0 + off))?
+                        self.nudge(v, to16, w[1], |x, off| x * (1.0 + off))?
                     }
                     50 => {
                         let p = self.arith(F_MUL, g(4), g(5))?;
@@ -1983,16 +2008,13 @@ impl<'a, D: Dom> Exec<'a, D> {
                     }
                     _ if D::BITS => {
                         let a = (4..w.len()).map(|k| self.view(i.op, Some(n), w[k], g(k))).collect::<R<Vec<_>>>()?;
-                        if matches!(n, 1..=3 | 8..=10) {
-                            self.whole |= self.inexact;
-                        }
                         let v = self.numeric(n, &a)?;
                         match n {
                             // 2^-11, whatever the result
-                            13 | 14 => self.nudge(v, to16, |x, off| x + off.signum() / 2048.0)?,
+                            13 | 14 => self.nudge(v, to16, w[1], |x, off| x + off.signum() / 2048.0)?,
                             // 2^-21 where the result is close to 0
-                            28 | 30 => self.nudge(v, to16, |x, off| x + off * x.abs().max(0.25))?,
-                            21 | 26 | 29 | 31 | 32 => self.nudge(v, to16, |x, off| x * (1.0 + off))?,
+                            28 | 30 => self.nudge(v, to16, w[1], |x, off| x + off * x.abs().max(0.25))?,
+                            21 | 26 | 29 | 31 | 32 => self.nudge(v, to16, w[1], |x, off| x * (1.0 + off))?,
                             _ => v,
                         }
                     }
@@ -2004,17 +2026,25 @@ impl<'a, D: Dom> Exec<'a, D> {
             F_ADD | F_SUB | F_MUL | F_DIV => {
                 let mut v = self.arith(i.op, g(2), g(3))?;
                 if i.op == F_DIV {
-                    v = self.nudge(v, to16, |x, off| x * (1.0 + off / 8.0))?;
+                    v = self.nudge(v, to16, w[1], |x, off| x * (1.0 + off / 8.0))?;
                 }
                 if to16 { self.half(&v)? } else { v }
             }
             // x - y * floor(x / y), and with trunc
             F_MOD | F_REM if D::BITS => {
-                self.whole |= self.inexact;
                 let v = lift2(g(2), g(3), &mut |x, y| {
                     let (x, y) = (self.fl(x, "float arithmetic on other operands")?, self.fl(y, "float arithmetic on other operands")?);
                     let (Some(x), Some(y)) = (self.number(x), self.number(y)) else { return Ok(Val::F(self.d.bad(Bad::Unwritten))) };
-                    Ok(Val::F(self.d.konst(if i.op == F_REM { x % y } else { x - y * (x / y).floor() })))
+                    let by = match self.off {
+                        Off::Not => x / y,
+                        // the quotient may be off, and with it the whole number that is taken of it
+                        off => x / y * (1.0 + if off.up(w[1], x / y) { ERROR } else { -ERROR } * if to16 { 1024.0 } else { 1.0 }),
+                    };
+                    Ok(Val::F(self.d.konst(match (self.off, i.op) {
+                        (Off::Not, F_REM) => x % y,
+                        (_, F_REM) => x - y * by.trunc(),
+                        _ => x - y * by.floor(),
+                    })))
                 })?;
                 if to16 { self.half(&v)? } else { v }
             }
@@ -2083,7 +2113,6 @@ impl<'a, D: Dom> Exec<'a, D> {
                 if to16 { self.half(&v)? } else { v }
             }
             CONVERT_F_TO_S | CONVERT_F_TO_U if D::BITS => {
-                self.whole |= self.inexact;
                 let (bits, _) = self.width(w[0]);
                 let signed = i.op == CONVERT_F_TO_S;
                 let v = lift1(g(2), &mut |x| {
@@ -2173,16 +2202,15 @@ impl<'a, D: Dom> Exec<'a, D> {
 
     /// The result of a function or division that a device may compute with an error of a few ULP ("Precision and Operation
     /// of SPIR-V Instructions" in Vulkan), as `f` changes it: `Exec::off`. An error in fp16 is 2^10 times as large, which is 2 ULP there.
-    fn nudge(&mut self, v: Val<D::F>, half: bool, f: impl Fn(f64, f64) -> f64) -> R<Val<D::F>> {
-        self.inexact |= D::BITS;
-        if self.off == 0.0 {
+    fn nudge(&mut self, v: Val<D::F>, half: bool, id: Id, f: impl Fn(f64, f64) -> f64) -> R<Val<D::F>> {
+        if self.off == Off::Not {
             return Ok(v);
         }
-        let off = if half { self.off * 1024.0 } else { self.off };
+        let (how, size) = (self.off, if half { ERROR * 1024.0 } else { ERROR });
         lift1(&v, &mut |x| {
             let y = self.fl(x, "a function without a float result")?;
             Ok(match self.number(y) {
-                Some(y) if y.is_finite() => Val::F(self.d.konst(f(y, off))),
+                Some(y) if y.is_finite() => Val::F(self.d.konst(f(y, if how.up(id, y) { size } else { -size }))),
                 _ => x.clone(),
             })
         })
