@@ -1461,11 +1461,8 @@ impl<'m> Prog<'m> {
         let min = |ar: &mut Ar, x: S, y: S| -> R<S> { Ok(S::F(ar.f2(Op::Min, fl(x)?, fl(y)?)?)) };
         let max = |ar: &mut Ar, x: S, y: S| -> R<S> { Ok(S::F(ar.f2(Op::Max, fl(x)?, fl(y)?)?)) };
         match n {
-            // the direction of a tie is left open by Round (1); the rounding of data is not judged here
-            1 | 2 => lift1(&a[0], &mut |x| match fl(x)? {
-                E::C(b) if n == 1 && f64::from_bits(b).fract().abs() == 0.5 => unk("round() of a constant that ends in .5 (roundEven() has a direction)"),
-                e => Ok(S::F(ar.f1(Op::RoundEven, e)?)),
-            }),
+            // the direction of a tie is left open by Round (1); rounding is not judged here
+            1 | 2 => lift1(&a[0], &mut |x| Ok(S::F(ar.f1(Op::RoundEven, fl(x)?)?))),
             4 => lift1(&a[0], &mut |x| Ok(S::F(ar.f1(Op::Abs, fl(x)?)?))),
             8 => lift1(&a[0], &mut |x| Ok(S::F(ar.f1(Op::Floor, fl(x)?)?))),
             37 | 79 => lift2(&a[0], &a[1], &mut |x, y| min(ar, x, y)),

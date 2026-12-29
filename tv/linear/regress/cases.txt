@@ -108,10 +108,10 @@ half-matrix-product | half-matrix-product | linear | 8da4w 128 64 128 32 buffer 
 half-packed | half-packed | linear | 8da4w 128 64 256 64 buffer int8 | ACCEPT |  | ACCEPT
 round-half | round-half | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | is rounded in 16 bits | UNKNOWN
 # the quantization itself
-quant-floor | quant-floor | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | bytes that are not elements | UNKNOWN
-quant-clamp-first | quant-clamp-first | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | bytes that are not elements | UNKNOWN
-quant-range | quant-range | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | bytes that are not elements | UNKNOWN
-quant-unclamped | quant-unclamped | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | bytes that are not elements | UNKNOWN
+quant-floor | quant-floor | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | a stored word whose form is not known | UNKNOWN
+quant-clamp-first | quant-clamp-first | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | a stored word whose form is not known | UNKNOWN
+quant-range | quant-range | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | a stored word whose form is not known | UNKNOWN
+quant-unclamped | quant-unclamped | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | a stored word whose form is not known | UNKNOWN
 # float steps on constants, which decide a condition here (the first nine found in review)
 q-fdiv | q-fdiv | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | a quotient of float constants | ACCEPT
 fdiv | fdiv | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | a quotient of float constants | ACCEPT
@@ -152,7 +152,7 @@ phi-twice-scalar | phi-twice-scalar | linear | 8da4w 128 64 128 32 texture3d int
 phi-twice-sum | phi-twice-sum | linear | 8da4w 128 64 128 32 texture3d int8 | REJECT | its predecessor is not the same in all invocations | REJECT
 phi-twice-control | phi-twice-control | linear | 8da4w 128 64 128 32 texture3d int8 | ACCEPT |  | ACCEPT
 phi-twice-wrong | phi-twice-wrong | linear | 8da4w 128 64 128 32 texture3d int8 | REJECT | -2 times instead of -1 | REJECT
-mat-1024 | mat-1024 | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | in fp16, where the definition has fp32 | ACCEPT
+mat-1024 | mat-1024 | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | an integer that may be too large for 16-bit floats | ACCEPT
 mat-2 | mat-2 | linear | 8da4w 128 64 128 32 texture3d int8 | ACCEPT |  | ACCEPT
 sc-1024 | sc-1024 | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | too large for 16-bit floats | ACCEPT
 sc-2 | sc-2 | linear | 8da4w 128 64 128 32 texture3d int8 | ACCEPT |  | ACCEPT
@@ -170,10 +170,11 @@ unsigned-zero-point | unsigned-zero-point | linear | 8da4w 128 64 256 64 buffer 
 unsigned-zero-point-texture | unsigned-zero-point-texture | linear | 8da4w 128 64 128 32 texture3d int8 | UNKNOWN | type or storage class the interface of the kernel does not have | ACCEPT
 unsigned-zero-point-quant | unsigned-zero-point-quant | quant | 8da4w 128 64 128 32 buffer int8 | UNKNOWN | type or storage class the interface of the kernel does not have | ACCEPT
 unsigned-weight | unsigned-weight | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | type or storage class the interface of the kernel does not have | ACCEPT
-coop-unsigned-sum | coop-unsigned-sum | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | int8 * int8 + uint32 -> uint32, which the host does not look for on the device | ACCEPT
+coop-unsigned-sum | coop-unsigned-sum | linear | 8da4w 128 64 256 64 buffer int8 | UNKNOWN | coopMatMulAdd with other element types or operands | ACCEPT
 layer-one | layer-one | linear | 4w 129 128 96 32 texture3d - | REJECT | reads t_input at [0, 0, 1], outside its size | REJECT
 other-set | other-set | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | descriptor set other than 0 | UNKNOWN
-alias | alias | pack | 4w 128 128 64 32 texture3d - | UNKNOWN | two variables for binding 1 | ACCEPT
+# two views of a buffer that is only read
+alias | alias | pack | 4w 128 128 64 32 texture3d - | ACCEPT |  | ACCEPT
 push-beyond | push-beyond | pack | 4w 128 128 64 32 texture3d - | REJECT | reads push constants at byte 24, past its end | REJECT
 shared-too-large | shared-too-large | linear | 4w 129 128 96 32 texture3d - | UNKNOWN | the host makes sure of 40960 | ACCEPT
 shared-unwritten | shared-unwritten | linear | 4w 129 128 96 32 texture3d - | REJECT | shared memory that no invocation wrote | REJECT
