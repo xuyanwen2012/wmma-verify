@@ -541,6 +541,9 @@ fn all_numberings(j: &Job, io: &Iface, st: &mut Stats, early: &mut Vec<String>) 
     for (spare, elems) in spares.iter().flat_map(|s| elems.iter().map(move |e| (s, *e))) {
         for n in j.numberings {
             let mut who = if *spare == 0 { String::new() } else { format!("buffers bound with {SPARE} bytes past their end, which .length() sees: ") };
+            if apart && elems == Elems::Rows {
+                who += "with the elements of a cooperative matrix held row by row, which Vulkan does not promise: ";
+            }
             if elems == Elems::Scattered {
                 who += "it depends on which elements of a cooperative matrix each invocation holds, and Vulkan leaves that to the device. With another order: ";
             }

@@ -307,6 +307,8 @@ pub struct Prog<'m> {
     tangled: bool,
     /// there are operations over the subgroup
     groups: bool,
+    /// how a value came about is followed in each invocation (`Machine::made`)
+    follow: bool,
     /// single elements of cooperative matrices are read or written
     pub elements: bool,
     /// integer types with a sign
@@ -388,6 +390,7 @@ impl<'m> Prog<'m> {
             tangle: vec![Tangle::No; m.insts.len()],
             tangled: m.insts.iter().any(|i| groups::is(i.op) || matches!(i.op, op::CONTROL_BARRIER | op::TYPE_COOPERATIVE_MATRIX_KHR)),
             groups: m.insts.iter().any(|i| groups::is(i.op)),
+            follow: m.insts.iter().any(|i| groups::is(i.op) || i.op == op::EXT_INST && i.w[3] == 50),
             elements: false,
             sint: vec![false; m.bound as usize],
             relaxed: vec![false; m.bound as usize],
@@ -1817,6 +1820,8 @@ struct Inv {
     regs: Vec<V>,
     /// how the values in `regs` came about, on the way that this invocation took (`Machine::made`)
     made: Vec<Made>,
+    /// the same for each slot of `mem`; what no instruction wrote is a constant or undefined
+    mem_made: Vec<Made>,
     mem: Vec<V>,
     frames: Vec<Frame>,
     pc: usize,
@@ -2103,7 +2108,8 @@ impl<'p, 'm> Machine<'p, 'm> {
             invs: (0..n)
                 .map(|lid| Inv {
                     regs: vec![V::None; p.consts.len()],
-                    made: if p.groups { p.made.clone() } else { vec![] },
+                    made: if p.follow { p.made.clone() } else { vec![] },
+                    mem_made: vec![Made::Bits; if p.follow { p.priv_slots } else { 0 }],
                     mem: vec![V::None; p.priv_slots],
                     frames: vec![],
                     pc: 0,
@@ -2198,7 +2204,8 @@ impl<'p, 'm> Machine<'p, 'm> {
         for k in 0..self.invs.len() {
             let inv = &mut self.invs[k];
             inv.regs.fill(V::None);
-            if p.groups {
+            if p.follow {
+                inv.mem_made.fill(Made::Bits);
                 inv.made.copy_from_slice(&p.made);
             }
             inv.mem.fill(V::S(S::U(undef)));
@@ -3460,7 +3467,7 @@ impl<'p, 'm> Machine<'p, 'm> {
     /// How the value of an id came about in invocation k. With operations over the subgroup, many invocations have a 0
     /// in place of data, and what counts is where that 0 is from. Without them: anywhere in the module (`Prog::made`).
     fn made(&self, k: usize, id: Id) -> Made {
-        if self.p.groups { self.invs[k].made[id as usize] } else { self.p.made[id as usize] }
+        if self.p.follow { self.invs[k].made[id as usize] } else { self.p.made[id as usize] }
     }
     /// Whether the value is a zero, and nothing but zeros went into it: it stays 0 however steps are rearranged.
     fn plain_zero(&mut self, k: usize, id: Id) -> R<bool> {
@@ -3473,6 +3480,15 @@ impl<'p, 'm> Machine<'p, 'm> {
         let m = match (i.op, zeros(v)) {
             (F_ADD | F_SUB, true) if self.plain_zero(k, w[2])? && self.plain_zero(k, w[3])? => Made::Step,
             (F_MUL | VECTOR_TIMES_SCALAR, true) if self.plain_zero(k, w[2])? || self.plain_zero(k, w[3])? => Made::Step,
+            // x * y + z
+            (EXT_INST, true) if w[3] == 50 && self.plain_zero(k, w[6])? && (self.plain_zero(k, w[4])? || self.plain_zero(k, w[5])?) => Made::Step,
+            (LOAD, _) => match self.ptr(k, w[2])? {
+                q if matches!(q.sc, sc::FUNCTION | sc::PRIVATE) => {
+                    let n = self.p.slots(q.ty)?;
+                    self.invs[k].mem_made[q.off as usize..(q.off + n) as usize].iter().fold(Made::Bits, |a, b| if *b > a { *b } else { a })
+                }
+                _ => self.p.how_from(i, &|x| self.made(k, x)),
+            },
             (SELECT, _) => match self.val(k, w[2])? {
                 V::S(S::B(c)) => self.made(k, w[if c { 3 } else { 4 }]),
                 _ => self.p.how_from(i, &|x| self.made(k, x)),
@@ -3524,7 +3540,7 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
         for (id, v, made) in news {
             self.invs[k].regs[id as usize] = v;
-            if self.p.groups {
+            if self.p.follow {
                 self.invs[k].made[id as usize] = made;
             }
         }
@@ -3986,6 +4002,10 @@ impl<'p, 'm> Machine<'p, 'm> {
                     let q = self.ptr(k, w[0])?;
                     let v = self.val(k, w[1])?;
                     self.store(k, &q, &v, pc)?;
+                    if p.follow && matches!(q.sc, sc::FUNCTION | sc::PRIVATE) && !q.bad {
+                        let (made, n) = (self.made(k, w[1]), p.slots(q.ty)?);
+                        self.invs[k].mem_made[q.off as usize..(q.off + n) as usize].fill(made);
+                    }
                 }
                 op::IMAGE | op::COPY_OBJECT => set = Some((w[1], self.val(k, w[2])?)),
                 op::IMAGE_FETCH => {
@@ -4429,7 +4449,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                 if p.relaxed[id as usize] {
                     self.thin(&v, pc)?;
                 }
-                if p.groups {
+                if p.follow {
                     let made = self.trace(k, i, &v)?;
                     self.invs[k].made[id as usize] = made;
                 }
