@@ -401,7 +401,7 @@ fn decide(j: &Job, st: &mut Stats) -> Result<Verdict, String> {
     }
     valid(&Prog::new(j.pack, &j.pack_spec).map_err(text).map_err(|e| format!("pack shader: {e}"))?).map_err(|e| format!("pack shader: {e}"))?;
     // the host asks for no subgroup size here, so the shader may run with any
-    let d = Dispatch { groups: j.pack_groups, sg_size: None, sg_map: SgMap::Linear, elems: Default::default() };
+    let d = Dispatch { groups: j.pack_groups, sg_size: None, sg_map: SgMap::Linear, elems: Default::default(), spare: None };
     let mut gs = run_all(j.pack, &j.pack_spec, &io, d, j.threads, [0; 3], &|m, _, g: &mut GroupOut<exec::BufWrite>| {
         g.data = std::mem::take(&mut m.buf);
     })
@@ -450,7 +450,7 @@ fn decide(j: &Job, st: &mut Stats) -> Result<Verdict, String> {
     drop(prog);
     // A violation in any numbering is one, so it is looked for in all of them before an UNKNOWN is given.
     let r = every_numbering(st, &maps, j.sg_map.is_some(), &mut |st, map| {
-        let d = Dispatch { groups: j.groups, sg_size: Some(j.sg_size), sg_map: map, elems: Default::default() };
+        let d = Dispatch { groups: j.groups, sg_size: Some(j.sg_size), sg_map: map, elems: Default::default(), spare: None };
         let mut gs = run_all(j.conv, &j.spec, &io, d, j.threads, [0; 3], &|m, _, g: &mut GroupOut<(u64, u32)>| {
             compare_group(m, &at, &j.epi, &[], g)
         })?;
@@ -542,7 +542,7 @@ fn past_the_grid(j: &Job, io: &Iface, n4: u32, gs: &[GroupOut<exec::BufWrite>]) 
     let l = PACK_LOCAL;
     let no = |t: String| Err(format!("pack shader: {t}, so the answer depends on the work-group size of this dispatch, which is not known"));
     let far = pack_dispatch(l, n4 + PACK_PAST, j.packed_k4 + PACK_PAST);
-    let d = Dispatch { groups: far.1, sg_size: None, sg_map: SgMap::Linear, elems: Default::default() };
+    let d = Dispatch { groups: far.1, sg_size: None, sg_map: SgMap::Linear, elems: Default::default(), spare: None };
     let more = run_all(j.pack, &far.0, io, d, j.threads, j.pack_groups, &|m, _, g: &mut GroupOut<exec::BufWrite>| {
         g.data = std::mem::take(&mut m.buf);
     })?;

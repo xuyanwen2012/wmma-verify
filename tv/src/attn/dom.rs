@@ -51,6 +51,12 @@ pub enum Bad {
 
 pub trait Dom {
     type F: Copy + PartialEq + std::fmt::Debug;
+    /// Whether a value has bits, so that integer instructions can work on them.
+    const BITS: bool = false;
+    /// The bits in fp32. None: not known.
+    fn bits(&self, _: Self::F) -> Option<u32> {
+        None
+    }
     fn konst(&mut self, x: f64) -> Self::F;
     fn bad(&self, why: Bad) -> Self::F;
     /// The two fp16 halves (low, high) of an fp32 word.
@@ -59,6 +65,14 @@ pub trait Dom {
     fn add(&mut self, x: Self::F, y: Self::F) -> Self::F;
     fn sub(&mut self, x: Self::F, y: Self::F) -> Self::F;
     fn mul(&mut self, x: Self::F, y: Self::F) -> Self::F;
+    fn neg(&mut self, x: Self::F) -> Self::F {
+        let zero = self.konst(0.0);
+        self.sub(zero, x)
+    }
+    fn abs(&mut self, x: Self::F) -> Self::F {
+        let y = self.neg(x);
+        self.max(x, y)
+    }
     fn div(&mut self, x: Self::F, y: Self::F) -> Self::F;
     fn exp(&mut self, x: Self::F) -> Self::F;
     fn max(&mut self, x: Self::F, y: Self::F) -> Self::F;
@@ -590,6 +604,11 @@ pub fn round16(x: f32) -> f32 {
 
 impl Dom for Ieee {
     type F = f32;
+    const BITS: bool = true;
+    /// NaN stands for a number that nobody knows.
+    fn bits(&self, x: f32) -> Option<u32> {
+        (!x.is_nan()).then(|| x.to_bits())
+    }
     fn konst(&mut self, x: f64) -> f32 {
         x as f32
     }
@@ -611,6 +630,13 @@ impl Dom for Ieee {
     }
     fn mul(&mut self, x: f32, y: f32) -> f32 {
         x * y
+    }
+    // the sign of a zero counts where its bits are read
+    fn neg(&mut self, x: f32) -> f32 {
+        -x
+    }
+    fn abs(&mut self, x: f32) -> f32 {
+        x.abs()
     }
     fn div(&mut self, x: f32, y: f32) -> f32 {
         x / y

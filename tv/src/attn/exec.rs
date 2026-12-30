@@ -32,11 +32,14 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
+use super::bits::{self, cut, known, Got, Word, ALL_BITS};
 use super::dom::{splitmix, Bad, Dom};
 use super::iface::{self, Iface, Rules};
+use super::layout::Lay;
+use crate::groups::{self, Arg, Fail};
 use crate::interp::{sc, Prog, Ty};
 use crate::spirv::{op, op_name, Id, Inst, Module};
-use crate::value::V;
+use crate::value::{f16_bits, f16_value, V};
 
 pub type R<T> = Result<T, String>;
 
@@ -63,6 +66,8 @@ pub struct Findings {
     pub race: Found,
     pub bounds: Found,
     pub cover: Found,
+    /// An operand over the subgroup that breaks a rule of Vulkan.
+    pub fault: Found,
     /// Races between accesses that only a barrier without memory semantics separates while the
     /// module also has separate memory barriers: not decided.
     pub race_unknown: Found,
@@ -71,7 +76,7 @@ pub struct Findings {
 impl Findings {
     /// From here on the path is arbitrary; what was found before stays.
     pub fn open(&mut self) {
-        for x in [&mut self.race, &mut self.bounds, &mut self.cover] {
+        for x in [&mut self.race, &mut self.bounds, &mut self.cover, &mut self.fault] {
             x.open |= x.n == 0;
         }
     }
@@ -90,7 +95,7 @@ struct Ptr {
     /// Pointee type.
     ty: Id,
     n: u8,
-    path: [u32; 3],
+    path: [u32; 8],
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -103,9 +108,25 @@ enum Val<F> {
     H2(F, F),
     /// A 32-bit word holding an fp32 value.
     W(F),
+    /// An integer of which only the bits in the second word are known. Only if the domain has bits (`Dom::BITS`), and then
+    /// an integer is always this or `I`, in memory too.
+    K(u32, u32),
     C(Rc<Vec<Val<F>>>),
-    P(Ptr),
+    P(Rc<Ptr>),
     M(Rc<Mat<F>>),
+    /// The elements of a cooperative matrix that this invocation holds, once it wrote one of them by itself. An instruction
+    /// that takes the whole matrix puts it together from what each invocation holds (`join`).
+    Own(Rc<Vec<F>>),
+}
+
+/// Which elements of a cooperative matrix an invocation holds. Vulkan leaves it to the device, so a shader has to be right
+/// for every way; `passes.rs` runs these two.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Elems {
+    /// row by row
+    Rows,
+    /// the same in a shuffled matrix
+    Scattered,
 }
 
 /// A storage buffer of fp16 elements.
@@ -119,15 +140,17 @@ pub struct Buf<F> {
     pub writes: u64,
     /// Input of the pass: any write is a coverage finding.
     pub input: bool,
+    /// The bits of elements that were written as integers and are no number in fp16.
+    raw: HashMap<usize, u16>,
 }
 
 impl<F: Copy> Buf<F> {
     pub fn input(name: &'static str, data: Vec<F>) -> Self {
         let n = data.len();
-        Buf { name, data, init: vec![true; n], by: vec![0; n], writes: 0, input: true }
+        Buf { name, data, init: vec![true; n], by: vec![0; n], writes: 0, input: true, raw: HashMap::new() }
     }
     pub fn output(name: &'static str, n: usize, junk: F) -> Self {
-        Buf { name, data: vec![junk; n], init: vec![false; n], by: vec![0; n], writes: 0, input: false }
+        Buf { name, data: vec![junk; n], init: vec![false; n], by: vec![0; n], writes: 0, input: false, raw: HashMap::new() }
     }
 }
 
@@ -150,18 +173,55 @@ struct Cell {
     r2: Acc,
 }
 
+/// A shared variable, or the shared blocks all together.
 struct Shared<F> {
     name: String,
-    /// Words per array element, element count.
-    comps: u32,
-    len: u32,
-    float: bool,
-    /// An array of fp16: each element is a word of its own here, because Vulkan makes it a memory location of its own.
-    half: bool,
+    /// Of an array: the bytes of an element and of a number in it.
+    element: Option<(u64, u64)>,
+    /// Memory locations: `unit` bytes each, the smallest number in it.
+    unit: u64,
+    bytes: u64,
     words: Vec<Val<F>>,
     cells: Vec<Cell>,
-    /// Bit h: half h of the word was written.
+    /// Bit b of a word: byte b of it was written.
     mask: Vec<u8>,
+}
+
+impl<F> Shared<F> {
+    fn place(&self, at: u64) -> String {
+        match self.element {
+            Some((e, n)) => format!("element {} word {}", at / e, at % e / n),
+            None => format!("byte {at}"),
+        }
+    }
+}
+
+/// A number in memory, by its type.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Leaf {
+    Bool,
+    Int32,
+    Small(u32, bool),
+    F16,
+    F32,
+}
+impl Leaf {
+    fn bytes(self) -> u32 {
+        match self {
+            Leaf::Bool | Leaf::Int32 | Leaf::F32 => 4,
+            Leaf::F16 => 2,
+            Leaf::Small(w, _) => w / 8,
+        }
+    }
+}
+
+/// Where a pointer leads in memory with a layout.
+struct Spot {
+    /// Bytes from the start of the variable.
+    at: u64,
+    /// The innermost array that it points into: its first byte, the bytes between two elements, and all bytes (None: up to
+    /// the end of the buffer).
+    array: Option<(u64, u64, Option<u64>)>,
 }
 
 struct Inv<F> {
@@ -223,6 +283,10 @@ fn loops_of(m: &Module) -> Vec<Loop> {
 const MAX_STEPS: u32 = 1 << 20;
 const MAX_GROUP_OPS: u32 = 1 << 15;
 
+fn word<F>((x, k): Word) -> Val<F> {
+    if k == ALL_BITS { Val::I(x) } else { Val::K(x, k) }
+}
+
 /// The same number in 16 bits: below 2^15 also where nobody says whether it has a sign. The condition of a select is no number.
 fn fits16<F>(v: &Val<F>, signed: bool) -> bool {
     match v {
@@ -236,26 +300,8 @@ fn fits16<F>(v: &Val<F>, signed: bool) -> bool {
 /// First agent number of cooperative instances.
 const COOP: u32 = 1 << 20;
 
-const GROUP_BROADCAST: u16 = 337;
-const GROUP_BROADCAST_FIRST: u16 = 338;
-const GROUP_SHUFFLE: u16 = 345;
-const GROUP_SHUFFLE_XOR: u16 = 346;
-const GROUP_SHUFFLE_UP: u16 = 347;
-const GROUP_SHUFFLE_DOWN: u16 = 348;
-/// OpGroupNonUniformIAdd to OpGroupNonUniformLogicalXor.
-const GROUP_FIRST: u16 = 349;
-const GROUP_LAST: u16 = 364;
-const GROUP_I_ADD: u16 = 349;
-const GROUP_F_ADD: u16 = 350;
-const GROUP_S_MIN: u16 = 353;
-const GROUP_U_MIN: u16 = 354;
-const GROUP_F_MIN: u16 = 355;
-const GROUP_S_MAX: u16 = 356;
-const GROUP_U_MAX: u16 = 357;
-const GROUP_F_MAX: u16 = 358;
-
 /// Nothing else is indexed that has no parts.
-const ELEMENT: &str = "single elements of a cooperative matrix are not supported: Vulkan does not say which lane holds which element. Go through shared memory or a buffer";
+const ELEMENT: &str = "single elements of a cooperative matrix are not supported here: Vulkan does not say which lane holds which element. Go through shared memory or a buffer";
 const FULL: &str = "a subgroup size is required and the work group is one such subgroup, SIZE x 1 x 1, or, in a pass, consists of full ones";
 
 /// A place for each invocation of a work group, lane + size * subgroup: not in the same order, because Vulkan does not
@@ -264,6 +310,35 @@ fn lanes(n: usize) -> Vec<usize> {
     let mut sg: Vec<usize> = (0..n).collect();
     sg.sort_by_key(|&i| splitmix(i as u64));
     sg
+}
+
+/// Errors of functions and divisions: none, all results too large or too small, or some of each, by chance. The same
+/// instruction makes the same error on the same result. `Mixed(n)` and `Mixed(!n)` are opposites.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Off {
+    Not,
+    Up,
+    Down,
+    Mixed(u64),
+}
+/// 16 ULP of fp32 or less.
+const ERROR: f64 = 1.0 / (1 << 19) as f64;
+
+impl Off {
+    fn up(self, id: Id, x: f64) -> bool {
+        match self {
+            Off::Not | Off::Up => true,
+            Off::Down => false,
+            Off::Mixed(n) => {
+                let flip = n >> 63 == 1;
+                let mut h = (if flip { !n } else { n }) ^ x.to_bits() ^ (id as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+                for k in [0xbf58_476d_1ce4_e5b9u64, 0x94d0_49bb_1331_11eb] {
+                    h = (h ^ h >> 30).wrapping_mul(k);
+                }
+                (h >> 63 == 1) != flip
+            }
+        }
+    }
 }
 
 pub struct Exec<'a, D: Dom> {
@@ -278,7 +353,7 @@ pub struct Exec<'a, D: Dom> {
     consts: Vec<Val<D::F>>,
     /// Tables by id: types, instruction index of labels, whether a type is a cooperative matrix, or
     /// fp16, and (storage class, pointee type, binding) of variables.
-    types: Vec<Option<Ty>>,
+    types: Vec<Option<&'a Ty>>,
     labels: Vec<usize>,
     loops: Vec<Loop>,
     is_coop: Vec<bool>,
@@ -288,6 +363,18 @@ pub struct Exec<'a, D: Dom> {
     var_ids: Vec<Id>,
     start: usize,
     face: Iface,
+    /// Whether there are integers of 8 or 16 bits.
+    small: bool,
+    lay: Vec<Option<Lay>>,
+    /// Run with single elements of cooperative matrices, which lie so (see `Elems`).
+    pub elems: Option<Elems>,
+    /// Whether one was read or written.
+    pub apart: bool,
+    /// Bytes behind the end of each storage buffer that its length (OpArrayLength) includes, None: no length is given.
+    /// Nothing may be there, so an access is a fault all the same.
+    pub spare: Option<u64>,
+    /// In which direction the functions and divisions are off that Vulkan lets a device compute with an error.
+    pub off: Off,
     /// The size of the full subgroups that the work group consists of, if the host makes sure of them.
     sg_size: Option<u32>,
     // per work group
@@ -318,7 +405,9 @@ impl<'a, D: Dom> Exec<'a, D> {
         let n = m.bound as usize;
         let (mut vars, mut labels, mut is_coop) = (vec![None; n], vec![0; n], vec![false; n]);
         let mut var_ids = Vec::new();
-        let types: Vec<Option<Ty>> = (0..n).map(|t| p.types.get(&(t as Id)).cloned()).collect();
+        let types: Vec<Option<&Ty>> = (0..n).map(|t| p.types.get(&(t as Id))).collect();
+        let lay = (0..n).map(|t| face.lay.get(&(t as Id)).cloned()).collect();
+        let small = p.types.values().any(|t| matches!(t, Ty::Int { w: 8 | 16, .. }));
         let is_half = (0..n).map(|t| types[t].is_some() && float_bits(p, t as Id) == Ok(16)).collect();
         for (t, ty) in &p.types {
             if let Ty::Coop { scope, .. } = ty {
@@ -342,7 +431,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                     var_ids.push(i.w[1]);
                 }
                 op::FUNCTION_CALL => return Err("OpFunctionCall is not supported".into()),
-                op::DECORATE if i.w[1] == 6 => {
+                op::DECORATE if i.w[1] == 6 && !rules.passes => {
                     // ArrayStride: only tightly packed arrays
                     if let Some(Ty::RtArr { e } | Ty::Arr { e, .. }) = p.types.get(&i.w[0]) {
                         if size_of(p, *e)? != i.w[2] {
@@ -384,7 +473,7 @@ impl<'a, D: Dom> Exec<'a, D> {
         }
         Ok(Exec {
             m, p, d, bufs: HashMap::new(), ubos: HashMap::new(), find,
-            cov: vec![false; m.insts.len()], consts, types, labels, loops: loops_of(m), is_coop, is_half, vars, var_ids, start, face, sg_size,
+            cov: vec![false; m.insts.len()], consts, types, labels, loops: loops_of(m), is_coop, is_half, vars, var_ids, start, face, sg_size, small, lay, elems: None, apart: false, spare: None, off: Off::Not,
             wg: [0; 3], wg_no: 0, sh: HashMap::new(), iv: 0, coop_n: 0, coop_pc: Vec::new(),
             weak: false, has_membar, implicit: m.memory_model().1 == 1, groups: [0; 3], barriers: 0,
         })
@@ -401,8 +490,13 @@ impl<'a, D: Dom> Exec<'a, D> {
         self.sg_size == Some(self.face.local.iter().product())
     }
 
-    fn ty(&self, t: Id) -> &Ty {
-        self.types[t as usize].as_ref().unwrap_or(&Ty::Void)
+    /// Of a type that has one, as all have that memory is made of.
+    fn layout(&self, t: Id) -> &Lay {
+        self.lay[t as usize].as_ref().expect("a type in memory without a layout")
+    }
+
+    fn ty(&self, t: Id) -> &'a Ty {
+        self.types[t as usize].unwrap_or(&Ty::Void)
     }
 
     /// (storage class, pointee type, binding) of a variable a pointer was made from.
@@ -428,32 +522,50 @@ impl<'a, D: Dom> Exec<'a, D> {
         let bad = self.d.bad(Bad::Unwritten);
         for id in &self.var_ids {
             let (s, t, _) = self.var(*id);
-            if s != sc::WORKGROUP {
+            if s != sc::WORKGROUP || self.home(*id) != *id {
                 continue;
             }
-            let Ty::Arr { e, len } = self.p.ty(t) else { return Err(format!("shared variable %{id} is not an array")) };
-            let len = self.p.const_u32(*len)?;
-            let (comps, scalar) = match self.p.ty(*e) {
-                Ty::Vec { e, n } => (*n, self.p.ty(*e)),
-                x => (1, x),
-            };
-            let half = matches!(scalar, Ty::Float { w: 16 });
-            let float = match scalar {
-                Ty::Float { w: 16 | 32 } => true,
-                Ty::Int { w: 32, .. } => false,
-                x => return Err(format!("shared array of {x:?}")),
-            };
-            let ty = if half { ["float16_t", "f16vec"] } else if float { ["float", "vec"] } else { ["uint", "uvec"] };
-            let ty = if comps == 1 { ty[0].to_string() } else { format!("{}{comps}", ty[1]) };
-            let n = (len * comps) as usize;
+            let lay = self.lay[t as usize].as_ref().ok_or("shared variable of a type without a size")?;
+            let (mut bytes, mut unit, mut element, mut name) = (lay.size, lay.narrowest as u64, None, format!("shared variable %{id}"));
+            if self.face.blocks.contains(id) {
+                for b in &self.face.blocks {
+                    let l = &self.layout(self.var(*b).1);
+                    (bytes, unit) = (bytes.max(l.size), unit.min(l.narrowest as u64));
+                }
+                name = "the shared blocks".into();
+            } else if let Ty::Arr { e, len } = self.p.ty(t) {
+                let (comps, scalar) = match self.p.ty(*e) {
+                    Ty::Vec { e, n } => (*n, self.p.ty(*e)),
+                    x => (1, x),
+                };
+                let ty = match scalar {
+                    Ty::Float { w: 16 } => ["float16_t", "f16vec"],
+                    Ty::Float { .. } => ["float", "vec"],
+                    Ty::Int { w: 32, .. } => ["uint", "uvec"],
+                    Ty::Int { w: 16, .. } => ["uint16_t", "u16vec"],
+                    Ty::Int { .. } => ["uint8_t", "u8vec"],
+                    _ => [""; 2],
+                };
+                if !ty[0].is_empty() {
+                    let ty = if comps == 1 { ty[0].to_string() } else { format!("{}{comps}", ty[1]) };
+                    name = format!("shared {ty}[{}] %{id}", self.p.const_u32(*len)?);
+                    element = Some((lay.stride, lay.stride / comps as u64));
+                }
+            }
+            let words = bytes.div_ceil(4) as usize;
             self.sh.insert(*id, Shared {
-                name: format!("shared {ty}[{len}] %{id}"), comps, len, float, half,
-                words: vec![Val::H2(bad, bad); n],
-                cells: vec![Cell { w: NO_ACC, r1: NO_ACC, r2: NO_ACC }; n],
-                mask: vec![0; n],
+                name, element, unit, bytes,
+                words: vec![Val::H2(bad, bad); words],
+                cells: vec![Cell { w: NO_ACC, r1: NO_ACC, r2: NO_ACC }; bytes.div_ceil(unit) as usize],
+                mask: vec![0; words],
             });
         }
         Ok(())
+    }
+
+    /// The shared variable whose memory a variable has: blocks with a layout of their own all share that of the first.
+    fn home(&self, var: Id) -> Id {
+        if self.face.blocks.contains(&var) { self.face.blocks[0] } else { var }
     }
 
     /// Run one work group.
@@ -492,7 +604,8 @@ impl<'a, D: Dom> Exec<'a, D> {
                             40 if full => Val::I(sg),
                             24 if self.groups[0] > 0 => v3(self.groups),
                             29 => Val::I(i),
-                            36..=41 => return Err(format!("built-in {b} about the subgroup: only supported if {FULL}")),
+                            b if full && groups::MASKS.contains(&b) => Val::C(Rc::new(groups::mask(b, lane, size).iter().map(|x| Val::I(*x)).collect())),
+                            36..=41 | 4416..=4420 => return Err(format!("built-in {b} about the subgroup: only supported if {FULL}")),
                             _ => return Err(format!("built-in {b} is not supported")),
                         };
                         vars.insert(*id, v);
@@ -607,7 +720,8 @@ impl<'a, D: Dom> Exec<'a, D> {
                     inv.done = true;
                     return Ok(());
                 }
-                op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL | GROUP_BROADCAST..=GROUP_LAST | op::COOPERATIVE_MATRIX_LOAD_KHR
+                o if groups::is(o) => return Ok(()),
+                op::CONTROL_BARRIER | op::COOPERATIVE_MATRIX_LOAD_KHR
                 | op::COOPERATIVE_MATRIX_STORE_KHR | op::COOPERATIVE_MATRIX_MUL_ADD_KHR => return Ok(()),
                 op::ACCESS_CHAIN | op::IN_BOUNDS_ACCESS_CHAIN => {
                     let Ty::Ptr { t, .. } = *self.ty(w[0]) else { return Err("access chain type".into()) };
@@ -621,7 +735,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                         q.n += 1;
                     }
                     q.ty = t;
-                    inv.env[w[1] as usize] = Val::P(q);
+                    inv.env[w[1] as usize] = Val::P(Rc::new(q));
                 }
                 op::LOAD => {
                     let q = self.ptr(inv, w[2])?;
@@ -636,14 +750,19 @@ impl<'a, D: Dom> Exec<'a, D> {
                 }
                 _ => {
                     let Some(rt) = i.result_type() else { return Err(format!("unsupported instruction {}", self.at(pc))) };
-                    if self.is_coop[rt as usize] && !matches!(i.op, op::PHI | op::COPY_OBJECT) {
+                    if self.is_coop[rt as usize] && !matches!(i.op, op::PHI | op::COPY_OBJECT | op::COMPOSITE_INSERT) {
                         return Ok(());
+                    }
+                    if self.elements(i, inv, pc, me)? {
+                        inv.pc += 1;
+                        continue;
                     }
                     let v = self.pure(i, &inv.env).map_err(|e| format!("{e}, {}", self.at(pc)))?;
                     let from = match i.op {
                         op::EXT_INST => &w[4..],
                         op::COMPOSITE_EXTRACT => &w[2..3],
                         op::VECTOR_SHUFFLE => &w[2..4],
+                        op::BIT_FIELD_INSERT => &w[2..4],
                         _ => &w[2..],
                     };
                     self.relaxed(w[1], &v, from, &inv.env, pc)?;
@@ -657,10 +776,10 @@ impl<'a, D: Dom> Exec<'a, D> {
 
     fn ptr(&self, inv: &Inv<D::F>, id: Id) -> R<Ptr> {
         if let Some((_, t, _)) = self.vars[id as usize] {
-            return Ok(Ptr { var: id, ty: t, n: 0, path: [0; 3] });
+            return Ok(Ptr { var: id, ty: t, n: 0, path: [0; 8] });
         }
         match &inv.env[id as usize] {
-            Val::P(q) => Ok(*q),
+            Val::P(q) => Ok(**q),
             _ => Err(format!("%{id} is not a pointer")),
         }
     }
@@ -689,68 +808,70 @@ impl<'a, D: Dom> Exec<'a, D> {
 
     // ---- memory ----
 
+    /// The part of a value that `path` leads to. Err(None): a matrix or a scalar that has no parts here.
+    fn walk<'v>(&mut self, mut v: &'v Val<D::F>, path: &[u32], pc: usize, me: u32) -> R<&'v Val<D::F>> {
+        for &k in path {
+            let Val::C(xs) = v else { return Err(ELEMENT.into()) };
+            if k as usize >= xs.len() {
+                return Err(self.private_oob(k, xs.len(), pc, me));
+            }
+            v = &xs[k as usize];
+        }
+        Ok(v)
+    }
+
+    /// Whether the last index of a pointer to a private variable chooses an element of a cooperative matrix, and of what type.
+    fn into_matrix(&self, q: Ptr) -> Option<(usize, Id)> {
+        if q.n == 0 || !matches!(self.ty(q.ty), Ty::Int { .. } | Ty::Float { .. }) {
+            return None;
+        }
+        let n = q.n as usize - 1;
+        let t = self.p.walk(self.var(q.var).1, &q.path[..n]).ok()?;
+        self.is_coop[t as usize].then_some((n, t))
+    }
+
     fn load(&mut self, inv: &Inv<D::F>, q: Ptr, pc: usize, me: u32, ok: bool) -> R<Val<D::F>> {
         let (s, _, binding) = self.var(q.var);
-        let path = &q.path[..q.n as usize];
         match s {
             sc::FUNCTION | sc::PRIVATE | sc::INPUT => {
-                let mut v = &inv.vars[&q.var];
-                for &k in path {
-                    let Val::C(xs) = v else { return Err(ELEMENT.into()) };
-                    if k as usize >= xs.len() {
-                        return Err(self.private_oob(k, xs.len(), pc, me));
-                    }
-                    v = &xs[k as usize];
+                if let Some((n, t)) = self.into_matrix(q) {
+                    let m = self.walk(&inv.vars[&q.var], &q.path[..n], pc, me)?.clone();
+                    return self.read_element(inv.lane, &m, t, q.path[n], pc, me);
                 }
-                Ok(v.clone())
+                Ok(self.walk(&inv.vars[&q.var], &q.path[..q.n as usize], pc, me)?.clone())
             }
             sc::UNIFORM => {
-                let u = self.ubos.get(&binding).ok_or_else(|| format!("uniform buffer {binding} is not bound"))?;
-                if let ([0], Ty::Vec { n, .. }) = (path, self.p.ty(q.ty)) {
-                    let at = self.face.offset[&q.var] as usize / 4;
-                    let v = u.get(at..at + *n as usize).ok_or_else(|| format!("read past the end of uniform buffer {binding}"))?;
-                    return Ok(Val::C(Rc::new(v.iter().map(|x| Val::I(*x)).collect())));
-                }
-                let i = match path {
-                    [0] if matches!(self.p.ty(q.ty), Ty::Int { .. }) => 0,
-                    [0, i] => *i,
-                    _ => return Err("uniform access".into()),
-                };
-                let byte = self.face.offset[&q.var] as u64 + 4 * i as u64;
-                if byte % 4 != 0 || byte / 4 >= u.len() as u64 {
-                    let msg = format!("read of byte {byte} of uniform buffer {binding}, {} bytes, {}, invocation {me} of work group {:?}", 4 * u.len(), self.at(pc), self.wg);
-                    self.find.bounds.add(|| msg.clone());
-                    return Err(msg);
-                }
-                Ok(Val::I(u[byte as usize / 4]))
+                let spot = self.spot(q, pc, me)?;
+                self.gather(q.ty, spot.map(|s| s.at), &mut |x, at, leaf| {
+                    let Some(at) = at else { return x.none(leaf) };
+                    let u = x.ubos.get(&binding).ok_or_else(|| format!("uniform buffer {binding} is not bound"))?;
+                    if at % 4 != 0 || at / 4 >= u.len() as u64 {
+                        let msg = format!("read of byte {at} of uniform buffer {binding}, {} bytes, {}, invocation {me} of work group {:?}", 4 * u.len(), x.at(pc), x.wg);
+                        x.find.bounds.add(|| msg.clone());
+                        return Err(msg);
+                    }
+                    let w = u[at as usize / 4];
+                    Ok(match leaf {
+                        Leaf::Int32 => Val::I(w),
+                        Leaf::F32 => Val::F(x.d.konst(f32::from_bits(w) as f64)),
+                        _ => return Err("uniform access".into()),
+                    })
+                })
             }
             sc::WORKGROUP => {
-                let sh = &self.sh[&q.var];
-                let (c0, n) = match path {
-                    [_] => (0, sh.comps),
-                    [_, c] if *c < sh.comps => (*c, 1),
-                    _ => return Err("shared access".into()),
-                };
-                let (idx, vec, float) = (path[0], path.len() == 1 && sh.comps > 1, sh.float);
-                if idx >= sh.len {
-                    let msg = format!("{} of {} element {idx}, length {}, invocation {me} of work group {:?}", self.at(pc), sh.name, sh.len, self.wg);
-                    self.find.bounds.add(|| msg);
-                }
-                let base = idx as u64 * sh.comps as u64 + c0 as u64;
-                let mut out = Vec::with_capacity(n as usize);
-                for k in 0..n as u64 {
-                    let x = self.sh_read(q.var, base + k, 3, me, pc, ok);
-                    out.push(if float { Val::F(self.as_f32(&x)?) } else { x });
-                }
-                Ok(if vec { Val::C(Rc::new(out)) } else { out.pop().unwrap() })
+                let spot = self.spot(q, pc, me)?;
+                self.gather(q.ty, spot.map(|s| s.at), &mut |x, at, leaf| match at {
+                    None => x.none(leaf),
+                    Some(at) => x.sh_read(q.var, at, leaf, leaf.bytes(), me, pc, ok),
+                })
             }
             sc::STORAGE_BUFFER => {
-                let (first, n, vec) = self.buf_range(q, false)?;
-                let mut out = Vec::with_capacity(n as usize);
-                for k in 0..n as u64 {
-                    out.push(Val::F(self.buf_read(binding, first + k, pc, me)?));
-                }
-                Ok(if vec { Val::C(Rc::new(out)) } else { out.pop().unwrap() })
+                self.allowed(q.var, false)?;
+                let spot = self.spot(q, pc, me)?;
+                self.gather(q.ty, spot.map(|s| s.at), &mut |x, at, leaf| match at {
+                    None => x.none(leaf),
+                    Some(at) => x.buf_get(binding, at, leaf, pc, me),
+                })
             }
             _ => Err(format!("load from storage class {s}")),
         }
@@ -758,66 +879,31 @@ impl<'a, D: Dom> Exec<'a, D> {
 
     fn store(&mut self, inv: &mut Inv<D::F>, q: Ptr, v: Val<D::F>, pc: usize, me: u32, ok: bool) -> R<()> {
         let (s, _, binding) = self.var(q.var);
-        let path = &q.path[..q.n as usize];
         match s {
             sc::FUNCTION | sc::PRIVATE => {
+                let (mut n, mut v) = (q.n as usize, v);
+                if let Some((k, t)) = self.into_matrix(q) {
+                    let m = self.walk(&inv.vars[&q.var], &q.path[..k], pc, me)?.clone();
+                    v = self.write_element(inv.lane, &m, t, q.path[k], &v, pc, me)?;
+                    n = k;
+                }
+                self.walk(&inv.vars[&q.var], &q.path[..n], pc, me)?;
                 let mut t = inv.vars.get_mut(&q.var).unwrap();
-                for &k in path {
+                for &k in &q.path[..n] {
                     let Val::C(xs) = t else { return Err(ELEMENT.into()) };
-                    if k as usize >= xs.len() {
-                        return Err(self.private_oob(k, xs.len(), pc, me));
-                    }
                     t = &mut Rc::make_mut(xs)[k as usize];
                 }
                 *t = v;
                 Ok(())
             }
             sc::WORKGROUP => {
-                let sh = &self.sh[&q.var];
-                let (c0, n) = match path {
-                    [_] => (0, sh.comps),
-                    [_, c] if *c < sh.comps => (*c, 1),
-                    _ => return Err("shared access".into()),
-                };
-                let (idx, float) = (path[0], sh.float);
-                if idx >= sh.len {
-                    let msg = format!("{} to {} element {idx}, length {}, invocation {me} of work group {:?}", self.at(pc), sh.name, sh.len, self.wg);
-                    self.find.bounds.add(|| msg);
-                }
-                let base = idx as u64 * sh.comps as u64 + c0 as u64;
-                let vs = match v {
-                    Val::C(xs) => (*xs).clone(),
-                    x => vec![x],
-                };
-                if vs.len() != n as usize {
-                    return Err("store of a value of another size".into());
-                }
-                for (k, x) in vs.into_iter().enumerate() {
-                    let x = match (float, x) {
-                        (true, Val::F(f)) => Val::W(f),
-                        (false, x @ (Val::I(_) | Val::H2(..) | Val::W(_))) => x,
-                        (_, x) => return Err(format!("store of {x:?} to shared memory")),
-                    };
-                    if self.sh_touch(q.var, base + k as u64, 3, true, me, pc, ok) {
-                        self.sh.get_mut(&q.var).unwrap().words[(base + k as u64) as usize] = x;
-                    }
-                }
-                Ok(())
+                let Some(spot) = self.spot(q, pc, me)? else { return Ok(()) };
+                self.scatter(q.ty, spot.at, &v, &mut |x, at, leaf, v| x.sh_write(q.var, at, leaf, leaf.bytes(), v, me, pc, ok).map(|_| ()))
             }
             sc::STORAGE_BUFFER => {
-                let (first, n, _) = self.buf_range(q, true)?;
-                let vs = match v {
-                    Val::C(xs) => (*xs).clone(),
-                    x => vec![x],
-                };
-                if vs.len() != n as usize {
-                    return Err("store of a value of another size".into());
-                }
-                for (k, x) in vs.into_iter().enumerate() {
-                    let Val::F(f) = x else { return Err("store of a non-float to a buffer".into()) };
-                    self.buf_write(binding, first + k as u64, f, pc, me)?;
-                }
-                Ok(())
+                self.allowed(q.var, true)?;
+                let Some(spot) = self.spot(q, pc, me)? else { return Ok(()) };
+                self.scatter(q.ty, spot.at, &v, &mut |x, at, leaf, v| x.buf_put(binding, at, leaf, v, pc, me))
             }
             _ => Err(format!("store to storage class {s}")),
         }
@@ -829,35 +915,263 @@ impl<'a, D: Dom> Exec<'a, D> {
         msg
     }
 
-    /// (first element, element count, is a vector) of a buffer pointer.
-    fn buf_range(&self, q: Ptr, write: bool) -> R<(u64, u32, bool)> {
-        let (_, t, _) = self.var(q.var);
-        let off = self.buf_offset(q.var, write)? / 2;
-        let Ty::Struct(ms) = self.ty(t) else { return Err("buffer block".into()) };
-        let Ty::RtArr { e } = self.ty(ms[0]) else { return Err("buffer without a runtime array".into()) };
-        let lanes = match self.ty(*e) {
-            Ty::Vec { n, e } if matches!(self.ty(*e), Ty::Float { w: 16 }) => *n,
-            Ty::Float { w: 16 } => 1,
-            x => return Err(format!("buffer of {x:?}")),
+    /// Where a pointer into a buffer or into shared memory leads. None: past the end of an array in it, which is noted.
+    fn spot(&mut self, q: Ptr, pc: usize, me: u32) -> R<Option<Spot>> {
+        let (s, mut t, _) = self.var(q.var);
+        let mut spot = Spot { at: 0, array: None };
+        for &k in &q.path[..q.n as usize] {
+            let l = self.lay[t as usize].as_ref().ok_or("memory of a type without a size")?;
+            let past = |n: u32| if k >= n { Some(n) } else { None };
+            let (next, step, past) = match self.ty(t) {
+                Ty::Struct(ms) => (*ms.get(k as usize).ok_or("a member that a struct does not have")?, l.at[k as usize], None),
+                Ty::Vec { e, n } => {
+                    if k >= *n {
+                        return Err(format!("component {k} of a vector of {n} in memory"));
+                    }
+                    (*e, k as u64 * l.stride, None)
+                }
+                Ty::Arr { e, len } => (*e, k as u64 * l.stride, past(self.p.const_u32(*len)?)),
+                Ty::RtArr { e } => (*e, k as u64 * l.stride, None),
+                x => return Err(format!("an index into {x:?} in memory")),
+            };
+            if let Some(n) = past {
+                let name = match s {
+                    sc::WORKGROUP => self.sh[&self.home(q.var)].name.clone(),
+                    _ => format!("an array in buffer %{}", q.var),
+                };
+                let msg = format!("{} at {name} element {k}, length {n}, {} of work group {:?}", self.at(pc), self.agent(me), self.wg);
+                self.find.bounds.add(|| msg);
+                return Ok(None);
+            }
+            match self.ty(t) {
+                Ty::Arr { .. } => spot.array = Some((spot.at, l.stride, Some(l.size))),
+                Ty::RtArr { .. } => spot.array = Some((spot.at, l.stride, None)),
+                Ty::Struct(_) => spot.array = None,
+                _ => {}
+            }
+            (t, spot.at) = (next, spot.at + step);
+        }
+        Ok(Some(spot))
+    }
+
+    fn leaf(&self, t: Id) -> R<Leaf> {
+        Ok(match self.ty(t) {
+            Ty::Bool => Leaf::Bool,
+            Ty::Int { w: 32, .. } => Leaf::Int32,
+            Ty::Int { w, signed } => Leaf::Small(*w, *signed),
+            Ty::Float { w: 16 } => Leaf::F16,
+            Ty::Float { w: 32 } => Leaf::F32,
+            t => return Err(format!("{t:?} in memory")),
+        })
+    }
+
+    /// The value of an access past the end.
+    fn none(&mut self, leaf: Leaf) -> R<Val<D::F>> {
+        let b = self.d.bad(Bad::Oob);
+        Ok(match leaf {
+            Leaf::F16 | Leaf::F32 => Val::F(b),
+            _ if D::BITS => Val::Undef,
+            _ => Val::H2(b, b),
+        })
+    }
+
+    /// A value of type `t` at byte `at`, from `get` for each number in it.
+    fn gather(&mut self, t: Id, at: Option<u64>, get: &mut dyn FnMut(&mut Self, Option<u64>, Leaf) -> R<Val<D::F>>) -> R<Val<D::F>> {
+        let (parts, step, starts): (Vec<Id>, u64, Vec<u64>) = match self.ty(t) {
+            Ty::Vec { e, n } => {
+                let (leaf, step) = (self.leaf(*e)?, self.layout(t).stride);
+                let mut out = Vec::with_capacity(*n as usize);
+                for k in 0..*n as u64 {
+                    out.push(get(self, at.map(|a| a + k * step), leaf)?);
+                }
+                return Ok(Val::C(Rc::new(out)));
+            }
+            Ty::Arr { e, len } => (vec![*e; self.p.const_u32(*len)? as usize], self.layout(t).stride, vec![]),
+            Ty::Struct(ms) => (ms.clone(), 0, self.lay[t as usize].as_ref().ok_or("a struct without a size")?.at.clone()),
+            _ => {
+                let leaf = self.leaf(t)?;
+                return get(self, at, leaf);
+            }
         };
-        match &q.path[..q.n as usize] {
-            [0, i] => Ok((off + *i as u64 * lanes as u64, lanes, lanes > 1)),
-            [0, _, c] if *c >= lanes => Err(format!("component {c} of a buffer vector of {lanes}")),
-            [0, i, c] => Ok((off + *i as u64 * lanes as u64 + *c as u64, 1, false)),
-            _ => Err("buffer access".into()),
+        let mut out = Vec::with_capacity(parts.len());
+        for (k, e) in parts.into_iter().enumerate() {
+            let off = starts.get(k).copied().unwrap_or(k as u64 * step);
+            out.push(self.gather(e, at.map(|a| a + off), get)?);
+        }
+        Ok(Val::C(Rc::new(out)))
+    }
+
+    /// The numbers of `v`, of type `t`, to byte `at`.
+    fn scatter(&mut self, t: Id, at: u64, v: &Val<D::F>, put: &mut dyn FnMut(&mut Self, u64, Leaf, &Val<D::F>) -> R<()>) -> R<()> {
+        let (parts, step, starts): (Vec<Id>, u64, Vec<u64>) = match self.ty(t) {
+            Ty::Vec { e, n } => {
+                let (leaf, step) = (self.leaf(*e)?, self.layout(t).stride);
+                for k in 0..*n as usize {
+                    let x = match v {
+                        Val::C(xs) if xs.len() == *n as usize => &xs[k],
+                        Val::Undef => &Val::Undef,
+                        _ => return Err("store of a value of another size".into()),
+                    };
+                    put(self, at + k as u64 * step, leaf, x)?;
+                }
+                return Ok(());
+            }
+            Ty::Arr { e, len } => (vec![*e; self.p.const_u32(*len)? as usize], self.layout(t).stride, vec![]),
+            Ty::Struct(ms) => (ms.clone(), 0, self.lay[t as usize].as_ref().ok_or("a struct without a size")?.at.clone()),
+            _ => {
+                let leaf = self.leaf(t)?;
+                return put(self, at, leaf, v);
+            }
+        };
+        for (k, e) in parts.into_iter().enumerate() {
+            let off = starts.get(k).copied().unwrap_or(k as u64 * step);
+            let x = match v {
+                Val::C(xs) if xs.len() > k => &xs[k],
+                Val::Undef => &Val::Undef,
+                _ => return Err("store of a value of another size".into()),
+            };
+            self.scatter(e, at + off, x, put)?;
+        }
+        Ok(())
+    }
+
+    /// An error if the declaration of a buffer forbids the access.
+    fn allowed(&self, var: Id, write: bool) -> R<()> {
+        let (set, what) = if write { (&self.face.no_write, "written") } else { (&self.face.no_read, "read") };
+        if set.contains(&var) { Err(format!("buffer %{var} is declared not to be {what}, and is")) } else { Ok(()) }
+    }
+
+    /// The bits of a float, or of an integer, as a 32-bit word. Err: the domain has no bits.
+    fn word_of(&self, v: &Val<D::F>) -> R<Word> {
+        let half = |x: D::F| self.d.bits(x).map_or((0, 0), |b| (f16_bits(f32::from_bits(b) as f64) as u32, 0xffff));
+        Ok(match v {
+            Val::I(x) => known(*x),
+            Val::K(x, k) => (*x, *k),
+            _ if !D::BITS => return Err("integer operation on other operands".into()),
+            Val::Undef => (0, 0),
+            Val::B(b) => known(*b as u32),
+            Val::W(f) => self.d.bits(*f).map_or((0, 0), known),
+            Val::H2(a, b) => {
+                let (a, b) = (half(*a), half(*b));
+                (a.0 | b.0 << 16, a.1 | b.1 << 16)
+            }
+            _ => return Err("integer operation on other operands".into()),
+        })
+    }
+
+    /// A 32-bit word as an integer (`Val::K`).
+    fn int(&self, v: Val<D::F>) -> R<Val<D::F>> {
+        Ok(match v {
+            Val::W(_) | Val::H2(..) if D::BITS => word(self.word_of(&v)?),
+            v => v,
+        })
+    }
+
+    /// A float. One that is undefined is not known.
+    fn fl(&self, v: &Val<D::F>, what: &str) -> R<D::F> {
+        match v {
+            Val::F(f) => Ok(*f),
+            Val::Undef if D::BITS => Ok(self.d.bad(Bad::Unwritten)),
+            _ => Err(what.into()),
         }
     }
 
-    /// Byte offset of the array in a storage buffer; an error if the declaration forbids the access.
-    fn buf_offset(&self, var: Id, write: bool) -> R<u64> {
-        let (set, what) = if write { (&self.face.no_write, "written") } else { (&self.face.no_read, "read") };
-        if set.contains(&var) {
-            return Err(format!("buffer %{var} is declared not to be {what}, and is"));
+    /// The number of type `leaf` at byte `at` of a word.
+    fn word_get(&mut self, w: &Val<D::F>, at: u32, leaf: Leaf) -> R<Val<D::F>> {
+        Ok(match leaf {
+            Leaf::F32 => Val::F(self.as_f32(w)?),
+            Leaf::F16 => {
+                let h = self.halves(w)?;
+                Val::F(if at / 2 == 0 { h.0 } else { h.1 })
+            }
+            Leaf::Int32 => self.int(w.clone())?,
+            Leaf::Bool => match self.word_of(w)? {
+                (x, ALL_BITS) => Val::B(x != 0),
+                _ => Val::Undef,
+            },
+            Leaf::Small(bits, signed) => {
+                let (x, k) = self.word_of(w)?;
+                word(cut((x >> (8 * at), k >> (8 * at)), bits, signed))
+            }
+        })
+    }
+
+    /// A word after the number `v` of type `leaf` went to its byte `at`.
+    fn word_put(&mut self, old: &Val<D::F>, at: u32, leaf: Leaf, v: &Val<D::F>) -> R<Val<D::F>> {
+        let other = || format!("store of {v:?} to memory");
+        let merge = |old: Word, new: Word, bits: u32| {
+            let m = ALL_BITS >> (32 - bits) << (8 * at);
+            word((old.0 & !m | new.0 << (8 * at) & m, old.1 & !m | new.1 << (8 * at) & m))
+        };
+        Ok(match (leaf, v) {
+            (Leaf::F32, v) => Val::W(self.fl(v, &other())?),
+            (Leaf::F16, v) => {
+                let f = self.fl(v, &other())?;
+                if D::BITS {
+                    merge(self.word_of(old)?, self.word_of(&Val::H2(f, f))?, 16)
+                } else {
+                    let h = self.halves(old)?;
+                    if at / 2 == 0 { Val::H2(f, h.1) } else { Val::H2(h.0, f) }
+                }
+            }
+            (Leaf::Int32, Val::I(_) | Val::K(..) | Val::H2(..) | Val::W(_)) => self.int(v.clone())?,
+            (Leaf::Int32 | Leaf::Bool, Val::Undef) if D::BITS => word((0, 0)),
+            (Leaf::Bool, Val::B(b)) => Val::I(*b as u32),
+            (Leaf::Small(bits, _), Val::I(_) | Val::K(..) | Val::Undef) => merge(self.word_of(old)?, self.word_of(v)?, bits),
+            _ => return Err(other()),
+        })
+    }
+
+    /// A number at a byte of a storage buffer, whose elements are fp16.
+    fn buf_get(&mut self, b: u32, at: u64, leaf: Leaf, pc: usize, me: u32) -> R<Val<D::F>> {
+        if at % (leaf.bytes() as u64).min(2) != 0 {
+            return Err(format!("a number at byte {at} of a buffer"));
         }
-        match self.face.offset[&var] {
-            o if o % 2 == 0 => Ok(o as u64),
-            o => Err(format!("buffer %{var} at the odd offset {o}")),
+        if leaf == Leaf::F16 {
+            return Ok(Val::F(self.buf_read(b, at / 2, pc, me)?));
         }
+        let mut got = (0, ALL_BITS);
+        let mut halves = [self.d.bad(Bad::Oob); 2];
+        let n = leaf.bytes().div_ceil(2);
+        for k in 0..n {
+            let i = at / 2 + k as u64;
+            let f = self.buf_read(b, i, pc, me)?;
+            halves[k as usize] = f;
+            if D::BITS {
+                let raw = self.bufs[&b].raw.get(&(i as usize));
+                let (x, known) = raw.map_or_else(|| self.word_of(&Val::H2(f, f)), |x| Ok((*x as u32, 0xffff)))?;
+                got = (got.0 | (x & 0xffff) << (16 * k), got.1 & !(!(known & 0xffff) << (16 * k)) | ALL_BITS.checked_shl(16 * (k + 1)).unwrap_or(0));
+            }
+        }
+        let w = if D::BITS { word(got) } else { Val::H2(halves[0], halves[1]) };
+        self.word_get(&w, (at % 2) as u32, leaf)
+    }
+
+    fn buf_put(&mut self, b: u32, at: u64, leaf: Leaf, v: &Val<D::F>, pc: usize, me: u32) -> R<()> {
+        let what = "store of a non-float to a buffer";
+        if at % 2 != 0 || leaf.bytes() == 1 {
+            return Err("a byte written to a buffer of fp16 numbers: write 16 or 32 bits".into());
+        }
+        if leaf == Leaf::F16 {
+            let f = self.fl(v, what)?;
+            return self.buf_write(b, at / 2, f, pc, me);
+        }
+        let zero = Val::I(0);
+        let w = self.word_put(&zero, 0, leaf, v)?;
+        let h = self.halves(&w)?;
+        for (k, f) in [h.0, h.1].into_iter().take(leaf.bytes().div_ceil(2) as usize).enumerate() {
+            let i = at / 2 + k as u64;
+            self.buf_write(b, i, f, pc, me)?;
+            // a number in fp16 has only one NaN here
+            if D::BITS && self.d.bits(f).is_none() {
+                let (x, known) = self.word_of(&w)?;
+                let buf = self.bufs.get_mut(&b).unwrap();
+                if known >> (16 * k) & 0xffff == 0xffff && i < buf.data.len() as u64 {
+                    buf.raw.insert(i as usize, (x >> (16 * k)) as u16);
+                }
+            }
+        }
+        Ok(())
     }
 
     fn agent(&self, me: u32) -> String {
@@ -882,75 +1196,89 @@ impl<'a, D: Dom> Exec<'a, D> {
     }
 
     fn buf_write(&mut self, b: u32, i: u64, v: D::F, pc: usize, me: u32) -> R<()> {
-        let at = self.at(pc);
-        let ag = self.agent(me);
+        let (wg, wg_no) = (self.wg, self.wg_no);
         let buf = self.bufs.get_mut(&b).ok_or_else(|| format!("buffer {b} is not bound"))?;
         buf.writes += 1;
-        if buf.input {
-            let (msg, wg) = (format!("{}[{i}] is an input and is written, {at}, {ag}", buf.name), self.wg);
-            self.find.cover.add(|| format!("{msg} of work group {wg:?}"));
+        let (name, input, len) = (buf.name, buf.input, buf.data.len());
+        let mut twice = None;
+        if i < len as u64 {
+            let k = i as usize;
+            buf.raw.remove(&k);
+            if buf.by[k] != 0 {
+                twice = Some(buf.by[k] == wg_no);
+            }
+            buf.by[k] = wg_no;
+            buf.init[k] = true;
+            buf.data[k] = v;
+            if !input && twice.is_none() {
+                return Ok(());
+            }
         }
-        if i >= buf.data.len() as u64 {
-            let (msg, wg) = (format!("write of {}[{i}], {} elements, {at}, {ag}", buf.name, buf.data.len()), self.wg);
-            self.find.bounds.add(|| format!("{msg} of work group {wg:?}"));
-            return Ok(());
+        let (at, ag) = (self.at(pc), self.agent(me));
+        if input {
+            self.find.cover.add(|| format!("{name}[{i}] is an input and is written, {at}, {ag} of work group {wg:?}"));
         }
-        let k = i as usize;
-        if buf.by[k] != 0 {
-            let same = buf.by[k] == self.wg_no;
-            let msg = format!("{}[{i}] is written twice, the second time by {at}, {ag} of work group {:?} (first by {})", buf.name, self.wg, if same { "the same work group" } else { "another work group" });
+        if i >= len as u64 {
+            self.find.bounds.add(|| format!("write of {name}[{i}], {len} elements, {at}, {ag} of work group {wg:?}"));
+        }
+        if let Some(same) = twice {
+            let msg = format!("{name}[{i}] is written twice, the second time by {at}, {ag} of work group {wg:?} (first by {})", if same { "the same work group" } else { "another work group" });
             if !same {
                 // No barrier orders two work groups of a dispatch.
                 self.find.race.add(|| msg.clone());
             }
             self.find.cover.add(|| msg);
         }
-        buf.by[k] = self.wg_no;
-        buf.init[k] = true;
-        buf.data[k] = v;
         Ok(())
     }
 
-    /// Record an access to a shared word (halves `mask`); false when it is out of bounds
-    /// (reported by the caller).
+    /// Record an access to `len` bytes of shared memory from byte `at`, by a pointer to numbers of `wide` bytes; false when
+    /// it is out of bounds (reported by the caller). Two accesses to bytes of one such number are taken for accesses to the
+    /// same memory.
     #[allow(clippy::too_many_arguments)]
-    fn sh_touch(&mut self, var: Id, i: u64, mask: u8, write: bool, me: u32, pc: usize, ok: bool) -> bool {
-        let sh = self.sh.get_mut(&var).unwrap();
-        if i >= sh.words.len() as u64 {
+    fn sh_touch(&mut self, var: Id, at: u64, len: u32, wide: u32, write: bool, me: u32, pc: usize, ok: bool) -> bool {
+        let home = self.home(var);
+        let sh = self.sh.get_mut(&home).unwrap();
+        if at + len as u64 > sh.bytes {
             return false;
         }
-        let k = i as usize;
-        let c = sh.cells[k];
         let now = Acc { iv: self.iv, ag: me, pc: pc as u32, ok };
         let mut hit = None;
-        for (o, o_write) in [(c.w, true), (c.r1, false), (c.r2, false)] {
-            if o.iv == NONE || o.ag == me || !(write || o_write) {
-                continue;
+        let first = at / wide as u64 * wide as u64;
+        let last = (at + len as u64).max(first + wide as u64).min(sh.bytes);
+        for cell in &mut sh.cells[(first / sh.unit) as usize..last.div_ceil(sh.unit) as usize] {
+            let c = *cell;
+            for (o, o_write) in [(c.w, true), (c.r1, false), (c.r2, false)] {
+                if o.iv == NONE || o.ag == me || !(write || o_write) {
+                    continue;
+                }
+                if o.iv == now.iv {
+                    hit = Some((o, o_write, true));
+                    break;
+                }
+                // Ordered by a barrier. A read before a write needs no availability.
+                if (o_write && !o.ok) || (!(write && o_write) && !write && !ok) {
+                    hit = hit.or(Some((o, o_write, false)));
+                }
             }
-            if o.iv == now.iv {
-                hit = Some((o, o_write, true));
-                break;
-            }
-            // Ordered by a barrier. A read before a write needs no availability.
-            if (o_write && !o.ok) || (!(write && o_write) && !write && !ok) {
-                hit = Some((o, o_write, false));
+            if write {
+                cell.w = now;
+            } else if c.r1.iv != now.iv {
+                cell.r1 = now;
+                cell.r2 = NO_ACC;
+            } else if c.r1.ag != me {
+                cell.r2 = now;
             }
         }
         if write {
-            sh.cells[k].w = now;
-            sh.mask[k] |= mask;
-        } else if c.r1.iv != now.iv {
-            sh.cells[k].r1 = now;
-            sh.cells[k].r2 = NO_ACC;
-        } else if c.r1.ag != me {
-            sh.cells[k].r2 = now;
+            sh.mask[at as usize / 4] |= ((1u32 << len) - 1 << (at % 4)) as u8;
         }
         if let Some((o, ow, same)) = hit {
-            let (name, comps) = (sh.name.clone(), sh.comps as u64);
+            let (name, place) = (sh.name.clone(), sh.place(at));
             let kind = |w: bool| if w { "write" } else { "read" };
             let msg = format!(
-                "{name} element {} word {}: {} by {} and {} by {} {}, work group {:?}",
-                i / comps, i % comps, kind(ow), self.who(o), kind(write), self.who(now),
+                "{name} {place}: {} by {} and {} by {} {}, work group {:?}",
+                kind(ow), self.who(o), kind(write), self.who(now),
                 if same { format!("in the same barrier interval ({})", now.iv) } else { "without availability / visibility operands".into() },
                 self.wg
             );
@@ -963,18 +1291,33 @@ impl<'a, D: Dom> Exec<'a, D> {
         true
     }
 
-    /// Read a shared word; `mask`: the halves used.
-    fn sh_read(&mut self, var: Id, i: u64, mask: u8, me: u32, pc: usize, ok: bool) -> Val<D::F> {
-        if !self.sh_touch(var, i, mask, false, me, pc, ok) {
-            let b = self.d.bad(Bad::Oob);
-            return Val::H2(b, b);
+    /// Read a number of shared memory.
+    #[allow(clippy::too_many_arguments)]
+    fn sh_read(&mut self, var: Id, at: u64, leaf: Leaf, wide: u32, me: u32, pc: usize, ok: bool) -> R<Val<D::F>> {
+        if !self.sh_touch(var, at, leaf.bytes(), wide, false, me, pc, ok) {
+            return self.none(leaf);
         }
-        let sh = &self.sh[&var];
-        if sh.mask[i as usize] & mask != mask {
-            let msg = format!("{} element {} word {} is read before anything wrote it, {}, {} of work group {:?}", sh.name, i / sh.comps as u64, i % sh.comps as u64, self.at(pc), self.agent(me), self.wg);
+        let sh = &self.sh[&self.home(var)];
+        let mask = ((1u32 << leaf.bytes()) - 1 << (at % 4)) as u8;
+        if sh.mask[at as usize / 4] & mask != mask {
+            let msg = format!("{} {} is read before anything wrote it, {}, {} of work group {:?}", sh.name, sh.place(at), self.at(pc), self.agent(me), self.wg);
             self.find.race.add(|| msg);
         }
-        sh.words[i as usize].clone()
+        let w = sh.words[at as usize / 4].clone();
+        self.word_get(&w, (at % 4) as u32, leaf)
+    }
+
+    /// Write one; false when it is out of bounds.
+    #[allow(clippy::too_many_arguments)]
+    fn sh_write(&mut self, var: Id, at: u64, leaf: Leaf, wide: u32, v: &Val<D::F>, me: u32, pc: usize, ok: bool) -> R<bool> {
+        if !self.sh_touch(var, at, leaf.bytes(), wide, true, me, pc, ok) {
+            return Ok(false);
+        }
+        let (home, k) = (self.home(var), at as usize / 4);
+        let old = self.sh[&home].words[k].clone();
+        let new = self.word_put(&old, (at % 4) as u32, leaf, v)?;
+        self.sh.get_mut(&home).unwrap().words[k] = new;
+        Ok(true)
     }
 
     fn halves(&mut self, x: &Val<D::F>) -> R<(D::F, D::F)> {
@@ -982,8 +1325,12 @@ impl<'a, D: Dom> Exec<'a, D> {
             Val::H2(a, b) => (*a, *b),
             Val::W(f) => self.d.split(*f),
             Val::I(b) => {
-                let h = |b: u32| crate::value::f16_value(b as u16);
+                let h = |b: u32| f16_value(b as u16);
                 (self.d.konst(h(*b)), self.d.konst(h(*b >> 16)))
+            }
+            Val::K(b, k) => {
+                let mut h = |s: u32| if k >> s & 0xffff == 0xffff { self.d.konst(f16_value((b >> s) as u16)) } else { self.d.bad(Bad::Unwritten) };
+                (h(0), h(16))
             }
             x => return Err(format!("{x:?} as two halves")),
         })
@@ -994,6 +1341,7 @@ impl<'a, D: Dom> Exec<'a, D> {
             Val::W(f) | Val::F(f) => *f,
             Val::H2(a, b) => self.d.join(*a, *b),
             Val::I(b) => self.d.konst(f32::from_bits(*b) as f64),
+            Val::K(..) => self.d.bad(Bad::Unwritten),
             x => return Err(format!("{x:?} as fp32")),
         })
     }
@@ -1007,7 +1355,8 @@ impl<'a, D: Dom> Exec<'a, D> {
         let w = &i.w;
         // Operands every invocation must agree on.
         let same: Vec<Id> = match i.op {
-            op::CONTROL_BARRIER | op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL | GROUP_BROADCAST..=GROUP_LAST => vec![],
+            o if groups::is(o) => vec![],
+            op::CONTROL_BARRIER => vec![],
             op::COOPERATIVE_MATRIX_LOAD_KHR => w[2..].iter().take(3).copied().collect(),
             op::COOPERATIVE_MATRIX_STORE_KHR => w.iter().take(4).copied().collect(),
             op::COOPERATIVE_MATRIX_MUL_ADD_KHR => w[2..5].to_vec(),
@@ -1017,6 +1366,7 @@ impl<'a, D: Dom> Exec<'a, D> {
             if self.vars[id as usize].is_some() {
                 continue;
             }
+            self.join(id, invs)?;
             for k in 1..invs.len() {
                 let (x, y) = (&invs[0].env[id as usize], &invs[k].env[id as usize]);
                 let eq = match (x, y) {
@@ -1050,51 +1400,32 @@ impl<'a, D: Dom> Exec<'a, D> {
                     self.weak = true;
                 }
             }
-            op::GROUP_NON_UNIFORM_ANY | op::GROUP_NON_UNIFORM_ALL => {
-                if self.p.const_u32(w[2])? != 3 || self.sg_size.is_none() {
-                    return Err(format!("scope of {}", self.at(pc)));
-                }
-                let (mut any, mut all) = (false, true);
-                for v in invs.iter() {
-                    let Val::B(b) = v.env[w[3] as usize] else { return Err("subgroup vote on an undefined value".into()) };
-                    any |= b;
-                    all &= b;
-                }
-                let r = if i.op == op::GROUP_NON_UNIFORM_ANY { any } else { all };
-                invs.iter_mut().for_each(|v| v.env[w[1] as usize] = Val::B(r));
-            }
-            GROUP_FIRST..=GROUP_LAST => self.reduce(i, invs).map_err(|e| format!("{e}, {}", self.at(pc)))?,
-            GROUP_BROADCAST..GROUP_FIRST => self.shuffle(i, invs).map_err(|e| format!("{e}, {}", self.at(pc)))?,
+            o if groups::is(o) => self.over_subgroup(i, invs, pc).map_err(|e| format!("{e}, {}", self.at(pc)))?,
             op::COOPERATIVE_MATRIX_LOAD_KHR => {
                 let q = self.ptr(&invs[0], w[2])?;
                 let (r, c, bits) = coop_dims(self.p, w[0])?;
-                let f = self.footprint(&invs[0].env, q, (r, c, bits), w[3], w.get(4), pc, false)?;
+                let leaf = if bits == 16 { Leaf::F16 } else { Leaf::F32 };
+                let Some((f, end, wide)) = self.footprint(&invs[0].env, q, (r, c, bits), w[3], w.get(4), pc)? else { return Err("a cooperative matrix from outside of an array".into()) };
                 let ok = self.synced(w.get(5..).unwrap_or(&[]), false)?;
                 let me = self.instance(pc);
                 let (s, _, binding) = self.var(q.var);
+                if s == sc::STORAGE_BUFFER {
+                    self.allowed(q.var, false)?;
+                }
                 let mut e = Vec::with_capacity(r * c);
                 let mut oob = Vec::new();
-                for byte in f {
-                    e.push(if s == sc::STORAGE_BUFFER {
-                        if bits != 16 {
-                            return Err("fp32 matrix from an fp16 buffer".into());
-                        }
-                        self.buf_read(binding, byte / 2, pc, me)?
+                for at in f {
+                    let x = if s == sc::STORAGE_BUFFER {
+                        self.buf_get(binding, at, leaf, pc, me)?
+                    } else if at + leaf.bytes() as u64 > end {
+                        oob.push(at);
+                        self.none(leaf)?
                     } else {
-                        if byte / 4 >= self.sh[&q.var].words.len() as u64 {
-                            oob.push(byte);
-                        }
-                        let half = (byte / 2 % 2) as u8;
-                        let x = self.sh_read(q.var, byte / 4, if bits == 16 { 1 << half } else { 3 }, me, pc, ok);
-                        if bits == 16 {
-                            let h = self.halves(&x)?;
-                            if half == 0 { h.0 } else { h.1 }
-                        } else {
-                            self.as_f32(&x)?
-                        }
-                    });
+                        self.sh_read(q.var, at, leaf, wide, me, pc, ok)?
+                    };
+                    e.push(self.fl(&x, "an element of a cooperative matrix")?);
                 }
-                self.coop_oob(q, &oob, pc);
+                self.coop_oob(q, &oob, end, pc);
                 let v = Val::M(Rc::new(Mat { m: r, n: c, e }));
                 invs.iter_mut().for_each(|x| x.env[w[1] as usize] = v.clone());
             }
@@ -1103,34 +1434,23 @@ impl<'a, D: Dom> Exec<'a, D> {
                 let Val::M(mat) = invs[0].env[w[1] as usize].clone() else { return Err("coopMatStore of an undefined matrix".into()) };
                 let ot = self.m.inst(w[1]).result_type().ok_or("matrix without a type")?;
                 let (r, c, bits) = coop_dims(self.p, ot)?;
-                let f = self.footprint(&invs[0].env, q, (r, c, bits), w[2], w.get(3), pc, true)?;
+                let leaf = if bits == 16 { Leaf::F16 } else { Leaf::F32 };
+                let Some((f, end, wide)) = self.footprint(&invs[0].env, q, (r, c, bits), w[2], w.get(3), pc)? else { return Err("a cooperative matrix to outside of an array".into()) };
                 let ok = self.synced(w.get(4..).unwrap_or(&[]), true)?;
                 let me = self.instance(pc);
                 let (s, _, binding) = self.var(q.var);
-                let mut oob = Vec::new();
-                for (byte, x) in f.into_iter().zip(&mat.e) {
-                    if s == sc::STORAGE_BUFFER {
-                        if bits != 16 {
-                            return Err("fp32 matrix to an fp16 buffer".into());
-                        }
-                        self.buf_write(binding, byte / 2, *x, pc, me)?;
-                        continue;
-                    }
-                    let (wi, half) = (byte / 4, (byte / 2 % 2) as u8);
-                    if !self.sh_touch(q.var, wi, if bits == 16 { 1 << half } else { 3 }, true, me, pc, ok) {
-                        oob.push(byte);
-                        continue;
-                    }
-                    let new = if bits == 16 {
-                        let old = self.sh[&q.var].words[wi as usize].clone();
-                        let h = self.halves(&old)?;
-                        if half == 0 { Val::H2(*x, h.1) } else { Val::H2(h.0, *x) }
-                    } else {
-                        Val::W(*x)
-                    };
-                    self.sh.get_mut(&q.var).unwrap().words[wi as usize] = new;
+                if s == sc::STORAGE_BUFFER {
+                    self.allowed(q.var, true)?;
                 }
-                self.coop_oob(q, &oob, pc);
+                let mut oob = Vec::new();
+                for (at, x) in f.into_iter().zip(&mat.e) {
+                    if s == sc::STORAGE_BUFFER {
+                        self.buf_put(binding, at, leaf, &Val::F(*x), pc, me)?;
+                    } else if at + leaf.bytes() as u64 > end || !self.sh_write(q.var, at, leaf, wide, &Val::F(*x), me, pc, ok)? {
+                        oob.push(at);
+                    }
+                }
+                self.coop_oob(q, &oob, end, pc);
             }
             op::COOPERATIVE_MATRIX_MUL_ADD_KHR => {
                 if w.get(5).is_some_and(|x| *x != 0) {
@@ -1156,11 +1476,6 @@ impl<'a, D: Dom> Exec<'a, D> {
                 invs.iter_mut().for_each(|x| x.env[w[1] as usize] = v.clone());
             }
         }
-        if (GROUP_BROADCAST..=GROUP_LAST).contains(&i.op) {
-            for v in invs.iter() {
-                self.relaxed(w[1], &v.env[w[1] as usize], if i.op >= GROUP_FIRST { &w[4..5] } else { &w[3..4] }, &v.env, pc)?;
-            }
-        }
         invs.iter_mut().for_each(|v| v.pc += 1);
         Ok(())
     }
@@ -1181,105 +1496,268 @@ impl<'a, D: Dom> Exec<'a, D> {
         Err(format!("an integer with RelaxedPrecision that may not fit in 16 bits, {}", self.at(pc)))
     }
 
-    /// A value of another invocation of the subgroup `invs`. Undefined if there is no such invocation.
-    fn shuffle(&mut self, i: &Inst, invs: &mut [Inv<D::F>]) -> R<()> {
-        let w = &i.w;
-        if !matches!(i.op, GROUP_BROADCAST | GROUP_BROADCAST_FIRST | GROUP_SHUFFLE..=GROUP_SHUFFLE_DOWN) {
-            return Err(format!("subgroup operation {} is not supported", i.op));
-        }
-        self.whole_subgroup(w[2])?;
-        let mut values = vec![Val::Undef; invs.len()];
-        for v in invs.iter() {
-            values[v.lane] = v.env[w[3] as usize].clone();
-        }
-        let mut by = vec![0; invs.len()];
-        if i.op != GROUP_BROADCAST_FIRST {
-            for (v, by) in invs.iter().zip(&mut by) {
-                let Val::I(x) = v.env[w[4] as usize] else { return Err("a shuffle by an undefined value".into()) };
-                *by = x;
-            }
-            if i.op != GROUP_SHUFFLE && by.iter().any(|x| *x != by[0]) {
-                return Err("the last operand is not the same in the whole subgroup".into());
-            }
-        }
-        for (v, by) in invs.iter_mut().zip(by) {
-            let me = v.lane as u32;
-            let from = match i.op {
-                GROUP_SHUFFLE_XOR => Some(me ^ by),
-                GROUP_SHUFFLE_UP => me.checked_sub(by),
-                GROUP_SHUFFLE_DOWN => me.checked_add(by),
-                _ => Some(by),
-            };
-            v.env[w[1] as usize] = from.and_then(|k| values.get(k as usize)).cloned().unwrap_or(Val::Undef);
-        }
-        Ok(())
-    }
-
-    fn whole_subgroup(&self, scope: Id) -> R<()> {
-        if self.sg_size.is_none() || self.p.const_u32(scope)? != 3 {
+    /// An operation over the subgroup `invs`.
+    fn over_subgroup(&mut self, i: &Inst, invs: &mut [Inv<D::F>], pc: usize) -> R<()> {
+        let (o, rt, id) = (i.op, i.w[0], i.w[1] as usize);
+        let f = groups::form(i);
+        if self.sg_size.is_none() || self.p.const_u32(f.scope)? != groups::SUBGROUP {
             return Err(format!("operations over the subgroup are only supported if {FULL}"));
         }
+        let size = invs.len() as u32;
+        let cluster = f.cluster.map(|c| self.p.const_u32(c)).transpose()?;
+        let mut by_lane = vec![0; invs.len()];
+        invs.iter().enumerate().for_each(|(k, v)| by_lane[v.lane] = k);
+        let of = |id: Id| -> Vec<Val<D::F>> { by_lane.iter().map(|k| invs[*k].env[id as usize].clone()).collect() };
+        let values = f.value.map(of).unwrap_or_default();
+        let by: Vec<Arg> = f.by.map(of).unwrap_or_default().iter().map(|x| match x {
+            Val::I(x) => Ok(Arg::Is(*x)),
+            Val::K(..) => Ok(Arg::Data),
+            Val::Undef => Ok(Arg::Undefined),
+            _ => Err("an operand over the subgroup that is not an integer".to_string()),
+        }).collect::<R<_>>()?;
+        let wg = self.wg;
+        macro_rules! sure {
+            ($e:expr) => {
+                match $e {
+                    Ok(x) => x,
+                    Err(Fail::Unknown(t)) => return Err(t),
+                    Err(Fail::Fault(t)) => {
+                        let at = self.at(pc);
+                        self.find.fault.add(|| format!("{t}, {at}, work group {wg:?}"));
+                        return Err(t);
+                    }
+                }
+            };
+        }
+        let yes = |values: &[Val<D::F>]| values.iter().map(|v| if let Val::B(b) = v { Ok(*b) } else { Err("a vote or a ballot on an undefined value".to_string()) }).collect::<R<Vec<bool>>>();
+        let all = |v: Val<D::F>| vec![v; size as usize];
+        let out: Vec<Val<D::F>> = match o {
+            op::GROUP_NON_UNIFORM_ELECT => (0..size).map(|k| Val::B(k == 0)).collect(),
+            op::GROUP_NON_UNIFORM_ANY => all(Val::B(yes(&values)?.contains(&true))),
+            op::GROUP_NON_UNIFORM_ALL => all(Val::B(!yes(&values)?.contains(&false))),
+            op::GROUP_NON_UNIFORM_ALL_EQUAL => {
+                // Some(false) if two differ for sure
+                fn same<D: Dom>(x: &Exec<D>, a: &Val<D::F>, b: &Val<D::F>) -> R<Option<bool>> {
+                    Ok(match (a, b) {
+                        (Val::C(p), Val::C(q)) => {
+                            let r = p.iter().zip(q.iter()).map(|(a, b)| same(x, a, b)).collect::<R<Vec<_>>>()?;
+                            if r.contains(&Some(false)) { Some(false) } else if r.contains(&None) { None } else { Some(true) }
+                        }
+                        (Val::F(p), Val::F(q)) => match (x.d.bits(*p), x.d.bits(*q)) {
+                            (Some(p), Some(q)) => Some(f32::from_bits(p) == f32::from_bits(q)),
+                            _ => None,
+                        },
+                        (Val::Undef, _) | (_, Val::Undef) => None,
+                        (Val::B(p), Val::B(q)) => Some(p == q),
+                        _ => {
+                            let (p, q) = (x.word_of(a)?, x.word_of(b)?);
+                            if (p.0 ^ q.0) & p.1 & q.1 != 0 { Some(false) } else if p.1 & q.1 == ALL_BITS { Some(true) } else { None }
+                        }
+                    })
+                }
+                if !D::BITS {
+                    return Err("a comparison over the subgroup".into());
+                }
+                let r = values.iter().map(|v| same(self, &values[0], v)).collect::<R<Vec<_>>>()?;
+                all(if r.contains(&Some(false)) { Val::B(false) } else if r.contains(&None) { Val::Undef } else { Val::B(true) })
+            }
+            op::GROUP_NON_UNIFORM_BALLOT => all(Val::C(Rc::new(groups::ballot(&yes(&values)?).iter().map(|x| Val::I(*x)).collect()))),
+            op::GROUP_NON_UNIFORM_INVERSE_BALLOT..=op::GROUP_NON_UNIFORM_BALLOT_FIND_MSB => {
+                let mut out = vec![];
+                let mut first = None;
+                for (k, v) in values.iter().enumerate() {
+                    let Val::C(xs) = v else { return Err("a ballot that is undefined".into()) };
+                    let x: Vec<u32> = xs.iter().map(|x| if let Val::I(x) = x { Ok(*x) } else { Err("a ballot that is not known".to_string()) }).collect::<R<_>>()?;
+                    let x: [u32; 4] = x.try_into().map_err(|_| "a ballot is a vector of 4")?;
+                    if o == op::GROUP_NON_UNIFORM_INVERSE_BALLOT && *first.get_or_insert(x) != x {
+                        sure!(Err(Fail::Fault("an inverse ballot that is not the same in the whole subgroup".into())));
+                    }
+                    out.push(match sure!(groups::read(o, x, k as u32, size, by.get(k).copied(), f.how)) {
+                        groups::Out::I(x) => Val::I(x),
+                        groups::Out::B(b) => Val::B(b),
+                        groups::Out::Undefined(_) => Val::Undef,
+                    });
+                }
+                out
+            }
+            _ if groups::moves(o) => {
+                let from = sure!(groups::sources(o, &by, cluster, size));
+                from.iter().map(|k| k.map_or(Val::Undef, |k| values[k as usize].clone())).collect()
+            }
+            _ if groups::reduces(o) => {
+                let ranges = sure!(groups::folded(f.how.unwrap_or(u32::MAX), cluster, size));
+                let (n, e) = if let Ty::Vec { e, n } = self.ty(rt) { (Some(*n as usize), *e) } else { (None, rt) };
+                let half = self.is_half[rt as usize];
+                let small = if let Ty::Int { w: w @ (8 | 16), signed } = self.ty(e) { Some((*w, *signed)) } else { None };
+                let sign = match o {
+                    op::GROUP_NON_UNIFORM_S_MIN | op::GROUP_NON_UNIFORM_S_MAX => Some(true),
+                    op::GROUP_NON_UNIFORM_U_MIN | op::GROUP_NON_UNIFORM_U_MAX => Some(false),
+                    _ => None,
+                };
+                let mut values = values;
+                if let (Some((bits, _)), Some(sign)) = (small, sign) {
+                    for v in &mut values {
+                        *v = resize(v, bits, sign)?;
+                    }
+                }
+                let one = match (groups::identity_f(o), groups::identity(o, small.map_or(32, |s| s.0))) {
+                    (Some(x), _) => Val::F(self.d.konst(x)),
+                    (_, Some(x)) if matches!(self.ty(e), Ty::Bool) => Val::B(x != 0),
+                    // the largest or the smallest of a small type
+                    (_, Some(x)) => Val::I(match (small, o) {
+                        (Some((b, _)), op::GROUP_NON_UNIFORM_S_MIN) => (1 << (b - 1)) - 1,
+                        (Some((b, _)), op::GROUP_NON_UNIFORM_S_MAX) => (-1i32 << (b - 1)) as u32,
+                        (Some((b, _)), op::GROUP_NON_UNIFORM_U_MIN) => (1 << b) - 1,
+                        _ => x,
+                    }),
+                    _ => return Err("this reduction is not supported".into()),
+                };
+                let one = if let Some(n) = n { Val::C(Rc::new(vec![one; n])) } else { one };
+                let out = groups::fold(&ranges, &values, &mut || Ok::<_, String>(one.clone()), &mut |x, y| {
+                    lift2(x, y, &mut |x, y| Ok(match (x, y) {
+                        (Val::B(x), Val::B(y)) => {
+                            let m = |b: bool| if b { ALL_BITS } else { 0 };
+                            Val::B(groups::add(o, m(*x), m(*y)).ok_or("this reduction is not supported")? != 0)
+                        }
+                        (Val::I(x), Val::I(y)) => Val::I(groups::add(o, *x, *y).ok_or("this reduction is not supported")?),
+                        _ if groups::identity_f(o).is_some() => {
+                            let (x, y) = (self.fl(x, "a reduction of other numbers")?, self.fl(y, "a reduction of other numbers")?);
+                            let r = match o {
+                                op::GROUP_NON_UNIFORM_F_ADD => self.d.add(x, y),
+                                op::GROUP_NON_UNIFORM_F_MUL => self.d.mul(x, y),
+                                op::GROUP_NON_UNIFORM_F_MAX => self.d.max(x, y),
+                                _ => self.min(x, y),
+                            };
+                            Val::F(if half { self.d.to16(r) } else { r })
+                        }
+                        (Val::Undef | Val::K(..), _) | (_, Val::Undef | Val::K(..)) => Val::Undef,
+                        _ => return Err("this reduction is not supported".into()),
+                    }))
+                })?;
+                match small {
+                    Some((bits, signed)) => out.iter().map(|v| resize(v, bits, signed)).collect::<R<_>>()?,
+                    None => out,
+                }
+            }
+            _ => return Err("unsupported instruction".into()),
+        };
+        for (v, k) in out.into_iter().zip(by_lane) {
+            invs[k].env[id] = v;
+        }
+        if let Some(from) = f.value {
+            for v in invs.iter() {
+                self.relaxed(id as Id, &v.env[id], &[from], &v.env, pc)?;
+            }
+        }
         Ok(())
     }
 
-    /// Reductions and scans over the subgroup `invs` in the order of its lanes.
-    fn reduce(&mut self, i: &Inst, invs: &mut [Inv<D::F>]) -> R<()> {
+    // ---- single elements of cooperative matrices ----
+
+    /// Elements that each invocation of a subgroup holds.
+    fn share(&mut self, t: Id, lane: usize) -> R<usize> {
+        let (r, c, _) = coop_dims(self.p, t)?;
+        let s = self.sg_size.ok_or("a cooperative matrix without a subgroup size")? as usize;
+        if self.elems.is_none() {
+            return Err(ELEMENT.into());
+        }
+        if r * c % s != 0 || r * c != 256 {
+            return Err(format!("single elements of a cooperative matrix of {r} x {c} in a subgroup of {s}"));
+        }
+        self.apart = true;
+        Ok(groups::share((256 / s) as u32, lane as u32, s as u32, self.elems == Some(Elems::Scattered)) as usize)
+    }
+
+    /// The number, row by row, of element i of those that a lane holds.
+    fn element_of(&self, lane: usize, i: usize) -> usize {
+        let s = self.sg_size.expect("`share` was asked");
+        let scattered = self.elems == Some(Elems::Scattered);
+        let at = groups::place(256 / s, lane as u32, s, scattered, i as u32) as usize;
+        if !scattered {
+            return at;
+        }
+        // a permutation of 8 bits that keeps neither rows nor columns nor an order in them
+        let x = (at * 167 + 91) & 0xff;
+        let x = x ^ x >> 3;
+        (x * 109 + 58) & 0xff
+    }
+
+    /// The elements of a matrix that a lane holds.
+    fn own(&mut self, lane: usize, m: &Val<D::F>, t: Id) -> R<Rc<Vec<D::F>>> {
+        let n = self.share(t, lane)?;
+        Ok(match m {
+            Val::Own(e) => e.clone(),
+            Val::Undef => Rc::new(vec![self.d.bad(Bad::Unwritten); n]),
+            Val::M(m) => Rc::new((0..n).map(|i| m.e[self.element_of(lane, i)]).collect()),
+            _ => return Err("an element of something that is not a cooperative matrix".into()),
+        })
+    }
+
+    fn past_share(&mut self, i: u32, n: usize, pc: usize, me: u32) -> bool {
+        if (i as usize) < n {
+            return false;
+        }
+        let msg = format!("element {i} of a cooperative matrix of which each invocation holds {n}, {}, invocation {me} of work group {:?}", self.at(pc), self.wg);
+        self.find.bounds.add(|| msg);
+        true
+    }
+
+    fn read_element(&mut self, lane: usize, m: &Val<D::F>, t: Id, i: u32, pc: usize, me: u32) -> R<Val<D::F>> {
+        let e = self.own(lane, m, t)?;
+        Ok(Val::F(if self.past_share(i, e.len(), pc, me) { self.d.bad(Bad::Oob) } else { e[i as usize] }))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn write_element(&mut self, lane: usize, m: &Val<D::F>, t: Id, i: u32, v: &Val<D::F>, pc: usize, me: u32) -> R<Val<D::F>> {
+        let mut e = self.own(lane, m, t)?;
+        let f = self.fl(v, "an element of a cooperative matrix that is not a float")?;
+        if !self.past_share(i, e.len(), pc, me) {
+            Rc::make_mut(&mut e)[i as usize] = f;
+        }
+        Ok(Val::Own(e))
+    }
+
+    /// The instructions on single elements that do not go through a variable. False: another instruction.
+    fn elements(&mut self, i: &Inst, inv: &mut Inv<D::F>, pc: usize, me: u32) -> R<bool> {
         let w = &i.w;
-        self.whole_subgroup(w[2])?;
-        let scan = w[3]; // 0 reduce, 1 inclusive scan, 2 exclusive scan
-        if scan > 2 || w.len() != 5 {
-            return Err("a reduction over clusters or a partition is not supported".into());
-        }
-        let start = match i.op {
-            _ if scan != 2 => None,
-            GROUP_F_ADD => Some(Val::F(self.d.konst(0.0))),
-            GROUP_F_MAX => Some(Val::F(self.d.konst(f64::NEG_INFINITY))),
-            GROUP_F_MIN => Some(Val::F(self.d.konst(f64::INFINITY))),
-            GROUP_I_ADD | GROUP_U_MAX => Some(Val::I(0)),
-            _ => return Err("this exclusive scan is not supported".into()),
+        let coop = |x: &Self, id: Id| x.m.inst(id).result_type().filter(|t| x.is_coop[*t as usize]);
+        let v = match i.op {
+            op::COOPERATIVE_MATRIX_LENGTH_KHR => Val::I(self.share(w[2], inv.lane)? as u32),
+            op::COMPOSITE_EXTRACT if w.len() == 4 => {
+                let Some(t) = coop(self, w[2]) else { return Ok(false) };
+                self.read_element(inv.lane, &inv.env[w[2] as usize].clone(), t, w[3], pc, me)?
+            }
+            op::COMPOSITE_INSERT if self.is_coop[w[0] as usize] && w.len() == 5 => {
+                self.write_element(inv.lane, &inv.env[w[3] as usize].clone(), w[0], w[4], &inv.env[w[2] as usize].clone(), pc, me)?
+            }
+            _ => return Ok(false),
         };
-        let half = self.is_half[w[0] as usize];
-        let mut values = vec![Val::Undef; invs.len()];
+        inv.env[w[1] as usize] = v;
+        Ok(true)
+    }
+
+    /// Before an instruction that takes the whole matrix `id`: puts it together if an invocation wrote a part by itself.
+    fn join(&mut self, id: Id, invs: &mut [Inv<D::F>]) -> R<()> {
+        if !invs.iter().any(|v| matches!(v.env[id as usize], Val::Own(_))) {
+            return Ok(());
+        }
+        let t = self.m.inst(id).result_type().ok_or("matrix without a type")?;
+        let (m, n, _) = coop_dims(self.p, t)?;
+        let mut e = vec![self.d.bad(Bad::Unwritten); m * n];
         for v in invs.iter() {
-            values[v.lane] = v.env[w[4] as usize].clone();
+            for (i, x) in self.own(v.lane, &v.env[id as usize], t)?.iter().enumerate() {
+                e[self.element_of(v.lane, i)] = *x;
+            }
         }
-        let mut sum = values[0].clone();
-        let mut sums = vec![sum.clone()];
-        for x in &values[1..] {
-            sum = lift2(&sum, x, &mut |x, y| Ok(match (i.op, x, y) {
-                (GROUP_F_ADD, Val::F(x), Val::F(y)) => {
-                    let r = self.d.add(*x, *y);
-                    Val::F(if half { self.d.to16(r) } else { r })
-                }
-                (GROUP_F_MAX, Val::F(x), Val::F(y)) => Val::F(self.d.max(*x, *y)),
-                (GROUP_F_MIN, Val::F(x), Val::F(y)) => Val::F(self.min(*x, *y)),
-                (GROUP_I_ADD, Val::I(x), Val::I(y)) => Val::I(x.wrapping_add(*y)),
-                (GROUP_U_MAX, Val::I(x), Val::I(y)) => Val::I(*x.max(y)),
-                (GROUP_S_MAX, Val::I(x), Val::I(y)) => Val::I((*x as i32).max(*y as i32) as u32),
-                (GROUP_U_MIN, Val::I(x), Val::I(y)) => Val::I(*x.min(y)),
-                (GROUP_S_MIN, Val::I(x), Val::I(y)) => Val::I((*x as i32).min(*y as i32) as u32),
-                _ => return Err("this reduction is not supported".into()),
-            }))?;
-            sums.push(sum.clone());
-        }
-        // a vector has the first value in each of its elements
-        let start = start.map(|x| if let Val::C(xs) = &sum { Val::C(Rc::new(vec![x; xs.len()])) } else { x });
-        for v in invs.iter_mut() {
-            let k = v.lane;
-            v.env[w[1] as usize] = match scan {
-                0 => sum.clone(),
-                1 => sums[k].clone(),
-                _ => if k == 0 { start.clone().unwrap() } else { sums[k - 1].clone() },
-            };
-        }
+        let whole = Val::M(Rc::new(Mat { m, n, e }));
+        invs.iter_mut().for_each(|v| v.env[id as usize] = whole.clone());
         Ok(())
     }
 
     fn min(&mut self, x: D::F, y: D::F) -> D::F {
-        let zero = self.d.konst(0.0);
-        let (x, y) = (self.d.sub(zero, x), self.d.sub(zero, y));
+        let (x, y) = (self.d.neg(x), self.d.neg(y));
         let m = self.d.max(x, y);
-        self.d.sub(zero, m)
+        self.d.neg(m)
     }
 
     fn instance(&mut self, pc: usize) -> u32 {
@@ -1288,32 +1766,34 @@ impl<'a, D: Dom> Exec<'a, D> {
         COOP + self.coop_n
     }
 
-    fn coop_oob(&mut self, q: Ptr, oob: &[u64], pc: usize) {
+    fn coop_oob(&mut self, q: Ptr, oob: &[u64], end: u64, pc: usize) {
         if let Some(b) = oob.first() {
-            let sh = &self.sh[&q.var];
-            let msg = format!("{} touches byte {b} of {}, {} bytes, work group {:?}", self.at(pc), sh.name, 4 * sh.words.len(), self.wg);
+            let sh = &self.sh[&self.home(q.var)];
+            let msg = format!("{} touches byte {b} of {}, {end} bytes, work group {:?}", self.at(pc), sh.name, self.wg);
             self.find.bounds.add(|| msg);
         }
     }
 
-    /// Byte address of every element, row-major by (row, column) of the matrix.
-    #[allow(clippy::too_many_arguments)]
-    fn footprint(&mut self, env: &[Val<D::F>], q: Ptr, (r, c, bits): (usize, usize, u32), layout: Id, stride: Option<&Id>, pc: usize, write: bool) -> R<Vec<u64>> {
+    /// Byte address of every element, row-major by (row, column) of the matrix, the end of the array that they lie in, and
+    /// the bytes of a number in it. None: the pointer is past the end of an array.
+    #[allow(clippy::type_complexity)]
+    fn footprint(&mut self, env: &[Val<D::F>], q: Ptr, (r, c, bits): (usize, usize, u32), layout: Id, stride: Option<&Id>, pc: usize) -> R<Option<(Vec<u64>, u64, u32)>> {
         let layout = self.p.const_u32(layout)?;
         if layout > 1 {
             return Err(format!("cooperative matrix layout {layout}"));
         }
         let Some(Val::I(stride)) = stride.map(|s| &env[*s as usize]) else { return Err("coopmat access without a stride".into()) };
-        let elt = size_of(self.p, q.ty)? as u64;
-        let (s, _, _) = self.var(q.var);
-        if s == sc::WORKGROUP && self.sh[&q.var].half {
-            return Err("a cooperative matrix in a shared array of fp16: use uint or uvec4, with packFloat2x16".into());
+        let lay = self.lay[q.ty as usize].as_ref().ok_or("coopmat pointer")?;
+        let (elt, wide) = (lay.size, lay.widest);
+        let Some(spot) = self.spot(q, pc, COOP)? else { return Ok(None) };
+        let Some((start, step, len)) = spot.array else { return Err("coopmat pointer".into()) };
+        if step != elt || !matches!(self.ty(q.ty), Ty::Int { .. } | Ty::Float { .. } | Ty::Vec { .. }) {
+            return Err("coopmat pointer".into());
         }
-        let base = match (s, &q.path[..q.n as usize]) {
-            (sc::WORKGROUP, [i]) => *i as u64 * elt,
-            (sc::STORAGE_BUFFER, [0, i]) => self.buf_offset(q.var, write)? + *i as u64 * elt,
-            _ => return Err("coopmat pointer".into()),
-        };
+        let base = spot.at;
+        if self.var(q.var).0 == sc::WORKGROUP && start != 0 && self.face.blocks.is_empty() {
+            return Err("a cooperative matrix in an array inside of a shared struct without a layout, whose alignment nobody states".into());
+        }
         let (sb, cb) = (*stride as u64 * elt, bits as u64 / 8);
         let minor = if layout == 0 { c } else { r } as u64;
         let al = (minor * cb).min(16);
@@ -1328,7 +1808,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 f.push(base + major * sb + minor * cb);
             }
         }
-        Ok(f)
+        Ok(Some((f, len.map_or(u64::MAX, |n| start + n), wide)))
     }
 
     fn coop_arith(&mut self, i: &Inst, env: &[Val<D::F>]) -> R<Val<D::F>> {
@@ -1348,8 +1828,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 x.e.iter().map(|f| self.d.mul(*f, s)).collect()
             }
             op::F_NEGATE => {
-                let zero = self.d.konst(0.0);
-                mat(i.w[2])?.e.iter().map(|f| self.d.sub(zero, *f)).collect()
+                mat(i.w[2])?.e.iter().map(|f| self.d.neg(*f)).collect()
             }
             op::F_ADD | op::F_SUB | op::F_MUL | op::F_DIV => {
                 let (x, y) = (mat(i.w[2])?, mat(i.w[3])?);
@@ -1375,8 +1854,15 @@ impl<'a, D: Dom> Exec<'a, D> {
         let to16 = self.is_half[w[0] as usize];
         Ok(match i.op {
             UNDEF => Val::Undef,
-            COOPERATIVE_MATRIX_LENGTH_KHR => return Err(ELEMENT.into()),
-            COPY_OBJECT => g(2).clone(),
+            COPY_OBJECT | COPY_LOGICAL => g(2).clone(),
+            ARRAY_LENGTH => {
+                let (Some((_, t, binding)), Some(spare)) = (self.vars[w[2] as usize], self.spare) else { return Err("the length of a buffer".into()) };
+                let b = self.bufs.get(&binding).ok_or_else(|| format!("buffer {binding} is not bound"))?;
+                let Ty::Struct(ms) = self.ty(t) else { return Err("buffer block".into()) };
+                let array = ms.get(w[3] as usize).ok_or("a member that a struct does not have")?;
+                let bytes = (2 * b.data.len() as u64 + spare).checked_sub(self.layout(t).at[w[3] as usize]).ok_or("a buffer that ends before its array")?;
+                Val::I((bytes / self.layout(*array).stride) as u32)
+            }
             COMPOSITE_EXTRACT => {
                 let mut v = g(2);
                 for &k in &w[3..] {
@@ -1389,7 +1875,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 let mut xs = Vec::with_capacity(4);
                 for k in 2..w.len() {
                     match g(k) {
-                        Val::C(ys) => xs.extend(ys.iter().cloned()),
+                        Val::C(ys) if matches!(self.ty(w[0]), Ty::Vec { .. }) => xs.extend(ys.iter().cloned()),
                         x => xs.push(x.clone()),
                     }
                 }
@@ -1420,19 +1906,24 @@ impl<'a, D: Dom> Exec<'a, D> {
                 let (Val::C(xs), Val::I(k)) = (g(2), g(3)) else { return Err("extract from a non-vector".into()) };
                 xs.get(*k as usize).ok_or("a component that the vector does not have")?.clone()
             }
+            VECTOR_INSERT_DYNAMIC => {
+                let v = if let Val::Undef = g(2) { blank(self.p, w[0])? } else { g(2).clone() };
+                let (Val::C(mut xs), Val::I(k)) = (v, g(4)) else { return Err("insert into a non-vector".into()) };
+                *Rc::make_mut(&mut xs).get_mut(*k as usize).ok_or("a component that the vector does not have")? = g(3).clone();
+                Val::C(xs)
+            }
             F_NEGATE => {
-                let zero = self.d.konst(0.0);
-                lift1(g(2), &mut |x| match x {
-                    Val::F(f) => Ok(Val::F(self.d.sub(zero, *f))),
-                    _ => Err("negation of a non-float".into()),
+                lift1(g(2), &mut |x| {
+                    let f = self.fl(x, "negation of a non-float")?;
+                    Ok(Val::F(self.d.neg(f)))
                 })?
             }
             DOT => {
                 let (Val::C(x), Val::C(y)) = (g(2), g(3)) else { return Err("dot of non-vectors".into()) };
                 let mut sum = self.d.konst(0.0);
                 for (x, y) in x.iter().zip(y.iter()) {
-                    let (Val::F(x), Val::F(y)) = (x, y) else { return Err("dot of non-floats".into()) };
-                    let p = self.d.mul(*x, *y);
+                    let (x, y) = (self.fl(x, "dot of non-floats")?, self.fl(y, "dot of non-floats")?);
+                    let p = self.d.mul(x, y);
                     sum = self.d.add(sum, p);
                 }
                 Val::F(if to16 { self.d.to16(sum) } else { sum })
@@ -1442,13 +1933,17 @@ impl<'a, D: Dom> Exec<'a, D> {
                 let xs = xs.iter().map(|x| if let Val::B(b) = x { Ok(*b) } else { Err("any or all of an undefined value".to_string()) }).collect::<R<Vec<bool>>>()?;
                 Val::B(if i.op == ANY { xs.contains(&true) } else { !xs.contains(&false) })
             }
-            BITCAST => self.bitcast(w[0], &g(2).clone())?,
+            BITCAST => self.bitcast(w[0], w[2], &g(2).clone())?,
             SELECT => match (g(2), g(3), g(4)) {
                 (Val::B(c), x, y) => if *c { x.clone() } else { y.clone() },
                 (Val::Undef, ..) => blank(self.p, w[0])?,
                 (Val::C(c), Val::C(x), Val::C(y)) => {
                     let mut v = Vec::with_capacity(c.len());
                     for k in 0..c.len() {
+                        if D::BITS && matches!(c[k], Val::Undef) {
+                            v.push(Val::Undef);
+                            continue;
+                        }
                         let Val::B(b) = c[k] else { return Err("select on an undefined value".into()) };
                         v.push(if b { x[k].clone() } else { y[k].clone() });
                     }
@@ -1459,88 +1954,127 @@ impl<'a, D: Dom> Exec<'a, D> {
             EXT_INST => {
                 let n = w[3];
                 let v = match n {
-                    27 => lift1(g(4), &mut |x| match x { Val::F(f) => Ok(Val::F(self.d.exp(*f))), _ => Err("exp of a non-float".into()) })?,
+                    27 => {
+                        let v = lift1(g(4), &mut |x| { let f = self.fl(x, "exp of a non-float")?; Ok(Val::F(self.d.exp(f))) })?;
+                        self.nudge(v, to16, w[1], |x, off| x * (1.0 + off))?
+                    }
                     50 => {
-                        let p = lift2(g(4), g(5), &mut |x, y| match (x, y) {
-                            (Val::F(x), Val::F(y)) => Ok(Val::F(self.d.mul(*x, *y))),
-                            _ => Err("fma of non-floats".into()),
-                        })?;
-                        lift2(&p, g(6), &mut |x, y| match (x, y) {
-                            (Val::F(x), Val::F(y)) => Ok(Val::F(self.d.add(*x, *y))),
-                            _ => Err("fma of non-floats".into()),
-                        })?
+                        let p = self.arith(F_MUL, g(4), g(5))?;
+                        self.arith(F_ADD, &p, g(6))?
                     }
                     // FAbs, SAbs
                     4 | 5 => {
-                        let zero = self.d.konst(0.0);
-                        lift1(g(4), &mut |x| match x {
-                            Val::F(f) if n == 4 => { let less = self.d.sub(zero, *f); Ok(Val::F(self.d.max(*f, less))) }
+                        let x = if n == 5 { self.view(i.op, Some(n), w[4], g(4))? } else { g(4).clone() };
+                        lift1(&x, &mut |x| match x {
                             Val::I(k) if n == 5 => Ok(Val::I((*k as i32).wrapping_abs() as u32)),
+                            Val::K(..) | Val::Undef if n == 5 && D::BITS => Ok(Val::Undef),
+                            x if n == 4 => {
+                                let f = self.fl(x, "abs of another operand")?;
+                                Ok(Val::F(self.d.abs(f)))
+                            }
                             _ => Err("abs of another operand".into()),
                         })?
                     }
                     // FClamp and NClamp, UClamp, SClamp: the smaller of the upper limit and the larger of the other two
                     43 | 44 | 45 | 81 => {
                         let (min, max) = match n { 44 => (38, 41), 45 => (39, 42), _ => (37, 40) };
-                        let low = self.min_max(max, g(4), g(5))?;
-                        self.min_max(min, &low, g(6))?
+                        let v = [4, 5, 6].map(|k| self.view(i.op, Some(n), w[k], g(k)));
+                        let [x, low, high] = v;
+                        let low = self.min_max(max, &x?, &low?)?;
+                        self.min_max(min, &low, &high?)?
                     }
                     // FMix: x * (1 - a) + y * a
                     46 => {
-                        let one = self.d.konst(1.0);
-                        let rest = lift2(g(4), g(6), &mut |x, a| match (x, a) {
-                            (Val::F(x), Val::F(a)) => { let b = self.d.sub(one, *a); Ok(Val::F(self.d.mul(*x, b))) }
-                            _ => Err("mix of non-floats".into()),
-                        })?;
-                        let part = lift2(g(5), g(6), &mut |y, a| match (y, a) {
-                            (Val::F(y), Val::F(a)) => Ok(Val::F(self.d.mul(*y, *a))),
-                            _ => Err("mix of non-floats".into()),
-                        })?;
-                        lift2(&rest, &part, &mut |x, y| match (x, y) {
-                            (Val::F(x), Val::F(y)) => Ok(Val::F(self.d.add(*x, *y))),
-                            _ => Err("mix of non-floats".into()),
-                        })?
+                        let one = lift1(g(6), &mut |_| Ok(Val::F(self.d.konst(1.0))))?;
+                        let b = self.arith(F_SUB, &one, g(6))?;
+                        let rest = self.arith(F_MUL, g(4), &b)?;
+                        let part = self.arith(F_MUL, g(5), g(6))?;
+                        self.arith(F_ADD, &rest, &part)?
                     }
                     // packHalf2x16, unpackHalf2x16
                     58 => {
                         let Val::C(xs) = g(4) else { return Err("packHalf2x16 of a non-vector".into()) };
-                        let (Val::F(a), Val::F(b)) = (&xs[0], &xs[1]) else { return Err("packHalf2x16 of non-floats".into()) };
-                        Val::H2(self.d.to16(*a), self.d.to16(*b))
+                        let (a, b) = (self.fl(&xs[0], "packHalf2x16 of non-floats")?, self.fl(&xs[1], "packHalf2x16 of non-floats")?);
+                        let x = Val::H2(self.d.to16(a), self.d.to16(b));
+                        self.int(x)?
                     }
                     62 => {
                         let h = self.halves(&g(4).clone())?;
                         Val::C(Rc::new(vec![Val::F(h.0), Val::F(h.1)]))
                     }
-                    38 | 39 | 41 | 42 | 37 | 40 | 79 | 80 => self.min_max(n, g(4), g(5))?,
+                    38 | 39 | 41 | 42 | 37 | 40 | 79 | 80 => {
+                        let (x, y) = (self.view(i.op, Some(n), w[4], g(4))?, self.view(i.op, Some(n), w[5], g(5))?);
+                        self.min_max(n, &x, &y)?
+                    }
+                    _ if D::BITS => {
+                        let a = (4..w.len()).map(|k| self.view(i.op, Some(n), w[k], g(k))).collect::<R<Vec<_>>>()?;
+                        let v = self.numeric(n, &a)?;
+                        match n {
+                            // 2^-11, whatever the result
+                            13 | 14 => self.nudge(v, to16, w[1], |x, off| x + off.signum() / 2048.0)?,
+                            // 2^-21 where the result is close to 0
+                            28 | 30 => self.nudge(v, to16, w[1], |x, off| x + off * x.abs().max(0.25))?,
+                            21 | 26 | 29 | 31 | 32 => self.nudge(v, to16, w[1], |x, off| x * (1.0 + off))?,
+                            _ => v,
+                        }
+                    }
                     _ => return Err(format!("extended instruction {n} is not supported")),
                 };
-                if to16 { self.half(&v)? } else { v }
+                if to16 { self.half(&v)? } else { self.fit(w[0], v)? }
             }
             F_CONVERT => if to16 { self.half(g(2))? } else { g(2).clone() },
             F_ADD | F_SUB | F_MUL | F_DIV => {
-                lift2(g(2), g(3), &mut |x, y| match (x, y) {
-                    (Val::F(x), Val::F(y)) => {
-                        let r = arith(self.d, i.op, *x, *y);
-                        Ok(Val::F(if to16 { self.d.to16(r) } else { r }))
-                    }
-                    _ => Err("float arithmetic on other operands".into()),
-                })?
+                let mut v = self.arith(i.op, g(2), g(3))?;
+                if i.op == F_DIV {
+                    v = self.nudge(v, to16, w[1], |x, off| x * (1.0 + off / 8.0))?;
+                }
+                if to16 { self.half(&v)? } else { v }
             }
+            // x - y * floor(x / y), and with trunc
+            F_MOD | F_REM if D::BITS => {
+                let v = lift2(g(2), g(3), &mut |x, y| {
+                    let (x, y) = (self.fl(x, "float arithmetic on other operands")?, self.fl(y, "float arithmetic on other operands")?);
+                    let (Some(x), Some(y)) = (self.number(x), self.number(y)) else { return Ok(Val::F(self.d.bad(Bad::Unwritten))) };
+                    let by = match self.off {
+                        Off::Not => x / y,
+                        // the quotient may be off, and with it the whole number that is taken of it
+                        off => x / y * (1.0 + if off.up(w[1], x / y) { ERROR } else { -ERROR } * if to16 { 1024.0 } else { 1.0 }),
+                    };
+                    Ok(Val::F(self.d.konst(match (self.off, i.op) {
+                        (Off::Not, F_REM) => x % y,
+                        (_, F_REM) => x - y * by.trunc(),
+                        _ => x - y * by.floor(),
+                    })))
+                })?;
+                if to16 { self.half(&v)? } else { v }
+            }
+            IS_NAN | IS_INF if D::BITS => lift1(g(2), &mut |x| {
+                let f = self.fl(x, "a question about a non-float")?;
+                Ok(self.number(f).map_or(Val::Undef, |x| Val::B(i.op == IS_INF && x.is_infinite())))
+            })?,
             VECTOR_TIMES_SCALAR => {
-                let Val::F(s) = g(3) else { return Err("vector times a non-float".into()) };
-                lift1(g(2), &mut |x| match x {
-                    Val::F(x) => {
-                        let r = self.d.mul(*x, *s);
-                        Ok(Val::F(if to16 { self.d.to16(r) } else { r }))
-                    }
-                    _ => Err("vector times scalar operands".into()),
+                let s = self.fl(g(3), "vector times a non-float")?;
+                lift1(g(2), &mut |x| {
+                    let x = self.fl(x, "vector times scalar operands")?;
+                    let r = self.d.mul(x, s);
+                    Ok(Val::F(if to16 { self.d.to16(r) } else { r }))
                 })?
             }
-            F_ORD_EQUAL | F_ORD_NOT_EQUAL | F_UNORD_NOT_EQUAL | F_ORD_LESS_THAN | F_ORD_GREATER_THAN | F_ORD_LESS_THAN_EQUAL | F_ORD_GREATER_THAN_EQUAL => {
+            F_ORD_EQUAL..=F_UNORD_GREATER_THAN_EQUAL => {
                 let v = lift2(g(2), g(3), &mut |x, y| match (x, y) {
-                    (Val::F(x), Val::F(y)) => {
-                        let c = self.d.cmp(*x, *y);
+                    (Val::F(_) | Val::Undef, Val::F(_) | Val::Undef) => {
+                        let (x, y) = (self.fl(x, "float comparison of other operands")?, self.fl(y, "float comparison of other operands")?);
+                        // what is not known is as likely one as the other
+                        if D::BITS && (self.d.bits(x).is_none() || self.d.bits(y).is_none()) {
+                            return Ok(Val::Undef);
+                        }
+                        let c = self.d.cmp(x, y);
                         Ok(Val::B(match i.op {
+                            F_UNORD_EQUAL => matches!(c, None | Some(Ordering::Equal)),
+                            F_UNORD_LESS_THAN => matches!(c, None | Some(Ordering::Less)),
+                            F_UNORD_GREATER_THAN => matches!(c, None | Some(Ordering::Greater)),
+                            F_UNORD_LESS_THAN_EQUAL => c != Some(Ordering::Greater),
+                            F_UNORD_GREATER_THAN_EQUAL => c != Some(Ordering::Less),
                             F_ORD_EQUAL => c == Some(Ordering::Equal),
                             F_ORD_NOT_EQUAL => matches!(c, Some(Ordering::Less | Ordering::Greater)),
                             F_UNORD_NOT_EQUAL => c != Some(Ordering::Equal),
@@ -1557,7 +2091,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 }
                 v
             }
-            LOGICAL_NOT => lift1(g(2), &mut |x| match x { Val::B(b) => Ok(Val::B(!b)), _ => Err("not of a non-boolean".into()) })?,
+            LOGICAL_NOT => lift1(g(2), &mut |x| match x { Val::B(b) => Ok(Val::B(!b)), Val::Undef if D::BITS => Ok(Val::Undef), _ => Err("not of a non-boolean".into()) })?,
             LOGICAL_AND | LOGICAL_OR | LOGICAL_EQUAL | LOGICAL_NOT_EQUAL => lift2(g(2), g(3), &mut |x, y| match (x, y) {
                 (Val::B(x), Val::B(y)) => Ok(Val::B(match i.op { LOGICAL_AND => *x && *y, LOGICAL_OR => *x || *y, LOGICAL_EQUAL => x == y, _ => x != y })),
                 (Val::B(x), Val::Undef) | (Val::Undef, Val::B(x)) => Ok(match i.op {
@@ -1565,23 +2099,237 @@ impl<'a, D: Dom> Exec<'a, D> {
                     LOGICAL_OR if *x => Val::B(true),
                     _ => Val::Undef,
                 }),
+                (Val::Undef, Val::Undef) if D::BITS => Ok(Val::Undef),
                 _ => Err("logical operation on other operands".into()),
             })?,
             CONVERT_U_TO_F | CONVERT_S_TO_F => {
                 let signed = i.op == CONVERT_S_TO_F;
-                let v = lift1(g(2), &mut |x| match x {
+                let x = self.view(i.op, None, w[2], g(2))?;
+                let v = lift1(&x, &mut |x| match x {
                     Val::I(k) => Ok(Val::F(self.d.konst(if signed { *k as i32 as f64 } else { *k as f64 }))),
+                    Val::K(..) | Val::Undef if D::BITS => Ok(Val::F(self.d.bad(Bad::Unwritten))),
                     _ => Err("int to float of a non-integer".into()),
                 })?;
                 if to16 { self.half(&v)? } else { v }
             }
-            _ => lift2(g(2), if w.len() > 3 { g(3) } else { g(2) }, &mut |x, y| match (x, y) {
-                (Val::I(x), Val::I(y)) => int_op(i.op, *x, *y),
-                // such as what a shuffle gives at the end of the subgroup; a branch, an index or an output refuses it
-                (Val::Undef, Val::I(_) | Val::Undef) | (Val::I(_), Val::Undef) if !matches!(i.op, U_DIV | S_DIV | U_MOD | S_REM | S_MOD) => Ok(Val::Undef),
-                _ => Err("integer operation on other operands".into()),
-            })?,
+            CONVERT_F_TO_S | CONVERT_F_TO_U if D::BITS => {
+                let (bits, _) = self.width(w[0]);
+                let signed = i.op == CONVERT_F_TO_S;
+                let v = lift1(g(2), &mut |x| {
+                    let f = self.fl(x, "float to int of a non-float")?;
+                    let Some(x) = self.number(f) else { return Ok(Val::Undef) };
+                    let (x, top) = (x.trunc(), 2f64.powi(bits as i32 - signed as i32));
+                    if x >= top || x < if signed { -top } else { 0.0 } {
+                        return Err(format!("conversion of {x}, which does not fit, to an integer of {bits} bits: undefined"));
+                    }
+                    Ok(Val::I(x as i64 as u32))
+                })?;
+                self.fit(w[0], v)?
+            }
+            BIT_FIELD_INSERT | BIT_FIELD_S_EXTRACT | BIT_FIELD_U_EXTRACT => {
+                let last = w.len() - 1;
+                if self.width(w[0]).0 != 32 {
+                    return Err("a bit field of a small integer".into());
+                }
+                let count = |k: usize| match g(k) {
+                    Val::I(x) => Ok(*x),
+                    _ => Err("a bit field at a place that is not known".to_string()),
+                };
+                let (at, n) = (count(last - 1)?, count(last)?);
+                let insert = if i.op == BIT_FIELD_INSERT { g(3) } else { g(2) };
+                lift2(g(2), insert, &mut |x, y| Ok(word(bits::field(i.op, self.word_of(x)?, self.word_of(y)?, at, n)?)))?
+            }
+            BIT_REVERSE => {
+                let (bits, _) = self.width(w[0]);
+                let v = lift1(g(2), &mut |x| {
+                    let (x, k) = self.word_of(x)?;
+                    Ok(word((x.reverse_bits() >> (32 - bits), k.reverse_bits() >> (32 - bits))))
+                })?;
+                self.fit(w[0], v)?
+            }
+            _ => {
+                let one = matches!(i.op, S_NEGATE | NOT | BIT_COUNT | U_CONVERT | S_CONVERT);
+                if w.len() != if one { 3 } else { 4 } {
+                    return Err("unsupported instruction".into());
+                }
+                let x = self.view(i.op, None, w[2], g(2))?;
+                let y = if one { x.clone() } else { self.view(i.op, None, w[3], g(3))? };
+                let shift = if bits::shifts(i.op) { self.width(w[2]).0 } else { 32 };
+                let v = lift2(&x, &y, &mut |x, y| match (x, y) {
+                    // such as what a shuffle gives at the end of the subgroup; a branch, an index or an output refuses it
+                    (Val::Undef, Val::I(_) | Val::K(..) | Val::Undef) | (Val::I(_) | Val::K(..), Val::Undef) if !matches!(i.op, U_DIV | S_DIV | U_MOD | S_REM | S_MOD) => Ok(Val::Undef),
+                    (Val::B(_) | Val::F(_), _) | (_, Val::B(_) | Val::F(_)) => Err("integer operation on other operands".into()),
+                    (_, Val::I(k)) if bits::shifts(i.op) && *k >= shift => Err(format!("shift by {k} of an integer of {shift} bits")),
+                    _ if matches!(i.op, U_CONVERT | S_CONVERT) => Ok(word(self.word_of(x)?)),
+                    _ => Ok(match bits::int(i.op, self.word_of(x)?, self.word_of(y)?)? {
+                        Got::I(x) => word(x),
+                        Got::B(b) => Val::B(b),
+                        Got::Open => Val::Undef,
+                    }),
+                })?;
+                self.fit(w[0], v)?
+            }
         })
+    }
+
+    /// Bits and sign of the integers of a type; 32 for all else.
+    fn width(&self, t: Id) -> (u32, bool) {
+        let t = if let Ty::Vec { e, .. } = self.ty(t) { self.ty(*e) } else { self.ty(t) };
+        if let Ty::Int { w, signed } = t { (*w, *signed) } else { (32, false) }
+    }
+
+    /// The operand `id` with the value `v` as an instruction reads it (`bits::sign`).
+    fn view(&self, o: u16, ext: Option<u32>, id: Id, v: &Val<D::F>) -> R<Val<D::F>> {
+        let sign = if self.small { bits::sign(o, ext) } else { None };
+        let Some(sign) = sign else { return Ok(v.clone()) };
+        // the amount of a shift has no sign
+        let bits = self.width(self.m.inst(id).result_type().ok_or("an operand without a type")?).0;
+        if bits == 32 { Ok(v.clone()) } else { resize(v, bits, sign) }
+    }
+
+    /// A result as an integer of 8 or 16 bits, if the type is one.
+    fn fit(&self, t: Id, v: Val<D::F>) -> R<Val<D::F>> {
+        match self.width(t) {
+            (bits, signed) if bits < 32 => resize(&v, bits, signed),
+            _ => Ok(v),
+        }
+    }
+
+    /// The number, if it is known.
+    fn number(&self, f: D::F) -> Option<f64> {
+        self.d.bits(f).map(|b| f32::from_bits(b) as f64)
+    }
+
+    /// The result of a function or division that a device may compute with an error of a few ULP ("Precision and Operation
+    /// of SPIR-V Instructions" in Vulkan), as `f` changes it: `Exec::off`. An error in fp16 is 2^10 times as large, which is 2 ULP there.
+    fn nudge(&mut self, v: Val<D::F>, half: bool, id: Id, f: impl Fn(f64, f64) -> f64) -> R<Val<D::F>> {
+        if self.off == Off::Not {
+            return Ok(v);
+        }
+        let (how, size) = (self.off, if half { ERROR * 1024.0 } else { ERROR });
+        lift1(&v, &mut |x| {
+            let y = self.fl(x, "a function without a float result")?;
+            Ok(match self.number(y) {
+                Some(y) if y.is_finite() => Val::F(self.d.konst(f(y, if how.up(id, y) { size } else { -size }))),
+                _ => x.clone(),
+            })
+        })
+    }
+
+    /// Float arithmetic without the rounding to fp16.
+    fn arith(&mut self, o: u16, x: &Val<D::F>, y: &Val<D::F>) -> R<Val<D::F>> {
+        let what = "float arithmetic on other operands";
+        lift2(x, y, &mut |x, y| {
+            let (x, y) = (self.fl(x, what)?, self.fl(y, what)?);
+            Ok(Val::F(arith(self.d, o, x, y)))
+        })
+    }
+
+    /// Extended instructions that only the concrete domain has. What SPIR-V leaves undefined is not known.
+    fn numeric(&mut self, n: u32, a: &[Val<D::F>]) -> R<Val<D::F>> {
+        let round = |x: f64| x.round_ties_even();
+        let one = |x: f64| -> Option<f64> {
+            Some(match n {
+                1 if (x - x.trunc()).abs() == 0.5 => return None, // the direction of a tie is left open by Round
+                1 | 2 => round(x),
+                3 => x.trunc(),
+                6 => if x == 0.0 { 0.0 } else { x.signum() },
+                8 => x.floor(),
+                9 => x.ceil(),
+                10 => x - x.floor(),
+                13 => x.sin(),
+                14 => x.cos(),
+                21 => x.tanh(),
+                28 if x > 0.0 => x.ln(),
+                29 => x.exp2(),
+                30 if x > 0.0 => x.log2(),
+                31 if x >= 0.0 => x.sqrt(),
+                32 if x > 0.0 => 1.0 / x.sqrt(),
+                _ => return None,
+            })
+        };
+        let two = |x: f64, y: f64| -> Option<f64> {
+            Some(match n {
+                26 if x > 0.0 || x == 0.0 && y > 0.0 => x.powf(y),
+                48 => if y < x { 0.0 } else { 1.0 },
+                _ => return None,
+            })
+        };
+        let float = |s: &mut Self, x: Option<f64>| Val::F(match x {
+            Some(x) => s.d.konst(x),
+            None => s.d.bad(Bad::Unwritten),
+        });
+        let what = "an operand that is not a float";
+        match n {
+            1..=3 | 6 | 8..=10 | 13 | 14 | 21 | 28..=32 => lift1(&a[0], &mut |x| {
+                let x = self.fl(x, what)?;
+                let r = self.number(x).and_then(one);
+                Ok(float(self, r))
+            }),
+            26 | 48 => lift2(&a[0], &a[1], &mut |x, y| {
+                let (x, y) = (self.fl(x, what)?, self.fl(y, what)?);
+                let r = if let (Some(x), Some(y)) = (self.number(x), self.number(y)) { two(x, y) } else { None };
+                Ok(float(self, r))
+            }),
+            // Ldexp; more than 128 is undefined, less than -126 may be 0
+            53 => lift2(&a[0], &a[1], &mut |x, e| {
+                let x = self.fl(x, what)?;
+                let r = if let (Some(x), Val::I(e)) = (self.number(x), e) {
+                    let e = *e as i32;
+                    (e <= 128).then(|| if e < -126 { 0.0 } else { x * 2f64.powi(e) })
+                } else {
+                    None
+                };
+                Ok(float(self, r))
+            }),
+            // SSign, FindILsb, FindSMsb, FindUMsb
+            7 | 73..=75 => lift1(&a[0], &mut |x| {
+                let (x, k) = self.word_of(x)?;
+                if k != ALL_BITS {
+                    return Ok(Val::Undef);
+                }
+                let top = |x: u32| if x == 0 { -1 } else { 31 - x.leading_zeros() as i32 };
+                Ok(Val::I(match n {
+                    7 => (x as i32).signum(),
+                    73 => if x == 0 { -1 } else { x.trailing_zeros() as i32 },
+                    74 => top(if (x as i32) < 0 { !x } else { x }),
+                    _ => top(x),
+                } as u32))
+            }),
+            // PackSnorm4x8, PackUnorm4x8, PackSnorm2x16, PackUnorm2x16
+            54..=57 => {
+                let Val::C(xs) = &a[0] else { return Err("a pack of a non-vector".into()) };
+                let (bits, least) = (32 / xs.len() as u32, if n % 2 == 0 { -1.0 } else { 0.0 });
+                let scale = 2f64.powi(bits as i32 - (n % 2 == 0) as i32) - 1.0;
+                let mut w = (0, ALL_BITS);
+                for (k, x) in xs.iter().enumerate() {
+                    let x = self.fl(x, what)?;
+                    let (at, low) = (k as u32 * bits, ALL_BITS >> (32 - bits));
+                    match self.number(x) {
+                        Some(x) => w.0 |= (round(x.clamp(least, 1.0) * scale) as i32 as u32 & low) << at,
+                        None => w.1 &= !(low << at),
+                    }
+                }
+                Ok(word(w))
+            }
+            // UnpackSnorm2x16, UnpackUnorm2x16, UnpackSnorm4x8, UnpackUnorm4x8
+            60 | 61 | 63 | 64 => {
+                let signed = matches!(n, 60 | 63);
+                let bits = if n < 62 { 16 } else { 8 };
+                let scale = 2f64.powi(bits as i32 - signed as i32) - 1.0;
+                let (x, k) = self.word_of(&a[0])?;
+                let xs = (0..32 / bits).map(|i| {
+                    let r = match cut((x >> (i * bits), k >> (i * bits)), bits, signed) {
+                        (x, ALL_BITS) if signed => Some((x as i32 as f64 / scale).max(-1.0)),
+                        (x, ALL_BITS) => Some(x as f64 / scale),
+                        _ => None,
+                    };
+                    float(self, r)
+                }).collect();
+                Ok(Val::C(Rc::new(xs)))
+            }
+            _ => Err(format!("extended instruction {n} is not supported")),
+        }
     }
 
     /// The extended instructions FMin, UMin, SMin, FMax, UMax, SMax, NMin and NMax.
@@ -1594,21 +2342,55 @@ impl<'a, D: Dom> Exec<'a, D> {
                 42 => (*x as i32).max(*y as i32) as u32,
                 _ => return Err("float min / max of integers".into()),
             }),
-            (Val::F(x), Val::F(y)) if matches!(n, 40 | 80) => Val::F(self.d.max(*x, *y)),
-            (Val::F(x), Val::F(y)) if matches!(n, 37 | 79) => Val::F(self.min(*x, *y)),
+            (Val::F(_) | Val::Undef, Val::F(_) | Val::Undef) if matches!(n, 40 | 80 | 37 | 79) => {
+                let what = "float min / max of undefined values";
+                let (x, y) = (self.fl(x, what)?, self.fl(y, what)?);
+                Val::F(if matches!(n, 40 | 80) { self.d.max(x, y) } else { self.min(x, y) })
+            }
+            (Val::Undef | Val::K(..), _) | (_, Val::Undef | Val::K(..)) if D::BITS && matches!(n, 38 | 39 | 41 | 42) => Val::Undef,
             _ => return Err(format!("extended instruction {n} on these operands")),
         }))
     }
 
     /// Conversion of a float or a vector of floats to fp16.
     fn half(&mut self, x: &Val<D::F>) -> R<Val<D::F>> {
-        lift1(x, &mut |x| match x {
-            Val::F(f) => Ok(Val::F(self.d.to16(*f))),
-            _ => Err("conversion of a non-float to fp16".into()),
+        lift1(x, &mut |x| {
+            let f = self.fl(x, "conversion of a non-float to fp16")?;
+            Ok(Val::F(self.d.to16(f)))
         })
     }
 
-    fn bitcast(&mut self, rt: Id, x: &Val<D::F>) -> R<Val<D::F>> {
+    /// Between vectors of any numbers with as many bits, by way of the bits.
+    fn recast(&mut self, rt: Id, from: Id, x: &Val<D::F>) -> R<Val<D::F>> {
+        let split = |s: &Self, t: Id| -> R<(usize, Leaf)> {
+            let (n, e) = if let Ty::Vec { e, n } = s.ty(t) { (*n as usize, *e) } else { (1, t) };
+            Ok((n, s.leaf(e)?))
+        };
+        let ((n, a), (m, b)) = (split(self, self.m.inst(from).result_type().ok_or("an operand without a type")?)?, split(self, rt)?);
+        if n as u32 * a.bytes() != m as u32 * b.bytes() {
+            return Err("bitcast size".into());
+        }
+        let mut words = vec![Val::I(0); (n * a.bytes() as usize).div_ceil(4)];
+        for k in 0..n {
+            let x = match x {
+                Val::C(xs) => &xs[k],
+                x => x,
+            };
+            let at = k * a.bytes() as usize;
+            words[at / 4] = self.word_put(&words[at / 4], at as u32 % 4, a, x)?;
+        }
+        let mut out = Vec::with_capacity(m);
+        for k in 0..m {
+            let at = k * b.bytes() as usize;
+            out.push(self.word_get(&words[at / 4], at as u32 % 4, b)?);
+        }
+        Ok(if m == 1 { out.pop().unwrap() } else { Val::C(Rc::new(out)) })
+    }
+
+    fn bitcast(&mut self, rt: Id, from: Id, x: &Val<D::F>) -> R<Val<D::F>> {
+        if D::BITS {
+            return self.recast(rt, from, x);
+        }
         let (n, e) = match self.ty(rt) {
             Ty::Vec { e, n } => (*n, self.ty(*e).clone()),
             t => (1, t.clone()),
@@ -1658,44 +2440,13 @@ fn arith<D: Dom>(d: &mut D, o: u16, x: D::F, y: D::F) -> D::F {
     }
 }
 
-fn int_op<F>(o: u16, x: u32, y: u32) -> R<Val<F>> {
-    use op::*;
-    let (sx, sy) = (x as i32, y as i32);
-    Ok(match o {
-        I_ADD => Val::I(x.wrapping_add(y)),
-        I_SUB => Val::I(x.wrapping_sub(y)),
-        I_MUL => Val::I(x.wrapping_mul(y)),
-        U_DIV | U_MOD if y == 0 => return Err("integer division by zero".into()),
-        U_DIV => Val::I(x / y),
-        U_MOD => Val::I(x % y),
-        S_DIV | S_REM | S_MOD if y == 0 || (sx, sy) == (i32::MIN, -1) => return Err("integer division by zero, or that overflows".into()),
-        S_DIV => Val::I((sx / sy) as u32),
-        S_REM => Val::I((sx % sy) as u32),
-        S_MOD => Val::I(match sx % sy {
-            r if r != 0 && (r < 0) != (sy < 0) => r + sy, // the signs differ, so this cannot overflow
-            r => r,
-        } as u32),
-        SHIFT_LEFT_LOGICAL | SHIFT_RIGHT_LOGICAL | SHIFT_RIGHT_ARITHMETIC if y >= 32 => return Err("shift by 32 or more".into()),
-        SHIFT_LEFT_LOGICAL => Val::I(x << y),
-        SHIFT_RIGHT_LOGICAL => Val::I(x >> y),
-        SHIFT_RIGHT_ARITHMETIC => Val::I((sx >> y) as u32),
-        BITWISE_AND => Val::I(x & y),
-        BITWISE_OR => Val::I(x | y),
-        BITWISE_XOR => Val::I(x ^ y),
-        S_NEGATE => Val::I(x.wrapping_neg()),
-        NOT => Val::I(!x),
-        I_EQUAL => Val::B(x == y),
-        I_NOT_EQUAL => Val::B(x != y),
-        U_LESS_THAN => Val::B(x < y),
-        U_LESS_THAN_EQUAL => Val::B(x <= y),
-        U_GREATER_THAN => Val::B(x > y),
-        U_GREATER_THAN_EQUAL => Val::B(x >= y),
-        S_LESS_THAN => Val::B(sx < sy),
-        S_LESS_THAN_EQUAL => Val::B(sx <= sy),
-        S_GREATER_THAN => Val::B(sx > sy),
-        S_GREATER_THAN_EQUAL => Val::B(sx >= sy),
-        _ => return Err(format!("unsupported instruction {}", op_name(o).unwrap_or("?"))),
-    })
+/// The low bits of integers, extended to 32 with their sign or with zeros.
+fn resize<F: Clone>(v: &Val<F>, bits: u32, signed: bool) -> R<Val<F>> {
+    lift1(v, &mut |x| Ok(match x {
+        Val::I(x) => word(cut(known(*x), bits, signed)),
+        Val::K(x, k) => word(cut((*x, *k), bits, signed)),
+        x => x.clone(),
+    }))
 }
 
 fn lift1<F: Clone>(x: &Val<F>, f: &mut dyn FnMut(&Val<F>) -> R<Val<F>>) -> R<Val<F>> {
@@ -1713,6 +2464,9 @@ fn lift2<F: Clone>(x: &Val<F>, y: &Val<F>, f: &mut dyn FnMut(&Val<F>, &Val<F>) -
             }
             Ok(Val::C(Rc::new(xs.iter().zip(ys.iter()).map(|(x, y)| f(x, y)).collect::<R<_>>()?)))
         }
+        // an undefined vector
+        (Val::C(xs), Val::Undef) => Ok(Val::C(Rc::new(xs.iter().map(|x| f(x, &Val::Undef)).collect::<R<_>>()?))),
+        (Val::Undef, Val::C(ys)) => Ok(Val::C(Rc::new(ys.iter().map(|y| f(&Val::Undef, y)).collect::<R<_>>()?))),
         (x, y) => f(x, y),
     }
 }
@@ -1743,6 +2497,7 @@ fn blank<F: Clone>(p: &Prog, t: Id) -> R<Val<F>> {
     Ok(match p.ty(t) {
         Ty::Arr { e, len } => Val::C(Rc::new(vec![blank(p, *e)?; p.const_u32(*len)? as usize])),
         Ty::Vec { n, .. } => Val::C(Rc::new(vec![Val::Undef; *n as usize])),
+        Ty::Struct(ms) => Val::C(Rc::new(ms.iter().map(|m| blank(p, *m)).collect::<R<_>>()?)),
         Ty::Bool | Ty::Int { .. } | Ty::Float { .. } | Ty::Coop { .. } => Val::Undef,
         t => return Err(format!("variable of {t:?}")),
     })
@@ -1757,17 +2512,4 @@ fn conv<D: Dom>(d: &mut D, v: &V) -> R<Val<D::F>> {
         V::Undef => Val::Undef,
         v => return Err(format!("constant {}", v.show())),
     })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn signed_modulo() {
-        for (x, y, want) in [(1_500_000_000, 2_000_000_000, 1_500_000_000), (-1, 5, 4), (1, -5, -4), (-6, -5, -1), (-5, 5, 0), (i32::MIN, i32::MAX, i32::MAX - 1)] {
-            let Ok(Val::I(got)) = int_op::<f32>(op::S_MOD, x as u32, y as u32) else { panic!("{x} mod {y}") };
-            assert_eq!(got as i32, want, "{x} mod {y}");
-        }
-    }
 }

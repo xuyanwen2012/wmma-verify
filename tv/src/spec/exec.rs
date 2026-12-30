@@ -40,6 +40,9 @@
 //!   memory scope Subgroup or wider, acquire and release semantics and the WorkgroupMemory bit it
 //!   orders the shared accesses of that subgroup (scalar and cooperative) with each other, and
 //!   nothing else. Accesses of different subgroups stay unordered (item 12).
+//! - Operations over the subgroup (`groups.rs`): `Machine::meet`. They bring the invocations of a subgroup together and
+//!   order no shared memory. All of the subgroup has to take part, else the answer is UNKNOWN.
+//! - The length of a buffer (OpArrayLength): `tv conv2d` runs a kernel that reads it with two sizes (`Dispatch::spare`).
 //! - The elements of a cooperative matrix an invocation sees through an index are an equal share
 //!   of the matrix; which ones is up to the implementation. The tool has two mappings (`Elems`).
 //! Without a race the result of an interval does not depend on the order in which its
@@ -51,6 +54,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use super::sym::{cst, Arena, Atoms, Bad, Kind as Undefined, Mat, Op, E, R, S, ZERO};
 use super::{operands, Kind, Violation};
+use crate::groups;
 use crate::rules::{self, Lit, Trail, Way};
 use crate::spirv::{decode_string, op, op_name, Id, Inst, Module};
 
@@ -77,6 +81,9 @@ pub enum T {
     Void,
     Bool,
     Int,
+    /// An integer of 8 or 16 bits, and whether it is signed. A value of it is a word with zeros above it, for either
+    /// sign: an instruction that reads it as a signed number extends it (`Prog::seen_as`).
+    Small(u32, bool),
     Float(u32),
     Vec(Id, u32),
     Arr(Id, u32),
@@ -156,6 +163,16 @@ pub enum Buf<'a> {
     ReadWrite { init: &'a [Option<E>], readers: &'a [AtomicU64] },
 }
 
+impl Buf<'_> {
+    /// Its size in f16 elements.
+    fn len(&self) -> u64 {
+        match self {
+            Buf::WeightSrc { len, .. } | Buf::PackOut { len } => *len,
+            Buf::Packed(v) | Buf::ReadWrite { init: v, .. } => v.len() as u64,
+        }
+    }
+}
+
 /// The host copies the taps [ki0, ki0 + kh) x [kj0, kj0 + kw) of a kernel of `full` = [K_h, K_w]
 /// before packing (slice_conv2d_weight).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -202,6 +219,7 @@ pub fn sees_work_group(m: &Module) -> Option<String> {
                     || i.w[3..].iter().any(|x| ids.contains(x))
             }
             op::CONTROL_BARRIER => true,
+            o if groups::is(o) => true,
             // gl_WorkGroupSize itself
             _ if i.result().is_some_and(|r| ids.contains(&r)) => false,
             _ => i.w.iter().any(|x| ids.contains(x)),
@@ -292,6 +310,10 @@ pub struct Prog<'m> {
     has_weak: bool,
     /// there is a barrier with execution scope Subgroup that orders shared memory
     sub: bool,
+    /// there are operations over the subgroup
+    groups: bool,
+    /// there are integers of 8 or 16 bits
+    small: bool,
     /// per instruction: what it does with cooperative matrices
     tangle: Vec<Tangle>,
     /// there is an instruction that invocations have to execute together (a control barrier or one on
@@ -317,10 +339,22 @@ enum Tangle {
     Move,
 }
 
-const CAPS: [(u32, &str); 9] = [
+const CAPS: [(u32, &str); 21] = [
     (1, "Shader"),
     (9, "Float16"),
+    (22, "Int16"),
+    (39, "Int8"),
     (61, "GroupNonUniform"),
+    (62, "GroupNonUniformVote"),
+    (63, "GroupNonUniformArithmetic"),
+    (64, "GroupNonUniformBallot"),
+    (65, "GroupNonUniformShuffle"),
+    (66, "GroupNonUniformShuffleRelative"),
+    (67, "GroupNonUniformClustered"),
+    (68, "GroupNonUniformQuad"),
+    (6026, "GroupNonUniformRotateKHR"),
+    (4448, "StorageBuffer8BitAccess"),
+    (4449, "UniformAndStorageBuffer8BitAccess"),
     (4433, "StorageBuffer16BitAccess"),
     (4434, "UniformAndStorageBuffer16BitAccess"),
     (5345, "VulkanMemoryModel"),
@@ -351,8 +385,10 @@ impl<'m> Prog<'m> {
             weak: vec![false; m.insts.len()],
             has_weak: false,
             sub: false,
+            groups: m.insts.iter().any(|i| groups::is(i.op)),
+            small: m.insts.iter().any(|i| i.op == op::TYPE_INT && i.w[1] < 32),
             tangle: vec![Tangle::No; m.insts.len()],
-            tangled: m.insts.iter().any(|i| matches!(i.op, op::CONTROL_BARRIER | op::TYPE_COOPERATIVE_MATRIX_KHR)),
+            tangled: m.insts.iter().any(|i| groups::is(i.op) || matches!(i.op, op::CONTROL_BARRIER | op::TYPE_COOPERATIVE_MATRIX_KHR)),
             relaxed: vec![false; m.bound as usize],
             no_write: vec![],
             no_read: vec![],
@@ -365,7 +401,7 @@ impl<'m> Prog<'m> {
             operands::known(m, i).map_err(Bad::Unknown)?;
             let w = &i.w;
             match i.op {
-                op::CAPABILITY if !CAPS.iter().any(|c| c.0 == w[0]) => return unk(format!("capability {}{}", w[0], if w[0] == 22 { " (Int16): use 32-bit integers, and unpackFloat2x16 for the bits of fp16" } else { "" })),
+                op::CAPABILITY if !CAPS.iter().any(|c| c.0 == w[0]) => return unk(format!("capability {}", w[0])),
                 op::ENTRY_POINT => {
                     entries += 1;
                     if w[0] != 5 || entries > 1 {
@@ -428,10 +464,11 @@ impl<'m> Prog<'m> {
                 op::TYPE_VOID => { p.types[w[0] as usize] = Some(T::Void); }
                 op::TYPE_BOOL => { p.types[w[0] as usize] = Some(T::Bool); }
                 op::TYPE_INT => {
-                    if w[1] != 32 {
-                        return unk(format!("{}-bit integers", w[1]));
-                    }
-                    p.types[w[0] as usize] = Some(T::Int);
+                    p.types[w[0] as usize] = Some(match w[1] {
+                        32 => T::Int,
+                        8 | 16 => T::Small(w[1], w[2] == 1),
+                        n => return unk(format!("{n}-bit integers")),
+                    });
                 }
                 op::TYPE_FLOAT => {
                     if w[1] != 16 && w[1] != 32 || w.len() > 2 {
@@ -497,6 +534,8 @@ impl<'m> Prog<'m> {
                     }
                     p.consts[w[1] as usize] = V::S(match p.ty(w[0])? {
                         T::Int => S::I(b),
+                        T::Small(..) if i.op == op::SPEC_CONSTANT => return unk("a specialization constant of 8 or 16 bits"),
+                        T::Small(n, _) => S::I(cut(b, *n)),
                         T::Float(32) => S::F(cst(f32::from_bits(b) as f64)),
                         T::Float(_) => S::F(cst(crate::value::f16_value(b as u16))),
                         t => return unk(format!("constant of type {t:?}")),
@@ -691,7 +730,7 @@ impl<'m> Prog<'m> {
             op::RETURN_VALUE if of(&w[0]) => Tangle::Move,
             op::FUNCTION_CALL if result || w[3..].iter().any(of) => Tangle::Move,
             op::COMPOSITE_EXTRACT if of(&w[2]) => Tangle::Move,
-            op::LOAD | op::COPY_OBJECT | op::COMPOSITE_INSERT if result => Tangle::Move,
+            op::LOAD | op::COPY_OBJECT | op::COPY_LOGICAL | op::COMPOSITE_INSERT if result => Tangle::Move,
             op::COMPOSITE_CONSTRUCT if result && !matches!(self.types[w[0] as usize], Some(T::Coop { .. })) => Tangle::Move,
             _ if result => Tangle::Strict,
             _ => Tangle::No,
@@ -702,6 +741,9 @@ impl<'m> Prog<'m> {
     fn subgroup_use(&self) -> R<Option<String>> {
         for i in &self.m.insts {
             let w = &i.w;
+            if groups::is(i.op) {
+                return Ok(Some(name(i.op).to_string()));
+            }
             let scopes = match i.op {
                 // every built-in but the work-group and invocation ids and sizes
                 op::VARIABLE if w[2] == sc::INPUT => match self.m.builtin(w[1]) {
@@ -709,7 +751,6 @@ impl<'m> Prog<'m> {
                     b => return Ok(Some(format!("{} with built-in {}", self.m.name(w[1]), b.map_or("none".into(), |b| b.to_string())))),
                 },
                 op::TYPE_COOPERATIVE_MATRIX_KHR => return Ok(Some("a cooperative matrix".into())),
-                333..=366 => return Ok(Some(name(i.op).to_string())),
                 op::CONTROL_BARRIER => vec![w[0], w[1]],
                 op::MEMORY_BARRIER => vec![w[0]],
                 _ => match shared_access(i) {
@@ -776,6 +817,7 @@ impl<'m> Prog<'m> {
                 let ok = match b {
                     Some(24 | 26 | 27 | 28) => matches!(self.ty(t)?, T::Vec(_, 3)),
                     Some(29 | 36 | 38 | 40 | 41) => matches!(self.ty(t)?, T::Int),
+                    Some(b) if groups::MASKS.contains(&b) => matches!(self.ty(t)?, T::Vec(_, 4)),
                     _ => false,
                 };
                 if !ok {
@@ -813,6 +855,7 @@ impl<'m> Prog<'m> {
             Ok(match p.ty(t)? {
                 T::Bool | T::Int | T::Float(32) => (4, 4),
                 T::Float(_) => (2, 2),
+                T::Small(w, _) => (*w as u64 / 8, *w as u64 / 8),
                 T::Vec(e, n) => {
                     let (s, _) = of(p, *e)?;
                     (s * *n as u64, s * n.next_power_of_two() as u64)
@@ -857,7 +900,7 @@ impl<'m> Prog<'m> {
     fn zero(&self, t: Id) -> R<V> {
         Ok(match self.ty(t)? {
             T::Bool => V::S(S::B(false)),
-            T::Int => V::S(S::I(0)),
+            T::Int | T::Small(..) => V::S(S::I(0)),
             T::Float(_) | T::Coop { .. } => V::S(S::F(ZERO)),
             T::Vec(e, n) | T::Arr(e, n) => V::C(vec![self.zero(*e)?; *n as usize].into()),
             T::Struct(ms, _) => V::C(ms.iter().map(|x| self.zero(*x)).collect::<R<Vec<V>>>()?.into()),
@@ -871,7 +914,7 @@ impl<'m> Prog<'m> {
     }
     fn slots(&self, t: Id) -> R<u64> {
         Ok(match self.ty(t)? {
-            T::Bool | T::Int | T::Float(_) | T::Coop { .. } => 1,
+            T::Bool | T::Int | T::Small(..) | T::Float(_) | T::Coop { .. } => 1,
             T::Vec(_, n) => *n as u64,
             T::Arr(e, n) => {
                 let k = self.slots(*e)?.saturating_mul(*n as u64);
@@ -893,9 +936,9 @@ impl<'m> Prog<'m> {
     /// Leaves of a type with explicit layout: (byte offset, type).
     fn leaves(&self, t: Id, at: u64, out: &mut Vec<(u64, Id)>) -> R<()> {
         match self.ty(t)? {
-            T::Int | T::Float(_) => out.push((at, t)),
+            T::Int | T::Small(..) | T::Float(_) => out.push((at, t)),
             T::Vec(e, n) => {
-                let sz = if matches!(self.ty(*e)?, T::Float(16)) { 2 } else { 4 };
+                let sz = self.bytes(*e)?;
                 for k in 0..*n {
                     out.push((at + (k * sz) as u64, *e));
                 }
@@ -911,13 +954,21 @@ impl<'m> Prog<'m> {
         Ok(())
     }
 
+    /// Bytes of a number in a buffer.
+    fn bytes(&self, t: Id) -> R<u32> {
+        Ok(match self.ty(t)? {
+            T::Small(w, _) | T::Float(w) => w / 8,
+            _ => 4,
+        })
+    }
+
     /// Size and base alignment in bytes of a type in the Standard Storage Buffer Layout, and with
     /// that the distance of the elements of an array. None: not a type with a layout. The size of
     /// a runtime array is that of one element.
     fn layout(&self, t: Id) -> R<Option<(u64, u64)>> {
         Ok(match self.ty(t)? {
             T::Int => Some((4, 4)),
-            T::Float(w) => Some((*w as u64 / 8, *w as u64 / 8)),
+            T::Small(w, _) | T::Float(w) => Some((*w as u64 / 8, *w as u64 / 8)),
             T::Vec(e, n) => self.layout(*e)?.map(|(s, _)| (s * *n as u64, s * n.next_power_of_two() as u64)),
             T::Arr(e, n) => self.layout(*e)?.map(|(s, a)| (s.next_multiple_of(a) * *n as u64, a)),
             T::RtArr(e, _) => self.layout(*e)?,
@@ -1017,9 +1068,18 @@ impl<'m> Prog<'m> {
             representable(&a[0], 16)?;
             floats(&a[0], &mut |e| ar.narrowing(e));
         }
-        let v = match ext {
-            Some(n) => self.ext(ar, n, a)?,
-            None => self.pure(ar, o, rt, ids, a)?,
+        let v = if self.small {
+            let a = self.seen_as(ext, o, rt, ids, a)?;
+            let v = match ext {
+                Some(n) => self.ext(ar, n, &a)?,
+                None => self.pure(ar, o, rt, ids, &a)?,
+            };
+            self.fitted(ar, o, rt, v)?
+        } else {
+            match ext {
+                Some(n) => self.ext(ar, n, a)?,
+                None => self.pure(ar, o, rt, ids, a)?,
+            }
         };
         match self.scalar(rt)?.0 {
             T::Float(w) if !bits => {
@@ -1028,6 +1088,63 @@ impl<'m> Prog<'m> {
             }
             _ => Ok(v),
         }
+    }
+
+    /// The operands of an instruction as words of 32 bits, on which it gives what it gives on integers of 8 or 16 bits, but
+    /// for the bits above (`fitted`): extended by the sign where the instruction reads signed numbers, by zeros elsewhere.
+    fn seen_as(&self, ext: Option<u32>, o: u16, rt: Id, ids: &[Id], a: &[V]) -> R<Vec<V>> {
+        use op::*;
+        let shift = ext.is_none() && matches!(o, SHIFT_LEFT_LOGICAL | SHIFT_RIGHT_LOGICAL | SHIFT_RIGHT_ARITHMETIC);
+        if let (true, T::Small(w, _)) = (shift, self.scalar(rt)?.0) {
+            for n in comps(&a[1])? {
+                if !matches!(n, S::I(n) if n < *w) {
+                    return unk(format!("a shift of a {w}-bit integer by {w} or more, which is undefined, or by data"));
+                }
+            }
+        }
+        let mut out = a.to_vec();
+        for (k, id) in ids.iter().enumerate().take(a.len()) {
+            let T::Small(w, _) = *self.scalar(self.type_of(*id)?)?.0 else { continue };
+            let signed = match ext {
+                Some(n) => matches!(n, 39 | 42 | 45),
+                None => match o {
+                    S_DIV | S_REM | S_MOD | S_GREATER_THAN | S_GREATER_THAN_EQUAL | S_LESS_THAN | S_LESS_THAN_EQUAL => true,
+                    S_CONVERT | CONVERT_S_TO_F => true,
+                    SHIFT_RIGHT_ARITHMETIC => k == 0,
+                    _ => false,
+                },
+            };
+            if signed {
+                out[k] = lift1(&a[k], &mut |x| extended(x, w))?;
+            }
+        }
+        Ok(out)
+    }
+
+    /// See `faulty`.
+    fn faulty(&self, o: u16, rt: Id, ids: &[Id], a: &[V]) -> R<Option<&'static str>> {
+        match self.scalar(rt)?.0 {
+            T::Small(w, _) if self.small && matches!(o, op::S_DIV | op::S_REM | op::S_MOD) => faulty(o, &self.seen_as(None, o, rt, ids, a)?, *w),
+            _ => faulty(o, a, 32),
+        }
+    }
+
+    /// The result of an instruction, computed with 32 bits, in an integer type of 8 or 16.
+    fn fitted(&self, ar: &mut Arena, o: u16, rt: Id, v: V) -> R<V> {
+        let T::Small(w, _) = *self.scalar(rt)?.0 else { return Ok(v) };
+        lift1(&v, &mut |x| {
+            if let (S::I(x), op::CONVERT_F_TO_U | op::CONVERT_F_TO_S) = (x, o) {
+                let fits = if o == op::CONVERT_F_TO_U { x == cut(x, w) } else { extended(S::I(cut(x, w)), w)? == S::I(x) };
+                if !fits {
+                    return unk(format!("conversion of a float to an integer of {w} bits that cannot hold it"));
+                }
+            }
+            match x {
+                S::I(x) => Ok(S::I(cut(x, w))),
+                S::U(_) => Ok(x),
+                _ => ar.int(op::BITWISE_AND, x, S::I(cut(u32::MAX, w))),
+            }
+        })
     }
 
     /// The result `v` of an instruction of type `rt` that may be computed with 16 bits, because of its
@@ -1109,15 +1226,15 @@ impl<'m> Prog<'m> {
                 Ok(V::S(S::F(s)))
             }
             // no NaN in exact arithmetic: ordered and unordered comparisons agree
-            F_ORD_EQUAL => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Eq, x, y)),
+            F_ORD_EQUAL | F_UNORD_EQUAL => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Eq, x, y)),
             F_ORD_NOT_EQUAL | F_UNORD_NOT_EQUAL => lift2(&a[0], &a[1], &mut |x, y| {
                 let e = fcmp(ar, Op::Eq, x, y)?;
                 ar.logic(Op::Not, e, S::B(false))
             }),
-            F_ORD_GREATER_THAN => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Gt, x, y)),
-            F_ORD_LESS_THAN => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Gt, y, x)),
-            F_ORD_GREATER_THAN_EQUAL => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Ge, x, y)),
-            F_ORD_LESS_THAN_EQUAL => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Ge, y, x)),
+            F_ORD_GREATER_THAN | F_UNORD_GREATER_THAN => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Gt, x, y)),
+            F_ORD_LESS_THAN | F_UNORD_LESS_THAN => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Gt, y, x)),
+            F_ORD_GREATER_THAN_EQUAL | F_UNORD_GREATER_THAN_EQUAL => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Ge, x, y)),
+            F_ORD_LESS_THAN_EQUAL | F_UNORD_LESS_THAN_EQUAL => lift2(&a[0], &a[1], &mut |x, y| fcmp(ar, Op::Ge, y, x)),
             IS_NAN => lift1(&a[0], &mut |x| Ok(ar.fclass(Op::IsNan, fl(x)?))),
             IS_INF => lift1(&a[0], &mut |x| ar.firm(fl(x)?).map(|e| ar.fclass(Op::IsInf, e))),
             // rounding is not modelled: `calc` admits no constant that would be rounded, and of the push
@@ -1156,6 +1273,64 @@ impl<'m> Prog<'m> {
                 E::U(u) if ar.is_poison(u) => Ok(S::U(u)),
                 _ => unk("conversion of data or of an undefined value to integers"),
             }),
+            // the bits above are a matter of `seen_as` and `fitted`
+            U_CONVERT | S_CONVERT => Ok(a[0].clone()),
+            BIT_COUNT | BIT_REVERSE | BIT_FIELD_U_EXTRACT | BIT_FIELD_S_EXTRACT | BIT_FIELD_INSERT if !matches!(self.scalar(self.type_of(ids[0])?)?.0, T::Int) => {
+                unk("bits of an integer that has not 32, which Vulkan does not allow here")
+            }
+            BIT_COUNT | BIT_REVERSE => lift1(&a[0], &mut |x| match x {
+                S::I(x) => Ok(S::I(if o == BIT_COUNT { x.count_ones() } else { x.reverse_bits() })),
+                S::U(_) => Ok(x),
+                _ => unk("bits of data, counted or reversed"),
+            }),
+            BIT_FIELD_U_EXTRACT | BIT_FIELD_S_EXTRACT | BIT_FIELD_INSERT => {
+                let n = if o == BIT_FIELD_INSERT { 2 } else { 1 };
+                let (V::S(S::I(at)), V::S(S::I(count))) = (&a[n], &a[n + 1]) else { return unk("a bit field at a place that is not a known number") };
+                let (at, count) = (*at, *count);
+                if at > 32 || count > 32 || at + count > 32 {
+                    let u = ar.undefined("a bit field past the end of its word");
+                    return lift1(&a[0], &mut |_| Ok(S::U(u)));
+                }
+                if o == BIT_FIELD_INSERT {
+                    return lift2(&a[0], &a[1], &mut |base, x| {
+                        if count == 0 {
+                            return Ok(base);
+                        }
+                        let mask = (u32::MAX >> (32 - count)) << at;
+                        let x = if at == 0 { x } else { int2(ar, SHIFT_LEFT_LOGICAL, x, S::I(at))? };
+                        let x = int2(ar, BITWISE_AND, x, S::I(mask))?;
+                        let base = int2(ar, BITWISE_AND, base, S::I(!mask))?;
+                        int2(ar, BITWISE_OR, base, x)
+                    });
+                }
+                lift1(&a[0], &mut |x| {
+                    if count == 0 {
+                        return Ok(S::I(0));
+                    }
+                    if o == BIT_FIELD_S_EXTRACT {
+                        let x = int2(ar, SHIFT_LEFT_LOGICAL, x, S::I(32 - count - at))?;
+                        return int2(ar, SHIFT_RIGHT_ARITHMETIC, x, S::I(32 - count));
+                    }
+                    let x = if at == 0 { x } else { int2(ar, SHIFT_RIGHT_LOGICAL, x, S::I(at))? };
+                    int2(ar, BITWISE_AND, x, S::I(u32::MAX >> (32 - count)))
+                })
+            }
+            VECTOR_EXTRACT_DYNAMIC | VECTOR_INSERT_DYNAMIC => {
+                let V::S(at) = a[a.len() - 1] else { return unk("a component of a vector by an index that is not a number") };
+                let V::C(xs) = &a[0] else { return unk("a component of something that is not a vector") };
+                let at = match at {
+                    S::I(i) if (i as usize) < xs.len() => i as usize,
+                    S::I(i) => return Err(Bad::Behaviour(format!("component {i} of a vector of {}", xs.len()))),
+                    S::U(_) => return Err(Bad::Behaviour("a component of a vector by an undefined index".into())),
+                    _ => return unk("a component of a vector chosen by data"),
+                };
+                if o == VECTOR_EXTRACT_DYNAMIC {
+                    return Ok(xs[at].clone());
+                }
+                let mut v = a[0].clone();
+                insert(&mut v, &[at as u32], a[1].clone())?;
+                Ok(v)
+            }
             BITCAST => self.bitcast(ar, rt, self.type_of(ids[0])?, &a[0]),
             ANY | ALL => {
                 let V::C(xs) = &a[0] else { return unk("any / all of a scalar") };
@@ -1189,6 +1364,9 @@ impl<'m> Prog<'m> {
         if xs.len() != sn as usize {
             return unk("bitcast operand");
         }
+        if let (T::Small(..), _) | (_, T::Small(..)) = (s, d) {
+            return self.bitcast_small(ar, (s, d, dn), xs);
+        }
         let words: Vec<S> = match s {
             T::Int => xs,
             T::Float(32) => xs.into_iter().map(|x| ar.bits32(fl(x)?)).collect::<R<_>>()?,
@@ -1209,6 +1387,68 @@ impl<'m> Prog<'m> {
         }
         if out.len() != dn as usize {
             return unk("bitcast between different sizes");
+        }
+        Ok(if dn == 1 { V::S(out[0]) } else { V::C(out.into_iter().map(V::S).collect()) })
+    }
+
+    /// OpBitcast from or to integers of 8 or 16 bits: `xs` of type `s` to `dn` of type `d`. Two bytes of data are not told apart.
+    fn bitcast_small(&self, ar: &mut Arena, (s, d, dn): (&T, &T, u32), xs: Vec<S>) -> R<V> {
+        let width = |t: &T| match t {
+            T::Small(w, _) | T::Float(w) => *w,
+            _ => 32,
+        };
+        let (from, to) = (width(s), width(d));
+        if from as usize * xs.len() != to as usize * dn as usize {
+            return unk("bitcast between different sizes");
+        }
+        // pieces of 16 bits, the lowest first; whole bytes only if they are known
+        let mut parts: Vec<S> = vec![];
+        for c in xs.chunks((16 / from).max(1) as usize) {
+            match (s, c) {
+                (T::Float(16), [x]) => {
+                    let w = ar.pair(fl(*x)?, ZERO)?;
+                    parts.push(ar.scalar(w));
+                }
+                (T::Small(16, _), [x]) => parts.push(*x),
+                (T::Small(8, _), [S::I(a), S::I(b)]) => parts.push(S::I(a | b << 8)),
+                // the same bytes, with another sign
+                _ if from == to => return Ok(if dn == 1 { V::S(xs[0]) } else { V::C(xs.into_iter().map(V::S).collect()) }),
+                (T::Small(..), _) => return unk("a bitcast of bytes that depend on data"),
+                (_, [x]) => {
+                    let w = if let S::F(e) = x { ar.bits32(*e)? } else { *x };
+                    for k in 0..2 {
+                        parts.push(match w {
+                            S::I(b) => S::I(b >> (16 * k) & 0xffff),
+                            S::U(_) => w,
+                            _ => {
+                                let e = ar.half(w, k)?;
+                                ar.pair(e, ZERO)?
+                            }
+                        });
+                    }
+                }
+                _ => return unk("bitcast between different sizes"),
+            }
+        }
+        let mut out: Vec<S> = vec![];
+        for c in parts.chunks((to / 16).max(1) as usize) {
+            match (d, c) {
+                (T::Small(16, _), [x]) => out.push(*x),
+                (T::Float(16), [x]) => out.push(S::F(ar.half(*x, 0)?)),
+                (T::Small(8, _), [S::I(x)]) => out.extend([S::I(x & 0xff), S::I(x >> 8)]),
+                (T::Small(8, _), [S::U(u)]) => out.extend([S::U(*u); 2]),
+                (T::Int | T::Float(32), [lo, hi]) => {
+                    let w = if let (S::I(a), S::I(b)) = (lo, hi) {
+                        S::I(a | b << 16)
+                    } else {
+                        let (lo, hi) = (ar.half(*lo, 0)?, ar.half(*hi, 0)?);
+                        let w = ar.pair(lo, hi)?;
+                        ar.scalar(w)
+                    };
+                    out.push(if matches!(d, T::Int) { w } else { S::F(ar.of_bits32(w)?) });
+                }
+                _ => return unk("a bitcast of data to bytes"),
+            }
         }
         Ok(if dn == 1 { V::S(out[0]) } else { V::C(out.into_iter().map(V::S).collect()) })
     }
@@ -1399,7 +1639,8 @@ fn thin(ar: &mut Arena, v: &V) -> R<()> {
 /// - OpConvertUToF, OpConvertSToF, OpConvertFToU, OpConvertFToS: the same number on both sides.
 /// - Float operations: `Prog::calc` for constants, with operands and results that `narrow` admits. For
 ///   tensor data it is rounding, which is not judged.
-/// - OpBitcast, PackHalf2x16, UnpackHalf2x16: not a number but bits, with a width of their own: UNKNOWN.
+/// - OpBitcast, PackHalf2x16, UnpackHalf2x16: not a number but bits, with a width of their own: UNKNOWN. A cast between
+///   signed and unsigned words keeps the number, as `narrow` has it.
 /// - Instructions that move values (OpLoad, OpStore, OpPhi, composites, calls): `narrow` alone.
 fn relaxed_operands(ext: Option<u32>, o: u16, a: &[V]) -> R<()> {
     use op::*;
@@ -1424,6 +1665,21 @@ fn concrete(v: &V) -> bool {
         V::C(x) => x.iter().all(concrete),
         _ => false,
     }
+}
+/// The low `w` bits of a word.
+fn cut(x: u32, w: u32) -> u32 {
+    x & u32::MAX >> (32 - w)
+}
+/// An integer of `w` bits, with zeros above, as the signed number that it is.
+fn extended(x: S, w: u32) -> R<S> {
+    match x {
+        S::I(x) => Ok(S::I(((x << (32 - w)) as i32 >> (32 - w)) as u32)),
+        S::U(_) => Ok(x),
+        _ => unk(format!("{w} bits of data read as a signed number")),
+    }
+}
+fn one(v: &V) -> R<S> {
+    if let V::S(s) = v { Ok(*s) } else { unk("a value that is not a scalar") }
 }
 fn fl(s: S) -> R<E> {
     match s {
@@ -1466,7 +1722,7 @@ fn lift2(a: &V, b: &V, f: &mut dyn FnMut(S, S) -> R<S>) -> R<V> {
 /// Undefined behaviour of an integer instruction on these operands, whether or not its result is
 /// used: a divisor that is 0 or undefined, a division that overflows, an undefined float converted to
 /// an integer.
-fn faulty(o: u16, a: &[V]) -> R<Option<&'static str>> {
+fn faulty(o: u16, a: &[V], width: u32) -> R<Option<&'static str>> {
     use op::*;
     let signed = matches!(o, S_DIV | S_REM | S_MOD);
     if matches!(o, CONVERT_F_TO_U | CONVERT_F_TO_S) {
@@ -1479,7 +1735,8 @@ fn faulty(o: u16, a: &[V]) -> R<Option<&'static str>> {
         match (x, y) {
             (_, S::I(0)) => return Ok(Some("division by 0")),
             (_, S::U(_)) => return Ok(Some("division by an undefined value")),
-            (S::I(0x8000_0000) | S::U(_), S::I(0xffff_ffff)) if signed => return Ok(Some("a signed division that overflows")),
+            (S::U(_), S::I(0xffff_ffff)) if signed => return Ok(Some("a signed division that overflows")),
+            (S::I(x), S::I(0xffff_ffff)) if signed && x == !0 << (width - 1) => return Ok(Some("a signed division that overflows")),
             (_, S::I(_)) => {}
             _ => return unk(format!("{} by an integer that depends on data", name(o))),
         }
@@ -1621,6 +1878,8 @@ struct Frame {
 enum Status {
     Run,
     Barrier(usize),
+    /// before an operation over the subgroup
+    Group(usize),
     Done,
 }
 
@@ -1751,6 +2010,9 @@ pub struct Dispatch {
     pub sg_size: Option<u32>,
     pub sg_map: SgMap,
     pub elems: Elems,
+    /// Bytes past the end of each storage buffer that its length (OpArrayLength) includes. Nothing may be there, so an
+    /// access is a fault all the same. None: the question does not ask for lengths.
+    pub spare: Option<u64>,
 }
 
 /// Which elements of a cooperative matrix (row-major number e) an invocation holds, of n
@@ -1761,6 +2023,8 @@ pub enum Elems {
     #[default]
     Rows,
     Columns,
+    /// Columns, and some invocations hold more than others (`groups::share`).
+    Uneven,
 }
 
 /// Which invocations of the work group form a subgroup, and in which order. Vulkan relates neither to
@@ -1829,6 +2093,8 @@ pub struct Machine<'p, 'm> {
     epoch: u32,
     /// invocations of a subgroup (1 if nothing depends on it)
     sg_size: u32,
+    /// the invocations of each subgroup in their order
+    lanes: Vec<Vec<usize>>,
     /// per subgroup: barriers passed that order its shared accesses
     sge: Vec<u32>,
     /// the barriers passed that do not order shared memory (instructions)
@@ -1921,6 +2187,8 @@ impl<'p, 'm> Machine<'p, 'm> {
             }
         };
         let places = d.sg_map.places(n, sg_size);
+        let mut lanes = vec![vec![0; sg_size as usize]; (n / sg_size) as usize];
+        places.iter().enumerate().for_each(|(k, (sg, at))| lanes[*sg as usize][*at as usize] = k);
         Ok(Machine {
             p,
             io,
@@ -1954,6 +2222,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             epoch: 1,
             sge: vec![0; (n / sg_size) as usize],
             sg_size,
+            lanes,
             partial: vec![],
             membar_iv: None,
             maybe: None,
@@ -2055,15 +2324,23 @@ impl<'p, 'm> Machine<'p, 'm> {
             }
         }
         loop {
-            for k in 0..self.invs.len() {
-                // at the start of an interval an invocation is ready to run, has returned, or is in
-                // a subgroup that waits for the others
-                if self.invs[k].st == Status::Run && !self.run(k)? {
-                    return Ok(()); // undefined behaviour, reported
+            loop {
+                for k in 0..self.invs.len() {
+                    // at the start of an interval an invocation is ready to run, has returned, or is in
+                    // a subgroup that waits for the others
+                    if self.invs[k].st == Status::Run && !self.run(k)? {
+                        return Ok(()); // undefined behaviour, reported
+                    }
                 }
-            }
-            if self.raced {
-                return Ok(());
+                if self.raced {
+                    return Ok(());
+                }
+                // Operations over the subgroup order no shared memory: the interval goes on.
+                match self.meet()? {
+                    None => return Ok(()),
+                    Some(true) => {}
+                    Some(false) => break,
+                }
             }
             // cooperative instructions: the same number in every invocation of a subgroup
             for k in 0..self.invs.len() {
@@ -2139,6 +2416,268 @@ impl<'p, 'm> Machine<'p, 'm> {
                 self.partial.push(b);
             }
         }
+    }
+
+    /// Executes the operation over the subgroup at which the invocations of one wait, for each subgroup, and lets them go
+    /// on. Returns whether there was one; None: undefined behaviour, reported. The whole subgroup has to be there, else the
+    /// answer is UNKNOWN: see `linear::exec`. Whether all of them provably came together is seen at the next barrier
+    /// (`converged`), with the rest of the way.
+    fn meet(&mut self) -> R<Option<bool>> {
+        if !self.p.groups {
+            return Ok(Some(false));
+        }
+        let mut any = false;
+        for sg in 0..self.lanes.len() {
+            let of = std::mem::take(&mut self.lanes[sg]);
+            let r = self.meet_one(&of);
+            self.lanes[sg] = of;
+            match r? {
+                None => return Ok(None),
+                Some(b) => any |= b,
+            }
+        }
+        Ok(Some(any))
+    }
+    fn meet_one(&mut self, of: &[usize]) -> R<Option<bool>> {
+        let waits = |k: &usize| if let Status::Group(pc) = self.invs[*k].st { Some((*k, pc)) } else { None };
+        let Some((first, pc)) = of.iter().find_map(waits) else { return Ok(Some(false)) };
+        let path = path_of(&self.invs[first]);
+        if let Some(k) = of.iter().find(|k| self.invs[**k].st != Status::Group(pc) || path_of(&self.invs[**k]) != path) {
+            return unk(format!(
+                "{} is executed by a part of the subgroup: invocation {} comes to it, invocation {} of the same subgroup does not, or in another iteration",
+                self.at(pc), self.invs[first].lid, self.invs[*k].lid
+            ));
+        }
+        let id = self.p.m.insts[pc].w[1];
+        let r = self.over_subgroup(of, pc).map_err(|e| match e {
+            Bad::Unknown(s) => Bad::Unknown(format!("{s} ({})", self.at(pc))),
+            e => e,
+        })?;
+        match r {
+            Err(why) => {
+                let t = format!("subgroup {}: {}: {why}", self.invs[first].sg, self.at(pc));
+                self.violation(Kind::Value, t);
+                return Ok(None);
+            }
+            Ok(vs) => {
+                for (k, v) in of.iter().zip(vs) {
+                    if self.p.relaxed[id as usize] {
+                        thin(&mut self.ar, &v)?;
+                    }
+                    let inv = &mut self.invs[*k];
+                    inv.regs[id as usize] = v;
+                    inv.pc = pc + 1;
+                    inv.st = Status::Run;
+                    inv.trail.log.push(Way::Tangled(pc as u32));
+                }
+            }
+        }
+        Ok(Some(true))
+    }
+
+    /// The results of an operation for the invocations `of` a subgroup, in their order. Err: undefined behaviour.
+    fn over_subgroup(&mut self, of: &[usize], pc: usize) -> R<Result<Vec<V>, String>> {
+        macro_rules! sure {
+            ($e:expr) => {
+                match $e {
+                    Ok(x) => x,
+                    Err(groups::Fail::Unknown(t)) => return unk(t),
+                    Err(groups::Fail::Fault(t)) => return Ok(Err(t)),
+                }
+            };
+        }
+        let p = self.p;
+        let i = &p.m.insts[pc];
+        let (o, rt, id) = (i.op, i.w[0], i.w[1]);
+        let f = groups::form(i);
+        let size = of.len() as u32;
+        if p.k32(f.scope)? != groups::SUBGROUP {
+            return unk("a scope other than Subgroup");
+        }
+        let cluster = f.cluster.map(|c| p.k32(c)).transpose()?;
+        let mut values = Vec::with_capacity(of.len());
+        if let Some(x) = f.value {
+            let t = p.type_of(x)?;
+            for k in of {
+                let v = self.val(*k, x)?;
+                let v = self.spread(t, v)?;
+                if p.relaxed[id as usize] {
+                    thin(&mut self.ar, &v)?;
+                }
+                comps(&v)?; // a scalar or vector
+                values.push(v);
+            }
+        }
+        let mut by = Vec::new();
+        if let Some(x) = f.by {
+            for k in of {
+                by.push(match self.val(*k, x)? {
+                    V::S(S::I(x)) => groups::Arg::Is(x),
+                    V::S(S::U(_)) => groups::Arg::Undefined,
+                    _ => groups::Arg::Data,
+                });
+            }
+        }
+        if groups::moves(o) {
+            let from = sure!(groups::sources(o, &by, cluster, size));
+            let mut out = Vec::with_capacity(of.len());
+            for x in from {
+                out.push(match x {
+                    Some(k) => values[k as usize].clone(),
+                    None => {
+                        let u = self.undef(&format!("the value that {} takes from an invocation that the subgroup does not have", self.at(pc)));
+                        self.spread(rt, V::S(u))?
+                    }
+                });
+            }
+            return Ok(Ok(out));
+        }
+        if groups::reduces(o) {
+            let ranges = sure!(groups::folded(f.how.unwrap_or(u32::MAX), cluster, size));
+            return self.reduce(o, id, &ranges, &values).map(Ok);
+        }
+        let all = |s: S| Ok(Ok(vec![V::S(s); of.len()]));
+        match o {
+            op::GROUP_NON_UNIFORM_ELECT => Ok(Ok((0..size).map(|k| V::S(S::B(k == 0))).collect())),
+            op::GROUP_NON_UNIFORM_ALL | op::GROUP_NON_UNIFORM_ANY => {
+                let and = o == op::GROUP_NON_UNIFORM_ALL;
+                let mut r = S::B(and);
+                for v in &values {
+                    r = self.ar.logic(if and { Op::And } else { Op::Or }, r, one(v)?)?;
+                }
+                all(r)
+            }
+            op::GROUP_NON_UNIFORM_ALL_EQUAL => {
+                let mut r = true;
+                let first = comps(&values[0])?;
+                for v in &values {
+                    if let T::Float(w) = p.scalar(p.type_of(f.value.unwrap())?)?.0 {
+                        usual(v, *w)?;
+                    }
+                    for (x, y) in first.iter().zip(comps(v)?) {
+                        r &= match (*x, y) {
+                            (S::U(_) | S::F(E::U(_)), _) => return all(*x),
+                            (_, S::U(_) | S::F(E::U(_))) => return all(y),
+                            (S::I(x), S::I(y)) => x == y,
+                            (S::B(x), S::B(y)) => x == y,
+                            (S::F(x), S::F(y)) if Arena::konst(x).is_some() && Arena::konst(y).is_some() => Arena::konst(x) == Arena::konst(y),
+                            _ => return unk("a comparison over the subgroup of values that depend on data"),
+                        };
+                    }
+                }
+                all(S::B(r))
+            }
+            op::GROUP_NON_UNIFORM_BALLOT => {
+                let mut yes = Vec::with_capacity(of.len());
+                for v in &values {
+                    match one(v)? {
+                        S::B(b) => yes.push(b),
+                        u @ S::U(_) => return Ok(Ok(vec![self.spread(rt, V::S(u))?; of.len()])),
+                        _ => return unk("a ballot on data"),
+                    }
+                }
+                let v = V::C(groups::ballot(&yes).map(|x| V::S(S::I(x))).to_vec().into());
+                Ok(Ok(vec![v; of.len()]))
+            }
+            _ => {
+                let mut out = Vec::with_capacity(of.len());
+                let mut first = None;
+                for (k, v) in values.iter().enumerate() {
+                    let mut x = [0; 4];
+                    let mut bad = None;
+                    for (x, s) in x.iter_mut().zip(comps(v)?) {
+                        match s {
+                            S::I(b) => *x = b,
+                            S::U(_) => bad = Some(s),
+                            _ => return unk("a ballot that depends on data"),
+                        }
+                    }
+                    if o == op::GROUP_NON_UNIFORM_INVERSE_BALLOT && (bad.is_some() || *first.get_or_insert(x) != x) {
+                        return Ok(Err("a ballot that is undefined or not the same in the whole subgroup".into()));
+                    }
+                    let r = sure!(groups::read(o, x, k as u32, size, by.get(k).copied(), f.how));
+                    out.push(V::S(match (bad, r) {
+                        (Some(u), _) => u,
+                        (_, groups::Out::I(x)) => S::I(x),
+                        (_, groups::Out::B(b)) => S::B(b),
+                        (_, groups::Out::Undefined(t)) => self.undef(t),
+                    }));
+                }
+                Ok(Ok(out))
+            }
+        }
+    }
+
+    /// A reduction or scan (instruction `o` with result `id`) of the values of a subgroup.
+    ///
+    /// Nothing states the order in which a device adds up. It does not matter for integers, and rounding of tensor data is not
+    /// judged. Constants that are not 0 are refused as everywhere (`arith`), and so is a sum in fp16 where the definition
+    /// has fp32 (`Arena::narrowing`).
+    fn reduce(&mut self, o: u16, id: Id, ranges: &[std::ops::Range<u32>], values: &[V]) -> R<Vec<V>> {
+        use op::*;
+        let p = self.p;
+        let t = p.type_of(id)?;
+        let (width, small) = match p.scalar(t)?.0 {
+            T::Float(w) => (Some(*w), None),
+            T::Small(w, _) => (None, Some(*w)),
+            _ => (None, None),
+        };
+        let signed = matches!(o, GROUP_NON_UNIFORM_S_MIN | GROUP_NON_UNIFORM_S_MAX);
+        let mut values = values.to_vec();
+        for v in &mut values {
+            if let Some(w) = width {
+                usual(v, w)?;
+            }
+            if let (Some(w), true) = (small, signed) {
+                *v = lift1(v, &mut |x| extended(x, w))?;
+            }
+        }
+        let e = match (groups::identity(o, small.unwrap_or(32)), groups::identity_f(o)) {
+            (_, Some(x)) => S::F(cst(x)),
+            (Some(x), _) if matches!(p.scalar(t)?.0, T::Bool) => S::B(x != 0),
+            (Some(x), _) => S::I(x),
+            _ => return unk(name(o)),
+        };
+        let e = match p.ty(t)? {
+            T::Vec(_, n) => V::C(vec![V::S(e); *n as usize].into()),
+            _ => V::S(e),
+        };
+        let ar = &mut self.ar;
+        let mut add = |x: S, y: S| -> R<S> {
+            Ok(match o {
+                GROUP_NON_UNIFORM_F_ADD => S::F(arith(ar, Op::Add, fl(x)?, fl(y)?)?),
+                GROUP_NON_UNIFORM_F_MUL => S::F(arith(ar, Op::Mul, fl(x)?, fl(y)?)?),
+                GROUP_NON_UNIFORM_F_MIN => S::F(ar.f2(Op::Min, fl(x)?, fl(y)?)?),
+                GROUP_NON_UNIFORM_F_MAX => S::F(ar.f2(Op::Max, fl(x)?, fl(y)?)?),
+                GROUP_NON_UNIFORM_I_ADD => int2(ar, I_ADD, x, y)?,
+                GROUP_NON_UNIFORM_I_MUL => int2(ar, I_MUL, x, y)?,
+                GROUP_NON_UNIFORM_BITWISE_AND => int2(ar, BITWISE_AND, x, y)?,
+                GROUP_NON_UNIFORM_BITWISE_OR => int2(ar, BITWISE_OR, x, y)?,
+                GROUP_NON_UNIFORM_BITWISE_XOR => int2(ar, BITWISE_XOR, x, y)?,
+                GROUP_NON_UNIFORM_LOGICAL_AND => ar.logic(Op::And, x, y)?,
+                GROUP_NON_UNIFORM_LOGICAL_OR => ar.logic(Op::Or, x, y)?,
+                _ => match (x, y) {
+                    (S::U(_), _) => x,
+                    (_, S::U(_)) => y,
+                    (S::I(a), S::I(b)) => S::I(groups::add(o, a, b).expect("an integer operation")),
+                    (S::B(a), S::B(b)) => S::B(a != b),
+                    _ => return unk("this reduction of values that depend on data"),
+                },
+            })
+        };
+        let mut out = groups::fold(ranges, &values, &mut || Ok(e.clone()), &mut |x, y| lift2(x, y, &mut add))?;
+        for v in &mut out {
+            if let Some(w) = width {
+                representable(v, w)?;
+                if w == 16 || p.relaxed[id as usize] {
+                    floats(v, &mut |e| self.ar.narrowing(e));
+                }
+            }
+            if small.is_some() {
+                *v = p.fitted(&mut self.ar, o, t, v.clone())?;
+            }
+        }
+        Ok(out)
     }
 
     /// `rules::converged` for all invocations. Returns whether they are at one dynamic instance again;
@@ -2390,6 +2929,14 @@ impl<'p, 'm> Machine<'p, 'm> {
         }
         match q.sc {
             sc::UNIFORM_CONSTANT => Ok(V::Img(p.m.binding(q.var).unwrap())),
+            sc::INPUT if groups::MASKS.contains(&p.m.builtin(q.var).unwrap()) => {
+                let v = groups::mask(p.m.builtin(q.var).unwrap(), self.invs[k].sg_id, self.sg_size);
+                let mut o = q.off as usize;
+                self.gather(q.ty, &mut |_| {
+                    o += 1;
+                    Ok(V::S(S::I(v[o - 1])))
+                })
+            }
             sc::INPUT => {
                 let i = match p.m.builtin(q.var).unwrap() {
                     24 => 0,
@@ -2411,7 +2958,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             }
             sc::FUNCTION | sc::PRIVATE => {
                 if let Some(i) = q.el {
-                    let (m, n) = (self.invs[k].mem[q.off as usize].clone(), self.share(q.mat)?);
+                    let (m, n) = (self.invs[k].mem[q.off as usize].clone(), self.share(k, q.mat)?);
                     self.elements = true;
                     let els = self.own_elements(k, &m, q.mat, n)?;
                     return Ok(V::S(S::F(els[i as usize])));
@@ -2450,8 +2997,11 @@ impl<'p, 'm> Machine<'p, 'm> {
     fn load_leaf(&mut self, k: usize, q: &Ptr, at: u64, t: Id, pc: usize) -> R<S> {
         let p = self.p;
         let io = self.io;
-        let half = matches!(p.ty(t)?, T::Float(16));
+        let half = matches!(p.ty(t)?, T::Float(16) | T::Small(16, _));
         let float = matches!(p.ty(t)?, T::Float(_));
+        if let T::Small(8, _) = p.ty(t)? {
+            return unk("a byte of a buffer");
+        }
         if at % if half { 2 } else { 4 } != 0 {
             return unk("a misaligned buffer access");
         }
@@ -2480,7 +3030,11 @@ impl<'p, 'm> Machine<'p, 'm> {
             let lo = get(&mut self.ar, at / 2)?;
             if half {
                 match lo {
-                    Some(e) => return Ok(S::F(e)),
+                    Some(e) if float => return Ok(S::F(e)),
+                    Some(e) => {
+                        let w = self.ar.pair(e, ZERO)?;
+                        return Ok(self.ar.scalar(w));
+                    }
                     None => (nm, S::U(u32::MAX)),
                 }
             } else {
@@ -2498,7 +3052,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                 (u.1, &u.2)
             };
             if half {
-                return unk("an f16 in a uniform block");
+                return unk("16 bits in a uniform block");
             }
             (nm, words.get(at as usize / 4).copied().unwrap_or(S::U(u32::MAX)))
         };
@@ -2524,7 +3078,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             sc::FUNCTION | sc::PRIVATE => {
                 if let Some(i) = q.el {
                     let V::S(x) = v else { return unk("store of a composite to a matrix element") };
-                    let (m, n) = (std::mem::replace(&mut self.invs[k].mem[q.off as usize], V::None), self.share(q.mat)?);
+                    let (m, n) = (std::mem::replace(&mut self.invs[k].mem[q.off as usize], V::None), self.share(k, q.mat)?);
                     self.elements = true;
                     let mut els = self.own_elements(k, &m, q.mat, n)?;
                     drop(m);
@@ -2563,13 +3117,15 @@ impl<'p, 'm> Machine<'p, 'm> {
                 for ((at, t), v) in ls.into_iter().zip(vals) {
                     let es = match (p.ty(t)?, v) {
                         (T::Float(16), v) => vec![(at / 2, fl(v)?)],
+                        (T::Small(16, _), w) => vec![(at / 2, self.ar.half(w, 0)?)],
+                        (T::Small(..), _) => return unk("a byte written to a buffer"),
                         (T::Float(_), v) => {
                             let w = self.ar.bits32(fl(v)?)?;
                             vec![(at / 2, self.ar.half(w, 0)?), (at / 2 + 1, self.ar.half(w, 1)?)]
                         }
                         (_, w) => vec![(at / 2, self.ar.half(w, 0)?), (at / 2 + 1, self.ar.half(w, 1)?)],
                     };
-                    if at % if matches!(p.ty(t)?, T::Float(16)) { 2 } else { 4 } != 0 {
+                    if at % p.bytes(t)? as u64 != 0 {
                         return unk("a misaligned buffer access");
                     }
                     for (i, e) in es {
@@ -2629,7 +3185,11 @@ impl<'p, 'm> Machine<'p, 'm> {
         let bytes = matches!(q.sc, sc::UNIFORM | sc::PUSH_CONSTANT | sc::STORAGE_BUFFER);
         for id in idx {
             let i = match self.val(k, *id)? {
-                V::S(S::I(i)) => i,
+                // an index is read as a signed number
+                V::S(S::I(i)) => match p.ty(p.type_of(*id)?)? {
+                    T::Small(w, _) => ((i << (32 - w)) as i32 >> (32 - w)) as u32,
+                    _ => i,
+                },
                 V::S(S::U(u)) => {
                     if !q.bad {
                         let t = format!("invocation {}: {}: an index that is undefined ({})", self.invs[k].lid, self.at(pc), self.ar.why(u));
@@ -2657,7 +3217,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                 T::Vec(e, n) | T::Arr(e, n) => (*e, Some(*n)),
                 T::RtArr(e, _) => (*e, None),
                 T::Coop { comp, .. } if matches!(q.sc, sc::FUNCTION | sc::PRIVATE) => {
-                    let n = self.share(q.ty)?;
+                    let n = self.share(k, q.ty)?;
                     if i >= n {
                         if !q.bad {
                             let t = format!("invocation {}: {}: index {i} of a cooperative matrix with {n} elements per invocation", self.invs[k].lid, self.at(pc));
@@ -2683,10 +3243,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             let i = if q.bad { 0 } else { i as u64 };
             if let (T::RtArr(_, s), sc::STORAGE_BUFFER) = (p.ty(q.ty)?, q.sc) {
                 let b = p.m.binding(q.var).unwrap();
-                let len = match &self.io.bufs.iter().find(|x| x.0 == b).unwrap().2 {
-                    Buf::WeightSrc { len, .. } | Buf::PackOut { len } => *len,
-                    Buf::Packed(v) | Buf::ReadWrite { init: v, .. } => v.len() as u64,
-                };
+                let len = self.io.bufs.iter().find(|x| x.0 == b).unwrap().2.len();
                 if (i + 1) * *s as u64 > 2 * len {
                     let t = format!("{}: index {i} is past the end of {}", self.at(pc), p.var_name(q.var));
                     self.maybe.get_or_insert(t);
@@ -2695,7 +3252,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             if bytes {
                 q.off += i * match p.ty(q.ty)? {
                     T::RtArr(_, s) if *s > 0 => *s as u64,
-                    T::Vec(e, _) => if matches!(p.ty(*e)?, T::Float(16)) { 2 } else { 4 },
+                    T::Vec(e, _) => p.bytes(*e)? as u64,
                     _ => return unk("an array without a stride in a buffer"),
                 };
             } else {
@@ -2713,10 +3270,13 @@ impl<'p, 'm> Machine<'p, 'm> {
     // ---- instructions
 
     /// Elements of a cooperative matrix each invocation holds (OpCooperativeMatrixLengthKHR).
-    fn share(&self, t: Id) -> R<u32> {
+    fn share(&self, k: usize, t: Id) -> R<u32> {
         let (rows, cols, _, _) = self.coop_ty(t)?;
         let (n, s) = (rows * cols, self.sg_size);
-        if n % s != 0 { unk("a cooperative matrix whose elements are not shared out evenly") } else { Ok(n / s) }
+        if n % s != 0 {
+            return unk("a cooperative matrix whose elements are not shared out evenly");
+        }
+        Ok(groups::share(n / s, self.invs[k].sg_id, s, self.d.elems == Elems::Uneven))
     }
 
     /// The elements of matrix `m` (of type `t`) that invocation `k` holds.
@@ -2751,6 +3311,11 @@ impl<'p, 'm> Machine<'p, 'm> {
             Elems::Rows => s * n + i,
             Elems::Columns => {
                 let c = i * self.sg_size + s;
+                c / rows + c % rows * cols
+            }
+            Elems::Uneven => {
+                let at = groups::place(n, s, self.sg_size, true, i);
+                let c = at % n * self.sg_size + at / n;
                 c / rows + c % rows * cols
             }
         })
@@ -2910,7 +3475,7 @@ impl<'p, 'm> Machine<'p, 'm> {
             op::STORE => &w[..2],
             op::RETURN_VALUE => &w[..1],
             op::FUNCTION_CALL => &w[3..],
-            op::LOAD | op::COPY_OBJECT | op::COMPOSITE_EXTRACT => &w[2..3],
+            op::LOAD | op::COPY_OBJECT | op::COPY_LOGICAL | op::COMPOSITE_EXTRACT => &w[2..3],
             op::COMPOSITE_INSERT => &w[2..4],
             _ => &w[2..],
         };
@@ -3197,7 +3762,8 @@ impl<'p, 'm> Machine<'p, 'm> {
                     let t = match self.val(k, w[0])? {
                         V::S(S::B(c)) if i.op == op::BRANCH_CONDITIONAL => if c { w[1] } else { w[2] },
                         V::S(S::I(c)) if i.op == op::SWITCH => {
-                            w[2..].chunks(2).find(|x| x[0] == c).map(|x| x[1]).unwrap_or(w[1])
+                            let n = if let T::Small(n, _) = p.ty(p.type_of(w[0])?)? { *n } else { 32 };
+                            w[2..].chunks(2).find(|x| cut(x[0], n) == c).map(|x| x[1]).unwrap_or(w[1])
                         }
                         V::S(S::U(u)) if !self.ar.is_poison(u) => return unk(format!("control flow that depends on an undefined value ({})", self.ar.why(u))),
                         V::S(S::U(u)) => {
@@ -3292,7 +3858,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     }
                     self.store(k, &q, &v, pc)?;
                 }
-                op::IMAGE | op::COPY_OBJECT => set = Some((w[1], self.val(k, w[2])?)),
+                op::IMAGE | op::COPY_OBJECT | op::COPY_LOGICAL => set = Some((w[1], self.val(k, w[2])?)),
                 op::IMAGE_FETCH => {
                     let V::Img(b) = self.val(k, w[2])? else { return unk("fetch from something that is not an image") };
                     if w.len() > 4 {
@@ -3423,6 +3989,22 @@ impl<'p, 'm> Machine<'p, 'm> {
                     return Ok(true);
                 }
                 op::MEMORY_BARRIER => self.membar_iv = Some(self.iv),
+                o if groups::is(o) => {
+                    self.invs[k].st = Status::Group(pc);
+                    return Ok(true);
+                }
+                op::ARRAY_LENGTH => {
+                    let q = self.ptr(k, w[2])?;
+                    let Some(spare) = self.d.spare else { return unk("the length of a buffer") };
+                    let T::Struct(ms, off) = p.ty(q.ty)? else { return unk("the length of something that is not in a block") };
+                    let (Some(t), Some(Some(at)), sc::STORAGE_BUFFER) = (ms.get(w[3] as usize), off.get(w[3] as usize), q.sc) else {
+                        return unk("the length of an array that is not in a storage buffer");
+                    };
+                    let T::RtArr(_, stride @ 1..) = p.ty(*t)? else { return unk("the length of an array without a stride") };
+                    let b = p.m.binding(q.var).unwrap();
+                    let len = self.io.bufs.iter().find(|x| x.0 == b).unwrap().2.len();
+                    set = Some((w[1], V::S(S::I(((2 * len + spare).saturating_sub(q.off + *at as u64) / *stride as u64) as u32))));
+                }
                 op::COOPERATIVE_MATRIX_LOAD_KHR => {
                     if w.len() < 5 {
                         return unk("coopMatLoad without a stride");
@@ -3605,7 +4187,7 @@ impl<'p, 'm> Machine<'p, 'm> {
                     }
                     set = Some((w[1], V::Mat(id)));
                 }
-                op::COOPERATIVE_MATRIX_LENGTH_KHR => set = Some((w[1], V::S(S::I(self.share(w[2])?)))),
+                op::COOPERATIVE_MATRIX_LENGTH_KHR => set = Some((w[1], V::S(S::I(self.share(k, w[2])?)))),
                 op::COMPOSITE_CONSTRUCT => {
                     let v = match *p.ty(w[0])? {
                         T::Coop { rows, cols, .. } => {
@@ -3671,10 +4253,12 @@ impl<'p, 'm> Machine<'p, 'm> {
                         a.push(v);
                     }
                     if p.relaxed[w[1] as usize] {
-                        relaxed_operands(if ext { Some(w[3]) } else { None }, i.op, &a)?;
+                        // (a cast between signed and unsigned: the same number)
+                        let sign = i.op == op::BITCAST && matches!((p.scalar(w[0])?.0, p.scalar(p.type_of(w[2])?)?.0), (T::Int, T::Int));
+                        relaxed_operands(if ext { Some(w[3]) } else { None }, if sign { op::COPY_OBJECT } else { i.op }, &a)?;
                     }
                     let by = if p.tangle[pc] == Tangle::Choice { Some(self.list(&a[..1])?) } else { None };
-                    let v = match if ext { None } else { faulty(i.op, &a)? } {
+                    let v = match if ext { None } else { p.faulty(i.op, w[0], ids, &a)? } {
                         Some(why) => Err(Bad::Behaviour(why.into())),
                         None => p.calc(&mut self.ar, if ext { Some(w[3]) } else { None }, i.op, w[0], ids, &a),
                     };
@@ -3721,7 +4305,7 @@ impl<'p, 'm> Machine<'p, 'm> {
 
     fn int(&mut self, k: usize, id: Id) -> R<u32> {
         match self.val(k, id)? {
-            V::S(S::I(x)) => Ok(x),
+            V::S(S::I(x)) if !matches!(self.p.ty(self.p.type_of(id)?)?, T::Small(..)) => Ok(x),
             _ => unk("a layout or stride that is not a known integer"),
         }
     }
@@ -3730,6 +4314,9 @@ impl<'p, 'm> Machine<'p, 'm> {
     fn coords(&mut self, k: usize, id: Id, pc: usize, nm: &str, ext: &[u32], verb: &str) -> R<Option<Vec<u32>>> {
         let v = self.val(k, id)?;
         let v = self.spread(self.p.type_of(id)?, v)?;
+        if let T::Small(..) = self.p.scalar(self.p.type_of(id)?)?.0 {
+            return unk("image coordinates of 8 or 16 bits");
+        }
         let c = comps(&v)?;
         if c.len() != ext.len() {
             return unk("image coordinate of another dimension");

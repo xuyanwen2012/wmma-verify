@@ -213,13 +213,13 @@ fn unsupported_is_unknown() {
     });
     let a = ask(c, &p.linear.shader, out);
     assert!(matches!(a.verdict, Verdict::Unknown(_)), "{:?}", a.verdict);
-    // an instruction the parser does not know
+    // an instruction that this tool does not execute
     let out = with_words(&p.linear.shader, "fmod", |w, m| {
         let i = m.insts.iter().find(|i| i.op == op::F_ADD).unwrap();
         w[i.word] = (w[i.word] & 0xffff_0000) | 141;
     });
     let a = ask(c, &p.linear.shader, out);
-    assert!(matches!(&a.verdict, Verdict::Unknown(e) if e.contains("141")), "{:?}", a.verdict);
+    assert!(matches!(&a.verdict, Verdict::Unknown(e) if e.contains("OpFMod")), "{:?}", a.verdict);
     let a = ask(c, &p.linear.shader, "does/not/exist.spv".into());
     assert!(matches!(a.verdict, Verdict::Unknown(_)));
 }
@@ -549,4 +549,91 @@ fn foreign_8da4w_kernels() {
     assert!(code == 3 && text.contains("--fp16-sums"), "{text}");
     let (code, text) = ask(up("q4gsw_tiled_buffer"), &[&layer("4w", "36,72,96,32", "buffer")[..], &["--fp16-sums"]].concat());
     assert!(code == 0 && text.contains("\"assumes\": [\"fp16-sums\"]"), "{text}");
+}
+
+/// Kernels made from `tv/linear/kernel/<family>.comp`: the exit code and the JSON of one.
+fn made(family: &str, name: &str, tile: &str, local: &str, more: &[&str]) -> (i32, String) {
+    let d = repo_root().join("tv/linear/kernel");
+    let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("{family}-{name}{}.json", more.len()));
+    let mut a: Vec<String> = ["--tile", tile, "--local", local, "--sg", "32", "--shared", "32768"].map(String::from).to_vec();
+    a.extend(["--kernel".into(), d.join(format!("{family}-{name}.spv")).display().to_string(), "--json".into(), out.display().to_string()]);
+    a.extend(["--shapes".into(), d.join(format!("shapes_{family}.txt")).display().to_string()]);
+    a.extend(more.iter().map(|x| x.to_string()));
+    let code = tv::linear::cli::main(&a);
+    (code, std::fs::read_to_string(&out).unwrap())
+}
+fn count(t: &str, x: &str) -> usize {
+    t.matches(x).count()
+}
+const HARMLESS: &str = "\"harmless\": true";
+
+/// Operations over the subgroup, `tv/linear/kernel/groups.comp`.
+#[test]
+fn operations_over_the_subgroup() {
+    let ask = |name: &str, more: &[&str]| made("groups", name, "2,4", "64,1,1", more);
+    for way in (1..=15).filter(|w| ![12, 13].contains(w)) {
+        let (code, text) = ask(&format!("w{way}"), &[]);
+        assert!(code == 0 && count(&text, "\"assumes\": []") == 2 && !text.contains(HARMLESS), "{way}: {text}");
+    }
+    // a sum in fp16: only the precision is open
+    let (code, text) = ask("w12", &[]);
+    assert!(code == 3 && count(&text, "--fp16-sums") == 2 && count(&text, "\"harmless\": true, \"opaque\": []") == 2, "{text}");
+    let (code, text) = ask("w12", &["--fp16-sums"]);
+    assert!(code == 0 && count(&text, "\"assumes\": [\"fp16-sums\"]") == 2, "{text}");
+    // constants whose sum depends on the order
+    let (code, text) = ask("w13", &[]);
+    assert!(code == 3 && count(&text, "not exact in every order") >= 2, "{text}");
+    for (fault, kind) in [(1, "value"), (3, ""), (4, ""), (5, ""), (6, "value"), (7, "value"), (8, "race"), (10, "bounds"), (12, "ownership"), (13, "value")] {
+        let (code, text) = ask(&format!("f{fault}"), &[]);
+        assert!(code == 1 && text.contains(&format!("\"kind\": \"{kind}")) && !text.contains(HARMLESS), "{fault}: {text}");
+    }
+    // not executed by the whole subgroup, or not provably
+    for fault in [2, 9, 11] {
+        let (code, text) = ask(&format!("f{fault}"), &[]);
+        assert!(code == 3 && !text.contains(HARMLESS), "{fault}: {text}");
+    }
+}
+
+/// Integers of 8 and 16 bits, matrices without sign and single elements of matrices, `tv/linear/kernel/small.comp`.
+#[test]
+fn small_integers_and_elements() {
+    let ask = |name: &str| made("small", name, "16,16", "32,1,1", &[]);
+    for way in 1..=7 {
+        let (code, text) = ask(&format!("w{way}"));
+        assert!(code == 0 && count(&text, "\"assumes\": []") == 2 && count(&text, "\"numberings_run\": 3") == 2, "{way}: {text}");
+    }
+    for (fault, kind) in [(1, "value"), (2, "value"), (4, "value"), (5, "value"), (6, "race"), (7, "bounds"), (8, "bounds")] {
+        let (code, text) = ask(&format!("f{fault}"));
+        assert!(code == 1 && text.contains(&format!("\"kind\": \"{kind}\"")), "{fault}: {text}");
+        // 2 is right if every invocation holds the elements of one row, 8 if each holds as many
+        assert_eq!([2, 8].contains(&fault), text.contains("which elements of a cooperative matrix each invocation holds"), "{fault}: {text}");
+    }
+    for (scan, right) in [(1, true), (2, false), (3, true), (4, false)] {
+        let (code, text) = ask(&format!("s{scan}"));
+        assert!(if right { code == 0 } else { code == 1 && text.contains("\"kind\": \"value\"") }, "{scan}: {text}");
+    }
+    let (code, text) = ask("f3");
+    assert!(code == 3 && count(&text, "may leave 16 bits") >= 2, "{text}");
+}
+
+/// `harmless`: a kernel with an operation that the tool has no value for, if nothing but the output depends on it.
+#[test]
+fn harmless_or_not() {
+    let ask = |name: &str| made("small", name, "16,16", "32,1,1", &[]);
+    let (code, text) = ask("r1");
+    assert!(code == 3 && count(&text, HARMLESS) == 2 && count(&text, "\"opaque\": [\"GLSL.std.450 instruction 31") == 2, "{text}");
+    for (name, what) in [("r2", "an address that depends"), ("r3", "control flow (invocation"), ("r4", "control flow (invocation")] {
+        let (code, text) = ask(name);
+        assert!(code == 3 && count(&text, what) == 2 && !text.contains("harmless") && !text.contains("opaque"), "{name}: {text}");
+    }
+    let (code, text) = ask("r1-race");
+    assert!(code == 1 && text.contains("\"kind\": \"race\"") && !text.contains("harmless"), "{text}");
+    // only the accesses, not the numbers
+    for (name, more) in [("w1", HARMLESS), ("w4", HARMLESS), ("w7", HARMLESS), ("r1", HARMLESS), ("f1", HARMLESS), ("r2", "an address"), ("f6", "\"kind\": \"race\""), ("f7", "\"kind\": \"bounds\"")] {
+        let (code, text) = made("small", name, "16,16", "32,1,1", &["--no-values"]);
+        assert!(code == if name.starts_with('f') && name != "f1" { 1 } else { 3 } && count(&text, more) >= 2, "{name}: {text}");
+    }
+    // not in every numbering
+    let (code, text) = made("small", "r1", "16,16", "32,1,1", &["--sgmap", "shuffled"]);
+    assert!(code == 3 && !text.contains("harmless"), "{text}");
 }

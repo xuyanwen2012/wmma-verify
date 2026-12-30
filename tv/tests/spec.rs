@@ -174,13 +174,17 @@ fn wrong_shaders_are_rejected() {
             n += 1;
         }
         assert!(n >= 5, "{name}: {n} edits");
-        // an instruction the parser does not know (OpFMod): no module, so UNKNOWN on the command line
+        // an instruction that nothing here executes (OpFMod): UNKNOWN
         let i = m.insts.iter().find(|i| i.op == op::F_ADD).unwrap();
+        let a = ask(&k, c, &with_words(&bytes, |w| w[i.word] = w[i.word] & 0xffff_0000 | 141));
+        assert!(matches!(&a.verdict, Verdict::Unknown(t) if t.contains("OpFMod")), "{name}: {:?}", a.verdict);
+        // one that the parser does not know (OpQuantizeToF16, a word shorter): no module, so UNKNOWN on the command line
         let mut b = bytes.clone();
-        b[4 * i.word] = 141;
-        let p = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("fmod-{name}.spv"));
+        b[4 * i.word..4 * i.word + 4].copy_from_slice(&(4u32 << 16 | 116).to_le_bytes());
+        b[4 * i.word + 16..4 * i.word + 20].copy_from_slice(&(1u32 << 16).to_le_bytes());
+        let p = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("quantize-{name}.spv"));
         std::fs::write(&p, b).unwrap();
-        assert!(load(&p).err().unwrap().contains("unsupported opcode 141"));
+        assert!(load(&p).err().unwrap().contains("unsupported opcode 116"));
         // the f16 rounding with a changed bit constant: no longer the known form, so UNKNOWN
         let i = m.insts.iter().find(|i| i.op == op::CONSTANT && i.w.len() == 3 && i.w[2] == 0xfff).unwrap();
         let a = ask(&k, c, &with_words(&bytes, |w| w[i.word + 3] = 0xffe));

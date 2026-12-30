@@ -7,6 +7,8 @@
 use std::collections::{HashMap, HashSet};
 
 use super::exec::R;
+use super::layout::{self, Lay};
+use crate::groups;
 use crate::interp::{sc, Prog, Ty};
 use crate::spirv::{decode_string, op, Id};
 
@@ -18,6 +20,8 @@ mod dec {
     pub const ARRAY_STRIDE: u32 = 6;
     pub const BUILT_IN: u32 = 11;
     pub const RESTRICT: u32 = 19;
+    pub const ALIASED: u32 = 20;
+    pub const COHERENT: u32 = 23;
     pub const NON_WRITABLE: u32 = 24;
     pub const NON_READABLE: u32 = 25;
     pub const BINDING: u32 = 33;
@@ -30,6 +34,9 @@ const WORKGROUP_SIZE: u32 = 25;
 const SUBGROUP_LOCAL_INVOCATION_ID: u32 = 41;
 /// SubgroupSize, NumSubgroups, SubgroupId
 const SUBGROUPS: [u32; 3] = [36, 38, 40];
+/// What only `tv attn --passes` takes besides: two views of one shared block, and `coherent`, which changes nothing where
+/// no buffer is read and written in one dispatch.
+const ALSO: [u32; 2] = [dec::ALIASED, dec::COHERENT];
 /// The one configuration the host admits (SdpaCoopmat.cpp:66-72): 16x16x16, fp16 in, fp32 out.
 const MMA: u32 = 16;
 /// maxComputeSharedMemorySize that every Vulkan device has.
@@ -59,12 +66,11 @@ const ARITHMETIC: [u16; 10] = [
 ];
 
 /// And what else `Rules::passes` allows: glslc marks everything that it computes from gl_SubgroupInvocationID.
-const MORE: [u16; 13] = [
+const MORE: [u16; 22] = [
     op::S_DIV, op::S_REM, op::S_MOD, op::S_NEGATE, op::SHIFT_RIGHT_ARITHMETIC, op::BITCAST, op::SELECT, op::PHI, op::EXT_INST, op::COPY_OBJECT,
-    op::COMPOSITE_CONSTRUCT, op::COMPOSITE_EXTRACT, op::VECTOR_SHUFFLE,
+    op::COMPOSITE_CONSTRUCT, op::COMPOSITE_EXTRACT, op::VECTOR_SHUFFLE, op::NOT, op::U_CONVERT, op::S_CONVERT, op::BIT_FIELD_INSERT,
+    op::BIT_FIELD_S_EXTRACT, op::BIT_FIELD_U_EXTRACT, op::BIT_REVERSE, op::BIT_COUNT, op::VECTOR_EXTRACT_DYNAMIC,
 ];
-/// The operations over a subgroup that move or add numbers.
-const GROUPS: std::ops::RangeInclusive<u16> = 337..=364;
 
 pub struct Iface {
     /// Work group size of the module itself, with the specialization constants of the host. The
@@ -76,6 +82,10 @@ pub struct Iface {
     pub no_read: HashSet<Id>,
     /// Results of integer arithmetic with RelaxedPrecision.
     pub relaxed: HashSet<Id>,
+    /// Where the numbers of a type lie.
+    pub lay: HashMap<Id, Lay>,
+    /// Shared variables that are blocks with a layout of their own. Vulkan puts them all at the same place.
+    pub blocks: Vec<Id>,
 }
 
 /// `scale_ids`: SpecIds of constants whose value the caller replaces by a formal one.
@@ -124,7 +134,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
 
     let mut member: HashMap<Id, Vec<(u32, u32, u32)>> = HashMap::new();
     for i in of(op::MEMBER_DECORATE) {
-        if !matches!(i.w[2], dec::RESTRICT | dec::NON_WRITABLE | dec::NON_READABLE | dec::OFFSET) {
+        if !(rules.passes && ALSO.contains(&i.w[2])) && !matches!(i.w[2], dec::RESTRICT | dec::NON_WRITABLE | dec::NON_READABLE | dec::OFFSET) {
             return Err(format!("decoration {} of member {} of %{}", i.w[2], i.w[1], i.w[0]));
         }
         member.entry(i.w[0]).or_default().push((i.w[1], i.w[2], i.w.get(3).copied().unwrap_or(0)));
@@ -142,6 +152,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
                 local = Some(<[u32; 3]>::try_from(v).map_err(|_| "WorkgroupSize is not a vector of 3")?);
             }
             dec::BUILT_IN => {}
+            k if rules.passes && ALSO.contains(&k) => {}
             // 16 bits are enough for the numbers of subgroups and lanes; anything else may lose bits.
             dec::RELAXED_PRECISION => {
                 let d = m.inst(id);
@@ -150,7 +161,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
                     Ty::Vec { e, .. } => matches!(p.ty(*e), Ty::Int { .. }),
                     t => matches!(t, Ty::Int { .. }),
                 };
-                let known = rules.relaxed && ARITHMETIC.contains(&d.op) || rules.passes && (MORE.contains(&d.op) || GROUPS.contains(&d.op));
+                let known = rules.relaxed && ARITHMETIC.contains(&d.op) || rules.passes && (MORE.contains(&d.op) || groups::is(d.op));
                 if known && integer(d.w[0]) {
                     relaxed.insert(id);
                 } else if !(builtin(var, SUBGROUP_LOCAL_INVOCATION_ID) || rules.passes && SUBGROUPS.iter().any(|b| builtin(var, *b))) {
@@ -168,6 +179,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
     for (id, t) in &p.types {
         match t {
             Ty::Int { w: 32, .. } | Ty::Float { w: 16 | 32 } => {}
+            Ty::Int { w: 8 | 16, .. } if rules.passes => {}
             Ty::Int { w, .. } | Ty::Float { w } => return Err(format!("type %{id} of {w} bits")),
             Ty::Coop { rows, cols, .. } => {
                 let (r, c) = (p.const_u32(*rows)?, p.const_u32(*cols)?);
@@ -205,11 +217,21 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
         }
     }
 
+    let lay = layout::all(p)?;
+    let (mut blocks, mut in_blocks) = (vec![], 0);
     let (mut offset, mut no_write, mut no_read, mut bytes) = (HashMap::new(), HashSet::new(), HashSet::new(), 0u32);
     for i in of(op::VARIABLE) {
         let (id, class) = (i.w[1], i.w[2]);
         let Ty::Ptr { t, .. } = *p.ty(i.w[0]) else { return Err("variable without pointer type".into()) };
-        if class == sc::WORKGROUP {
+        if class == sc::WORKGROUP && rules.passes {
+            let size = lay.get(&t).ok_or_else(|| format!("shared variable %{id} of a type without a size"))?.size.min(u32::MAX as u64) as u32;
+            if m.decoration(t, dec::BLOCK).is_some() {
+                blocks.push(id);
+                in_blocks = size.max(in_blocks);
+            } else {
+                bytes = bytes.saturating_add(size);
+            }
+        } else if class == sc::WORKGROUP {
             let Ty::Arr { e, len } = p.ty(t) else { return Err(format!("shared variable %{id} is not an array")) };
             let (n, e) = if let Ty::Vec { n, e } = p.ty(*e) { (*n, *e) } else { (1, *e) };
             let one = if matches!(p.ty(e), Ty::Float { w: 16 }) { 2 } else { 4 };
@@ -229,7 +251,7 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
             return Err(format!("buffer %{id} without a binding"));
         }
         let ms = member.get(&t).map_or(&[][..], |v| v);
-        let own = |d: u32| ms.iter().find(|x| x.0 == 0 && x.1 == d);
+        let own = |d: u32| ms.iter().find(|x| (x.0 == 0 || rules.passes && d != dec::OFFSET) && x.1 == d);
         offset.insert(id, own(dec::OFFSET).ok_or_else(|| format!("buffer %{id} without an offset"))?.2);
         for (d, set) in [(dec::NON_WRITABLE, &mut no_write), (dec::NON_READABLE, &mut no_read)] {
             if own(d).is_some() || m.decoration(id, d).is_some() {
@@ -237,6 +259,10 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
             }
         }
     }
+    if in_blocks > 0 && bytes > 0 {
+        return Err("shared blocks with a layout beside shared variables without one".into()); // SPIR-V, WorkgroupMemoryExplicitLayoutKHR: all or none
+    }
+    bytes += in_blocks;
     if bytes > rules.shared {
         let has = if rules.shared == SHARED_BYTES { "every device has" } else { "the device has" };
         return Err(format!("{bytes} bytes of shared memory, more than the {} {has}", rules.shared));
@@ -247,5 +273,5 @@ pub fn check(p: &Prog, scale_ids: &[u32], rules: Rules) -> R<Iface> {
             return Err(format!("runtime array %{id} without a stride"));
         }
     }
-    Ok(Iface { local, offset, no_write, no_read, relaxed })
+    Ok(Iface { local, offset, no_write, no_read, relaxed, lay, blocks })
 }

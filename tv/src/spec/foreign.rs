@@ -18,7 +18,7 @@ use super::*;
 use crate::conv2d;
 use crate::kernel::{Epi, Shape};
 use crate::linear::host::create_lwg;
-use crate::spirv::Module;
+use crate::spirv::{op, Module};
 use crate::value::{f16_bits, f16_value};
 
 /// A convolution as a model has it.
@@ -304,7 +304,7 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
         Weight::Buffer => io.bufs.push((0, "t_weight_packed", Buf::PackOut { len })),
         Weight::Texture2d => io.images.push((0, "t_weight_packed", Img::Out, ext.clone())),
     }
-    let d = Dispatch { groups: p.run.groups, sg_size: None, sg_map: SgMap::Linear, elems: Default::default() };
+    let d = Dispatch { groups: p.run.groups, sg_size: None, sg_map: SgMap::Linear, elems: Default::default(), spare: None };
     let mut gs = run_all(q.pack, &p.run.spec, &io, d, q.threads, [0; 3], &|m, _, g: &mut GroupOut<BufWrite>| {
         g.data = std::mem::take(&mut m.buf);
         for t in std::mem::take(&mut m.out) {
@@ -386,9 +386,9 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
     let seen = Mutex::new((vec![false; q.conv.insts.len()], false, false));
     let r = every_numbering(st, maps, true, &mut |st, map| {
         let elements = AtomicBool::new(false);
-        let mut one = |elems| {
+        let mut one = |elems, spare| {
             let t1 = Instant::now();
-            let d = Dispatch { groups, sg_size: Some(q.custom.sg), sg_map: map, elems };
+            let d = Dispatch { groups, sg_size: Some(q.custom.sg), sg_map: map, elems, spare: Some(spare) };
             let mut gs = run_all(q.conv, &spec, &io, d, q.threads, [0; 3], &|m, _, g: &mut GroupOut<(u64, u32)>| {
                 compare_group(m, &at, &l.epi, &[], g);
                 let mut s = seen.lock().unwrap();
@@ -401,17 +401,24 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
             st.texels = gs.iter().map(|g| g.data.len() as u64).sum();
             conclude(&s, &[groups], &mut gs)
         };
-        let first = one(Elems::Rows)?;
-        if !matches!(first, Verdict::Accept) || !elements.load(Ordering::Relaxed) {
+        let first = one(Elems::Rows, 0)?;
+        if !matches!(first, Verdict::Accept) {
+            return Ok(first);
+        }
+        // A buffer may be bound with more than the weight, and nothing says how much more
+        if q.conv.insts.iter().any(|i| i.op == op::ARRAY_LENGTH) {
+            const LONGER: &str = "with a buffer bound with 65536 bytes past its end, which .length() sees: ";
+            let second = one(Elems::Rows, 1 << 16).map_err(|e| format!("{LONGER}{e}"))?;
+            if !matches!(second, Verdict::Accept) {
+                return Ok(told(LONGER, second));
+            }
+        }
+        if !elements.load(Ordering::Relaxed) {
             return Ok(first);
         }
         // Vulkan does not say which elements of a matrix an invocation holds, so the kernel has to be right for another way too
-        const OPEN: &str = "it depends on which elements of a cooperative matrix each invocation holds, and Vulkan leaves that to the device. With another order: ";
-        Ok(match one(Elems::Columns).map_err(|e| format!("{OPEN}{e}"))? {
-            Verdict::Reject(v) => Verdict::Reject(v.into_iter().map(|v| Violation { text: format!("{OPEN}{}", v.text), ..v }).collect()),
-            Verdict::Unknown(e) => Verdict::Unknown(format!("{OPEN}{e}")),
-            Verdict::Accept => Verdict::Accept,
-        })
+        const OPEN: &str = "it depends on which elements of a cooperative matrix each invocation holds, or how many, and Vulkan leaves that to the device (loop to .length() and treat every element alike). With another order: ";
+        Ok(told(OPEN, one(Elems::Uneven, 0).map_err(|e| format!("{OPEN}{e}"))?))
     });
     let (ran, halved, sampled) = seen.into_inner().unwrap();
     (st.halved, st.sampled) = (halved, sampled);
@@ -419,4 +426,13 @@ fn decide(q: &Question, st: &mut Stats) -> Result<Verdict, String> {
     st.blocks = all.len() as u64;
     st.never = all.into_iter().filter(|b| !b.1).map(|b| (b.0, b.2)).collect();
     r
+}
+
+/// A verdict with what was different in this run before its text.
+fn told(what: &str, v: Verdict) -> Verdict {
+    match v {
+        Verdict::Reject(v) => Verdict::Reject(v.into_iter().map(|v| Violation { text: format!("{what}{}", v.text), ..v }).collect()),
+        Verdict::Unknown(e) => Verdict::Unknown(format!("{what}{e}")),
+        Verdict::Accept => Verdict::Accept,
+    }
 }

@@ -1,0 +1,3 @@
+# Layers for small.comp, tile 16 x 16: rows that do not fill the last work group, groups of one step of 16 and of two
+rows  8da4w 20 16  64 16 texture3d int8
+wide  8da4w  8 32 128 32 texture3d int8

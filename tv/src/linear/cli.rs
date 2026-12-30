@@ -18,6 +18,8 @@
 //!     The work groups count the rows of the output on y (default) or on x.
 //! `--fp16-sums` takes sums and products in fp16 as right where the definition has fp32. Without it they give
 //! UNKNOWN, because rounding is not modelled. The JSON says `assumes: ["fp16-sums"]` if there were any.
+//! `--no-values` finds out only whether the linear shader is harmless (docs/JSON.md), in a fraction of the time: accesses,
+//! races and barriers are followed, numbers are not. The answer is never ACCEPT.
 //! Common options: [--json FILE] (the answers as `wmma_verify.check.v1`, docs/JSON.md) [--dir DIR] (the shipped modules) [--replace SHADER=FILE.spv ..] [--threads N]
 //!   [--sgmap consecutive|interleaved|shuffled] (only this numbering of the subgroups instead of all
 //!   three: a wrong shader may pass) [--out FILE] [--plan] (print the dispatches, do not run)
@@ -33,7 +35,7 @@ use super::exec::Numbering;
 use super::host::{self, Custom, Io, Layer, Plan, Row, Weight, Zp};
 use super::{check, json, Answer, Job};
 use crate::check::repo_root;
-use crate::spec::cli::{load, peak_mib};
+use crate::spec::cli::{load_with, peak_mib};
 use crate::spec::Verdict;
 use crate::spirv::Module;
 
@@ -112,11 +114,13 @@ impl Case {
 pub struct Modules {
     pub dir: PathBuf,
     pub replace: HashMap<String, PathBuf>,
+    /// see `Job`
+    pub no_values: bool,
     cache: HashMap<String, Result<Module, String>>,
 }
 impl Modules {
     pub fn new(dir: &Path) -> Modules {
-        Modules { dir: dir.into(), replace: HashMap::new(), cache: HashMap::new() }
+        Modules { dir: dir.into(), replace: HashMap::new(), no_values: false, cache: HashMap::new() }
     }
     pub fn path(&self, name: &str) -> PathBuf {
         let file = format!("{name}.spv");
@@ -125,7 +129,7 @@ impl Modules {
     }
     fn read(&mut self, name: &str) {
         if !self.cache.contains_key(name) {
-            self.cache.insert(name.into(), load(&self.path(name)));
+            self.cache.insert(name.into(), load_with(&self.path(name), true));
         }
     }
 }
@@ -159,6 +163,7 @@ pub fn run_with(ms: &mut Modules, c: &Case, p: &Plan, threads: usize, numberings
             threads,
             numberings,
             fp16_sums,
+            no_values: ms.no_values,
         }))
     };
     job().unwrap_or_else(|e| Answer { verdict: Verdict::Unknown(e), rest: None, stats: Default::default() })
@@ -214,6 +219,9 @@ pub fn report(a: &Answer) -> String {
     );
     if s.halved {
         t += "    assumes that sums and products in fp16 are precise enough (--fp16-sums)\n";
+    }
+    if s.harmless {
+        t += "    harmless: the kernel ran to its end without a fault, only the numbers in the output are open\n";
     }
     if let Some(r) = &a.rest {
         let _ = write!(t, "    apart from that: {}\n{}", r.word(), reasons(r, "        "));
@@ -327,7 +335,7 @@ fn run(a: &[String]) -> Result<i32, String> {
     let mut it = a.iter();
     while let Some(k) = it.next() {
         match k.as_str() {
-            "--plan" | "--fp16-sums" => flags.push(k.clone()),
+            "--plan" | "--fp16-sums" | "--no-values" => flags.push(k.clone()),
             "--op" | "--shape" | "--io" | "--zp" | "--row" | "--shapes" | "--only" | "--dir" | "--replace" | "--threads" | "--sgmap" | "--out" | "--json"
             | "--kernel" | "--tile" | "--local" | "--sg" | "--shared" | "--constant" | "--rows-on" | "--weight" => {
                 opt.push((k.clone(), it.next().ok_or(format!("{k} needs a value"))?.clone()))
@@ -341,6 +349,7 @@ fn run(a: &[String]) -> Result<i32, String> {
         let (n, f) = v.split_once('=').ok_or("--replace SHADER=FILE")?;
         ms.replace.insert(n.into(), f.into());
     }
+    ms.no_values = flags.iter().any(|f| f == "--no-values");
     let custom = custom(&opt)?;
     if let Some((f, _)) = &custom {
         ms.replace.insert(KERNEL.into(), f.clone());

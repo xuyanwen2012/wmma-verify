@@ -14,6 +14,9 @@ committed ones). Without it they stay as they are.
 
 `q4-*` come from q4.comp: `right`, the same with `hint` (GL_EXT_nontemporal_keyword, also for NEW_GLSLC), and five faults.
 
+`groups-*` come from groups.comp, for the operations over the subgroup, and `small-*` from small.comp, for integers of 8 and
+16 bits and single elements of matrices: `w1` is WAY 1, `f1` FAULT 1. Also for NEW_GLSLC.
+
 The modules are committed; tests/linear.rs runs them.
 """
 
@@ -32,6 +35,9 @@ BARRIER = re.compile(r"^( *)barrier\(\);", re.MULTILINE)
 
 
 WAYS = ("signed", "unsigned", "fields", "floats", "int8", "ints")
+# the WAY that each FAULT is put into, from 1 on
+GROUP_FAULTS = (1, 1, 2, 4, 6, 7, 9, 14, 15, 1, 1, 1, 1)
+SMALL_FAULTS = (2, 4, 6, 6, 4, 1, 4, 4)
 
 
 def compile_text(text: str, name: str, macros: list[str] = [], glslc: str = "glslc") -> None:
@@ -67,8 +73,19 @@ def main() -> None:
             compile_text(dq8ca, f"dq8ca-{way}", [f"-DWAY={number}"], glslc)
         compile_text(dq8ca, "dq8ca-no-offset", ["-DWAY=2", "-DNO_OFFSET"], glslc)
         compile_text(dq8ca, "dq8ca-sum-row", ["-DWAY=1", "-DSUM_ROW"], glslc)
+        for name, ways, faults in (("groups", 15, GROUP_FAULTS), ("small", 7, SMALL_FAULTS)):
+            text = (HERE / f"{name}.comp").read_text()
+            for way in range(1, ways + 1):
+                compile_text(text, f"{name}-w{way}", [f"-DWAY={way}"], glslc)
+            for fault, way in enumerate(faults, 1):
+                compile_text(text, f"{name}-f{fault}", [f"-DWAY={way}", f"-DFAULT={fault}"], glslc)
+        for root in range(1, 5):
+            compile_text(text, f"small-r{root}", ["-DWAY=1", f"-DROOT={root}"], glslc)
+        for scan in range(1, 5):
+            compile_text(text, f"small-s{scan}", ["-DWAY=1", f"-DSCAN={scan}"], glslc)
+        compile_text(text, "small-r1-race", ["-DWAY=1", "-DROOT=1", "-DFAULT=6"], glslc)
     else:
-        print("NEW_GLSLC is not set: dq8ca-*.spv are not built")
+        print("NEW_GLSLC is not set: dq8ca-*.spv, groups-*.spv and small-*.spv are not built")
 
 
 if __name__ == "__main__":

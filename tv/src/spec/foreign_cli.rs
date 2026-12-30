@@ -24,7 +24,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use super::cli::{load, report};
+use super::cli::{load_with, report};
 use super::exec::SgMap;
 use super::foreign::{self, Custom, Layer, Question, Tile, Weight};
 use super::{Answer, Verdict};
@@ -144,7 +144,7 @@ impl Packs {
     }
     fn get(&mut self, name: &str) -> Result<&Module, String> {
         let dir = &self.dir;
-        self.seen.entry(name.into()).or_insert_with(|| load(&dir.join(format!("{name}.spv")))).as_ref().map_err(|e| format!("{name}: {e}"))
+        self.seen.entry(name.into()).or_insert_with(|| load_with(&dir.join(format!("{name}.spv")), true)).as_ref().map_err(|e| format!("{name}: {e}"))
     }
 }
 
@@ -305,7 +305,7 @@ fn run(a: &[String]) -> Result<i32, String> {
         return Ok(0);
     }
     let bytes = std::fs::read(&file).map_err(|e| format!("{file}: {e}"))?;
-    let conv = load(Path::new(&file));
+    let conv = load_with(Path::new(&file), true);
     let mut packs = Packs::new(&get("--dir").map(PathBuf::from).unwrap_or_else(shipped));
     let (mut n, mut answers) = ([0usize; 3], vec![]);
     for c in &cs {

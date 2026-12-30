@@ -1,0 +1,248 @@
+#version 450
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_shader_8bit_storage : require
+#extension GL_EXT_shader_explicit_arithmetic_types : require
+#extension GL_EXT_shader_subgroup_extended_types_int8 : require
+#extension GL_EXT_shader_subgroup_extended_types_int16 : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_clustered : require
+#extension GL_KHR_shader_subgroup_quad : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+#extension GL_KHR_shader_subgroup_vote : require
+#extension GL_EXT_shader_subgroup_extended_types_float16 : require
+#if WAY == 5
+#extension GL_EXT_shared_memory_block : require
+#endif
+#extension GL_KHR_shader_subgroup_rotate : require
+// Each WAY from 1 to 6 copies the scores with something that kernels like to use, and spoils them if that is wrong. Each FAULT is a
+// mistake in one of them.
+#ifndef FAULT
+#define FAULT 0
+#endif
+#if WAY == 1 || WAY == 2 || WAY == 6
+layout(local_size_x = 64) in;
+#else
+layout(local_size_x = 16) in;
+#endif
+#define Copy(T, bytes) \
+  layout(set = 0, binding = 0, std430) writeonly buffer To { T to[]; }; \
+  layout(set = 0, binding = 1, std430) readonly buffer From { T from[]; };
+
+#if WAY == 1 // ballots, clusters, quads, votes
+Copy(float16_t, 2)
+float wrong() {
+  const uint id = gl_SubgroupInvocationID;
+  uint bad = 0;
+  const uvec4 odd = subgroupBallot((id & 1u) == 1u);
+  bad += uint(odd != uvec4(0xaaaaaaaau, 0xaaaaaaaau, 0u, 0u));
+  bad += uint(subgroupInverseBallot(odd) != ((id & 1u) == 1u)) + uint(subgroupBallotBitExtract(odd, 5u) != true);
+  bad += uint(subgroupBallotBitCount(odd) != 32u) + uint(subgroupBallotExclusiveBitCount(odd) != id / 2u);
+  bad += uint(subgroupBallotFindLSB(odd) != 1u) + uint(subgroupBallotFindMSB(odd) != 63u);
+  bad += uint(subgroupBallotBitCount(gl_SubgroupLtMask) != id) + uint(subgroupElect() != (id == 0u));
+  bad += uint(subgroupClusteredAdd(id, 4u) != 4u * (id & ~3u) + 6u) + uint(subgroupClusteredMax(float(id), 16u) != float(id | 15u));
+  bad += uint(subgroupQuadBroadcast(id, 2u) != (id & ~3u) + 2u) + uint(subgroupQuadSwapHorizontal(id) != (id ^ 1u));
+  bad += uint(subgroupQuadSwapVertical(id) != (id ^ 2u)) + uint(subgroupQuadSwapDiagonal(id) != (id ^ 3u));
+  bad += uint(subgroupRotate(id, 5u) != ((id + 5u) & 63u)) + uint(subgroupClusteredRotate(id, 1u, 8u) != ((id & ~7u) | ((id + 1u) & 7u)));
+  bad += uint(subgroupMul(id == 3u ? 5.0 : 1.0) != 5.0) + uint(subgroupOr(1u << (id & 7u)) != 255u) + uint(subgroupXor(id) != 0u);
+  bad += uint(subgroupAnd(id | 64u) != 64u) + uint(subgroupAllEqual(id / 64u) != true) + uint(subgroupAllEqual(float(id)) != false);
+  bad += uint(subgroupMin(int8_t(int(id) - 32)) != int8_t(-32)) + uint(subgroupMax(uint8_t(id + 190u)) != uint8_t(253u));
+  bad += uint(subgroupExclusiveMin(int16_t(id)) != (id == 0u ? int16_t(32767) : int16_t(0)));
+  bad += uint(subgroupAdd(uint8_t(id)) != uint8_t(224u)); // 2016 mod 256
+#if FAULT == 1
+  bad += uint(subgroupBroadcast(id, id / 32u) > 1u); // not the same in the whole subgroup
+#endif
+#if FAULT == 2
+  bad += uint(subgroupClusteredAdd(id, 4u) != 4u * (id & ~3u) + 5u);
+#endif
+  return float(bad);
+}
+void main() {
+  const uint i = gl_GlobalInvocationID.x;
+  to[i] = from[i] * float16_t(1.0 + wrong() * float(1u + (i & 7u)));
+}
+
+#elif WAY == 2 // functions, bits, small integers
+Copy(float16_t, 2)
+bool far(float x, float y) { return abs(x - y) > 1e-5 * max(1.0, abs(y)); }
+float wrong(uint id) {
+  const float x = float(id) * 0.25 - 4.0;
+  uint bad = 0;
+  bad += uint(far(exp2(x), exp(x * 0.6931471805599453))) + uint(far(log(exp(x)), x)) + uint(far(log2(exp2(x)), x));
+  bad += uint(far(sqrt(x * x), abs(x))) + uint(far(inversesqrt(float(id + 1u)), 1.0 / sqrt(float(id + 1u)))) + uint(far(pow(2.0, x), exp2(x)));
+  bad += uint(floor(x) > x) + uint(floor(x) + 1.0 <= x) + uint(ceil(x) != -floor(-x)) + uint(far(floor(x) + fract(x), x));
+  bad += uint(trunc(x) != sign(x) * floor(abs(x))) + uint(far(mod(x + 0.1, 3.0), x + 0.1 - 3.0 * floor((x + 0.1) / 3.0))) + uint(far(tanh(x), (exp(2.0 * x) - 1.0) / (exp(2.0 * x) + 1.0)));
+  bad += uint(int(floor(x)) != (int(id) >> 2) - 4) + uint(step(0.0, x) != (x < 0.0 ? 0.0 : 1.0)) + uint(ldexp(x, 3) != 8.0 * x);
+  // exp2 by the bits of a float
+  const float whole = floor(x), part = x - whole;
+  bad += uint(far(uintBitsToFloat(uint(int(whole) + 127) << 23) * exp2(part), exp2(x)));
+  bad += uint(floatBitsToUint(-(x + 0.125)) != (floatBitsToUint(x + 0.125) ^ 0x80000000u));
+  // and of two fp16 numbers in one word: the word keeps both, twice each is one more in both exponents
+  const f16vec2 h = f16vec2(float16_t(id + 1u), float16_t(-float(id) - 2.0));
+  const uint w = packFloat2x16(h);
+  bad += uint(unpackFloat2x16(w) != h) + uint(unpackFloat2x16(w >> 16).x != h.y) + uint(unpackFloat2x16(w & 0xffffu) != f16vec2(h.x, 0.0));
+  bad += uint(unpackFloat2x16(w + 0x04000400u) != 2.0hf * h) + uint(unpackFloat2x16((w << 16) | (w >> 16)) != h.yx);
+  bad += uint(uint16BitsToFloat16(uint16_t(w)) != h.x) + uint(unpack16(w).y != float16BitsToUint16(h.y));
+  bad += uint(bitfieldExtract(w, 16, 16) != (w >> 16)) + uint(bitfieldInsert(w, 0u, 0, 16) != (w & 0xffff0000u)) + uint(bitCount(id) != bitCount(bitfieldReverse(id)));
+  bad += uint(findLSB(id | 64u) != (id == 0u ? 6 : findMSB(id & (~id + 1u)))) + uint(findMSB(-1) != -1);
+  // 8 and 16 bits wrap round
+  const uint8_t u = uint8_t(id * 7u);
+  const int8_t s = int8_t(int(id) * 5 - 100);
+  bad += uint(uint(u + uint8_t(200)) != ((id * 7u + 200u) & 255u)) + uint(int(s) * 2 != (((id * 5u + 156u) & 255u) > 127u ? int((id * 5u + 156u) & 255u) - 256 : int((id * 5u + 156u) & 255u)) * 2);
+  bad += uint(uint(uint8_t(s)) != ((id * 5u + 156u) & 255u)) + uint((s < int8_t(0)) != (int(s) < 0)) + uint(int(s >> 1) != (int(s) >> 1));
+  bad += uint(pack32(u16vec2(uint16_t(id), uint16_t(3))) != (id | 0x30000u)) + uint(pack32(u8vec4(1, 2, 3, 4)) != 0x04030201u) + uint(int(max(s, int8_t(5))) != max(int(s), 5));
+  bad += uint(int16_t(id * 1000u) != int16_t(id * 1000u - (id * 1000u > 32767u ? 65536u : 0u))) + uint(float(s) != float(int(s))) + uint(int(int8_t(x)) != int(x));
+  bad += uint(any(greaterThan(abs(unpackUnorm4x8(packUnorm4x8(vec4(0.25, 0.5, 1.0, 0.0))) - vec4(0.25, 0.5, 1.0, 0.0)), vec4(0.003))));
+#if FAULT == 3
+  bad += uint(uint(uint8_t(id + 250u)) != id + 250u);
+#endif
+#if FAULT == 4
+  bad += uint(sqrt(x) > 100.0); // of a negative number
+#endif
+#if FAULT == 5
+  bad += uint(uint(x) > 100u); // too
+#endif
+#if FAULT == 15
+  bad += uint(round(float(id) + 0.5) != 2.0 * floor(float(id) * 0.5 + 0.75)); // roundEven would do that
+#endif
+#if FAULT == 16
+  bad += uint(uint(log2(float(8u << (id & 7u)))) != 3u + (id & 7u)); // or one less
+#endif
+#if FAULT == 21
+  bad += uint(step(10.0, pow(10.0, float(id & 7u)) / pow(10.0, float(id & 7u) - 1.0)) != 1.0); // or 9.999999
+#endif
+#if FAULT == 22
+  bad += uint(16.0 * clamp((float(3u + (id & 7u)) - log2(float(8u << (id & 7u)))) * 1e9, 0.0, 1.0) + 0.5); // no comparison, but the same
+#endif
+#if FAULT == 23
+  bad += uint(floatBitsToUint(exp2(float(id & 7u))) != floatBitsToUint(float(1u << (id & 7u)))); // the bits
+#endif
+#if FAULT == 20
+  bad += uint(mod(float(3u * id), 3.0) > 1.0); // or nearly 3
+#endif
+#if FAULT == 18
+  bad += uint(log2(float(8u << (id & 7u))) != float(3u + (id & 7u))); // compared without a margin
+#endif
+#if FAULT == 19
+  bad += uint(uint(log2(float(8u << (id & 7u)))) + 1u != uint(log2(float(16u << (id & 7u))))); // one may be low and the other not
+#endif
+#if FAULT == 17
+  bad += uint(uint(float(3u * (id + 1u)) / float(id + 1u)) != 3u); // or 2
+#endif
+  return float(bad);
+}
+void main() {
+  const uint i = gl_GlobalInvocationID.x;
+  to[i] = from[i] * float16_t(1.0 + wrong(gl_SubgroupInvocationID) * float(1u + (i & 7u)));
+}
+
+#elif WAY == 3 // single elements of a matrix, with fp16 in shared memory
+Copy(float16_t, 2)
+shared float16_t room[256];
+void main() {
+  const uint first = 256u * gl_WorkGroupID.x;
+  coopmat<float16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseA> m, n;
+  coopMatLoad(m, from, first, 16, gl_CooperativeMatrixLayoutRowMajor);
+#if FAULT == 14 // a device may also deal out 8 to one invocation and 24 to the next
+  for (uint i = 0; i < 16u; ++i) {
+#else
+  for (uint i = 0; i < m.length(); ++i) {
+#endif
+    n[i] = m[i] * 2.0hf;
+#if FAULT == 12 // right where a device deals the elements out row by row
+    n[i] = from[first + 16u * gl_SubgroupInvocationID + i] * 2.0hf;
+#endif
+#if FAULT == 6
+    if (gl_SubgroupInvocationID == 1u) n[i] = 0.0hf; // which row that is, nobody knows
+#endif
+#if FAULT == 7
+    if (gl_SubgroupInvocationID == 0u && i == 0u) n[i + 16u] = 0.0hf;
+#endif
+  }
+  coopMatStore(n, room, 0, 16, gl_CooperativeMatrixLayoutRowMajor);
+  barrier();
+  for (uint k = 0; k < 16u; ++k) {
+    const uint at = 16u * gl_LocalInvocationIndex + k;
+    to[first + at] = room[at] * 0.5hf;
+  }
+}
+
+#elif WAY == 4 // buffers and shared memory of integers, a struct, an array in an array and a single number
+layout(set = 0, binding = 0, std430) writeonly buffer To { uvec4 to[]; };
+layout(set = 0, binding = 1, std430) readonly buffer From { uint from[]; };
+struct Row { uvec2 pair[2]; uint16_t extra; bool good; };
+shared Row rows[16];
+shared uint16_t one;
+shared uint table[4][16];
+void main() {
+  const uint me = gl_LocalInvocationIndex, first = 64u * gl_WorkGroupID.x + 4u * me;
+  Row r;
+  r.pair[0] = uvec2(from[first], from[first + 1u]);
+  r.pair[1] = uvec2(from[first + 2u], from[first + 3u]);
+  r.extra = uint16_t(me * 5000u);
+  r.good = true;
+  rows[me] = r;
+  for (uint k = 0; k < 4u; ++k) table[k][me] = me;
+#if FAULT != 8
+  if (me == 3u)
+#endif
+    one = uint16_t(me + 40000u);
+#if FAULT != 9
+  barrier();
+#endif
+  const uint other = me ^ 5u;
+  const Row o = rows[other];
+#if FAULT == 10
+  const uint t = table[(other & 3u) + 1u][other];
+#else
+  const uint t = table[other & 3u][other];
+#endif
+  const bool right = o.good && uint(o.extra) == ((other * 5000u) & 0xffffu) && one == uint16_t(40003u) && t == other && from.length() >= first
+#if FAULT == 13 // the buffer may be bound with more behind it
+    && from.length() == 768
+#endif
+    ;
+  to[16u * gl_WorkGroupID.x + other] = right ? uvec4(o.pair[0], o.pair[1]) : uvec4(0x3c003c00u, 0u, 0u, 0u);
+}
+
+#elif WAY == 5 // two views of one shared block
+layout(set = 0, binding = 0, std430) writeonly buffer To { u16vec4 to[]; };
+layout(set = 0, binding = 1, std430) readonly buffer From { float from[]; };
+shared Words { uvec4 words[32]; };
+shared Bytes { uint8_t bytes[512]; };
+void main() {
+  const uint me = gl_LocalInvocationIndex, first = 128u * gl_WorkGroupID.x;
+  for (uint k = 0; k < 2u; ++k) {
+    const uint at = first + 4u * (2u * me + k);
+    words[2u * me + k] = floatBitsToUint(vec4(from[at], from[at + 1u], from[at + 2u], from[at + 3u]));
+  }
+#if FAULT != 11
+  barrier();
+#endif
+  for (uint k = 0; k < 4u; ++k) {
+    u16vec4 v;
+    for (uint j = 0; j < 4u; ++j) {
+      const uint at = 32u * (me ^ 3u) + 8u * k + 2u * j;
+      v[j] = uint16_t(bytes[at]) | (uint16_t(bytes[at + 1u]) << 8);
+    }
+    to[2u * first / 4u + 4u * (me ^ 3u) + k] = v;
+  }
+}
+
+#elif WAY == 7 // integers of 64 bits are not in the tool
+Copy(float16_t, 2)
+void main() {
+  const uint i = uint((uint64_t(gl_GlobalInvocationID.x) * 0x100000001ul) >> 32);
+  to[i] = from[i];
+}
+
+#else // a branch on a number
+Copy(float16_t, 2)
+void main() {
+  const uint i = gl_GlobalInvocationID.x;
+  if (from[to.length() > 0 ? i : 0u] > 1e30hf) { to[i] = 1.0hf; } else { to[i] = from[i]; }
+}
+#endif

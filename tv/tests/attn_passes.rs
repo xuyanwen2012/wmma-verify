@@ -11,7 +11,7 @@ fn run(name: &str, plan: &str) -> (i32, String, String) {
     let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let (file, json) = (folder.join(format!("{name}.plan")), folder.join(format!("{name}.json")));
     let shaders = repo_root().join("tv/attn/passes");
-    let plan = ["scores", "softmax", "output", "race", "groups", "clustered", "parts", "parts-mixed", "parts-race", "parts-narrow"].iter().fold(plan.to_string(), |t, s| t.replace(&format!(" {s}.spv"), &format!(" {}/{s}.spv", shaders.display())));
+    let plan = plan.split(' ').map(|w| if w.ends_with(".spv") { shaders.join(w).display().to_string() } else { w.into() }).collect::<Vec<String>>().join(" ");
     std::fs::write(&file, plan).unwrap();
     let _ = std::fs::remove_file(&json);
     let o = Command::new(env!("CARGO_BIN_EXE_tv")).args(["attn", "--shared", "65536", "--passes"]).arg(&file).arg("--json").arg(&json).output().unwrap();
@@ -60,6 +60,58 @@ fn with_groups() -> String {
 fn operations_over_the_subgroup() {
     let (code, out, _) = run("groups", &with_groups());
     assert_eq!(code, 0, "{out}");
+    let (code, out, _) = run("clustered", &with_groups().replace("groups.spv", "clustered.spv"));
+    assert_eq!(code, 0, "{out}");
+}
+
+/// A pass of more.comp that copies the scores: the subgroup and the number of work groups that it wants.
+fn with_more(way: u32, shader: &str) -> String {
+    let size = ["64 24", "64 24", "16 6", "- 12", "- 6", "64 24", "64 24"][way as usize - 1];
+    with_groups().replace("groups.spv 64 24", &format!("{shader}.spv {size}"))
+}
+
+/// Ballots, clusters and quads; functions, bits and small integers; single elements of a matrix; integer buffers, structs
+/// and nested arrays; two views of a shared block; a branch on a number.
+#[test]
+fn what_else_kernels_use() {
+    for way in 1..=6 {
+        let name = format!("more-{way}");
+        let (code, out, _) = run(&name, &with_more(way, &name));
+        assert_eq!(code, 0, "{name}: {out}");
+    }
+}
+
+#[test]
+fn faults_in_what_else_kernels_use() {
+    for (way, fault, code, text) in [
+        (1, 1, 1, "[value] groups: a broadcast from an invocation id that is not the same in the whole subgroup"),
+        (1, 2, 1, "[value] dense inputs: output"),
+        (2, 3, 1, "[value] dense inputs: output"),
+        (2, 4, 3, "branch on an undefined value"),
+        (2, 5, 3, "which does not fit, to an integer of 32 bits: undefined"),
+        (3, 6, 1, "which Vulkan does not promise: dense inputs: output"),
+        (3, 7, 1, "element 16 of a cooperative matrix of which each invocation holds 16"),
+        (4, 8, 1, "in the same barrier interval"),
+        (4, 9, 1, "is read before anything wrote it"),
+        (4, 10, 1, "element 4, length 4"),
+        (5, 11, 1, "[race] groups: the shared blocks byte"),
+        (3, 12, 1, "it depends on which elements of a cooperative matrix each invocation holds"),
+        (3, 14, 1, "a cooperative matrix of which each invocation holds 8"),
+        (2, 15, 3, "branch on an undefined value"),
+        (2, 16, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 17, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 18, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 19, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 20, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 21, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 22, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (2, 23, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (4, 13, 1, "buffers bound with 65536 bytes past their end"),
+    ] {
+        let name = format!("more-f{fault}");
+        let (got, out, json) = run(&name, &with_more(way, &name));
+        assert!(got == code && (out.clone() + &json).contains(text), "{name}: {out}");
+    }
 }
 
 /// The same with two subgroups in a work group, which bring the scores through shared memory with cooperative matrices.
@@ -81,8 +133,8 @@ fn several_subgroups() {
 /// The judge that asks has to tell the author why, so this is no wrong question.
 #[test]
 fn what_the_tool_cannot_run_has_no_verdict() {
-    let (code, out, json) = run("clustered", &with_groups().replace("groups.spv", "clustered.spv"));
-    assert!(code == 3 && json.contains("\"reason\": \"groups: a reduction over clusters or a partition is not supported"), "{out}");
+    let (code, out, json) = run("wide", &with_more(7, "more-7"));
+    assert!(code == 3 && json.contains("\"reason\": \"groups: 64-bit constants are not supported"), "{out}");
     // subgroups that are not full
     let (code, out, json) = run("part", &with_groups().replace("groups.spv 64", "groups.spv 48"));
     assert!(code == 3 && json.contains("SIZE x 1 x 1"), "{out}");

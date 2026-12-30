@@ -233,6 +233,8 @@ fn y(s: S) -> R<sym::S> {
 /// Operations of opaque words besides the SPIR-V binary opcodes.
 const TO_INT: u16 = 60000;
 const CLAMP: u16 = 60001;
+/// The value of an element of an integer matrix, a float that is a whole number inside of int32.
+const WHOLE: u16 = 60002;
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub enum Word {
@@ -362,6 +364,8 @@ pub struct MatT {
     pub poison: Option<u32>,
     /// integer matrix: a bound on the magnitude of its elements
     pub bound: Option<i64>,
+    /// integer matrix: an element may be negative
+    pub minus: bool,
     /// some element may be a constant other than 0 (integer matrices too: they are converted to float ones)
     pub konst: bool,
     /// a bound on the magnitude of the elements if they come from integers and constants alone (`size`)
@@ -389,6 +393,9 @@ pub struct Ar {
 }
 
 type Mono = [Var; 4];
+
+/// How the reason of an undefined value begins if it is opaque (`Ar::opaque`).
+const OPAQUE: &str = "not computed by the tool: ";
 
 impl Ar {
     pub fn clear(&mut self) {
@@ -419,6 +426,15 @@ impl Ar {
     /// Why a value is undefined. (`u32::MAX`: a module-scope OpUndef inside a constant.)
     pub fn why(&self, u: u32) -> &str {
         self.f.why(u)
+    }
+    /// The result of an operation that is well defined but that the tool cannot compute. It behaves as an undefined
+    /// value does, so whatever depends on it is seen to; what is a fault for an undefined value is then undecided.
+    pub fn opaque(&mut self, what: &str) -> u32 {
+        self.undefined(&format!("{OPAQUE}{what}"))
+    }
+    /// What a value is opaque because of; None: it is undefined.
+    pub fn behind_opaque(&self, u: u32) -> Option<&str> {
+        if u == u32::MAX { None } else { self.why(u).strip_prefix(OPAQUE) }
     }
     /// The result of an operation of `f` that may have dropped an operand (`Arena::doubt`).
     fn certain(&mut self, r: R<sym::S>) -> R<S> {
@@ -657,8 +673,19 @@ impl Ar {
             S::V(_, f, c) => all(c, &f),
             S::W(i) => match &self.words[i as usize] {
                 Word::Lin { c, t } => Some(lin_range(*c, t)),
+                Word::Op(CLAMP, _, S::I(l), S::I(h)) => Some((*l as i32 as i64, *h as i32 as i64)),
+                Word::Op(WHOLE, S::F(e), ..) => {
+                    let E::M(m, ..) = e else { return None };
+                    let t = &self.mats[*m as usize];
+                    t.bound.map(|b| (if t.minus { -b } else { 0 }, b))
+                }
                 Word::Op(..) => self.ranges.get(&i).copied(),
-                Word::Bits { .. } => None,
+                Word::Bits { c, t } if t.len() == 1 => all(*c, &t[0].1),
+                Word::Bits { c, t } => {
+                    // fields without the top bit: the sum of the least and of the most
+                    let all = t.iter().fold(*c, |a, x| a | x.1.0.or);
+                    (all >> 31 == 0).then_some((*c as i64, all as i64))
+                }
             },
             _ => None,
         }
@@ -878,10 +905,124 @@ impl Ar {
         Ok(self.word(Word::Bits { c: 0, t: t.into() }))
     }
 
+    /// The integer of `bits` bits that is in the low bits of a word, extended to 32 bits with its sign or with zeros.
+    /// Of a sum it has to be proven that it fits, so that nothing is cut off.
+    pub fn extend(&mut self, w: S, bits: u32, signed: bool) -> R<S> {
+        let up = S::I(32 - bits);
+        match w {
+            S::U(_) => return Ok(w),
+            _ if !w.is_data() => {
+                if !signed && !matches!(w, S::I(_)) {
+                    return self.int(op::BITWISE_AND, w, S::I((1 << bits) - 1));
+                }
+            }
+            _ => {
+                if self.fits(w, bits, signed) {
+                    return Ok(w);
+                }
+                if let S::W(i) = w {
+                    let sum = match &self.words[i as usize] {
+                        Word::Lin { t, .. } if t.len() == 1 => {
+                            // a function of one variable is cut off value by value
+                            let w = self.canonical(self.words[i as usize].clone())?;
+                            let w = self.word(w);
+                            return self.extend(w, bits, signed);
+                        }
+                        Word::Lin { .. } => true,
+                        Word::Op(..) => self.range(w).is_some(),
+                        Word::Bits { .. } => false,
+                    };
+                    if sum {
+                        let (l, h) = self.range(w).expect("a sum has a range");
+                        return unk(format!("an integer sum that may leave {bits} bits (range {l} to {h})"));
+                    }
+                }
+            }
+        }
+        let t = self.int(op::SHIFT_LEFT_LOGICAL, w, up)?;
+        self.int(if signed { op::SHIFT_RIGHT_ARITHMETIC } else { op::SHIFT_RIGHT_LOGICAL }, t, up)
+    }
+    /// Whether a word is known to be an integer of `bits` bits, with a sign or without.
+    pub fn fits(&self, w: S, bits: u32, signed: bool) -> bool {
+        let (l, h) = if signed { (-(1i64 << (bits - 1)), (1i64 << (bits - 1)) - 1) } else { (0, (1i64 << bits) - 1) };
+        self.range(w).is_some_and(|r| l <= r.0 && r.1 <= h)
+    }
+    /// Half k of a word as a 32-bit integer, `signed` or not.
+    pub fn half_of(&mut self, w: S, k: u32, signed: bool) -> R<S> {
+        let w = if k == 1 { self.int(op::SHIFT_RIGHT_LOGICAL, w, S::I(16))? } else { w };
+        self.narrow(w, 16, signed)
+    }
+    /// A word as the content of a variable of `bits` bits: extended, but the bits of floats only with zeros. What
+    /// needs the sign asks `extend` for it.
+    pub fn narrow(&mut self, w: S, bits: u32, signed: bool) -> R<S> {
+        let float = matches!(w, S::H(..) | S::FB(_) | S::X(_));
+        self.extend(w, bits, signed && !float)
+    }
+    /// A word from two halves, of which only the low bits count.
+    pub fn pack_halves(&mut self, a: S, b: S) -> R<S> {
+        if let (S::H(x, _), S::H(z, _)) = (a, b) {
+            return Ok(S::H(x, z));
+        }
+        for x in [a, b] {
+            if let S::U(_) = x {
+                return Ok(x);
+            }
+        }
+        let a = self.int(op::BITWISE_AND, a, S::I(0xffff))?;
+        let b = self.int(op::BITWISE_AND, b, S::I(0xffff))?;
+        let b = self.int(op::SHIFT_LEFT_LOGICAL, b, S::I(16))?;
+        self.int(op::BITWISE_OR, a, b)
+    }
+
+    /// An element of an integer matrix as a word.
+    pub fn whole(&mut self, e: E) -> R<S> {
+        match e {
+            E::M(i, r, c) => {
+                // through a matrix of loaded elements, unless it may turn out to be poison
+                let t = &self.mats[i as usize];
+                let at = r as usize * t.cols as usize + c as usize;
+                match &t.m {
+                    Mat::El(v) => { let e = v[at]; self.whole(e) }
+                    Mat::Vars(v) if v[at][0] == 0 => { let e = E::A(v[at][1]); self.whole(e) }
+                    Mat::Fill(e) => { let e = *e; self.whole(e) }
+                    _ if t.bound.is_some_and(|b| b <= i32::MAX as i64) => Ok(self.word(Word::Op(WHOLE, S::F(e), S::I(0), S::I(0)))),
+                    _ => unk("an element of an integer matrix without a known range"),
+                }
+            }
+            E::A(_) | E::C(_) | E::U(_) => self.to_int(e),
+            _ => unk("an element of an integer matrix that is not an integer"),
+        }
+    }
+
+    /// The smaller (or `most`: the larger) of two integers.
+    pub fn least(&mut self, x: S, z: S, signed: bool, most: bool) -> R<S> {
+        match (x, z) {
+            (S::U(_), _) => return Ok(x),
+            (_, S::U(_)) => return Ok(z),
+            (S::I(a), S::I(b)) => {
+                let first = if signed { (a as i32) < b as i32 } else { a < b };
+                return Ok(if first != most { x } else { z });
+            }
+            _ => {}
+        }
+        let (x, c) = match (x, z) {
+            (S::I(c), x) | (x, S::I(c)) if x.is_data() => (x, c),
+            _ => return unk("the smaller or larger of two integers that depend on data"),
+        };
+        if !signed && !(c >> 31 == 0 && self.range(x).is_some_and(|r| r.0 >= 0)) {
+            return unk("the smaller or larger of unsigned integers, one of which may be 2^31 or more");
+        }
+        let (lo, hi) = if most { (c, i32::MAX as u32) } else { (i32::MIN as u32, c) };
+        self.clamp(x, S::I(lo), S::I(hi))
+    }
+
     /// Byte k of a word as a 32-bit integer, `signed` or not.
     pub fn byte_of(&mut self, w: S, k: u32, signed: bool) -> R<S> {
         if let S::U(_) = w {
             return Ok(w);
+        }
+        if k == 0 {
+            return self.extend(w, 8, signed);
         }
         let t = self.int(op::SHIFT_LEFT_LOGICAL, w, S::I(24 - 8 * k))?;
         self.int(if signed { op::SHIFT_RIGHT_ARITHMETIC } else { op::SHIFT_RIGHT_LOGICAL }, t, S::I(24))
@@ -950,6 +1091,12 @@ impl Ar {
                 Ok(self.word(w))
             }
             E::A(a) if tag(a) == WORD => Ok(S::W(a as u32)),
+            E::N(_) if self.line(e, 4).is_some_and(|(_, k, c)| k.fract() == 0.0 && c.fract() == 0.0) => {
+                let (v, k, c) = self.line(e, 4).expect("a line");
+                let w = mk_lin(c as i64, vec![(v, k as i64)])?;
+                let w = self.canonical(w)?;
+                Ok(self.word(w))
+            }
             _ => Ok(self.word(Word::Op(TO_INT, S::F(e), S::I(0), S::I(0)))),
         }
     }
@@ -984,6 +1131,16 @@ impl Ar {
                 _ => unk("clamp of float bits"),
             };
         };
+        // inside already, or a clamp of a clamp
+        if self.range(x).is_some_and(|r| l as i32 as i64 <= r.0 && r.1 <= h as i32 as i64) {
+            return Ok(x);
+        }
+        if let Word::Op(CLAMP, y, S::I(l0), S::I(h0)) = self.words[i as usize] {
+            let (a, b) = ((l0 as i32).max(l as i32), (h0 as i32).min(h as i32));
+            if a <= b {
+                return self.clamp(y, S::I(a as u32), S::I(b as u32));
+            }
+        }
         if (l as i32, h as i32) == (-128, 127) {
             if let Word::Op(TO_INT, S::F(e), ..) = self.words[i as usize] {
                 if let Some(v) = self.quantized(e) {
@@ -1033,15 +1190,11 @@ impl Ar {
             S::U(u) => Ok(E::U(u)),
             S::W(_) | S::V(..) => {
                 let w = &self.get(s)?;
-                if unsigned {
-                    let ok = match w {
-                        Word::Bits { c, t } => t.iter().fold(*c, |a, x| a | x.1.0.or) >> 31 == 0,
-                        Word::Lin { c, t } => lin_range(*c, t).0 >= 0,
-                        Word::Op(..) => self.range(s).is_some_and(|r| r.0 >= 0),
-                    };
-                    if !ok {
-                        return unk("conversion of data as an unsigned integer");
-                    }
+                if unsigned && !self.range(s).is_some_and(|r| r.0 >= 0) {
+                    return unk("conversion of data as an unsigned integer");
+                }
+                if let Word::Op(WHOLE, S::F(e), ..) = w {
+                    return Ok(*e);
                 }
                 if let Some((0, t)) = Self::lin(w) {
                     if let [(v, 1)] = t[..] {
@@ -1082,7 +1235,7 @@ impl Ar {
 
     /// Bound on the magnitude of a float that is computed from integers and constants alone; none if
     /// tensor data goes in, or an operation without a rule.
-    fn size(&mut self, e: E) -> Option<f64> {
+    pub fn size(&mut self, e: E) -> Option<f64> {
         // the arguments first, without recursion: sums may be thousands of nodes deep
         let mut todo = vec![e];
         while let Some(e) = todo.last().copied() {
@@ -1357,7 +1510,25 @@ impl Ar {
                 }
             }
         };
-        self.mats.push(MatT { rows, cols, m, poison: None, bound, konst, size });
+        let below = |e: &E| match e {
+            E::C(b) => f64::from_bits(*b) < 0.0,
+            E::A(a) if tag(*a) == WORD => !self.range(S::W(*a as u32)).is_some_and(|r| r.0 >= 0),
+            E::A(a) => domain(*a).is_none_or(|d| d.0 < 0),
+            E::M(i, ..) => self.mats[*i as usize].minus,
+            E::U(_) => false,
+            _ => true,
+        };
+        let neg = |i: &u32| self.mats[*i as usize].minus;
+        let minus = match &m {
+            Mat::El(v) => v.iter().any(below),
+            Mat::Vars(v) => v.iter().any(|x| x[0] != 0 || below(&E::A(x[1]))),
+            Mat::Fill(e) => below(e),
+            Mat::MulAdd { a, b, c, .. } => neg(a) || neg(b) || neg(c),
+            Mat::Add(a, b) | Mat::Mul(a, b) => neg(a) || neg(b),
+            Mat::Sub(..) => true,
+            Mat::Copy(a) => neg(a),
+        };
+        self.mats.push(MatT { rows, cols, m, poison: None, bound, minus, konst, size });
         let i = self.mats.len() as u32 - 1;
         if let Some(k) = key {
             self.mat_ix.insert(k, i);
@@ -1404,6 +1575,12 @@ pub fn exact(mul: bool, a: f64, b: f64) -> R<f64> {
     if ok && r.is_finite() { Ok(r) } else { unk("a constant that is not exact in f64") }
 }
 
+fn undefined(why: String) -> Cmp {
+    match why.strip_prefix(OPAQUE) {
+        Some(what) => Cmp::Unknown(what.into()),
+        None => Cmp::Undefined(why),
+    }
+}
 fn times(a: &Mono, b: &[Var]) -> R<Mono> {
     let mut m = *a;
     for v in b {
@@ -1571,6 +1748,7 @@ impl Ar {
                 _ => return unk("an integer without a known form in an output"),
             };
             match &self.words[e as usize] {
+                Word::Op(WHOLE, S::F(x), ..) => return self.expand(*x, m, k, out),
                 Word::Op(o, x, y, acc) if self.ranges.contains_key(&e) => match *o {
                     op::I_ADD | op::I_SUB => {
                         self.expand_word(*y, m, if *o == op::I_SUB { -k } else { k }, out)?;
@@ -1671,7 +1849,7 @@ impl Ar {
         q.0.clear();
         let r = self.expand(got, &[0; 4], 1.0, p).and_then(|_| p.canon());
         if let Err(Bad::Undef(u, _)) = r {
-            return Cmp::Undefined(u);
+            return undefined(u);
         }
         want(&mut |k, f| {
             let mut m = [0; 4];
@@ -1700,7 +1878,7 @@ impl Ar {
     pub fn compare_word(&mut self, got: S, want: Terms, sc: &mut Scratch) -> Cmp {
         match self.to_float(got, false) {
             Ok(e) => self.compare(e, want, sc),
-            Err(Bad::Undef(u, _)) => Cmp::Undefined(u),
+            Err(Bad::Undef(u, _)) => undefined(u),
             Err(Bad::Unknown(u) | Bad::Behaviour(u)) => Cmp::Unknown(u),
         }
     }
@@ -1913,6 +2091,7 @@ impl Eval<'_> {
                 let v = self.float(*e)?.trunc();
                 (-2147483648.0..2147483648.0).contains(&v).then_some(v as i32 as u32)?
             }
+            Word::Op(WHOLE, S::F(e), ..) => self.float(*e)? as i64 as u32,
             Word::Op(CLAMP, x, lo, hi) => {
                 let (x, l, h) = (self.word(*x)? as i32, self.word(*lo)? as i32, self.word(*hi)? as i32);
                 x.clamp(l, h) as u32

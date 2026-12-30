@@ -92,6 +92,12 @@ pub type Spec = HashMap<u32, u32>;
 
 impl<'m> Prog<'m> {
     pub fn new(m: &'m Module, spec: &Spec) -> R<Prog<'m>> {
+        Prog::with(m, spec, false)
+    }
+
+    /// `small`: also constants of 8 and 16 bits, as SPIR-V has them, extended to 32 with the sign that the type has. `pure`
+    /// knows nothing of them, so this is for a caller with an arithmetic of its own.
+    pub fn with(m: &'m Module, spec: &Spec, small: bool) -> R<Prog<'m>> {
         let mut p = Prog { m, types: HashMap::new(), consts: HashMap::new(), func_start: HashMap::new() };
         for (k, ins) in m.insts.iter().enumerate() {
             let w = &ins.w;
@@ -130,6 +136,7 @@ impl<'m> Prog<'m> {
                     if w.len() > 3 { return Err("64-bit constants are not supported".into()); }
                     let v = match p.types.get(&w[0]) {
                         Some(Ty::Int { w: 32, .. }) => V::I(bits),
+                        Some(Ty::Int { w: 8 | 16, .. }) if small => V::I(bits),
                         Some(Ty::Float { w: 32 }) => V::F(f32::from_bits(bits) as f64),
                         Some(Ty::Float { w: 16 }) => V::F(f16_value(bits as u16)),
                         t => return Err(format!("constant of type {t:?}")),
@@ -152,6 +159,9 @@ impl<'m> Prog<'m> {
                 op::SPEC_CONSTANT_OP => {
                     let o = w[2] as u16;
                     let args: Vec<V> = w[3..].iter().map(|i| p.consts[i].clone()).collect();
+                    if small && std::iter::once(&w[0]).chain(w[3..].iter().map(|x| &m.inst(*x).w[0])).any(|t| matches!(p.scalar_of(*t), Ty::Int { w: 8 | 16, .. })) {
+                        return Err(format!("OpSpecConstantOp %{} with integers of 8 or 16 bits", w[1]));
+                    }
                     let v = p.pure(o, w[0], &args)?;
                     p.consts.insert(w[1], v);
                 }
@@ -176,6 +186,8 @@ impl<'m> Prog<'m> {
             Ty::Int { .. } => V::I(0),
             Ty::Float { .. } => V::F(0.0),
             Ty::Vec { e, n } => V::vec((0..n).map(|_| self.zero_of(e)).collect::<R<_>>()?),
+            Ty::Arr { e, len } => V::vec(vec![self.zero_of(e)?; self.const_u32(len)? as usize]),
+            Ty::Struct(ms) => V::vec(ms.iter().map(|m| self.zero_of(*m)).collect::<R<_>>()?),
             t => return Err(format!("OpConstantNull of {t:?}")),
         })
     }
