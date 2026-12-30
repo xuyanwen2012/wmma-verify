@@ -27,8 +27,8 @@ SHADERS = {
     "parts-race": ("parts", {}),
     "parts-narrow": ("parts", {}),
 }
-MORE = {f"more-{way}": (way, 0) for way in range(1, 8)}
-for way, faults in {1: [1, 2], 2: [3, 4, 5, 15, 16, 17, 18, 19, 20, 21, 22, 23], 3: [6, 7, 12, 14], 4: [8, 9, 10, 13], 5: [11]}.items():
+MORE = {f"more-{way}": (way, 0) for way in range(1, 9)}
+for way, faults in {1: [1, 2], 2: [3, 4, 5, 15, 16, 17, 18, 19, 20, 21, 22, 23], 3: [6, 7, 12, 14], 4: [8, 9, 10, 13], 5: [11], 8: [24, 25]}.items():
     MORE |= {f"more-f{fault}": (way, fault) for fault in faults}
 for name, (way, fault) in MORE.items():
     subprocess.run(["glslc", "-O", "-fshader-stage=compute", "--target-env=vulkan1.3", f"-DWAY={way}", f"-DFAULT={fault}", HERE / "more.comp", "-o", HERE / f"{name}.spv"], check=True)

@@ -66,7 +66,7 @@ fn operations_over_the_subgroup() {
 
 /// A pass of more.comp that copies the scores: the subgroup and the number of work groups that it wants.
 fn with_more(way: u32, shader: &str) -> String {
-    let size = ["64 24", "64 24", "16 6", "- 12", "- 6", "64 24", "64 24"][way as usize - 1];
+    let size = ["64 24", "64 24", "16 6", "- 12", "- 6", "64 24", "64 24", "64 24"][way as usize - 1];
     with_groups().replace("groups.spv 64 24", &format!("{shader}.spv {size}"))
 }
 
@@ -74,7 +74,7 @@ fn with_more(way: u32, shader: &str) -> String {
 /// and nested arrays; two views of a shared block; a branch on a number.
 #[test]
 fn what_else_kernels_use() {
-    for way in 1..=6 {
+    for way in [1, 2, 3, 4, 5, 6, 8] {
         let name = format!("more-{way}");
         let (code, out, _) = run(&name, &with_more(way, &name));
         assert_eq!(code, 0, "{name}: {out}");
@@ -106,6 +106,8 @@ fn faults_in_what_else_kernels_use() {
         (2, 21, 1, "with the error that Vulkan allows for these it comes out another way"),
         (2, 22, 1, "with the error that Vulkan allows for these it comes out another way"),
         (2, 23, 1, "with the error that Vulkan allows for these it comes out another way"),
+        (8, 24, 3, "shift by 16 of an integer of 16 bits"),
+        (8, 25, 3, "shift by 8 of an integer of 8 bits"),
         (4, 13, 1, "buffers bound with 65536 bytes past their end"),
     ] {
         let name = format!("more-f{fault}");
