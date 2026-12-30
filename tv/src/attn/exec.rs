@@ -2154,7 +2154,7 @@ impl<'a, D: Dom> Exec<'a, D> {
                 }
                 let x = self.view(i.op, None, w[2], g(2))?;
                 let y = if one { x.clone() } else { self.view(i.op, None, w[3], g(3))? };
-                let shift = if bits::shifts(i.op) { self.width(w[2]).0 } else { 32 };
+                let shift = if bits::shifts(i.op) { self.width(w[0]).0 } else { 32 };
                 let v = lift2(&x, &y, &mut |x, y| match (x, y) {
                     // such as what a shuffle gives at the end of the subgroup; a branch, an index or an output refuses it
                     (Val::Undef, Val::I(_) | Val::K(..) | Val::Undef) | (Val::I(_) | Val::K(..), Val::Undef) if !matches!(i.op, U_DIV | S_DIV | U_MOD | S_REM | S_MOD) => Ok(Val::Undef),

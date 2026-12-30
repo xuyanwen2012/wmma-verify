@@ -18,12 +18,12 @@
 #extension GL_EXT_shared_memory_block : require
 #endif
 #extension GL_KHR_shader_subgroup_rotate : require
-// Each WAY from 1 to 6 copies the scores with something that kernels like to use, and spoils them if that is wrong. Each FAULT is a
-// mistake in one of them.
+// Each WAY from 1 to 6, and 8, copies the scores with something that kernels like to use, and spoils them if that is wrong.
+// Each FAULT is a mistake in one of them.
 #ifndef FAULT
 #define FAULT 0
 #endif
-#if WAY == 1 || WAY == 2 || WAY == 6
+#if WAY == 1 || WAY == 2 || WAY == 6 || WAY == 8
 layout(local_size_x = 64) in;
 #else
 layout(local_size_x = 16) in;
@@ -237,6 +237,28 @@ Copy(float16_t, 2)
 void main() {
   const uint i = uint((uint64_t(gl_GlobalInvocationID.x) * 0x100000001ul) >> 32);
   to[i] = from[i];
+}
+
+#elif WAY == 8 // shifts of small integers, up to their last bit
+Copy(float16_t, 2)
+#if FAULT == 24
+#define LAST16 16u // undefined for 16 bits, though the 32 of a word have room for it
+#else
+#define LAST16 15u
+#endif
+#if FAULT == 25
+#define LAST8 8u
+#else
+#define LAST8 7u
+#endif
+void main() {
+  const uint i = gl_GlobalInvocationID.x, id = gl_SubgroupInvocationID;
+  const uint a = min(id, LAST16), b = min(id, LAST8);
+  uint bad = uint(uint(uint16_t(0x8001u) >> a) != (0x8001u >> a)) + uint(uint(uint16_t(0x8001u) << a) != ((0x8001u << a) & 0xffffu));
+  bad += uint(int(int16_t(-32768) >> a) != (-32768 >> a));
+  bad += uint(uint(uint8_t(0x81u) >> b) != (0x81u >> b)) + uint(uint(uint8_t(0x81u) << b) != ((0x81u << b) & 0xffu));
+  bad += uint(int(int8_t(-128) >> b) != (-128 >> b));
+  to[i] = from[i] * float16_t(1.0 + float(bad) * float(1u + (i & 7u)));
 }
 
 #else // a branch on a number
